@@ -18,11 +18,20 @@ A template repository for building an app on Cloudflare with a Claude coordinato
 | Workflows | `.github/workflows/` | Check (by hand), PR gates, daily advisory watch, nightly check |
 | Starter app | `src/index.js`, `migrations/`, `wrangler.jsonc` | A health route (F001) and a settings table, enough for every gate to run |
 
-## Start
+## Starting a new app
 
-Read [SETUP.md](SETUP.md). In short: make a private repository from this template, fill `loop.config.json`, run `npm ci && npm run init && npm run check`, create the Cloudflare resources, connect Workers Builds and Access, paste [PROJECT-INSTRUCTIONS.md](PROJECT-INSTRUCTIONS.md) into a new Claude project, and schedule the weekly run.
+You do not share this repository. Each app gets its own copy; `loop-kit` stays the master.
 
-A Claude skill, `bootstrap-loop`, walks a coordinator through the same steps.
+1. **Owner:** on this repository, "Use this template", Private, named as the new app's slug. Threads cannot create repositories.
+2. **Owner:** create a new Claude project. Add the new repository, and connect GitHub and Cloudflare.
+3. Ask its coordinator: "bootstrap <app name> with the loop". The `bootstrap-loop` skill (saved once on the owner's Claude account, so it works in every project) asks five questions: name, owner, Cloudflare account, whether the app calls Claude, models. It then fills `loop.config.json`, creates the D1 databases and R2 buckets, and sets up builds, Previews, Access and the weekly run.
+4. **Owner:** the steps only a person can do, sent as one list with a check each: two-factor sign-in, the Cloudflare GitHub app, the Access service token, the Claude environment's network secret, the model API key if the app needs one.
+
+Every step, with its check, is in [SETUP.md](SETUP.md). The instructions to paste into the project are in [PROJECT-INSTRUCTIONS.md](PROJECT-INSTRUCTIONS.md).
+
+## Improving the loop
+
+Change the loop here first, by pull request. Apps made earlier do not follow on their own: each one takes the change by its own pull request.
 
 ## Commands
 
