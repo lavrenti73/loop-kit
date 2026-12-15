@@ -1,0 +1,48 @@
+# {{APP}}: component catalogue (C1, C2, C3)
+
+This file is the authority for component IDs (rules s. 13). A requirement names components from here (gate G2). Every anchor must exist in the code, and every Durable Object class, binding, cron and file of `src/` must have a row (gate G3). Diagrams DG-1 to DG-3 are drawn from this file.
+
+Anchor forms, read by `checks/trace/gates.mjs`: `none`; `file:<path>`; `dir:<path>`; `binding:<name>`, `class:<name>`, `cron:<expr>` (`wrangler.jsonc`); `previews:<name>` (a binding or variable of the `previews` block); `host:<name>` (a host named in `src/`).
+
+The rows below are the kit's starting set: the platform of the loop, the example feature F001 and the loop's own tools. Add the app's rows as it grows; remove a row only with its code.
+
+## C1: people and outside systems
+
+| ID | Duty | Anchor |
+|---|---|---|
+| C1.Owner | {{OWNER}}: decides at the gates, uses the app, closes `check` issues | `none` |
+| C1.App | The software system: everything under C2 | `file:wrangler.jsonc` |
+| C1.Access | Cloudflare Access: sign-in in front of the Worker and its Previews | `none` |
+| C1.Claude | The model provider's API, when the app calls a model. Anchor becomes `host:api.anthropic.com` once `src/` names it | `none` |
+| C1.GitHub | Repository, pull requests, issues, workflows | `none` |
+| C1.WorkersBuilds | Workers Builds: `main` to live, other branches to Previews | `none` |
+| C1.Threads | The Claude threads of the project: Build, Review, Method and the others (rules s. 5) | `none` |
+
+## C2: containers
+
+| ID | Duty | Anchor |
+|---|---|---|
+| C2.Worker | The Worker: the API under `/api/` | `file:src/index.js` |
+| C2.D1 | The live database | `binding:DB` |
+| C2.R2 | The live file bucket, EU jurisdiction | `binding:FILES` |
+| C2.Preview | A Worker Preview of a pull request branch, with `APP_ENV` prelive | `previews:APP_ENV` |
+| C2.D1prelive | The prelive database, shared by all Previews | `previews:DB` |
+| C2.R2prelive | The prelive bucket, EU jurisdiction | `previews:FILES` |
+
+## C3: modules and tools
+
+| ID | Container | Duty | Anchor |
+|---|---|---|---|
+| C3.src/index.js | C2.Worker | Entry: routes requests; the health route of F001 | `file:src/index.js` |
+| C3.checks/prelive-guard.mjs | C1.WorkersBuilds | The prelive guard: the allow list before every Preview, `--production` before every deploy | `file:checks/prelive-guard.mjs` |
+| C3.checks/prelive-bindings.mjs | C1.Threads | API reads of a Preview: bindings, Access, build settings | `file:checks/prelive-bindings.mjs` |
+| C3.checks/trace | C1.GitHub | The trace model, gates and matrix | `dir:checks/trace` |
+| C3.checks/lessons.mjs | C1.GitHub | The lessons index check | `file:checks/lessons.mjs` |
+| C3.checks/pr-gates.mjs | C1.GitHub | Report gate and diagram gate G7 | `file:checks/pr-gates.mjs` |
+| C3.scripts/init.mjs | C1.Threads | Fills the template's placeholders from `loop.config.json` | `file:scripts/init.mjs` |
+| C3.scripts/mutate.mjs | C1.Threads | Two-way mutation runs of a fix | `file:scripts/mutate.mjs` |
+| C3.checks/jitter.mjs | C1.Threads | Jitter preload and its runner | `file:checks/jitter.mjs` |
+| C3.scripts/watch-issue.mjs | C1.GitHub | Opens or updates the daily and nightly issues | `file:scripts/watch-issue.mjs` |
+| C3.workflows/pr-gates.yml | C1.GitHub | Workflow "PR gates" | `file:.github/workflows/pr-gates.yml` |
+| C3.workflows/nightly.yml | C1.GitHub | Workflow "Nightly check" | `file:.github/workflows/nightly.yml` |
+| C3.workflows/watch.yml | C1.GitHub | Workflow "Daily watch" | `file:.github/workflows/watch.yml` |

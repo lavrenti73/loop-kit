@@ -1,0 +1,56 @@
+# {{APP}}: non-functional requirements catalogue
+
+A non-functional requirement says how well, how safely or at what cost the app works, rather than what it does. Each row names its measure, the components it is allocated to (gate G2) and how it is verified. A check that verifies one starts its label with the ID (gate G4). Verification methods: Test, Inspection, Analysis, Demonstration ([vv-method.md](../verification/vv-method.md)).
+
+Rows that a norm requires name it in the "Was" column (`NORM-GDPR Art. 30`), from the NFR loop of [norms.md](norms.md). Areas: NF-SEC (threat rows), NF-OPS (operations and the loop's tools), NF-PRE (prelive), NF-COST, NF-DATA, NF-SAFE, NF-UI, NF-A11Y, NF-PRIV, NF-AI, NF-LIC.
+
+The rows NF-OPS1 to NF-OPS8 and NF-PRE1 to NF-PRE4 come with the kit: they hold the loop's own tools to account. Keep them.
+
+## Security: the threat model's rows
+
+`NF-SEC<n>` is row n of `docs/risk/threat-model.md`, section "Threats". The row stays the authority. Allocation follows the row's boundary column:
+
+| Boundary | Components |
+|---|---|
+| B1 | C1.Access, C2.Worker |
+| B2 | C2.Worker, C1.Claude |
+| B3 | C2.Worker |
+| B5 | C2.D1, C2.R2 |
+| B6 | None in the code. Verified by Inspection (A7, A8) |
+| B7 | C2.Worker |
+| B8 | None in the code. Threads and their connections (C1.Threads); verified by Inspection (A13, weekly run R15) |
+| B9 | C2.Preview, C2.D1prelive, C2.R2prelive, C1.WorkersBuilds |
+
+## Principles (rules, section 11)
+
+| ID | Was | Requirement | Measure | Allocated to | Verified by |
+|---|---|---|---|---|---|
+| NF-OPS9 | P1 | Every value {{OWNER}} may change without a deploy is a setting | Each tunable value has a row in the `settings` table or its defaults, with type, limits and default; a value read from `env` is a finding | C2.Worker, C2.D1 | Inspection (A1) |
+| NF-DATA1 | P4 | History is kept: a new run adds a record, never overwrites | No `UPDATE` or `DELETE` of a past run's result rows outside a recorded migration | C2.D1 | Inspection (A10) |
+| NF-COST1 | P5 | An estimate before every paid action; every paid call recorded | One ledger row per paid call; each paid route answers an estimate first | C2.Worker | Inspection (A5) |
+| NF-OPS10 | P6 | No check blocks a deploy; checks run when started or on a schedule | The build commands hold no test step; workflows only report | C1.WorkersBuilds | Inspection (A8) |
+| NF-SAFE1 | P8, P9 | Code checks every model output; outside text enters a prompt only as marked data | Not applicable until the app calls a model | C2.Worker | Inspection (A5) |
+
+## The loop's own tools
+
+| ID | Was | Requirement | Measure | Allocated to | Verified by |
+|---|---|---|---|---|---|
+| NF-OPS1 | rules s. 13, trace gates | Traced work keeps its links | `npm run check` fails on any finding of gates G1 to G5 and G8 in traced work | C3.checks/trace | Test |
+| NF-OPS2 | rules s. 16, lessons | The lessons index matches the lesson files, with fields, sections and working links | `npm run check` fails on any mismatch | C3.checks/lessons.mjs | Test |
+| NF-OPS3 | rules s. 9, two-way mutation | The fix of every finding is shown by tests in both directions | `npm run mutate` reports remove and narrow; each must be killed | C3.scripts/mutate.mjs | Test |
+| NF-OPS4 | rules s. 14, daily watch (ISO/IEC 27001 A.8.8; SSDF RV.1.1) | A published advisory for a package of `main` is known within one day | The daily workflow ran on each of the last 7 days; each advisory it reported has an issue | C3.workflows/watch.yml, C3.scripts/watch-issue.mjs | Test |
+| NF-OPS5 | rules s. 14, nightly test | `main` passes `npm run check` every night | The nightly workflow passed on each of the last 7 nights, or each failure has an issue | C3.workflows/nightly.yml, C3.scripts/watch-issue.mjs | Test |
+| NF-OPS6 | rules s. 9, jitter | A test that asserts async order is shown stable under jitter | `npm run check:jitter -- <file>` runs it 15 times and fails when any run fails | C3.checks/jitter.mjs | Test |
+| NF-OPS7 | rules s. 7, report gate | Every pull request ready for review carries its stop point and its PR report | The workflow "PR gates" fails on a missing answer or heading | C3.checks/pr-gates.mjs, C3.workflows/pr-gates.yml | Test |
+| NF-OPS8 | rules s. 18, gate G7 | A change of the architecture's shape reaches its register diagram | The workflow "PR gates" fails when a binding, class, cron, added migration, host or route family changes with no diagram change and no reason | C3.checks/pr-gates.mjs | Test |
+| NF-OPS11 | rules s. 14, R1 and R2 | Every merge to `main` builds and deploys clean | Weekly: the Workers Builds check is `success` on every merge commit; live code equals `main` | C2.Worker, C1.WorkersBuilds | Inspection (weekly run R1, R2; A9) |
+| NF-OPS12 | SETUP.md, step 2 | A new project from the template has no placeholder left once its configuration is complete | `npm run init` fills each known placeholder, keeps and lists each unknown one, and can run again | C3.scripts/init.mjs | Test |
+
+## Prelive
+
+| ID | Was | Requirement | Measure | Allocated to | Verified by |
+|---|---|---|---|---|---|
+| NF-PRE1 | specs/prelive.md | A Preview binds prelive resources only | The `previews` block equals `prelive/allow-list.json`; every top-level binding has a counterpart | C3.checks/prelive-guard.mjs, C2.Preview | Test |
+| NF-PRE2 | specs/prelive.md | Live never binds a prelive resource, and live files stay in the EU | `--production` fails on APP_ENV, a prelive database or bucket, or a bucket outside the jurisdiction | C3.checks/prelive-guard.mjs, C2.R2 | Test |
+| NF-PRE3 | specs/prelive.md | A branch cannot weaken the check of its own Preview | The Preview command runs `main`'s guard and allow list, and fails when `main` has none | C3.checks/prelive-bindings.mjs, C1.WorkersBuilds | Test |
+| NF-PRE4 | specs/prelive.md | A deployed Preview holds the allow-listed bindings and only the owner and the threads reach it | `checks/prelive-bindings.mjs` passes on the API reads (A17 P1, P2) | C3.checks/prelive-bindings.mjs, C1.Access | Test |

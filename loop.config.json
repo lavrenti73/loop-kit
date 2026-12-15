@@ -1,0 +1,41 @@
+{
+  "_comment": "Fill these values, then run `npm run init` (scripts/init.mjs). Run it again after the Cloudflare resources exist, to fill the database ids. Nothing here is secret.",
+  "app": {
+    "name": "My App",
+    "slug": "myapp",
+    "owner": "the owner",
+    "timeZone": "UTC",
+    "timeZoneLabel": "UTC"
+  },
+  "github": {
+    "owner": "your-github-login",
+    "repo": "myapp"
+  },
+  "cloudflare": {
+    "accountId": "",
+    "workersSubdomain": "your-subdomain",
+    "worker": "myapp",
+    "liveDatabase": "myapp",
+    "liveDatabaseId": "",
+    "liveBucket": "myapp-files-eu",
+    "preliveDatabase": "myapp-prelive",
+    "preliveDatabaseId": "",
+    "preliveBucket": "myapp-prelive-files-eu",
+    "jurisdiction": "eu"
+  },
+  "models": {
+    "build": "claude-opus-5-5",
+    "review": "claude-fable-5-2"
+  },
+  "pr": {
+    "pageDir": "web/",
+    "widths": [
+      "1440",
+      "1024",
+      "390"
+    ]
+  },
+  "trace": {
+    "promptsFile": "src/prompts.js"
+  }
+}

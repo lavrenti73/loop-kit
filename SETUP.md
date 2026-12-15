@@ -1,0 +1,145 @@
+# Setting up a new app on the loop
+
+This file brings up a new app on the loop, from an empty GitHub account to the first weekly run. Steps marked **Owner** need a person: billing, sign-in, members, tokens. Every other step can be done by a Claude thread, or by the `bootstrap-loop` skill run by the coordinator.
+
+Each step ends with **Check**: what to look at to know it worked.
+
+Platform facts here were read in December 2026. Cloudflare and GitHub change their pages; if a path is gone, search the provider's documentation for the named feature.
+
+## 0. What you need
+
+| Item | Why | Cost (December 2026, check before) |
+|---|---|---|
+| GitHub account | The repository, pull requests, issues, Actions | Free plan is enough; Actions minutes of a private repository: about 330 of 2,000 free minutes a month for the daily and nightly workflows |
+| Cloudflare account on the Workers Paid plan | Workers, D1, R2, Workers Builds, Worker Previews, Access | Workers Paid, about $5 a month; Access free for up to 50 users |
+| Claude plan with projects and Claude Code on the web | The coordinator project and its threads | Your plan |
+| Anthropic Console account (only if the app calls Claude) | The app's model key and prepaid credits | Prepaid; turn automatic reload off |
+
+## 1. Owner: secure the accounts (about 10 minutes)
+
+1. Turn on two-factor sign-in on GitHub (Settings, Password and authentication), Cloudflare (My Profile, Authentication) and the Anthropic Console.
+2. In the Anthropic Console, billing: turn automatic reload off. The prepaid balance is then the hard spending cap.
+
+**Check:** each provider shows two-factor as on. This closes risk RSK-4 in the register.
+
+## 2. Repository from the template
+
+1. **Owner** (or a thread with GitHub access): on GitHub, open the `loop-kit` repository, choose "Use this template", "Create a new repository". Make it private. Name it as the app's slug.
+   With the GitHub CLI: `gh api repos/<owner>/loop-kit/generate -f owner=<owner> -f name=<slug> -F private=true`.
+2. In a Claude Code session on the new repository, edit `loop.config.json`: app name, slug, owner's name (as it should appear in the rules), time zone, GitHub owner and repository, Cloudflare names. Leave the database ids and the account id empty for now.
+3. Run:
+   ```
+   npm ci
+   npm run init        # fills the placeholders; lists those still open
+   npm run trace -- --write   # regenerates the trace matrix with the app name
+   npm run check       # lint, Semgrep rules and their tests, all Node tests
+   ```
+4. Create the labels the loop uses:
+   ```
+   for l in finding check "run log" "ops change" refuted unproven "fix: code" "fix: dashboard" \
+     "severity: critical" "severity: high" "severity: medium" "severity: low" "severity: question" \
+     "activity: run" $(seq -f "activity: A%g" 1 17); do
+     gh api repos/<owner>/<slug>/labels -f name="$l" -f color=ededed >/dev/null || true
+   done
+   ```
+5. Commit to `main`: "Start <app> from the loop kit". This first commit holds code and docs together; from now on they are separate (rules s. 2).
+
+**Check:** `npm run check` passes; `npm run init` prints only `liveDatabaseId`, `preliveDatabaseId` and the account id as open; the labels page lists the labels.
+
+## 3. Cloudflare resources (a thread through the connector, or wrangler)
+
+Create four resources. D1 in Western Europe; R2 in the EU jurisdiction.
+
+| Resource | Name (from `loop.config.json`) | API, through the Cloudflare connector | wrangler |
+|---|---|---|---|
+| Live database | `cloudflare.liveDatabase` | `POST /accounts/{a}/d1/database` with `name`, `primary_location_hint: "weur"` | `npx wrangler d1 create <name> --location weur` |
+| Prelive database | `cloudflare.preliveDatabase` | same | same |
+| Live bucket | `cloudflare.liveBucket` | `POST /accounts/{a}/r2/buckets` with header `cf-r2-jurisdiction: eu` | `npx wrangler r2 bucket create <name> --jurisdiction eu` |
+| Prelive bucket | `cloudflare.preliveBucket` | same | same |
+
+Then:
+
+1. Write both database ids and the account id into `loop.config.json`; run `npm run init` again. No placeholder should remain.
+2. Apply `migrations/` to both databases (rules s. 7: read `d1_migrations` first, record each file's SHA-256).
+3. Run `prelive/seed.sql` on the prelive database only.
+4. Record each creation in a decision record or an `ops change` issue (rules s. 2).
+
+**Check:** `npm run guard -- --production` passes; `d1_migrations` holds the same rows in both databases; `prelive_marker` exists only in prelive.
+
+## 4. Workers Builds and Worker Previews
+
+1. **Owner:** in Cloudflare, Workers and Pages, create the Worker from the repository ("Import a repository"). This authorises the Cloudflare GitHub app on the one repository; only a person can grant it.
+2. A thread sets the build configuration through the connector (`PUT /builds/workers/{tag}/...`), or the owner in Settings, Build:
+
+   | Setting | Value |
+   |---|---|
+   | Build command | `npm ci` |
+   | Deploy command | `node checks/prelive-guard.mjs --production && npx wrangler deploy` |
+   | Non-production branch builds | On |
+   | Preview command | the constant `PREVIEW_DEPLOY` of `checks/prelive-bindings.mjs` |
+
+3. If the Worker existed before Previews: `POST /builds/workers/{tag}/migrate_to_previews` once.
+
+**Check:** a push to `main` gives a green "Workers Builds" check on the commit; a push to a test branch builds a Preview whose log shows "prelive guard: pass".
+
+## 5. Access
+
+1. Live: in Zero Trust, Access, Applications, add a self-hosted application for the Worker's host (workers.dev or the custom domain). Policy: allow the owner's email. No service token.
+2. Previews: add a second self-hosted application on `*-<worker>.<subdomain>.workers.dev`, with two policies: allow the owner's email; service auth for one service token.
+3. **Owner:** create the service token `<slug>-prelive-threads` (Zero Trust, Access, Service credentials). Only a person creates tokens. Copy its client id and secret once.
+4. **Owner:** in the Claude environment that runs this project's threads, allow the host pattern `*.<subdomain>.workers.dev` and add a network secret that sends the headers `CF-Access-Client-Id` and `CF-Access-Client-Secret` to that pattern. The value never goes into the repository or a chat.
+5. No other Worker of the account may have a name that the wildcard covers.
+
+**Check:** `node checks/prelive-bindings.mjs` on the API reads of A17 P1 passes; a thread's `GET /api/health` on a Preview answers `prelive`; a browser without sign-in gets the Access page.
+
+## 6. Connectors for the Claude project
+
+| Connector | Grant | Leave out |
+|---|---|---|
+| GitHub | **Owner:** connect GitHub at claude.ai; install the Claude GitHub app on this one repository | Other repositories |
+| Cloudflare API (connector directory) | Account read; edit of Workers Scripts, Workers Builds, D1, R2; read of Access applications, audit logs, Workers observability | Access edit, API tokens, members, billing. The names on the consent screen may differ: grant the smallest set that covers the list (RSK-14) |
+
+**Check:** a thread lists the account's Workers and reads `d1_migrations` on both databases; a write to an Access application is refused.
+
+## 7. The Claude project
+
+1. **Owner:** create a project. Paste the text of `PROJECT-INSTRUCTIONS.md` below its line into the project instructions.
+2. Attach the repository and the connectors of step 6.
+3. Ask the coordinator to read `docs/rules.md` and save a memory note with the hard limits and the first week's open choices (step 10).
+
+**Check:** the coordinator answers "Which thread types exist?" from `docs/rules.md` section 5.
+
+## 8. The app's model key (only if the app calls Claude)
+
+1. **Owner:** create an API key in the Anthropic Console, named for the app.
+2. **Owner:** `npx wrangler secret put ANTHROPIC_API_KEY` for the production Worker. Never add it to Previews Base: prelive makes no paid call.
+3. Set the day and month caps as settings rows (NF-COST1), not as variables.
+
+**Check:** `GET /api/health` on live answers; prelive has no key (A17 P2).
+
+## 9. The weekly run
+
+Ask the coordinator to create a scheduled task named "<app> weekly run", every Monday morning in the owner's time zone. Its prompt: "Start a Review thread for the weekly run. Brief: docs/operations/run-process.md; previous run log; open findings." The coordinator starts the thread; the thread opens the run log issue.
+
+**Check:** the first Monday, an issue "Weekly run <yyyy>-W<nn>" appears with label `run log`.
+
+## 10. Choices for the first week
+
+The loop ships with defaults. Each is a card for the owner in the first week; until answered, the default holds.
+
+| Choice | Default | Where |
+|---|---|---|
+| Norms that apply and their levels (NL1) | Candidates in the register, all "To set" | `docs/requirements/norms.md` s. 3 |
+| Seed risks: confirm or close each, accept H and M | RSK-1 to RSK-14, `Proposed` | `docs/risk/risk-register.md` |
+| Severity response times | 24 hours, 7, 14, 30 days | `docs/operations/run-process.md` s. 7 |
+| Reviewer and builder models | `models.review` reviews, `models.build` builds | `loop.config.json`; rules s. 8 |
+| Merge word to threads after a clean separate review | Not given: the owner merges | rules s. 3 |
+| Cost bands of the severity scale | $5, $50, $200, $1,000 | `docs/risk/risk-management.md` s. 5.1 |
+| Quarterly review months | January, April, July, October | `docs/improvement/pdca.md` s. 4 |
+
+## 11. What the loop does not set up
+
+- A page (front end). Add one with its own spec; set `pr.pageDir` and `pr.widths` in `loop.config.json` so the PR gates ask for screenshots.
+- Gates G9 and G10 (design to code). Port them when the app has its first design diagrams (`docs/verification/vv-method.md` s. 11).
+- A copy of the data outside Cloudflare (RSK-8). Shape it as the first feature that stores data worth keeping.
+- Browser test suites. Add them with the first page.

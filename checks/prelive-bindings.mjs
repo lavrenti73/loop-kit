@@ -1,0 +1,186 @@
+// The bindings a Preview really has, read from the Cloudflare API, against the allow list (docs/specs/prelive.md).
+// The guard (checks/prelive-guard.mjs) reads only wrangler.jsonc; Workers Builds merges the Previews Base
+// configuration into every new Preview, so a dashboard edit there would pass the guard. This check reads:
+//   worker.json      GET /accounts/{a}/workers/workers/{worker id}           (previews_base_config)
+//   deployment.json  GET .../workers/{id}/previews/{preview id}/deployments/{deployment id}   (env)
+//   live.json        GET /accounts/{a}/workers/scripts/{worker}/settings      (bindings of live)
+//   apps.json        GET /accounts/{a}/access/apps                             (Access apps; optional)
+//   scripts.json     GET /accounts/{a}/workers/scripts                         (Worker names; with apps.json)
+//   builds.json      GET /accounts/{a}/builds/workers/{id}                     (previews_base_config; optional)
+//   previews.json    a list of GET /accounts/{a}/builds/workers/{id}/previews/{preview id} results (with builds.json)
+// Used in A17 step P1 and P2 and in the weekly run (R11, R13). It calls nothing itself.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { loadAllow } from './prelive-guard.mjs';
+import { CONFIG } from './config.mjs';
+
+/** The Previews Base holds exactly these (docs/specs/prelive.md, owner's steps). An Access AUD tag is an app id, not a
+ * credential: it rides in every Access token, so plain text is accepted too. */
+export const BASE = { ACCESS_AUD: ['secret_text', 'plain_text'], ACCESS_TEAM_DOMAIN: ['plain_text'] };
+const ok = (allowed, t) => [].concat(allowed).includes(t);
+
+/** Binding type names of the Cloudflare API, per key of a wrangler `previews` block. */
+const TYPE = { d1_databases: 'd1', r2_buckets: 'r2_bucket', kv_namespaces: 'kv_namespace', ai: 'ai', browser: 'browser',
+  services: 'service', vectorize: 'vectorize', hyperdrive: 'hyperdrive', analytics_engine_datasets: 'analytics_engine' };
+
+/** Every name a Preview may carry, with its binding type: the base, the allow list, and the assets. */
+export function previewEnv(allow = loadAllow()) {
+  const pv = allow.previews || {}, out = { ...BASE, ASSETS: 'assets' };
+  for (const [k, v] of Object.entries(pv)) {
+    if (k === 'vars') for (const n of Object.keys(v)) out[n] = 'plain_text';
+    else if (k === 'durable_objects') for (const b of v.bindings || []) out[b.name] = 'durable_object_namespace';
+    else if (k === 'queues') for (const b of v.producers || []) out[b.binding] = 'queue';
+    else for (const b of [].concat(v)) out[b.binding || b.name] = TYPE[k] || k;
+  }
+  return out;
+}
+
+const body = (j) => (j && typeof j === 'object' && 'result' in j && 'success' in j ? j.result : j);
+
+/** Errors found, as sentences; an empty list means the Preview is bound as the allow list says. */
+export function check(workerJson, deploymentJson, liveJson, allow = loadAllow()) {
+  const errors = [];
+  const PREVIEW_ENV = previewEnv(allow);
+  const worker = body(workerJson) || {}, dep = body(deploymentJson) || {}, live = body(liveJson) || {};
+  const base = (worker.previews_base_config && worker.previews_base_config.env) || {};
+  const env = dep.env || {};
+
+  for (const [k, v] of Object.entries(base)) {
+    if (!ok(BASE[k], v && v.type)) errors.push(`Previews Base holds ${k} (${v && v.type}); only ${Object.keys(BASE).join(' and ')} belong there.`);
+  }
+  for (const k of Object.keys(BASE)) if (!(k in base)) errors.push(`Previews Base lacks ${k}.`);
+
+  for (const [k, v] of Object.entries(env)) {
+    const t = v && v.type;
+    if (!(k in PREVIEW_ENV)) errors.push(`the Preview has ${k} (${t}), which is not in the allow list.`);
+    else if (!ok(PREVIEW_ENV[k], t)) errors.push(`the Preview's ${k} is of type ${t}, not ${[].concat(PREVIEW_ENV[k]).join(' or ')}.`);
+  }
+  for (const k of Object.keys(PREVIEW_ENV)) if (!(k in env)) errors.push(`the Preview lacks ${k}.`);
+
+  const pv = allow.previews || {};
+  for (const d of pv.d1_databases || []) {
+    const got = env[d.binding];
+    if (got && (got.database_id || got.id) !== d.database_id) errors.push(`the Preview's ${d.binding} is ${got.database_id || got.id}, not the prelive database ${d.database_id}.`);
+  }
+  for (const r of pv.r2_buckets || []) {
+    const got = env[r.binding];
+    if (got && got.bucket_name !== r.bucket_name) errors.push(`the Preview's ${r.binding} is ${got.bucket_name}, not ${r.bucket_name}.`);
+    // The same name may exist outside the jurisdiction, so the jurisdiction is compared as well.
+    if (got && (got.jurisdiction || null) !== (r.jurisdiction || null)) errors.push(`the Preview's ${r.binding} has jurisdiction ${got.jurisdiction || 'none'}, not ${r.jurisdiction || 'none'}.`);
+  }
+  for (const [k, want] of Object.entries(pv.vars || {})) {
+    if (env[k] && env[k].text !== want) errors.push(`the Preview's ${k} is ${JSON.stringify(env[k].text)}, not ${JSON.stringify(want)}.`);
+  }
+
+  // Live's ids must not appear in the Preview (own Durable Objects, own database, own bucket).
+  const liveIds = new Set();
+  for (const b of live.bindings || []) for (const f of ['namespace_id', 'id', 'database_id', 'bucket_name']) if (b[f]) liveIds.add(b[f]);
+  if (!liveIds.size) errors.push('no live bindings were given, so live ids could not be compared.');
+  for (const [k, v] of Object.entries(env)) {
+    for (const f of ['namespace_id', 'id', 'database_id', 'bucket_name']) {
+      if (v && v[f] && liveIds.has(v[f])) errors.push(`the Preview's ${k} uses live's ${f} ${v[f]}.`);
+    }
+  }
+  return errors;
+}
+
+/** A host glob of Access ('*' matches any run of characters inside one label) as a test. */
+const hostGlob = (g) => new RegExp('^' + String(g).split('/')[0].replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^.]*') + '$', 'i');
+
+/**
+ * P1 as an API read. Every Access app that covers the Preview hosts (`<slug>-<worker>.<subdomain>.workers.dev`)
+ * or the Worker itself admits only the owner's emails (those of the Worker-attached app) and one service token; none
+ * bypasses or admits everyone. The Preview wildcard must not cover live's workers.dev host, and no other Worker of
+ * the account may be named `*-<worker>`, since the wildcard (and so the threads' token) would cover it too.
+ */
+export function checkAccess(workerJson, deploymentJson, appsJson, scriptsJson) {
+  const errors = [];
+  const worker = body(workerJson) || {}, dep = body(deploymentJson) || {};
+  const apps = [].concat(body(appsJson) || []), scripts = [].concat(body(scriptsJson) || []);
+  const url = (dep.urls || [])[0] || '';
+  const m = /^https:\/\/[^.]+\.([^.]+)\.workers\.dev/.exec(url);
+  if (!m) return [`the deployment has no workers.dev URL to derive the subdomain from (${url || 'none'}).`];
+  const sub = m[1], name = worker.name || CONFIG.cloudflare?.worker || 'myapp';
+  const liveHost = `${name}.${sub}.workers.dev`, sample = `some-branch-${name}.${sub}.workers.dev`;
+  const dests = (a) => (a.destinations && a.destinations.length ? a.destinations : (a.domain ? [{ type: 'public', uri: a.domain }] : []));
+  const workerApp = apps.find((a) => dests(a).some((d) => d.type === 'worker' && d.worker_id === worker.id));
+  if (!workerApp) errors.push('no Access app protects the Worker itself (destination type worker).');
+  const owner = new Set();
+  for (const p of (workerApp && workerApp.policies) || []) for (const r of p.include || []) if (r.email) owner.add(r.email.email);
+  const covering = apps.filter((a) => dests(a).some((d) => (d.type === 'worker' && d.worker_id === worker.id) || (d.uri && hostGlob(d.uri).test(sample))));
+  const previewApp = covering.find((a) => dests(a).some((d) => d.uri && hostGlob(d.uri).test(sample)));
+  if (!previewApp) errors.push(`no Access app covers the Preview hosts (*-${name}.${sub}.workers.dev).`);
+  const tokens = new Set();
+  for (const a of covering) {
+    for (const p of a.policies || []) {
+      if (p.decision === 'allow') {
+        for (const r of [].concat(p.include || [], p.require || [])) {
+          if (!r.email) errors.push(`${a.name}: policy ${p.name} admits by ${Object.keys(r)[0]}, not by the owner's email.`);
+          else if (!owner.has(r.email.email)) errors.push(`${a.name}: policy ${p.name} admits an email the Worker app does not.`);
+        }
+      } else if (p.decision === 'non_identity') {
+        for (const r of p.include || []) {
+          if (!r.service_token) errors.push(`${a.name}: service policy ${p.name} admits by ${Object.keys(r)[0]}, not by a service token.`);
+          else tokens.add(r.service_token.token_id);
+        }
+      } else if (p.decision !== 'deny') errors.push(`${a.name}: policy ${p.name} has decision ${p.decision}.`);
+      for (const r of p.include || []) if (r.everyone) errors.push(`${a.name}: policy ${p.name} includes everyone.`);
+    }
+    for (const d of dests(a)) if (d.uri && hostGlob(d.uri).test(liveHost) && a !== workerApp) errors.push(`${a.name}: ${d.uri} also covers live's host ${liveHost}.`);
+  }
+  if (tokens.size > 1) errors.push(`more than one service token is admitted to the Preview hosts (${tokens.size}).`);
+  if (workerApp && tokens.size && (workerApp.policies || []).some((p) => p.decision === 'non_identity')) errors.push('the Worker app admits a service token, so it would open live too.');
+  for (const sc of scripts) {
+    const n = sc.id || sc.name;
+    if (n !== name && hostGlob(`*-${name}`).test(n)) errors.push(`the Worker ${n} has a name the Preview wildcard covers.`);
+  }
+  return errors;
+}
+
+/** The Preview command must run `main`'s guard with `main`'s allow list (docs/specs/prelive.md, section 5). */
+export const PREVIEW_DEPLOY = 'git fetch --depth=1 origin main && git show FETCH_HEAD:checks/prelive-guard.mjs > /tmp/prelive-guard.mjs && git show FETCH_HEAD:prelive/allow-list.json > /tmp/allow-list.json && node /tmp/prelive-guard.mjs --allow /tmp/allow-list.json && npx wrangler preview';
+const SETTING_KEYS = ['build_command', 'deploy_command', 'root_directory', 'path_includes', 'path_excludes'];
+
+/**
+ * Every Preview keeps its own build settings, copied when it was made, so a change of the base does not reach
+ * Previews that exist. Each Preview's settings must equal previews_base_config, and the base must run main's guard.
+ */
+export function checkPreviewSettings(buildsJson, previewsJson) {
+  const errors = [];
+  const cfg = (body(buildsJson) || {}).previews_base_config;
+  if (!cfg) return ['the build configuration has no previews_base_config.'];
+  if (cfg.deploy_command !== PREVIEW_DEPLOY) errors.push(`previews_base_config deploy command is ${JSON.stringify(cfg.deploy_command)}, not main's guard.`);
+  const list = [].concat(body(previewsJson) || []).map(body);
+  if (!list.length) errors.push('no Preview settings were given.');
+  for (const p of list) {
+    const st = p.settings || {};
+    for (const k of SETTING_KEYS) {
+      if (JSON.stringify(st[k]) !== JSON.stringify(cfg[k])) errors.push(`Preview ${p.branch || p.preview_id}: ${k} is ${JSON.stringify(st[k])}, not the base's.`);
+    }
+  }
+  return errors;
+}
+
+const isMain = process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url;
+if (isMain) {
+  const [w, d, l, a, sc, bj, pj] = process.argv.slice(2);
+  if (!w || !d || !l || (a && !sc) || (bj && !pj)) {
+    console.error('Usage: node checks/prelive-bindings.mjs <worker.json> <deployment.json> <live-settings.json> [<apps.json> <scripts.json> [<builds.json> <previews.json>]]');
+    process.exit(2);
+  }
+  let errors;
+  try {
+    const [wj, dj, lj] = [w, d, l].map((f) => JSON.parse(readFileSync(f, 'utf8')));
+    errors = check(wj, dj, lj);
+    if (a) errors.push(...checkAccess(wj, dj, ...[a, sc].map((f) => JSON.parse(readFileSync(f, 'utf8')))));
+    if (bj) errors.push(...checkPreviewSettings(...[bj, pj].map((f) => JSON.parse(readFileSync(f, 'utf8')))));
+  }
+  catch (e) { errors = [`could not read the files: ${(e && e.message) || e}`]; }
+  if (errors.length) {
+    console.error('prelive bindings: FAILED');
+    for (const e of errors) console.error('  - ' + e);
+    process.exit(1);
+  }
+  console.log('prelive bindings: passed');
+}

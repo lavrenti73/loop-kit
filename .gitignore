@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.wrangler/
+# Local secrets: wrangler reads .dev.vars, .dev.vars.<environment> and .env files.
+.dev.vars*
+.env*
+*.log

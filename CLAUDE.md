@@ -1,0 +1,10 @@
+# Instructions for Claude sessions in this repository
+
+This repository runs "the loop": a coordinator project with typed threads, gates and reviews. The rules are in `docs/rules.md`. Read its sections 1 to 4 and the section for your thread type before you act.
+
+- Code reaches `main` only by pull request. Documents under `docs/` go straight to `main`, never mixed with code.
+- Never apply a change that deletes data without the owner's confirmation of that one change.
+- Never put a secret in the repository, a document or a chat.
+- Cloud settings change through the Cloudflare connector, recorded and read back (rules s. 2).
+- `npm run check` must pass before a pull request is marked ready. `npm run trace` shows the trace gates.
+- Writing: mechanism first; sentences of at most 25 words; no metaphor; no em dashes; link every PR you name.

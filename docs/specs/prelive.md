@@ -1,0 +1,123 @@
+# Prelive environment: the pattern
+
+Every pull request runs in an isolated copy of the app before its merge: a Worker Preview per branch, bound to a prelive database and bucket, with paid services answered by a mock. This file is the pattern that ships with the loop kit. The app's own prelive work (its mock, its seed, its reset route) is specified in this file's last section when it is built.
+
+Rules: [rules.md](../rules.md) s. 8, "Prelive". Check: A17 in [code-checks.md](../verification/code-checks.md). Diagram: DG-4.
+
+## 1. What it delivers
+
+- A push to any branch but `main` builds a Preview of the Worker. A merge to `main` deploys live. Both from Workers Builds.
+- The Preview binds only the resources of `prelive/allow-list.json`. `main`'s guard checks that before the Preview deploys, so a branch cannot weaken its own check.
+- The live deploy runs the guard with `--production` first: live never binds a prelive resource, and live files stay in the EU jurisdiction.
+- Prelive data is test data. A thread may reset it without asking. It holds no copy of live data.
+- Prelive makes no paid call. There is no model key in prelive; `APP_ENV` "prelive" makes the code answer from a mock.
+
+## 2. Platform facts this rests on
+
+Cloudflare documentation, `developers.cloudflare.com/workers/previews/` and its sub-pages. Read them again when you set this up, and record the date: the platform changes.
+
+| # | Fact |
+|---|---|
+| PF1 | Previews do not inherit production settings. `vars`, storage bindings, service bindings and API bindings (`ai`, `browser`) must be declared in the `previews` block. `assets` stay top level |
+| PF2 | A Durable Object class keeps its migration at the top level. Each Preview gets its own namespace and storage. Code that reads a namespace needs `previews.durable_objects.bindings`. A binding with `script_name` uses another Worker's deployed namespace |
+| PF3 | D1 and R2 are shared by every Preview bound to the same database id or bucket name |
+| PF4 | D1 migrations: one shared prelive database; apply a branch's migrations to it before checking its Preview |
+| PF5 | A service binding from a Preview calls the bound Worker's deployed version: a production service binding copied into `previews` reads and writes production data |
+| PF6 | Cron Triggers and routes target production only |
+| PF7 | Secrets: Previews Base holds the secrets of new Previews; a later change reaches only new Previews. The dashboard can import names and values from production: never import the model key |
+| PF8 | Preview URLs are public by default. Protect them with an Access application |
+| PF9 | A Worker already on Workers Builds needs a one-time switch to Worker Previews (API: `POST /builds/workers/{script}/migrate_to_previews`) |
+| PF10 | Paid plan: 500 Previews per Worker; at the limit the least recently deployed Preview is deleted |
+| PF11 | Accepted `previews` keys include `kv_namespaces`, `workflows`, `queues.producers`, `tail_consumers`, `logpush`, `services`. Each can reach a production resource, so each must be in the allow list or absent |
+
+## 3. Mechanism
+
+1. **Push.** A thread pushes a commit to a PR branch. Workers Builds runs the Build command, then the Preview command. The Preview command fetches the guard and the allow list from `main` and runs them on the branch's `wrangler.jsonc`. A failing guard stops the build; nothing deploys.
+2. **Migration.** The PR's migration owner applies its migration to the prelive database first, then reads `d1_migrations`.
+3. **Check.** A Review thread runs A17 on the Preview at the PR head, after the branch holds `main`. The result is a PR comment.
+4. **Promotion.** The merge. The production Deploy command runs the guard with `--production`, so a merge that would put a prelive resource or `APP_ENV` at the top level does not deploy.
+
+## 4. Requirements
+
+The requirements are catalogue rows, kept in `docs/requirements/nfr.md`; the copies below are for reading.
+
+| ID | Requirement | Kind | Derived from | Allocated to | Verified by | Fails if |
+|---|---|---|---|---|---|---|
+| NF-PRE1 | A Preview binds prelive resources only | NF | Claude's choice | C3.checks/prelive-guard.mjs, C2.Preview | Test | The guard passes a `previews` block that differs from the allow list |
+| NF-PRE2 | Live never binds a prelive resource; live files stay in the EU | NF | Claude's choice | C3.checks/prelive-guard.mjs, C2.R2 | Test | `--production` passes with APP_ENV, a prelive resource or a non-EU bucket at the top level |
+| NF-PRE3 | A branch cannot weaken the check of its own Preview | NF | Claude's choice | C1.WorkersBuilds | Test | The Preview command deploys with a branch's weakened guard or widened allow list |
+| NF-PRE4 | A deployed Preview holds the allow-listed bindings and only the owner and the threads reach it | NF | Claude's choice | C3.checks/prelive-bindings.mjs, C1.Access | Test | `checks/prelive-bindings.mjs` passes API reads that show another binding or a wider policy |
+
+## 5. Configuration
+
+`wrangler.jsonc` holds a `previews` block equal to `prelive/allow-list.json`, field by field. Workers Builds, set by a thread through the Cloudflare API connector (rules s. 2), or by {{OWNER}} at first set-up:
+
+| Setting | Value |
+|---|---|
+| Build command | `npm ci` (add `&& npm run build` when the app has a page) |
+| Deploy command (production, `main`) | `node checks/prelive-guard.mjs --production && npx wrangler deploy` |
+| Preview command (other branches) | `git fetch --depth=1 origin main && git show FETCH_HEAD:checks/prelive-guard.mjs > /tmp/prelive-guard.mjs && git show FETCH_HEAD:prelive/allow-list.json > /tmp/allow-list.json && node /tmp/prelive-guard.mjs --allow /tmp/allow-list.json && npx wrangler preview` |
+| Non-production branch builds | On |
+
+The Preview command is the constant `PREVIEW_DEPLOY` of `checks/prelive-bindings.mjs`, and `checkPreviewSettings` compares every Preview's settings with it (weekly R13).
+
+Changing the allow list: a change of `prelive/allow-list.json` on `main`, by pull request, reviewed under A1. The guard itself changes the same way.
+
+## 6. Access on Previews
+
+- A self-hosted Access application on `*-<worker>.<subdomain>.workers.dev`, with two policies: allow {{OWNER}}'s email; service auth for one service token, `<slug>-prelive-threads`.
+- The cloud environment of the Claude project allows the host pattern and adds the service token's two headers to requests there (an environment network secret), so threads reach every Preview with no per-PR step.
+- The Worker-attached application of live admits no service token. `checkAccess` of `checks/prelive-bindings.mjs` fails otherwise.
+- No other Worker of the account may have a name that the wildcard covers.
+
+## 7. Migrations on two databases
+
+One migration owner at a time, the Build thread of the PR (rules s. 4).
+
+| Step | Owner does | Record |
+|---|---|---|
+| 1 | Reads `d1_migrations` on prelive and on live | Counts in the PR report |
+| 2 | Applies the file to prelive: its statements plus `INSERT INTO d1_migrations (name)` | File, SHA-256, time, count after |
+| 3 | Asks the Review thread for A17 on the Preview | A17 comment |
+| 4 | Applies the same file to live under the rules of s. 7 | Same fields |
+| 5 | Merge, deploy check, A9 | As in rules s. 7 |
+
+- A deleting migration may be applied to prelive without asking. On live it needs {{OWNER}}'s word for that one change.
+- A PR closed unmerged leaves its migration in prelive. Its owner resets prelive before the next migration owner starts.
+- Prelive and live differ only by migrations of open PRs. The weekly run reports any other difference (R10).
+
+## 8. Seed and reset
+
+- `prelive/seed.sql`: public, made-up rows only, with fixed ids so checks can name them. It creates `prelive_marker`, a table no migration creates, so live never has it.
+- Reset: check that `prelive_marker` exists; drop triggers, views and tables except `d1_migrations`; empty `d1_migrations`; apply every migration of `main`; run the seed. The reset refuses a database without the marker and refuses the live database id.
+- If the API connector cannot import into D1, run the same steps inside the Worker: a signed-in `POST /api/prelive/reset` that answers 404 unless `APP_ENV` is prelive. Specify it when the app needs it.
+
+## 9. The prelive check (A17)
+
+Run by a Review thread that did not build the slice, on the PR head, after the branch holds `main`, before the merge request. All steps are free.
+
+- P0 Build: the Preview build at the head is green; its log shows `main`'s guard passing; every Preview's build settings equal the base.
+- P1 Access, by API read: `node checks/prelive-bindings.mjs worker.json deployment.json live.json apps.json scripts.json` passes.
+- P2 Bindings: the same command; `GET /api/health` on the Preview says prelive; prelive `d1_migrations` count equals the repository's at the head.
+- P3 Smoke: the app's main pages and routes on the Preview, with the seed.
+- P4 Mocked run: one paid flow end to end on the mock; prelive's ledger holds its rows at cost 0; live holds none.
+
+## 10. Owner's steps (once)
+
+Listed with clicks in SETUP.md, step 5: create the prelive database and bucket (or let a thread do it), the Access application and its service token, the environment's network secret.
+
+## 11. Fallback
+
+When Previews fail for a platform reason, the loop runs as before prelive: the PR comment says "prelive unavailable", and the coordinator tells {{OWNER}} the same day.
+
+## 12. Cost
+
+Claude's estimate, not measured: Previews are included in the Workers paid plan; prelive D1 and R2 stay inside the free allowances for test data; no model calls.
+
+## 13. Threats
+
+Threat model rows 9 and 10 (boundary B9).
+
+## 14. The app's own prelive parts
+
+To be specified by the app's Architecture thread when it first needs them: the mock of each paid service (and its refusal and empty answers), the seed rows, the reset route.

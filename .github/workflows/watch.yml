@@ -1,0 +1,44 @@
+# Daily advisory watch, D1 of docs/operations/run-process.md section 4a (rules s. 14; NF-OPS4). Reads only: `npm audit` against the
+# GitHub advisory database, on main's lockfile. On advisories it opens one issue, or comments on the open one.
+# It never fixes, never blocks a push or a deploy (principle P6). Run by hand: Actions tab, "Daily watch", Run workflow.
+name: Daily watch
+
+on:
+  schedule:
+    - cron: '17 5 * * *'   # 05:17 UTC; change the minute so it does not start on the hour
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: daily-watch
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: npm audit (all packages, then without dev packages)
+        run: |
+          set +e
+          npm audit --package-lock-only --json > all.json
+          npm audit --package-lock-only --omit=dev --json > prod.json
+          npm audit --package-lock-only
+          exit 0
+      # Exit 0 when clean; 1 after it opens or comments on the issue (advisories); 3 when the audit did not run.
+      - name: Report advisories (opens or updates the watch issue)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node scripts/watch-issue.mjs "Daily watch: npm advisories" audit

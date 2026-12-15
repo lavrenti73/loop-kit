@@ -1,0 +1,187 @@
+# {{APP}}: code review and static analysis
+
+Catalogue of review activities A1 to A17, the finding form, and the rhythm. Rules: [rules.md](../rules.md), sections 8 and 9. Threat model: [risk/threat-model.md](../risk/threat-model.md).
+
+## Working method
+
+- **Review finds and tracks; Build fixes.** Each finding becomes a GitHub issue. A Review thread never fixes a finding. It changes only the check set-up: workflow, lint configuration, static rules and their tests.
+- **Handover label.** Each open finding carries `fix: code` (Build fixes it by pull request) or `fix: dashboard` (a thread changes a cloud setting through the connector).
+- **Two reviews per slice.** (1) When the pull request is ready: A1, with A2, and A5, A6, A10 for the areas it touches. (2) After the merge and the deploy check: A9 on the merge commit and A1 on the fix commits made after the first review. A finding in (2) opens a new correction slice.
+- **Result of a run.** The comment on the pull request, the issues, and one comment on the run log issue (label `activity: run`).
+
+## What shapes the list
+
+Write here, once, the facts that make some activities matter more than others. Examples:
+
+1. Where hostile input enters: what the Worker fetches, model output, cross-site requests from the owner's browser.
+2. Spending is an asset. A defect that repeats a paid call costs money without any attacker.
+3. Third-party code reaches production only through the build chain: wrangler and its packages, run by Workers Builds.
+4. What `npm run check` runs: ESLint, Semgrep with `checks/rules.yaml` and its tests, Node tests in `checks/`.
+
+## How the layers divide the work
+
+| Layer | Finds | Does not find |
+|---|---|---|
+| Pattern rules (Semgrep, ESLint) | Known defect classes at known sinks; the same result on every run | Logic errors; classes nobody wrote a rule for |
+| Type analysis (optional) | Wrong property or binding names, unawaited promises | What a value means for security |
+| Review by Claude | Logic errors, broken invariants across files, design-rule violations | Repeatability: recall varies between runs; false positives occur |
+| Tests | Regressions in the cases that exist | Paths without a test |
+
+Rule: a confirmed finding whose class can recur becomes a rule or a test (A3). The fix of a finding gets two mutation runs (rules s. 9): the fix removed, a test must fail; the fix narrowed to the triggering input, a test must fail. `npm run mutate` runs both.
+
+## Findings
+
+- Every finding states a failure scenario: the input or state, then the wrong result. A concern without one is reported as a question.
+- Each finding names the file and line, the mechanism and a fix.
+- Each finding is a falsifiable claim. The issue body opens with three lines:
+  - **Claim.** One sentence that a single observation could contradict.
+  - **Evidence.** File and line at a named commit SHA, or a reproduction: the command, test or query and its output. Level R (reproduced by running) or F (read in the file, not run).
+  - **Refuted if.** The observation that would show the claim false.
+
+### Counter-analysis
+
+Every candidate finding is presumed false until this step fails to refute it. Only survivors are filed.
+
+- **Layer 1, the Review thread, before filing.** A separate pass after all candidates are listed. It starts from the claim and the file at the PR head SHA, not from the reasoning that produced the claim. For each candidate:
+  1. Does the file at that SHA say what the claim says? Quote the lines.
+  2. Can the scenario's input or state reach this code? Who calls it; what guards stand before it?
+  3. Does a guard after it, a database constraint or an existing test already prevent the wrong result?
+  4. Is the behaviour intended? A decision record or specification that asks for it makes the candidate a question.
+  5. Can it be reproduced? The smallest failing test, command or query, locally or on prelive.
+  6. Does the "Refuted if" observation occur? If yes, the candidate is refuted.
+- **Refuted candidates are recorded.** The review comment ends with "Refuted candidates": each claim in one line and the observation that refuted it. The run log comment gives three counts: candidates, refuted, filed.
+- **Layer 2, the Build thread, before fixing.** Build makes the finding fail in running code first: its new test fails on the unfixed code, and the PR report quotes the failing line. If it cannot, Build posts a refutation on the issue and does not fix.
+- **Ruling.** Review rules on a refutation in the next fix round. The finding stands only if Review shows a reproduction. Otherwise: refuted, closed as not planned, label `refuted`; not reproduced by either side, label `unproven`, closed; if it would rate high or critical when true, it becomes a question for {{OWNER}}.
+- **Independence.** Build tests Review's claims; Review judges Build's refutations. No thread reviews its own work.
+
+### Severity
+
+- Critical: bypasses Access, exposes a secret, or lets spending run without a bound.
+- High: script runs in the page from fetched content; stored data is lost or corrupted; spending passes a configured cap.
+- Medium: harm needs a second condition, such as spending close to a ceiling without passing it; a background job stops and stays stopped; data goes to a third party without need.
+- Low: a hardening gap with no current path to harm; a rule without a test; maintainability.
+- Question: needs {{OWNER}}'s decision.
+- A rating of medium or high needs {{OWNER}}'s word.
+
+Register: GitHub issues with the labels `finding`, one `severity: …`, one `activity: A1` to `activity: A17` (or `activity: run`), one `fix: code` or `fix: dashboard`. A finding closed by counter-analysis carries `refuted` or `unproven`. The fixing pull request closes them ("Fixes #n").
+
+## Activities
+
+### A1 Pull request review
+
+- Examines: the diff, each touched function in full, and its callers.
+- Checks the invariants of the project docs (list them in rules s. 11 as the app grows): tunable values from one settings module, never from `env`; every paid call through one upstream module; SQL with bound values; additive migrations applied before the merge, destructive ones only after {{OWNER}} confirms; each specified rule held by a test.
+- How: read the diff; `npm run check` on the branch; add A5, A6 or A10 for the areas touched. On the fix commit of a finding: the two mutation runs. Round 1 also checks the stop point's four answers against the diff (rules s. 7). The review comment names the model it ran on. Before filing: counter-analysis, layer 1.
+- When: once when the pull request is ready; on the fix commits in the review of the deployment.
+
+### A2 Check run and triage
+
+- `npm run check`; then report-only Semgrep community rules (javascript, generic/secrets, yaml/github-actions, html). Each result: fix; suppress with the reason; or accept with the reason in the run log.
+- When: with A1 on the branch; monthly on `main`.
+
+### A3 Rule from a finding
+
+- For a confirmed finding whose class can recur: a Semgrep or ESLint rule, or a test, with a failing and a passing case. Specified in the issue; Build adds it with the fix.
+
+### A4 Untrusted content paths
+
+- Every path from an outside source (fetched pages, APIs, model output, uploads) to a sink (prompts, D1, the page, files), with its controls and the line that applies each. Parser memory and CPU on large and malformed inputs.
+- When: quarterly; when a new source or fetch target is added.
+
+### A5 Claude integration: prompts, tools, outputs, spending
+
+- Every prompt that carries fetched or user text; model tools; the code check on each model output; limits on tokens, rounds and retries; the monthly cap. Reference: OWASP Top 10 for LLM Applications.
+- When: when a prompt, tool or model setting changes; quarterly.
+
+### A6 Access and HTTP surface
+
+- The Access check in code; each route (method, input checks, paid or not); cross-site checks; cookie SameSite; response headers; framing.
+- When: when a route changes; quarterly; before a second user.
+
+### A7 Secrets and configuration
+
+- Git history of all branches; `.gitignore`; where each secret can be sent; production variables (no test hooks); spending limits; the build token; rotation dates.
+- When: monthly; after a change to configuration.
+
+### A8 Supply and build chain
+
+- `npm audit`; lockfile hosts and integrity; install scripts; wrangler version and `compatibility_date`; zizmor on the workflows; pinned action hashes; the Semgrep pin.
+- When: monthly; when `package.json` or a workflow changes.
+
+### A9 Deploy verification
+
+- Bundle the commit with the locked wrangler (`wrangler deploy --dry-run --outdir`); read the deployed code through the Cloudflare connector; compare. Compare `d1_migrations` with `migrations/`.
+- When: after each merge to `main`.
+
+### A10 Data and state integrity
+
+- Migrations; SQL views; Durable Object alarm handlers; crons. The live schema compared with a replay of the migrations (`node:sqlite`). An alarm runs at least once and is retried after an exception, so a paid call whose result is not stored is paid again.
+- When: when a migration or a Durable Object changes; quarterly.
+
+### A11 Code health report
+
+- Complexity, duplication (jscpd), unused code (knip), size and change frequency per file. Ten candidates with the tests that must exist first.
+- When: monthly, or before a large build step.
+
+### A12 Privacy and data flows
+
+- Which personal data goes to which processor, where it is stored and for how long; what remains after a deletion. Keeps the clause map of NORM-GDPR (rules s. 15).
+- When: quarterly; before a second user.
+
+### A13 Threat model
+
+- Per trust boundary, threats by STRIDE, the control, and what verifies it. Keeps the clause map of NORM-ASVS; each ASVS gap becomes a threat row. Output: `docs/risk/threat-model.md`.
+- When: quarterly; before a second user.
+
+### A14 Prompt-injection suite
+
+- Node tests in `checks/`, run by `npm run check`, with Claude mocked. Planted instructions in fetched or stored text reach every prompt that carries outside text. Each test asserts that code refuses what the plant asks for.
+- When: every new prompt or tool adds its cases.
+
+### A15 Access and edge configuration
+
+- The Access applications of the host, their paths, policies, session duration and cookie settings, read through the Cloudflare connector; from outside, unauthenticated: TLS, redirects, response headers.
+- When: quarterly; after a change to Access or the host; before a second user.
+
+### A16 Trace review
+
+- Defined in [vv-method.md](vv-method.md), section 5. Round 1 of each PR, beside A1.
+- For each requirement the PR touches: would its named checks fail if the requirement broke? Each new requirement has a "Fails if" cell naming an observation a named check can make; each need a "Not met if" cell.
+
+### A17 Prelive check
+
+- Spec: [specs/prelive.md](../specs/prelive.md). Run by a Review thread that did not build the slice, on the PR head, after the branch holds `main`, before the merge request. All steps are free: paid services are mocked in prelive.
+- P0 Build: the Preview build at the head is green; its log shows `main`'s guard passing; every Preview's build settings equal the base (`checkPreviewSettings`).
+- P1 Access, by API read: `node checks/prelive-bindings.mjs worker.json deployment.json live-settings.json apps.json scripts.json` passes.
+- P2 Bindings: the same command; `GET /api/health` on the Preview answers `prelive`; prelive `d1_migrations` count equals the repository's at the head.
+- P3 Smoke: the app's main pages on the Preview, with the seeded data. List them in the spec when the app has pages.
+- P4 Mocked paid flow: one run of each paid flow against the mock; prelive holds its rows; live holds none.
+- Result: a PR comment by the Review thread. A failed P check is a finding on the PR.
+- Prelive data may be reset without asking.
+
+### External pentest
+
+- A pentest by a person, outside the app, before a second user.
+
+## Rhythm
+
+| When | Activities |
+|---|---|
+| Pull request ready (first review, once) | A1 with A2 on the branch; A16; A17; A5 if prompts or tools change; A6 if routes change; A10 if a migration or a Durable Object changes |
+| After the merge (review of the deployment) | A9 on the merge commit; A1 on the fix commits made after the first review |
+| After a confirmed finding | A3 (specified in the issue) |
+| Daily and nightly (scheduled workflows, run-process s. 4a) | D1 advisory watch; D2 `npm run check` on `main`; report-only issues |
+| Weekly (run-process) | Parts R and V: short subsets of A7, A8, A9, A15, plus job, spend and storage checks; part L monthly by {{OWNER}} |
+| Monthly | A2 on `main`, A7, A8, A11 |
+| Quarterly | A4, A5, A6, A10, A12, A13, A15 |
+| On events | new dependency: A8; new fetch target: A4; new prompt or tool: A5 and A14 cases; new route: A6; Access or host change: A15; second user: A6, A12, A13, A15, external pentest |
+
+## Tools
+
+In the repository: ESLint, Semgrep 1.188.0 (through `uv`), Node tests, GitHub Actions "Check", the mutation runner, the jitter runner. Used by Review threads: Semgrep community rules, zizmor, `npm audit`, wrangler dry-run builds, the Cloudflare connector, `node:sqlite`.
+
+## Sources
+
+- Cloudflare, Durable Objects alarms: https://developers.cloudflare.com/durable-objects/api/alarms/
+- OWASP Top 10 for LLM Applications: https://genai.owasp.org/llm-top-10/
+- OWASP ASVS 5.0.0: https://github.com/OWASP/ASVS

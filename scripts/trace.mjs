@@ -1,0 +1,58 @@
+#!/usr/bin/env node
+// npm run trace (rules s. 13, vv-method s. 4 and 5).
+//
+//   npm run trace                 prints the trace matrix and the gate findings
+//   npm run trace -- --write      writes docs/verification/trace-matrix.md (the Build thread, after a merge, in the
+//                                 docs-only commit that sets M4)
+//   npm run trace -- --issues     also prints G6: each need and the `check` issues whose body starts "Validates:" with it
+//                                 (reads issues through `gh api`; nothing is written)
+//
+// Exit code 1 when a gate fails, as `npm run check` would.
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { loadModel, ROOT, idsIn, RE } from '../checks/trace/model.mjs';
+import { legacy } from '../checks/trace/legacy.mjs';
+import { matrix, runGates } from '../checks/trace/matrix.mjs';
+import { ratchet } from '../checks/trace/gates.mjs';
+import { FROZEN_SPECS, FROZEN_UNLABELLED, FROZEN_NOT_TRACED } from '../checks/trace/frozen.mjs';
+
+const args = new Set(process.argv.slice(2));
+const m = loadModel();
+const lg = legacy();
+const text = matrix(m, lg);
+
+if (args.has('--write')) {
+  writeFileSync(join(ROOT, 'docs/verification/trace-matrix.md'), text);
+  console.log('Wrote docs/verification/trace-matrix.md');
+} else {
+  console.log(text);
+}
+
+const gates = runGates(m, lg);
+let failed = 0;
+for (const [g, { failures }] of Object.entries(gates)) {
+  for (const x of failures) { failed++; console.error(`${g} FAIL ${x.file}:${x.line} ${x.msg}`); }
+}
+for (const x of ratchet(m, lg, { specs: FROZEN_SPECS, unlabelled: FROZEN_UNLABELLED, notTraced: FROZEN_NOT_TRACED })) { failed++; console.error(`RATCHET FAIL ${x.file}:${x.line} ${x.msg}`); }
+for (const e of m.errors) { failed++; console.error(`FORM ${e}`); }
+
+if (args.has('--issues')) {
+  const remote = execFileSync('git', ['remote', 'get-url', 'origin'], { cwd: ROOT, encoding: 'utf8' });
+  const repo = (remote.match(/github\.com[/:]([^/]+\/[^/.\s]+)/) || [])[1];
+  const issues = [];
+  for (let page = 1; page < 50; page++) {
+    const got = JSON.parse(execFileSync('gh', ['api', `repos/${repo}/issues?labels=check&state=all&per_page=100&page=${page}`], { encoding: 'utf8' }));
+    issues.push(...got.filter((i) => !i.pull_request));
+    if (got.length < 100) break;
+  }
+  const by = new Map();
+  for (const i of issues) {
+    const first = String(i.body || '').trim().split('\n')[0];
+    if (!/^Validates:/i.test(first)) continue;
+    for (const id of idsIn(first).filter((x) => RE.need.test(x))) (by.get(id) || by.set(id, []).get(id)).push(`#${i.number} ${i.state}`);
+  }
+  console.log('\n## G6 needs to check issues (report)\n\n| Need | Issues |\n|---|---|');
+  for (const n of m.needs.values()) console.log(`| ${n.id} | ${(by.get(n.id) || ['none']).join(', ')} |`);
+}
+process.exit(failed ? 1 : 0);

@@ -1,0 +1,47 @@
+# Nightly test of main, D2 of docs/operations/run-process.md section 4a (rules s. 14; NF-OPS5). Runs `npm run check` on main.
+# On failure it opens one issue, or comments on the open one. It never fixes, never blocks a push or a deploy (P6).
+# Run by hand: Actions tab, "Nightly check", Run workflow.
+name: Nightly check
+
+on:
+  schedule:
+    - cron: '33 2 * * *'   # 02:33 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: nightly-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: npm ci
+      # A step limit below the job limit fails the step, so the issue step still runs on a hang.
+      - name: npm run check
+        id: check
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          npm run check 2>&1 | tee check.txt
+      - name: Open or update the nightly issue
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node scripts/watch-issue.mjs "Nightly check of main failed" check

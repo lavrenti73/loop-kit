@@ -1,0 +1,27 @@
+# {{APP}}: project documents
+
+The repository is the authority for the project's rules, requirements, design, decisions, checks and risks. Rules: [rules.md](rules.md). {{OWNER}}'s open checks are GitHub issues with label `check`.
+
+## How the folders are cut
+
+One folder per life cycle process of ISO/IEC/IEEE 12207:2017. A file goes to the folder of the process that produces it. File names follow the information items of ISO/IEC/IEEE 15289:2019 (requirements specification, architecture description, design description, verification and validation records, risk records, decision records, review records, lessons learned). Inside `architecture/`, the arc42 template orders the views.
+
+## Folders
+
+| Folder | 12207 process | Holds |
+|---|---|---|
+| [rules.md](rules.md) | Life cycle model management | Working rules of the coordinator project, thread types, gates |
+| [requirements/](requirements/) | Stakeholder needs and requirements definition | Functional: [feature-register.md](requirements/feature-register.md). Normative: [norms.md](requirements/norms.md) and clause maps in `requirements/norms/`. Quality: [nfr.md](requirements/nfr.md). Shaping notes in [shaping/](requirements/shaping/) |
+| [specs/](specs/) | Requirements and design definition, per slice | Slice specifications with requirements, sequence diagrams, tests. Only specifications go here: the trace gates read every file. Prelive pattern: [prelive.md](specs/prelive.md) |
+| [architecture/](architecture/) | Architecture definition; design definition | Components ([components.md](architecture/components.md)), diagram register ([diagrams.md](architecture/diagrams.md)), DFD ([dfd.md](architecture/dfd.md)); detailed design in `design/` |
+| [verification/](verification/) | Verification | Review activities A1 to A17: [code-checks.md](verification/code-checks.md). V&V method: [vv-method.md](verification/vv-method.md). Trace matrix, generated: [trace-matrix.md](verification/trace-matrix.md) |
+| [validation/](validation/) | Validation | One validation record per feature |
+| [risk/](risk/) | Risk management | Method: [risk-management.md](risk/risk-management.md). Register: [risk-register.md](risk/risk-register.md). Threat model: [threat-model.md](risk/threat-model.md) |
+| [reviews/](reviews/) | Project assessment; verification by review | Review records: architecture, screens, cost |
+| [decisions/](decisions/) | Decision management | {{OWNER}}'s decisions, one file per record |
+| [operations/](operations/) | Operation | Weekly run: [run-process.md](operations/run-process.md) |
+| [improvement/](improvement/) | Knowledge management; quality management | PDCA cycle: [pdca.md](improvement/pdca.md). Lessons: [lessons/](improvement/lessons/) |
+
+GitHub issues hold what changes daily: `check` ({{OWNER}}'s checks), `finding` (review findings), `run log` (weekly run), `ops change` (cloud settings).
+
+Templates for new files: [templates/](templates/) (decision record, specification, diagram, lesson, validation record).

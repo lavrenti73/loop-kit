@@ -1,0 +1,133 @@
+#!/usr/bin/env node
+// The prelive guard (docs/specs/prelive.md, sections 3 and 5). Node's standard library only.
+//
+//   node checks/prelive-guard.mjs [--production] [--allow prelive/allow-list.json] [path/to/wrangler.jsonc]
+//
+// Without --production: fails unless wrangler.jsonc's `previews` block equals the allow list, field by field, and every
+// binding of the top level has its `previews` counterpart (ASSETS and crons excepted: Previews get their own assets,
+// and crons run on live only). The Workers Builds Preview command runs this file and the allow list as they are on
+// `main`, so a branch cannot weaken the check of its own Preview.
+// With --production: also fails when the top level holds APP_ENV, a database or bucket of the allow list, or a bucket
+// outside the required jurisdiction. The production Deploy command runs it before `wrangler deploy`.
+//
+// A change of the allow list is a change of prelive/allow-list.json on main, reviewed under A1.
+import { readFileSync } from 'node:fs';
+import { resolve, dirname, join } from 'node:path';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+
+/** The default allow list: prelive/allow-list.json next to this repository's checks/ folder. */
+export const DEFAULT_ALLOW = join(dirname(fileURLToPath(import.meta.url)), '..', 'prelive', 'allow-list.json');
+
+/** Reads an allow list file: { previews: {...}, requireJurisdiction: "eu" | null }. */
+export function loadAllow(file = DEFAULT_ALLOW) {
+  const a = JSON.parse(readFileSync(file, 'utf8'));
+  if (!a || typeof a.previews !== 'object') throw new Error(`${file} has no "previews" object`);
+  return a;
+}
+
+/** The prelive resources an allow list names: database names and ids, bucket names. Live must name none of them. */
+export function preliveResources(allow) {
+  const pv = allow.previews || {};
+  const dbs = (pv.d1_databases || []).flatMap((b) => [b.database_name, b.database_id]).filter(Boolean);
+  const buckets = (pv.r2_buckets || []).map((b) => b.bucket_name).filter(Boolean);
+  return { dbs, buckets };
+}
+
+/** JSON with comments and trailing commas (wrangler.jsonc) to a value. Strings are kept as they are. */
+export function parseJsonc(text) {
+  let out = '', i = 0;
+  const s = String(text);
+  // Skips whitespace and comments from j; returns the index of the next other character.
+  const next = (j) => {
+    for (;;) {
+      while (j < s.length && /\s/.test(s[j])) j++;
+      if (s[j] === '/' && s[j + 1] === '/') { while (j < s.length && s[j] !== '\n') j++; continue; }
+      if (s[j] === '/' && s[j + 1] === '*') { const e = s.indexOf('*/', j + 2); j = e < 0 ? s.length : e + 2; continue; }
+      return j;
+    }
+  };
+  while (i < s.length) {
+    const c = s[i];
+    if (c === '"') {
+      let j = i + 1;
+      while (j < s.length && s[j] !== '"') j += s[j] === '\\' ? 2 : 1;
+      out += s.slice(i, j + 1); i = j + 1;
+    } else if (c === '/' && s[i + 1] === '/') { while (i < s.length && s[i] !== '\n') i++; }
+    else if (c === '/' && s[i + 1] === '*') { const e = s.indexOf('*/', i + 2); i = e < 0 ? s.length : e + 2; }
+    // A trailing comma, outside a string only: dropped when the next real character closes the block.
+    else if (c === ',' && (s[next(i + 1)] === '}' || s[next(i + 1)] === ']')) i++;
+    else { out += c; i++; }
+  }
+  return JSON.parse(out);
+}
+
+/** A canonical text of a value: object keys sorted, lists sorted by their items' text, so equal blocks compare equal. */
+const canon = (v) => {
+  if (Array.isArray(v)) return '[' + v.map(canon).sort().join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+  return JSON.stringify(v);
+};
+
+/** The top-level bindings that need a `previews` counterpart (PF1), as names of `previews` keys. */
+const BINDING_KEYS = ['d1_databases', 'r2_buckets', 'durable_objects', 'ai', 'browser', 'vars', 'kv_namespaces', 'services', 'queues',
+  'workflows', 'analytics_engine_datasets', 'vectorize', 'hyperdrive', 'images', 'send_email', 'dispatch_namespaces', 'mtls_certificates', 'version_metadata'];
+/** Binding names of one config key: the names a Worker reads on env. */
+function names(key, v) {
+  if (v == null) return [];
+  if (key === 'vars') return Object.keys(v);
+  if (key === 'durable_objects') return (v.bindings || []).map((b) => b.name);
+  if (key === 'queues') return (v.producers || []).map((b) => b.binding);
+  if (Array.isArray(v)) return v.map((b) => b.binding || b.name);
+  return [v.binding || v.name];
+}
+
+/** The guard's findings for one configuration; an empty list passes. */
+export function check(cfg, { production = false, allow = null } = {}) {
+  const errors = [];
+  allow = allow || loadAllow();
+  const ALLOWED = allow.previews;
+  const pv = cfg && cfg.previews;
+  if (!pv || typeof pv !== 'object' || Array.isArray(pv)) errors.push('wrangler.jsonc has no `previews` block.');
+  else {
+    for (const k of Object.keys(pv)) {
+      if (!(k in ALLOWED)) errors.push(`previews.${k} is not in the allow list.`);
+      else if (canon(pv[k]) !== canon(ALLOWED[k])) errors.push(`previews.${k} differs from the allow list: ${JSON.stringify(pv[k])}`);
+    }
+    for (const k of Object.keys(ALLOWED)) if (!(k in pv)) errors.push(`previews.${k} is missing.`);
+    // Every binding the top level declares needs its counterpart (R3): ASSETS stays top level, crons run on live only.
+    const inPreviews = new Set(BINDING_KEYS.flatMap((k) => names(k, pv[k])));
+    for (const k of BINDING_KEYS) for (const n of names(k, cfg[k])) if (n && !inPreviews.has(n)) errors.push(`top-level binding ${n} (${k}) has no previews counterpart.`);
+  }
+  if (production) {
+    const top = { ...cfg }; delete top.previews;
+    const text = JSON.stringify(top);
+    const { dbs, buckets } = preliveResources(allow);
+    if (top.vars && 'APP_ENV' in top.vars) errors.push('the top level sets APP_ENV: live would answer from the mock.');
+    for (const d of dbs) if (text.includes('"' + d + '"')) errors.push(`the top level names the prelive database ${d}.`);
+    for (const b of buckets) if (text.includes('"' + b + '"')) errors.push(`the top level names the prelive bucket ${b}.`);
+    // Data residency: every live bucket binding names the required jurisdiction (null in the allow list turns this off).
+    const j = allow.requireJurisdiction;
+    if (j) for (const b of Array.isArray(top.r2_buckets) ? top.r2_buckets : []) {
+      if (!b || b.jurisdiction !== j) errors.push(`the live bucket ${b && b.bucket_name} of ${b && b.binding} is outside the ${j} jurisdiction.`);
+    }
+  }
+  return errors;
+}
+
+const isMain = !!process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+if (isMain) {
+  const args = process.argv.slice(2);
+  const production = args.includes('--production');
+  const ai = args.indexOf('--allow');
+  const allowFile = ai >= 0 ? args[ai + 1] : DEFAULT_ALLOW;
+  const file = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--allow') || 'wrangler.jsonc';
+  let errors;
+  try { errors = check(parseJsonc(readFileSync(file, 'utf8')), { production, allow: loadAllow(allowFile) }); }
+  catch (e) { errors = [`${file} or ${allowFile} could not be read: ${(e && e.message) || e}`]; }
+  if (errors.length) {
+    console.error(`prelive guard${production ? ' --production' : ''}: FAILED`);
+    for (const e of errors) console.error('  - ' + e);
+    process.exit(1);
+  }
+  console.log(`prelive guard${production ? ' --production' : ''}: passed (${file})`);
+}

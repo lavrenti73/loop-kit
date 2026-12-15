@@ -1,0 +1,9 @@
+{
+  "_comment": "The one accepted previews block of wrangler.jsonc. checks/prelive-guard.mjs compares them field by field. Change it only by a reviewed change on main.",
+  "requireJurisdiction": "eu",
+  "previews": {
+    "d1_databases": [{ "binding": "DB", "database_name": "{{preliveDatabase}}", "database_id": "{{preliveDatabaseId}}", "migrations_dir": "migrations" }],
+    "r2_buckets": [{ "binding": "FILES", "bucket_name": "{{preliveBucket}}", "jurisdiction": "eu" }],
+    "vars": { "APP_ENV": "prelive" }
+  }
+}

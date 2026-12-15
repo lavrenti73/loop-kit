@@ -1,0 +1,75 @@
+# Semgrep rules: the invariants the code relies on. Run by `npm run sast` inside `npm run check`.
+# Tests: `npm run check:rules` (checks/rules.js: each "ruleid" line must be reported, each "ok" line must not).
+# A confirmed class of review finding that can recur becomes a rule here (activity A3).
+rules:
+  - id: d1-sql-contains-value
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      SQL passed to prepare() is built from a value. Put ? in the SQL and pass the value to .bind().
+      Only the fixed SET fragments collected in `sets` may be joined into the SQL.
+    pattern-either:
+      # Each value placed in the SQL template is checked on its own, so one allowed
+      # sets.join() cannot hide a second, unsafe value in the same template.
+      - patterns:
+          - pattern: $DB.prepare(`...${$X}...`)
+          - metavariable-pattern:
+              metavariable: $X
+              patterns:
+                - pattern: $V
+                - pattern-not-inside: sets.join($SEP)
+      - pattern: $DB.prepare($A + $B)
+      - pattern: $DB.prepare($S.concat(...))
+
+  - id: d1-set-fragment-not-fixed
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      Only fixed text may go into `sets`, because it is joined into SQL. Put values in `args` and bind them.
+    patterns:
+      - pattern: sets.push(..., $X, ...)
+      - metavariable-pattern:
+          metavariable: $X
+          patterns:
+            - pattern: $V
+            - pattern-not: '"..."'
+
+  - id: secret-in-repository
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      This looks like a key or private key. Keys live in Worker secrets (Cloudflare dashboard), never
+      in the repository.
+    pattern-either:
+      - pattern-regex: sk-ant-[a-z0-9]+-[A-Za-z0-9_-]{20,}
+      - pattern-regex: xai-[A-Za-z0-9]{40,}
+      - pattern-regex: -----BEGIN [A-Z ]*PRIVATE KEY-----
+      - pattern-regex: ANTHROPIC_API_KEY["']?\s*[:=]\s*["'][^"'\s]{8,}
+
+  - id: paid-call-outside-upstream
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      Only src/upstream.js sends a paid request (Claude, Workers AI). Call its functions, so that a Preview answers
+      from a mock and sends nothing (docs/specs/prelive.md).
+    paths:
+      include: [src/]
+      exclude: [src/upstream.js]
+    pattern-either:
+      - pattern-regex: api\.anthropic\.com
+      # Any spelling of the speech call: AI.run, AI?.run, AI ?. run, env['AI'], const { AI } = env.
+      - pattern-regex: \bAI\s*\??\.\s*run\b
+      - pattern-regex: \[\s*['"`]AI['"`]\s*\]
+      - pattern-regex: \{[^}]*\bAI\b[^}]*\}\s*=\s*env\b
+
+  - id: claude-key-outside-upstream
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      The Claude key is read only in src/upstream.js. Other modules ask it whether a key is set.
+    paths:
+      include: [src/]
+      exclude: [src/upstream.js]
+    # The name anywhere, so env['ANTHROPIC_API_KEY'] and destructuring trip too.
+    pattern-regex: \bANTHROPIC_API_KEY\b
+

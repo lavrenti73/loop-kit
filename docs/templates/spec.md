@@ -1,0 +1,67 @@
+# F0xx <title>: specification
+
+Status: draft by an Architecture thread on <date>. Decision record: [<record>](../decisions/<record>.md). Design review: <thread, date, result>. Approved by {{OWNER}}'s word on <date, time>.
+
+## 1. What the slice delivers
+
+Plain words, then what is left out.
+
+## 2. Facts this rests on
+
+Platform and code facts, each with its source and the date read.
+
+## 3. Mechanism
+
+How it works, step by step. Tables, settings with defaults, routes, placement.
+
+## 4. Requirements
+
+| ID | Requirement | Kind | Derived from | Allocated to | Verified by | Fails if |
+|---|---|---|---|---|---|---|
+| F0xx-R1 | <One testable sentence> | F | F0xx-N1 | C2.Worker, C3.src/x.js | Test | <The observation a named check makes when it is broken> |
+
+Kind: F or NF. "Derived from": need IDs, "decision n", or "Claude's choice". "Verified by": Test, Inspection, Analysis or Demonstration, with where. Every cell of "Fails if" names an observation (gate G8).
+
+## 5. Components
+
+New or changed rows of `docs/architecture/components.md`.
+
+## 6. Sequence diagrams
+
+One per interaction that crosses two or more containers or an outside system. Participants are catalogue IDs. Each message starts with an operation key of `checks/trace/ops.mjs`.
+
+### F0xx-S1: <interaction>
+
+Realises: F0xx-R1
+Verified by: Test
+
+```mermaid
+sequenceDiagram
+  participant O as C1.Owner
+  participant W as C2.Worker
+  participant D as C2.D1
+  O->>W: http.get /api/x
+  W->>D: d1.select some_table
+```
+
+## 7. Migrations
+
+File, tables, additive or deleting, order on prelive and live.
+
+## 8. Register diagrams changed
+
+DG IDs and what changes in each (rules s. 18).
+
+## 9. Norms and risks
+
+Norm rows covered or not affected; `RSK` rows with S, O, D, AP and treatment.
+
+## 10. Tests
+
+The truth table, and the checks each requirement names.
+
+## 11. Cost
+
+Claude's estimate, not measured: per use, per month.
+
+## 12. Choices beyond the decisions, to confirm

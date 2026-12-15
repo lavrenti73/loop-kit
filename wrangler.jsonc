@@ -1,0 +1,26 @@
+{
+  // {{APP}}: one Worker serves the API (/api/*). Add the page (assets) when the app has one.
+  // Names and ids below are filled by `npm run init` and by the owner's first Cloudflare steps (SETUP.md, step 3).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "{{slug}}",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "{{liveDatabase}}", "database_id": "{{liveDatabaseId}}", "migrations_dir": "migrations" }
+  ],
+  // Files live in an EU-jurisdiction bucket; the binding must name the jurisdiction to reach it.
+  // checks/prelive-guard.mjs --production fails a live bucket outside the jurisdiction of prelive/allow-list.json.
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "{{liveBucket}}", "jurisdiction": "eu" }],
+  // Tunable values belong in a D1 settings table, not here (principle P1). Secrets are set in the dashboard.
+  "vars": {},
+  "keep_vars": true,
+  "observability": { "enabled": true },
+  // Prelive (docs/specs/prelive.md): each pull request's Worker Preview, built by Workers Builds. Previews inherit
+  // nothing from above, so every binding is declared here, on prelive resources only. APP_ENV "prelive" makes the code
+  // answer paid services from a mock. This block must equal prelive/allow-list.json; main's guard checks it.
+  "previews": {
+    "d1_databases": [{ "binding": "DB", "database_name": "{{preliveDatabase}}", "database_id": "{{preliveDatabaseId}}", "migrations_dir": "migrations" }],
+    "r2_buckets": [{ "binding": "FILES", "bucket_name": "{{preliveBucket}}", "jurisdiction": "eu" }],
+    "vars": { "APP_ENV": "prelive" }
+  }
+}
