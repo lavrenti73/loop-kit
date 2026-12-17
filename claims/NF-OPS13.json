@@ -1,0 +1,13 @@
+{
+  "name": "NF-OPS13",
+  "number": 1,
+  "state": "held",
+  "holder": "second/setup",
+  "kind": "thread",
+  "branch": "team-work-claims",
+  "pr": null,
+  "uses": [],
+  "external": null,
+  "at": "2026-12-17T11:18:28.145Z",
+  "since": "2026-12-17T11:18:28.145Z"
+}
