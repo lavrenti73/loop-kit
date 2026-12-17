@@ -4,7 +4,7 @@ A non-functional requirement says how well, how safely or at what cost the app w
 
 Rows that a norm requires name it in the "Was" column (`NORM-GDPR Art. 30`), from the NFR loop of [norms.md](norms.md). Areas: NF-SEC (threat rows), NF-OPS (operations and the loop's tools), NF-PRE (prelive), NF-COST, NF-DATA, NF-SAFE, NF-UI, NF-A11Y, NF-PRIV, NF-AI, NF-LIC.
 
-The rows NF-OPS1 to NF-OPS8 and NF-PRE1 to NF-PRE4 come with the kit: they hold the loop's own tools to account. Keep them.
+The rows NF-OPS1 to NF-OPS8, NF-OPS13, NF-OPS14 and NF-PRE1 to NF-PRE4 come with the kit: they hold the loop's own tools to account. Keep them.
 
 ## Security: the threat model's rows
 
@@ -28,7 +28,7 @@ The rows NF-OPS1 to NF-OPS8 and NF-PRE1 to NF-PRE4 come with the kit: they hold 
 | NF-OPS9 | P1 | Every value {{OWNER}} may change without a deploy is a setting | Each tunable value has a row in the `settings` table or its defaults, with type, limits and default; a value read from `env` is a finding | C2.Worker, C2.D1 | Inspection (A1) |
 | NF-DATA1 | P4 | History is kept: a new run adds a record, never overwrites | No `UPDATE` or `DELETE` of a past run's result rows outside a recorded migration | C2.D1 | Inspection (A10) |
 | NF-COST1 | P5 | An estimate before every paid action; every paid call recorded | One ledger row per paid call; each paid route answers an estimate first | C2.Worker | Inspection (A5) |
-| NF-OPS10 | P6 | No check blocks a deploy; checks run when started or on a schedule | The build commands hold no test step; workflows only report | C1.WorkersBuilds | Inspection (A8) |
+| NF-OPS10 | P6 | No check blocks a deploy; checks run when started or on a schedule. In team mode one check blocks a merge (NF-OPS14) | The build commands hold no test step; workflows only report, except "Claims" in team mode | C1.WorkersBuilds | Inspection (A8) |
 | NF-SAFE1 | P8, P9 | Code checks every model output; outside text enters a prompt only as marked data | Not applicable until the app calls a model | C2.Worker | Inspection (A5) |
 
 ## The loop's own tools
@@ -45,6 +45,8 @@ The rows NF-OPS1 to NF-OPS8 and NF-PRE1 to NF-PRE4 come with the kit: they hold 
 | NF-OPS8 | rules s. 18, gate G7 | A change of the architecture's shape reaches its register diagram | The workflow "PR gates" fails when a binding, class, cron, added migration, host or route family changes with no diagram change and no reason | C3.checks/pr-gates.mjs | Test |
 | NF-OPS11 | rules s. 14, R1 and R2 | Every merge to `main` builds and deploys clean | Weekly: the Workers Builds check is `success` on every merge commit; live code equals `main` | C2.Worker, C1.WorkersBuilds | Inspection (weekly run R1, R2; A9) |
 | NF-OPS12 | SETUP.md, step 2 | A new project from the template has no placeholder left once its configuration is complete | `npm run init` fills each known placeholder, keeps and lists each unknown one, and can run again | C3.scripts/init.mjs | Test |
+| NF-OPS13 | rules s. 19, claims | In team mode a requirement or an exclusive resource has one holder at a time, and a stalled holder can be replaced | Of two sets taken at the same moment with a common claim, one is written whole and the other not at all; an expired claim is taken with `--reclaim` and a higher number | C3.scripts/claim.mjs, C3.checks/claims.mjs | Test |
+| NF-OPS14 | rules s. 19, claim gate | In team mode a holder that lost its claim can neither merge nor apply a change outside Git | The check "Claims" fails on an old claim number, and `external` refuses the holder; `main` requires the check (weekly run R-CLM) | C3.checks/claims.mjs, C3.docs/templates/claims.yml | Test |
 
 ## Prelive
 

@@ -5,7 +5,7 @@ Rules: [../rules.md](../rules.md), section 14. Phases before it: rules section 8
 ## 1. What the run is
 
 - The weekly run is the Operate phase. Build ends at the merge word; Release ends when a feature is done; Operate checks the live app between releases.
-- One run has two parts. Part R checks the infrastructure: Worker, D1, R2, Durable Objects, cron, builds, cost and usage, plus the registers (R-RSK, R-NRM, R-DGM, R-LSN). Part V checks for technical vulnerabilities: packages, static rules, secrets, Access and edge.
+- One run has two parts. Part R checks the infrastructure: Worker, D1, R2, Durable Objects, cron, builds, cost and usage, plus the registers (R-RSK, R-NRM, R-DGM, R-LSN) and, in team mode, the claims (R-CLM). Part V checks for technical vulnerabilities: packages, static rules, secrets, Access and edge.
 - Every check is read-only. A run changes no setting, no data and no code. It makes no paid call in the app.
 - A failed check becomes a GitHub issue (section 6). The fix goes through the Build and Release loop like any other slice.
 - Each check names the NF and component IDs it verifies. A run result is verification evidence for those NFRs in operation (rules s. 13).
@@ -46,6 +46,7 @@ The weekly run replaces no activity of `docs/verification/code-checks.md`. Week 
 | R-NRM | Norms (rules s. 15) | Rows of `docs/requirements/norms.md` past "Next review" or with a fired trigger; `Gap` lines past their deadline | One line per row; a change of "Applies" or "Level" is a question to {{OWNER}}; each overdue gap is a finding | The rows' NF areas |
 | R-DGM | Diagrams (rules s. 18) | For each diagram in `docs/architecture/diagrams.md`: `git log <checked commit>..main` for a change matching its "Redraw when" trigger | One line per diagram. Out of date for more than 14 days: a low finding | RSK-13 |
 | R-LSN | Lessons (rules s. 16) | Each `Open` lesson with its age; each newly `Adopted` lesson's effect check measured | In the first run of a month the list goes to the coordinator, which starts the monthly Method round. A failed effect check is a T4 lesson | Process |
+| R-CLM | Claims (rules s. 19), in team mode only | `npm run claim -- status`; `gh api repos/{{GITHUB_REPO}}/branches/main/protection/required_status_checks` | `main` requires the check "Claims"; each claim held for long, or with a change outside Git and no work for a week, is listed to the coordinator | NF-OPS13, NF-OPS14, RSK-16 |
 
 Q1, stuck and failed jobs. Write it when the app has its first background job. Form (one scalar subquery per job table; thresholds are the job's longest normal run plus slack):
 

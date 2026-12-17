@@ -42,7 +42,10 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.scripts/init.mjs | C1.Threads | Fills the template's placeholders from `loop.config.json` | `file:scripts/init.mjs` |
 | C3.scripts/mutate.mjs | C1.Threads | Two-way mutation runs of a fix | `file:scripts/mutate.mjs` |
 | C3.checks/jitter.mjs | C1.Threads | Jitter preload and its runner | `file:checks/jitter.mjs` |
+| C3.checks/claims.mjs | C1.GitHub | Decides on claims: leases, numbers, the claim gate | `file:checks/claims.mjs` |
+| C3.scripts/claim.mjs | C1.Threads | Stores claims as Git refs; the `claim` command | `file:scripts/claim.mjs` |
 | C3.scripts/watch-issue.mjs | C1.GitHub | Opens or updates the daily and nightly issues | `file:scripts/watch-issue.mjs` |
 | C3.workflows/pr-gates.yml | C1.GitHub | Workflow "PR gates" | `file:.github/workflows/pr-gates.yml` |
+| C3.docs/templates/claims.yml | C1.GitHub | Workflow "Claims", installed and required on `main` in team mode | `file:docs/templates/claims.yml` |
 | C3.workflows/nightly.yml | C1.GitHub | Workflow "Nightly check" | `file:.github/workflows/nightly.yml` |
 | C3.workflows/watch.yml | C1.GitHub | Workflow "Daily watch" | `file:.github/workflows/watch.yml` |
