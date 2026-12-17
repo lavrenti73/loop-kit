@@ -23,8 +23,8 @@ export const personOf = (holder) => String(holder).split('/')[0];
 export const mention = (person, cfg) => (cfg.people[person] ? `@${cfg.people[person]}` : `${person} (no GitHub login in team.people)`);
 const mentionLogin = (login) => `@${login}`;
 /** The tool's own words with text from elsewhere in them (a proposal, a Git error): no @-mention notifies anyone.
- *  An "@" inside a word, as in an e-mail address, or right after a backtick (code), is no mention and stays. Quoted text goes into fence() instead. */
-export const quiet = (text) => String(text ?? '').replace(/(^|[^A-Za-z0-9_`])@(?=[A-Za-z0-9])/g, '$1@\u200b');
+ *  An "@" inside a word, as in an e-mail address, is no mention and stays. Quoted text goes into fence() instead. */
+export const quiet = (text) => String(text ?? '').replace(/(^|[^A-Za-z0-9_])@(?=[A-Za-z0-9])/g, '$1@\u200b');
 /** Text quoted word for word: a fenced block, where GitHub notifies nobody and changes nothing. The fence is longer
  *  than any run of tildes in the text, so the text cannot close it. */
 export const fence = (text, indent = '  ') => {
@@ -124,10 +124,11 @@ export function docFindings(files) {
     for (const x of list) {
       const link = x.spec.match(/\]\(\.\.\/specs\/([^)#\s]+)\)/)?.[1];
       if (link && !files.has(`docs/specs/${link}`)) out.push({ key: `register:${f}:spec`, kind: 'document', title: `Register links a missing specification: ${f}`, people: [], serious: null,
-        what: `The register row of ${f} links docs/specs/${link}, which is not on main.`, evidence: [`\`docs/requirements/feature-register.md#L${x.line}\`:\n${fence(x.spec)}`],
+        what: `The register row of ${f} links a specification that is not on main (quoted below).`, evidence: [`\`docs/requirements/feature-register.md#L${x.line}\`:\n${fence(x.spec)}`],
         proposal: 'Correct the link, or push the specification if it exists only on a branch or in a chat.' });
-      if (/^M[34]\b/.test(x.maturity) && !link) out.push({ key: `register:${f}:nospec`, kind: 'document', title: `Feature at ${x.maturity} with no specification: ${f}`, people: [], serious: null,
-        what: `${f} is at ${x.maturity}, which needs a specification, and its row links none.`, evidence: [`\`docs/requirements/feature-register.md#L${x.line}\``],
+      const m = x.maturity.match(/^M[34]\b/)?.[0];
+      if (m && !link) out.push({ key: `register:${f}:nospec`, kind: 'document', title: `Feature at ${m} with no specification: ${f}`, people: [], serious: null,
+        what: `${f} is at ${m}, which needs a specification, and its row links none.`, evidence: [`\`docs/requirements/feature-register.md#L${x.line}\``],
         proposal: 'Link the specification, or set the maturity back to M2.' });
     }
   }

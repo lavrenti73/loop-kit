@@ -332,7 +332,7 @@ test('NF-OPS15: text from documents, claims and quotes notifies nobody, and a qu
   const f = R.contradiction({ a: 'docs/a.md#L1', b: 'docs/b.md#L2', quoteA: 'ask @jan-gh\nsecond line', quoteB: 'two', proposal: 'cc @boss', cfg });
   assert.equal(f.evidence[0], '`docs/a.md#L1`:\n  ~~~text\n  ask @jan-gh\n  second line\n  ~~~', 'word for word, inside a fence: GitHub notifies nobody from code');
   assert.equal(f.proposal, 'cc @\u200bboss');
-  assert.equal(R.quiet('mail bob@corp.com, see `@scope/pkg`'), 'mail bob@corp.com, see `@scope/pkg`');
+  assert.equal(R.quiet('mail bob@corp.com, see `@scope/pkg`'), 'mail bob@corp.com, see `@\u200bscope/pkg`', 'a backtick may open or close code: the @ is made inert');
   assert.match(R.fence('a\n~~~\nb'), /^ {2}~~~~text\n[\s\S]*\n {2}~~~~$/, 'the fence is longer than any tildes in the text');
   const moved = R.contradiction({ a: 'docs/a.md#L9', b: 'docs/b.md#L20', quoteA: 'ask @jan-gh\nsecond line', quoteB: 'two', proposal: 'keep the first', cfg });
   assert.equal(moved.key, f.key, 'the same contradiction after a line shift is the same issue');
@@ -554,4 +554,10 @@ test('NF-OPS15: a serious report of a contradiction already filed goes to the ow
     run(c, ['run'], { gh, now: new Date(at(4)) });
     assert.equal(dup.state, 'open');
   } finally { r.end(); }
+});
+
+test('NF-OPS15: only the maturity token of a register row enters the issue text', () => {
+  const f = R.docFindings(new Map([['docs/requirements/feature-register.md', register(['| F001 | a | b | M3 ping @octocat | x | none |'])]]));
+  assert.deepEqual(f.map((x) => [x.key, x.title]), [['register:F001:nospec', 'Feature at M3 with no specification: F001']]);
+  assert.doesNotMatch(f[0].what, /octocat/);
 });

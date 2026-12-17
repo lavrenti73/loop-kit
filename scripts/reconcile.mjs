@@ -221,7 +221,7 @@ export function main(argv, deps = {}) {
         if (!/\S{3,}/.test(o.evidence || '')) throw new C.Refused('--evidence quotes or links both texts as they are now; "solved" alone is not evidence');
         const i = gh.openIssues(R.LABEL).find((x) => x.number === n);
         if (!i || !R.keyOf(i.body)?.startsWith('contradiction:')) throw new C.Refused(`#${n} is not an open contradiction of the reconciler. Other findings close themselves when their cause is gone.`);
-        gh.comment(n, `Resolved, checked by reading the texts on main: ${o.evidence}`);
+        gh.comment(n, `Resolved, checked by reading the texts on main: ${R.quiet(o.evidence)}`);
         gh.close(n, i.labels);
         out(`Closed #${n}.`);
         return 0;
@@ -231,7 +231,7 @@ export function main(argv, deps = {}) {
         if (!/\S{3,}/.test(o.note || '')) throw new Error('--note says what was read and found');
         const main = fetchMain(store);
         try { store.git(['merge-base', '--is-ancestor', o.sha, main]); } catch { throw new C.Refused(`${o.sha.slice(0, 12)} is not a commit of main`); }
-        gh.comment(logIssue(gh), `<!-- read:${o.sha} -->\nReading of the documents up to main ${o.sha.slice(0, 12)}, ${new Date(now).toISOString()}: ${o.note}`);
+        gh.comment(logIssue(gh), `<!-- read:${o.sha} -->\nReading of the documents up to main ${o.sha.slice(0, 12)}, ${new Date(now).toISOString()}: ${R.quiet(o.note)}`);
         out('Recorded.');
         return 0;
       }
