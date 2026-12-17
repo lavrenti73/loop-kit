@@ -1,0 +1,46 @@
+# Claim gate (NF-OPS14), rules s. 19 and docs/team-work.md. It fails a pull request that carries a claim its holder has
+# lost, or that changes a requirement row or an exclusive resource without a claim.
+# Copy to .github/workflows/claims.yml when team mode is turned on (SETUP.md section 12). It is not installed before,
+# because each run is billed as a whole minute in a private repository. checks/claims.test.mjs fails when team mode is
+# on and the installed file is missing or differs from this one.
+# In team mode this is the one check that blocks a merge: main requires the check "Claims" (the exception to P6).
+# The job has no "if": GitHub counts a skipped required check as passed.
+# It runs the tool of the base commit, so a branch cannot weaken its own check. It reads only.
+name: Claims
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claims-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  claims:
+    name: Claims
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # The token stays in the clone (read only), because the tool fetches refs/claims/ and the head commit.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # The body passes through the environment, never through the script text, so no text in it runs as a command.
+      - name: Claim gate
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ ! -f scripts/claim.mjs ]; then echo "The base commit has no claim tool, so there is nothing to check yet."; exit 0; fi
+          node scripts/claim.mjs verify --event

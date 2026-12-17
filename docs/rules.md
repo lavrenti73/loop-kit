@@ -75,8 +75,8 @@ Rules:
 1. The coordinator talks with {{OWNER}}, opens threads and briefs them. It writes no application code.
 2. It asks every question that is {{OWNER}}'s, by questionnaire, recommended option first.
 3. It runs the review loop of section 8 without waiting for {{OWNER}} between steps. No thread reviews its own work.
-4. One migration owner at a time. Only the Build thread that owns a pull request applies its migration.
-5. At most 3 threads run at once. Specification and design may run ahead of the build. Two Build threads never touch the same tables. Work beyond the cap waits in a queue kept in project memory.
+4. One migration owner at a time. Only the Build thread that owns a pull request applies its migration. In team mode the claim on `migrations` names that owner (section 19).
+5. At most 3 threads run at once. Specification and design may run ahead of the build. Two Build threads never touch the same tables. Work beyond the cap waits in a queue kept in project memory. In team mode the cap counts per person, and claims replace the memory for who works on what (section 19).
 6. Decision records, specifications and other changes under `docs/` are committed straight to `main`, never in the same commit as code.
 7. Status on demand. When {{OWNER}} asks "status", the coordinator answers from threads, open pull requests, issues with label `check` and the feature register: live commit, in progress, waiting on {{OWNER}}, next steps.
 8. After a change of `docs/rules.md` or the instructions, the coordinator tells each open thread what changed and where.
@@ -137,7 +137,7 @@ Duties by type:
 ## 7. Build loop
 
 - **The slice.** One pull request is one slice. It deploys alone and leaves the app usable. A part users would see half-built stays behind a setting (P1).
-- **Steps:** read the specification; state scope and what is left out; branch from `main`; write the stop point; code against the principles; tests (section 9); static check; pull request with its report.
+- **Steps:** in team mode, take the claims (section 19); read the specification; state scope and what is left out; branch from `main`; write the stop point; code against the principles; tests (section 9); static check; pull request with its report.
 - **Stop point.** Before the first code commit, the Build thread opens the pull request as a draft whose body holds four written answers. It does not wait for anyone; the answers are its design check at the cheapest moment to change course.
   1. *Truth table.* The behaviour as a decision table: each input condition, each combination that matters, the expected result. Each row becomes a test (ISO/IEC/IEEE 29119-4, decision table testing).
   2. *Who else calls this.* Every caller of each function the slice changes, found by search, with what each one expects (change impact analysis).
@@ -233,7 +233,7 @@ Basis: Popper's test of a claim (it must name an observation that could refute i
 
 ## 11. Standing principles
 
-P1 a setting for every value {{OWNER}} may change without a deploy. P2 each run records its settings. P3 flexible where the owner may change their mind. P4 history kept: a new run adds a record. P5 an estimate before every paid action; every paid call recorded. P6 no check blocks a deploy; checks run when started or on a schedule. P7 code computes what a rule can. P8 code checks every model output. P9 outside text enters a prompt only as marked data. P10 provenance shown to the reader. P11 a model per step with its price; prompts visible and read-only.
+P1 a setting for every value {{OWNER}} may change without a deploy. P2 each run records its settings. P3 flexible where the owner may change their mind. P4 history kept: a new run adds a record. P5 an estimate before every paid action; every paid call recorded. P6 no check blocks a deploy; checks run when started or on a schedule. One exception, in team mode only: the check "Claims" blocks a merge (section 19). P7 code computes what a rule can. P8 code checks every model output. P9 outside text enters a prompt only as marked data. P10 provenance shown to the reader. P11 a model per step with its price; prompts visible and read-only.
 
 Principles P8 to P11 apply when the app calls a language model. An app without one marks them "not applicable" in `docs/requirements/nfr.md`.
 
@@ -264,7 +264,7 @@ Method in full: [verification/vv-method.md](verification/vv-method.md).
 
 Process in full: [operations/run-process.md](operations/run-process.md).
 
-- **Part R** checks the infrastructure: builds, live code, migrations, stuck and failed jobs, spending, settings changes, storage, inventory, prelive, stored files against rows, and the cloud change log (R1 to R15), plus risks (R-RSK), norms (R-NRM), diagrams (R-DGM) and lessons (R-LSN). **Part V** checks for vulnerabilities: `npm audit`, package age, static rules, secrets in the week's commits, workflow pins, Access and edge from outside. **Part L** is {{OWNER}}'s monthly account check, as a `check` issue with steps.
+- **Part R** checks the infrastructure: builds, live code, migrations, stuck and failed jobs, spending, settings changes, storage, inventory, prelive, stored files against rows, and the cloud change log (R1 to R15), plus risks (R-RSK), norms (R-NRM), diagrams (R-DGM), lessons (R-LSN) and, in team mode, claims (R-CLM). **Part V** checks for vulnerabilities: `npm audit`, package age, static rules, secrets in the week's commits, workflow pins, Access and edge from outside. **Part L** is {{OWNER}}'s monthly account check, as a `check` issue with steps.
 - Every check is read-only and names the NF and component IDs it verifies.
 - A Review thread runs it; a scheduled task wakes the coordinator each week, and the coordinator starts it. Findings are issues with labels `finding`, severity, `activity: run` and `fix: code` or `fix: dashboard`; one `run log` issue per run.
 - Response times: critical contained within 24 hours, high fixed within 7 days, medium 14, low 30. Only passing a spending ceiling is high; close to it is medium.
@@ -317,3 +317,18 @@ Register in full: [architecture/diagrams.md](architecture/diagrams.md). Basis: I
 - **Names correspond** to the catalogues: components, tables, boundaries, needs and requirements. An unknown name is a design review finding.
 - **Kept current** by the design review, the docs update after each merge, and the weekly step R-DGM (out of date for over 14 days is a low finding).
 - **Gate G7:** a PR that changes a binding, a Durable Object class, a cron, adds a migration, or changes an outside host or route family of `src/` must change the matching diagram, or state "Diagrams not affected:" with a reason of three words or more. It runs in the workflow "PR gates" (section 7).
+
+## 19. Team work: claims
+
+Applies when `team.enabled` is true in `loop.config.json`. Method in full: [team-work.md](team-work.md). Basis: leases (Gray and Cheriton, 1989); fencing tokens (Kleppmann, 2016).
+
+- **One holder.** A requirement, and a resource whose changes Git cannot merge (`team.exclusive`), has one holder at a time: `<person>/<thread>`. Components are shown to others and never locked.
+- **Take first.** A thread takes its whole set with `npm run claim -- take` before the specification text or the first code commit. It gets the set or nothing. To widen it, it releases all and takes again.
+- **On the pull request.** The body carries the line `Claims:` with each claim number. One set of claims belongs to one pull request.
+- **Before a change outside Git** (a migration, a cloud setting) the thread runs `external`. A refusal means: do not make the change.
+- **Waiting.** At a gate or a review the thread runs `wait`. Requirements stay claimed; exclusive resources are freed. `resume` takes them back.
+- **Stalled claims.** Work renews a claim: a commit, or recorded evidence. After 4 working hours without work (a thread) or 12 (a person) the next person may take it with `--reclaim`. Nobody removes a claim that nobody wants.
+- **Outside changes hold a stalled claim.** It is taken only after the next person has read that state and said so with `--settled`.
+- **The gate.** The check "Claims" fails a pull request whose claim was taken over. It also fails one that changes a requirement row or an exclusive resource without a claim. `main` requires it: the one exception to P6.
+- **Before the merge** the merging thread runs `npm run claim -- verify --pr <n>`. After the deploy check it runs `release`.
+- **{{OWNER}}** decides a claim held for more than four leases, and may move any claim by word (`--owner-word`).

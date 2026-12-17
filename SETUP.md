@@ -130,11 +130,12 @@ The loop ships with defaults. Each is a card for the owner in the first week; un
 | Choice | Default | Where |
 |---|---|---|
 | Norms that apply and their levels (NL1) | Candidates in the register, all "To set" | `docs/requirements/norms.md` s. 3 |
-| Seed risks: confirm or close each, accept H and M | RSK-1 to RSK-14, `Proposed` | `docs/risk/risk-register.md` |
+| Seed risks: confirm or close each, accept H and M | RSK-1 to RSK-16, `Proposed` | `docs/risk/risk-register.md` |
 | Severity response times | 24 hours, 7, 14, 30 days | `docs/operations/run-process.md` s. 7 |
 | Reviewer and builder models | `models.review` reviews, `models.build` builds | `loop.config.json`; rules s. 8 |
 | Merge word to threads after a clean separate review | Not given: the owner merges | rules s. 3 |
 | Cost bands of the severity scale | $5, $50, $200, $1,000 | `docs/risk/risk-management.md` s. 5.1 |
+| Team mode | Off: one person at the gates | Section 12; rules s. 19 |
 | Quarterly review months | January, April, July, October | `docs/improvement/pdca.md` s. 4 |
 
 ## 11. What the loop does not set up
@@ -143,3 +144,28 @@ The loop ships with defaults. Each is a card for the owner in the first week; un
 - Gates G9 and G10 (design to code). Port them when the app has its first design diagrams (`docs/verification/vv-method.md` s. 11).
 - A copy of the data outside Cloudflare (RSK-8). Shape it as the first feature that stores data worth keeping.
 - Browser test suites. Add them with the first page.
+
+## 12. Team mode: more than one person
+
+Do this when a second person starts threads on the repository. Method: `docs/team-work.md`.
+
+1. **Owner:** decide it, in words, for a decision record. Team mode makes one check blocking (P6). Review RSK-14, RSK-15 and RSK-16 on the same day.
+2. **Owner:** check the GitHub plan. Required checks on a private repository need GitHub Pro, Team or Enterprise. Without one, the gate reports and blocks nothing (RSK-16).
+3. **Owner:** invite each person on GitHub, with their own login and two-factor sign-in. Each person creates their own Claude project on the repository (step 7). Cloudflare access is a separate decision (RSK-5).
+4. By pull request, copy `docs/templates/claims.yml` to `.github/workflows/claims.yml`. In the same pull request set `team.enabled` to true in `loop.config.json`, with the time zone, working hours and `team.exclusive`. `npm run check` fails when one comes without the other. After the merge, test the store from a Claude thread:
+   ```
+   npm run claim -- take NF-OPS13 --holder owner/setup
+   npm run claim -- status
+   npm run claim -- release --holder owner/setup
+   ```
+   A refused push to `refs/claims/` means that this environment sends branches only. Stop and tell the owner: threads there cannot take claims.
+5. **Owner**, or a thread with administration rights, requires the check on `main`:
+   ```
+   gh api -X PUT repos/<owner>/<slug>/branches/main/protection --input - <<'JSON'
+   {"required_status_checks": {"strict": false, "contexts": ["Claims"]}, "enforce_admins": false,
+    "required_pull_request_reviews": null, "restrictions": null}
+   JSON
+   ```
+   The rule covers direct pushes too. Administrators may still push documents to `main`. Everyone else sends documents by pull request, with `Claims: none, documents only, no row` or with their claims.
+
+**Check:** two people run `take` on the same requirement; one is refused and sees the other's name. A pull request whose body carries a wrong claim number shows "Claims" red and cannot be merged by a person without administration rights.

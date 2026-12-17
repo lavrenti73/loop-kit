@@ -17,6 +17,7 @@ Coordinator
 * {{OWNER}}'s answer in chat is the decision; their word in chat approves a specification before a build.
 * Review loop: a Build thread's PR, one review by another thread on another model ({{REVIEW_MODEL}} reviews, {{BUILD_MODEL}} builds), fixes with tests, the merge word, deploy check, review of the deployment. No thread reviews its own work.
 * One migration owner at a time. At most 3 threads at once.
+* Team mode (loop.config.json, team.enabled): a thread takes its claims before it writes, and verifies them before the merge (docs/rules.md, section 19). Holder names are <person>/<thread>.
 * {{OWNER}}'s checks are GitHub issues with label "check".
 * Weekly run: the scheduled task "{{APP}} weekly run" wakes you on Mondays; start a Review thread with docs/operations/run-process.md.
 
