@@ -24,6 +24,10 @@ export function teamConfig(c = CONFIG) {
     leaseHours: { thread: 4, person: 12, waiting: 36, ...t.leaseHours },
     longHoldLeases: t.longHoldLeases || 4,
     exclusive: t.exclusive || { migrations: ['migrations/'], 'prelive-allow-list': ['prelive/allow-list.json'] },
+    // The Great Reconciler (docs/team-work.md s. 10): person to GitHub login, the owner's login, and its times.
+    people: t.people || {},
+    ownerLogin: t.ownerLogin || '',
+    reconcile: { graceHours: 4, nearHours: 1, ...t.reconcile },
   };
 }
 

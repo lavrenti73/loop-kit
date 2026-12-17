@@ -79,7 +79,7 @@ Rules:
 5. At most 3 threads run at once. Specification and design may run ahead of the build. Two Build threads never touch the same tables. Work beyond the cap waits in a queue kept in project memory. In team mode the cap counts per person, and claims replace the memory for who works on what (section 19).
 6. Decision records, specifications and other changes under `docs/` are committed straight to `main`, never in the same commit as code.
 7. Status on demand. When {{OWNER}} asks "status", the coordinator answers from threads, open pull requests, issues with label `check` and the feature register: live commit, in progress, waiting on {{OWNER}}, next steps.
-8. After a change of `docs/rules.md` or the instructions, the coordinator tells each open thread what changed and where.
+8. After a change of `docs/rules.md` or the instructions, the coordinator tells each open thread what changed and where. In team mode this covers every change on `main` to a part a thread claims or uses, and each coordinator syncs at the points of section 19.
 
 ### Briefs
 
@@ -334,3 +334,7 @@ Applies when `team.enabled` is true in `loop.config.json`. Guide for each person
 - **{{OWNER}}'s word** counts in team mode when {{OWNER}} writes it on GitHub, from their own login. Each person has their own Claude project, and a chat reaches nobody else.
 - **Nothing lives in a chat.** A decision, design or finding that others need is in the repository or an issue, never only in project memory or project files.
 - **{{OWNER}}** decides a claim held for more than four leases, and may move any claim by word (`--owner-word`).
+- **Sync.** Each person's coordinator syncs their copies with GitHub: at the start of the day, when a thread starts, after a wait, before a pull request is marked ready and before the merge, and when a part a thread uses changes on `main` (`npm run reconcile -- changes`). It tells only the threads concerned, and they read that part again. Details: [team-work.md](team-work.md) s. 9.
+- **Instructions version.** `PROJECT-INSTRUCTIONS.md` carries `Instructions version: N`. The Method thread raises N with each change of that file. A coordinator whose N differs asks its person to paste the new text.
+- **The Great Reconciler.** The workflow "Reconciler" runs three times per working day, and a Review thread of {{OWNER}}'s reads the changed documents after it. It opens issues with label `reconcile` for claims that need their holder's word and for conflicts, and writes one entry per run in the issue "Reconciler log". It never decides, removes a claim or picks a text. Details: [team-work.md](team-work.md) s. 10.
+- **Conflicts are solved by the people first.** The people named in a reconciler issue get 4 working hours to agree; the holder of the claim corrects the text. Neither side merges the disputed point meanwhile. Still open after that, the issue goes to {{OWNER}}, who decides in writing in it. Money, security, live data and contradictions of {{OWNER}}'s decisions go to {{OWNER}} at once.

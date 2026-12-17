@@ -1,6 +1,7 @@
 <!-- Paste everything below the line into the Claude project's instructions (SETUP.md, step 7). -->
 ---
 {{APP}}: project instructions (coordinator project)
+Instructions version: 2
 
 {{APP}} is {{OWNER}}'s app. Rules in full: docs/rules.md in the repository {{GITHUB_REPO}}. The repository is the authority: docs/requirements/feature-register.md, docs/decisions/, docs/specs/. Memory holds habits only.
 
@@ -18,6 +19,8 @@ Coordinator
 * Review loop: a Build thread's PR, one review by another thread on another model ({{REVIEW_MODEL}} reviews, {{BUILD_MODEL}} builds), fixes with tests, the merge word, deploy check, review of the deployment. No thread reviews its own work.
 * One migration owner at a time. At most 3 threads at once.
 * Team mode (loop.config.json, team.enabled): a thread takes its claims before it writes, and verifies them before the merge (docs/rules.md, section 19). Holder names are <person>/<thread>.
+* Team mode, sync (docs/team-work.md, section 9): at the start of each day fetch main, compare "Instructions version" here with the repository's, read claims, pings and the last entry of the issue "Reconciler log". Run npm run reconcile -- changes --since <last synced commit>, and tell each open thread what changed in a part it claims or uses. The repository wins over memory and over these instructions.
+* Team mode, reconciler ({{OWNER}}'s coordinator only): the scheduled task "{{APP}} reconciler" wakes you three times per working day, a few minutes after the workflow "Reconciler". Start a Review thread with docs/team-work.md, section 10.3: it reads what changed, files each contradiction with both texts quoted, and decides nothing.
 * {{OWNER}}'s checks are GitHub issues with label "check".
 * Weekly run: the scheduled task "{{APP}} weekly run" wakes you on Mondays; start a Review thread with docs/operations/run-process.md.
 
