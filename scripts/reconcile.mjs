@@ -23,6 +23,8 @@ import { Store } from './claim.mjs';
 const REMOTE = 'origin', MAIN = 'refs/reconcile/main';
 const OPTIONS = ['a', 'b', 'quote-a', 'quote-b', 'people', 'proposal', 'serious', 'evidence', 'sha', 'note', 'since', 'to'];
 const FLAGS = ['dry'];
+/** Options that take free text: their value may start with "--". */
+const TEXT = ['quote-a', 'quote-b', 'proposal', 'evidence', 'note'];
 const DOCS = /^docs\/(specs\/.*|requirements\/nfr|requirements\/feature-register)\.md$/;
 const ROWS = /^docs\/(specs\/.*|requirements\/nfr)\.md$/;
 
@@ -36,7 +38,7 @@ export function parseArgs(argv) {
     if (FLAGS.includes(k)) { out[key] = true; continue; }
     if (!OPTIONS.includes(k)) throw new Error(`unknown option "${a}"`);
     const v = argv[++i];
-    if (v === undefined || v.startsWith('--')) throw new Error(`${a} needs a value`);
+    if (v === undefined || (v.startsWith('--') && !TEXT.includes(k))) throw new Error(`${a} needs a value`);
     out[key] = v;
   }
   return out;
@@ -57,14 +59,23 @@ export class GitHub {
     }
     return out;
   }
-  openIssues(label) {
-    return this.all(`repos/{owner}/{repo}/issues?state=open&labels=${encodeURIComponent(label)}`).filter((i) => !i.pull_request)
+  openIssues(label) { return this.issues(`state=open&labels=${encodeURIComponent(label)}`); }
+  /** Issues closed in the last 30 days, newest first: a finding closed by hand is reopened from here. */
+  closedIssues(label, now) {
+    const since = new Date(+new Date(now) - 30 * 864e5).toISOString();
+    return this.issues(`state=closed&labels=${encodeURIComponent(label)}&since=${since}&sort=updated&direction=desc`);
+  }
+  issues(query) {
+    return this.all(`repos/{owner}/{repo}/issues?${query}`).filter((i) => !i.pull_request)
       .map((i) => ({ number: i.number, title: i.title, body: i.body || '', createdAt: i.created_at, labels: (i.labels || []).map((l) => (typeof l === 'string' ? l : l.name)) }));
   }
   create(issue) { return this.send('POST', 'repos/{owner}/{repo}/issues', issue).number; }
   comment(n, body) { this.send('POST', `repos/{owner}/{repo}/issues/${n}/comments`, { body }); }
   label(n, labels) { this.send('POST', `repos/{owner}/{repo}/issues/${n}/labels`, { labels }); }
-  close(n) { this.send('PATCH', `repos/{owner}/{repo}/issues/${n}`, { state: 'closed', state_reason: 'completed' }); }
+  /** Closes an issue and swaps the label "reconcile" for "reconcile done", so that the closed issues that still carry
+   *  "reconcile" are exactly those closed by hand. */
+  close(n, labels) { this.send('PATCH', `repos/{owner}/{repo}/issues/${n}`, { state: 'closed', state_reason: 'completed', labels: [...labels.filter((l) => l !== R.LABEL), R.DONE_LABEL] }); }
+  reopen(n) { this.send('PATCH', `repos/{owner}/{repo}/issues/${n}`, { state: 'open' }); }
 }
 
 /** Text of a file at a commit, or '' when it does not exist there. */
@@ -83,14 +94,22 @@ function movedRows(store, from, to) {
   return R.rowsChanged(files.map((f) => [at(store, from, f), at(store, to, f)]));
 }
 
-/** The open pull requests with what they change and what moved under them on main. */
+/** The open pull requests with what they change and what moved under them on main. A pull request on another branch
+ *  (a stack) is compared with that branch, so it does not count the rows of the one below. One that cannot be read is
+ *  skipped and named in the log; it does not stop the run. */
 function pullRequests(store, gh, main) {
-  return gh.all('repos/{owner}/{repo}/pulls?state=open').map((p) => {
-    const ref = `refs/reconcile/pr/${p.number}`;
-    store.git(['fetch', '--quiet', '--no-tags', REMOTE, `+refs/pull/${p.number}/head:${ref}`]);
-    const mb = store.git(['merge-base', main, ref]).trim();
-    return { number: p.number, author: p.user?.login || 'unknown', rows: movedRows(store, mb, ref), claims: R.claimedIds(p.body), movedOnMain: movedRows(store, mb, main) };
-  });
+  const prs = [], skipped = [];
+  for (const p of gh.all('repos/{owner}/{repo}/pulls?state=open')) {
+    try {
+      const ref = `refs/reconcile/pr/${p.number}`, base = `refs/reconcile/base/${p.number}`;
+      store.git(['fetch', '--quiet', '--no-tags', REMOTE, `+refs/pull/${p.number}/head:${ref}`, `+refs/heads/${p.base.ref}:${base}`]);
+      const own = store.git(['merge-base', base, ref]).trim(), fromMain = store.git(['merge-base', main, ref]).trim();
+      prs.push({ number: p.number, author: p.user?.login || 'unknown', draft: !!p.draft, rows: movedRows(store, own, ref), claims: R.claimedIds(p.body), movedOnMain: movedRows(store, fromMain, main) });
+    } catch (e) {
+      skipped.push(`pull request #${p.number} (${String(e.stderr || e.message).trim().split('\n')[0]})`);
+    }
+  }
+  return { prs, skipped };
 }
 
 /** One run of the script part. Returns the log entry. */
@@ -99,11 +118,13 @@ function run(o, { store, gh, cfg, now, out }) {
   const files = new Map(listAt(store, main, DOCS).map((f) => [f, at(store, main, f)]));
   const { claims } = store.read();
   const tips = store.tips([...claims.values()].filter((c) => c.state !== 'released').map((c) => c.branch));
-  const findings = [...R.claimFindings(claims, { now, tips, cfg }), ...R.docFindings(files), ...R.prFindings(pullRequests(store, gh, main))];
-  const issues = gh.openIssues(R.LABEL), p = R.plan({ findings, issues, now, cfg });
+  const { prs, skipped } = pullRequests(store, gh, main);
+  const findings = [...R.claimFindings(claims, { now, tips, cfg }), ...R.docFindings(files), ...R.prFindings(prs)];
+  const issues = gh.openIssues(R.LABEL), p = R.plan({ findings, issues, closed: gh.closedIssues(R.LABEL, now), now, cfg });
   if (o.dry) {
     out([`Dry run on main ${main.slice(0, 12)}: ${findings.length} findings.`, ...p.open.map((f) => `open: ${f.title}`), ...p.close.map((x) => `close: #${x.issue.number} ${x.issue.title}`),
-      ...p.escalate.map((x) => `to owner: #${x.issue.number} ${x.issue.title}`), ...p.keep.map((i) => `keep: #${i.number} ${i.title}`)].join('\n'));
+      ...p.reopen.map((x) => `reopen: #${x.issue.number} ${x.issue.title}`), ...p.escalate.map((x) => `to owner: #${x.issue.number} ${x.issue.title}`),
+      ...p.keep.map((i) => `keep: #${i.number} ${i.title}`), ...skipped.map((x) => `not read: ${x}`)].join('\n'));
     return 0;
   }
   const opened = [], closed = [], escalated = [], open = [...p.keep];
@@ -113,17 +134,23 @@ function run(o, { store, gh, cfg, now, out }) {
     open.push({ number: n, title: issue.title, labels: issue.labels });
     if (f.serious) escalated.push(n);
   }
+  for (const { issue } of p.reopen) {
+    gh.reopen(issue.number);
+    gh.comment(issue.number, `Reopened by the reconciler run on main ${main.slice(0, 12)}: the cause is still there. Correct the text or the claim; the next run closes the issue when the cause is gone.`);
+    open.push(issue);
+  }
   for (const { issue, reason } of p.close) {
     gh.comment(issue.number, `Closed by the reconciler run on main ${main.slice(0, 12)}: ${reason}.`);
-    gh.close(issue.number);
+    gh.close(issue.number, issue.labels);
     closed.push(issue.number);
   }
   for (const e of p.escalate) {
-    gh.label(e.issue.number, [R.OWNER_LABEL]);
+    // The comment first: if it fails, the issue has no label yet and the next run tries again.
     gh.comment(e.issue.number, R.escalation(e, { cfg }));
+    gh.label(e.issue.number, [R.OWNER_LABEL]);
     escalated.push(e.issue.number);
   }
-  const entry = R.logEntry({ now, sha: main, open: open.sort((a, b) => a.number - b.number), opened, closed, escalated, cfg });
+  const entry = R.logEntry({ now, sha: main, open: open.sort((a, b) => a.number - b.number), opened, closed, escalated, skipped, cfg });
   gh.comment(logIssue(gh), entry);
   out(entry.split('\n').slice(1).join('\n'));
   return 0;
@@ -136,11 +163,13 @@ function logIssue(gh) {
   return gh.create({ title: R.LOG_TITLE, labels: [R.LOG_LABEL], body: 'One comment per reconciler run, and one per reading of the documents (docs/team-work.md s. 10). A run that did not happen leaves no comment: the weekly run R-CLM and each coordinator at the start of the day look at the date of the last one.' });
 }
 
-/** The commit of the last finished reading, from the log. */
-function lastRead(gh) {
+/** The commit of the last finished reading, from the log. Only a comment by the owner or a person of team.people
+ *  counts: anyone else could write the mark and make the next reading skip documents. */
+function lastRead(gh, cfg) {
   const n = gh.openIssues(R.LOG_LABEL).find((i) => i.title === R.LOG_TITLE)?.number;
   if (!n) throw new Error('no reconciler log yet: give --since <commit>');
-  const shas = gh.all(`repos/{owner}/{repo}/issues/${n}/comments`).map((c) => String(c.body).match(/<!-- read:([0-9a-f]{40}) -->/)?.[1]).filter(Boolean);
+  const team = new Set([cfg.ownerLogin, ...Object.values(cfg.people)].filter(Boolean));
+  const shas = gh.all(`repos/{owner}/{repo}/issues/${n}/comments`).filter((c) => team.has(c.user?.login)).map((c) => String(c.body).match(/<!-- read:([0-9a-f]{40}) -->/)?.[1]).filter(Boolean);
   if (!shas.length) throw new Error('the log holds no finished reading yet: give --since <commit>');
   return shas.at(-1);
 }
@@ -152,7 +181,7 @@ export function main(argv, deps = {}) {
   const gh = new GitHub(deps.gh || ((a, input) => execFileSync('gh', a, { cwd: deps.cwd, encoding: 'utf8', input, stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 64 << 20 })));
   try {
     const o = parseArgs(argv);
-    if (!cfg.enabled) { out('Reconciler: team mode is off (team.enabled in loop.config.json). Nothing to do.'); return 0; }
+    if (!cfg.enabled && o.command !== 'changes') { out('Reconciler: team mode is off (team.enabled in loop.config.json). Nothing to do.'); return 0; }
     switch (o.command) {
       case 'run': return run(o, { store, gh, cfg, now, out });
       case 'report': {
@@ -170,21 +199,24 @@ export function main(argv, deps = {}) {
         const i = gh.openIssues(R.LABEL).find((x) => x.number === n);
         if (!i || !R.keyOf(i.body)?.startsWith('contradiction:')) throw new C.Refused(`#${n} is not an open contradiction of the reconciler. Other findings close themselves when their cause is gone.`);
         gh.comment(n, `Resolved, checked by reading the texts on main: ${o.evidence}`);
-        gh.close(n);
+        gh.close(n, i.labels);
         out(`Closed #${n}.`);
         return 0;
       }
       case 'read-done': {
         if (!/^[0-9a-f]{40}$/.test(o.sha || '')) throw new Error('--sha takes the full commit of main that was read');
         if (!/\S{3,}/.test(o.note || '')) throw new Error('--note says what was read and found');
+        const main = fetchMain(store);
+        try { store.git(['merge-base', '--is-ancestor', o.sha, main]); } catch { throw new C.Refused(`${o.sha.slice(0, 12)} is not a commit of main`); }
         gh.comment(logIssue(gh), `<!-- read:${o.sha} -->\nReading of the documents up to main ${o.sha.slice(0, 12)}, ${new Date(now).toISOString()}: ${o.note}`);
         out('Recorded.');
         return 0;
       }
       case 'changes': {
         if (!o.since) throw new Error('changes takes --since <commit> or --since last-read');
-        const to = o.to ? store.git(['rev-parse', o.to]).trim() : fetchMain(store);
-        const from = o.since === 'last-read' ? lastRead(gh) : store.git(['rev-parse', o.since]).trim();
+        const commit = (x) => { try { return store.git(['rev-parse', '--verify', '--quiet', `${x}^{commit}`]).trim(); } catch { throw new C.Refused(`"${x}" is not a commit here; fetch it first, or give a full commit of main`); } };
+        const to = o.to ? commit(o.to) : fetchMain(store);
+        const from = o.since === 'last-read' ? lastRead(gh, cfg) : commit(o.since);
         const files = store.git(['diff', '--name-only', '--no-renames', '-z', from, to]).split('\0').filter(Boolean);
         const rows = Object.fromEntries(files.filter((f) => ROWS.test(f)).map((f) => [f, C.changedRows(at(store, from, f), at(store, to, f))]));
         out(R.changesText({ from, to, files, rows, versions: [R.instructionsVersion(at(store, from, 'PROJECT-INSTRUCTIONS.md')), R.instructionsVersion(at(store, to, 'PROJECT-INSTRUCTIONS.md'))] }));

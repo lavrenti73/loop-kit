@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1596" width="1800" height="1596" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#1c1917">
   <title>The Loop for a team: engineers 1 to n, GitHub as the authority, the Great Reconciler, one engineer enlarged, and the loops behind the work</title>
   <!-- Picture of docs/team-work.md s. 9 and 10, docs/team-guide.md s. 1 and the README. Owner: Method. Redraw when a role,
-       a sync point, a reconciler step, a V&amp;V phase, a risk step, an NFR loop step or a setup step changes.
+       a sync point, a reconciler step, a V&amp;V phase, a risk step, a norm of the registers, an NFR loop step or a setup step changes.
        Boxes aligned; arrows elbow, never diagonal. -->
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#44403c"/></marker>
@@ -230,132 +230,156 @@
 <text class="s" x="30" y="972">Each column is one method of the kit, in its own order of steps. Yellow steps are the owner&#x27;s; the rest are done by threads.</text>
 <text class="h2" x="30" y="1004">V&amp;V: the V-model</text>
 <text class="xs" x="30" y="1020">docs/verification/vv-method.md</text>
-<text class="h2" x="475" y="1004">Risk: ISO 31000 with FMEA rating</text>
-<text class="xs" x="475" y="1020">docs/risk/risk-management.md</text>
-<text class="h2" x="920" y="1004">NFR loop: norms to tested rows</text>
-<text class="xs" x="920" y="1020">docs/requirements/norms.md</text>
-<text class="h2" x="1365" y="1004">Bootstrap: template to first run</text>
-<text class="xs" x="1365" y="1020">SETUP.md</text>
-<rect class="step" x="30" y="1034" width="195" height="44" rx="6"/>
+<text class="h2" x="398" y="1004">Risk: ISO 31000 with FMEA rating</text>
+<text class="xs" x="398" y="1020">docs/risk/risk-management.md</text>
+<text class="h2" x="741" y="1004">Norms: what the app meets, how it is made</text>
+<text class="xs" x="741" y="1020">docs/requirements/norms.md s. 3 and 4</text>
+<text class="h2" x="1084" y="1004">NFR loop: norms to tested rows</text>
+<text class="xs" x="1084" y="1020">docs/requirements/norms.md s. 5</text>
+<text class="h2" x="1427" y="1004">Bootstrap: template to first run</text>
+<text class="xs" x="1427" y="1020">SETUP.md</text>
+<rect class="step" x="30" y="1034" width="171" height="44" rx="6"/>
 <text class="b" x="40" y="1052">Needs F-Nn</text>
 <text class="xs" x="40" y="1069">decision record</text>
-<rect class="step" x="30" y="1096" width="195" height="44" rx="6"/>
+<rect class="step" x="30" y="1096" width="171" height="44" rx="6"/>
 <text class="b" x="40" y="1114">Requirements F-Rn, NF</text>
 <text class="xs" x="40" y="1131">specification, &quot;Fails if&quot;</text>
-<path class="ln" d="M127.5 1078V1096" marker-end="url(#a)"/>
-<rect class="step" x="30" y="1158" width="195" height="44" rx="6"/>
+<path class="ln" d="M115.5 1078V1096" marker-end="url(#a)"/>
+<rect class="step" x="30" y="1158" width="171" height="44" rx="6"/>
 <text class="b" x="40" y="1176">Architecture C1 to C3</text>
 <text class="xs" x="40" y="1193">components, DG-1 to DG-6</text>
-<path class="ln" d="M127.5 1140V1158" marker-end="url(#a)"/>
-<rect class="step" x="30" y="1220" width="195" height="44" rx="6"/>
+<path class="ln" d="M115.5 1140V1158" marker-end="url(#a)"/>
+<rect class="step" x="30" y="1220" width="171" height="44" rx="6"/>
 <text class="b" x="40" y="1238">Design F-Sn</text>
 <text class="xs" x="40" y="1255">sequence diagrams</text>
-<path class="ln" d="M127.5 1202V1220" marker-end="url(#a)"/>
-<rect class="own" x="240" y="1034" width="195" height="44" rx="6"/>
-<text class="b" x="250" y="1052">Validation record</text>
-<text class="xs" x="250" y="1069">docs/validation/F.md</text>
-<rect class="own" x="240" y="1096" width="195" height="44" rx="6"/>
-<text class="b" x="250" y="1114">Acceptance</text>
-<text class="xs" x="250" y="1131">owner&#x27;s &quot;check&quot; issues</text>
-<path class="ln" d="M337.5 1096V1078" marker-end="url(#a)"/>
-<rect class="step" x="240" y="1158" width="195" height="44" rx="6"/>
-<text class="b" x="250" y="1176">Tests, gate G4</text>
-<text class="xs" x="250" y="1193">labels start with the ID</text>
-<path class="ln" d="M337.5 1158V1140" marker-end="url(#a)"/>
-<rect class="step" x="240" y="1220" width="195" height="44" rx="6"/>
-<text class="b" x="250" y="1238">Gates G2, G3, G5</text>
-<text class="xs" x="250" y="1255">allocation, code, messages</text>
-<path class="ln" d="M337.5 1220V1202" marker-end="url(#a)"/>
-<rect class="step" x="30" y="1282" width="405" height="44" rx="6"/>
+<path class="ln" d="M115.5 1202V1220" marker-end="url(#a)"/>
+<rect class="own" x="209" y="1034" width="171" height="44" rx="6"/>
+<text class="b" x="219" y="1052">Validation record</text>
+<text class="xs" x="219" y="1069">docs/validation/F.md</text>
+<rect class="own" x="209" y="1096" width="171" height="44" rx="6"/>
+<text class="b" x="219" y="1114">Acceptance</text>
+<text class="xs" x="219" y="1131">owner&#x27;s &quot;check&quot; issues</text>
+<path class="ln" d="M294.5 1096V1078" marker-end="url(#a)"/>
+<rect class="step" x="209" y="1158" width="171" height="44" rx="6"/>
+<text class="b" x="219" y="1176">Tests, gate G4</text>
+<text class="xs" x="219" y="1193">labels start with the ID</text>
+<path class="ln" d="M294.5 1158V1140" marker-end="url(#a)"/>
+<rect class="step" x="209" y="1220" width="171" height="44" rx="6"/>
+<text class="b" x="219" y="1238">Gates G2, G3, G5</text>
+<text class="xs" x="219" y="1255">allocation, code, messages</text>
+<path class="ln" d="M294.5 1220V1202" marker-end="url(#a)"/>
+<rect class="step" x="30" y="1282" width="350" height="44" rx="6"/>
 <text class="b" x="40" y="1300">Code: src/, migrations/</text>
-<text class="xs" x="40" y="1317">built and tested slice by slice; npm run check</text>
-<path class="ln" d="M127.5 1264V1282" marker-end="url(#a)"/>
-<path class="ln" d="M337.5 1282V1264" marker-end="url(#a)"/>
-<text class="xs" x="30" y="1352">Left: what is decided and specified. Right: how each level</text>
-<text class="xs" x="30" y="1368">is shown true. Gates G1 to G8 check every link on each run;</text>
-<text class="xs" x="30" y="1384">the trace matrix is generated, never edited.</text>
-<rect class="step" x="475" y="1034" width="385" height="44" rx="6"/>
-<text class="b" x="487" y="1052">1 Identify</text>
-<text class="xs" x="487" y="1069">any thread, the same day, state Proposed</text>
-<rect class="step" x="475" y="1092" width="385" height="44" rx="6"/>
-<text class="b" x="487" y="1110">2 Analyse</text>
-<text class="xs" x="487" y="1127">severity S, occurrence O, detection D (1 to 10)</text>
-<path class="ln" d="M667.5 1078V1092" marker-end="url(#a)"/>
-<rect class="step" x="475" y="1150" width="385" height="44" rx="6"/>
-<text class="b" x="487" y="1168">3 Evaluate</text>
-<text class="xs" x="487" y="1185">Action Priority H, M or L from the AIAG-VDA table</text>
-<path class="ln" d="M667.5 1136V1150" marker-end="url(#a)"/>
-<rect class="step" x="475" y="1208" width="385" height="44" rx="6"/>
-<text class="b" x="487" y="1226">4 Treat</text>
-<text class="xs" x="487" y="1243">a gate or test first; Build slice, Ideation or owner step</text>
-<path class="ln" d="M667.5 1194V1208" marker-end="url(#a)"/>
-<rect class="own" x="475" y="1266" width="385" height="44" rx="6"/>
-<text class="b" x="487" y="1284">5 Accept the residual</text>
-<text class="xs" x="487" y="1301">owner accepts H and M; the thread accepts L</text>
-<path class="ln" d="M667.5 1252V1266" marker-end="url(#a)"/>
-<rect class="step" x="475" y="1324" width="385" height="44" rx="6"/>
-<text class="b" x="487" y="1342">6 Monitor</text>
-<text class="xs" x="487" y="1359">weekly R-RSK; H 1 month, M 3, L 6</text>
-<path class="ln" d="M667.5 1310V1324" marker-end="url(#a)"/>
-<rect class="step" x="475" y="1382" width="385" height="44" rx="6"/>
-<text class="b" x="487" y="1400">7 Record and report</text>
-<text class="xs" x="487" y="1417">register in git; quarterly summary</text>
-<path class="ln" d="M667.5 1368V1382" marker-end="url(#a)"/>
-<path class="ln" d="M860 1404.0H874V1056.0H860" marker-end="url(#a)"/>
-<text class="xs" x="475" y="1454">A risk that a gate can close becomes a gate, and its row closes.</text>
-<rect class="own" x="920" y="1034" width="385" height="44" rx="6"/>
-<text class="b" x="932" y="1052">NL1 Set</text>
-<text class="xs" x="932" y="1069">which laws and standards apply, and at what level</text>
-<rect class="step" x="920" y="1092" width="385" height="44" rx="6"/>
-<text class="b" x="932" y="1110">NL2 Identify</text>
-<text class="xs" x="932" y="1127">clause map per norm; one ISO/IEC 25010 sweep</text>
-<path class="ln" d="M1112.5 1078V1092" marker-end="url(#a)"/>
-<rect class="step" x="920" y="1150" width="385" height="44" rx="6"/>
-<text class="b" x="932" y="1168">NL3 Derive</text>
-<text class="xs" x="932" y="1185">each gap is an NF row with a measure that can fail</text>
-<path class="ln" d="M1112.5 1136V1150" marker-end="url(#a)"/>
-<rect class="step" x="920" y="1208" width="385" height="44" rx="6"/>
-<text class="b" x="932" y="1226">NL4 Implement</text>
-<text class="xs" x="932" y="1243">a slice with a specification, or a document</text>
-<path class="ln" d="M1112.5 1194V1208" marker-end="url(#a)"/>
-<rect class="step" x="920" y="1266" width="385" height="44" rx="6"/>
-<text class="b" x="932" y="1284">NL5 Verify</text>
-<text class="xs" x="932" y="1301">check labels start with the NF ID; weekly run</text>
-<path class="ln" d="M1112.5 1252V1266" marker-end="url(#a)"/>
-<rect class="step" x="920" y="1324" width="385" height="44" rx="6"/>
-<text class="b" x="932" y="1342">NL6 Review</text>
-<text class="xs" x="932" y="1359">quarterly and on triggers; open gaps become risks</text>
-<path class="ln" d="M1112.5 1310V1324" marker-end="url(#a)"/>
-<path class="ln" d="M1305 1346.0H1319V1114.0H1305" marker-end="url(#a)"/>
-<text class="xs" x="920" y="1396">It runs beside the feature loop and uses the same gates.</text>
-<text class="xs" x="920" y="1412">Only the owner changes &quot;Applies&quot; or &quot;Level&quot;.</text>
-<rect class="own" x="1365" y="1034" width="405" height="44" rx="6"/>
-<text class="b" x="1377" y="1052">1 Repository from the template</text>
-<text class="xs" x="1377" y="1069">&quot;Use this template&quot;, private, named as the slug</text>
-<rect class="own" x="1365" y="1092" width="405" height="44" rx="6"/>
-<text class="b" x="1377" y="1110">2 Claude project</text>
-<text class="xs" x="1377" y="1127">connect GitHub and Cloudflare; paste the instructions</text>
-<path class="ln" d="M1567.5 1078V1092" marker-end="url(#a)"/>
-<rect class="step" x="1365" y="1150" width="405" height="44" rx="6"/>
-<text class="b" x="1377" y="1168">3 &quot;bootstrap &lt;app&gt; with the loop&quot;</text>
-<text class="xs" x="1377" y="1185">the bootstrap-loop skill asks five questions</text>
-<path class="ln" d="M1567.5 1136V1150" marker-end="url(#a)"/>
-<rect class="step" x="1365" y="1208" width="405" height="44" rx="6"/>
-<text class="b" x="1377" y="1226">4 Config, init, resources</text>
-<text class="xs" x="1377" y="1243">loop.config.json, npm run init, D1, R2, builds</text>
-<path class="ln" d="M1567.5 1194V1208" marker-end="url(#a)"/>
-<rect class="own" x="1365" y="1266" width="405" height="44" rx="6"/>
-<text class="b" x="1377" y="1284">5 Owner&#x27;s steps, one list</text>
-<text class="xs" x="1377" y="1301">two-factor, Cloudflare app, Access token, secrets</text>
-<path class="ln" d="M1567.5 1252V1266" marker-end="url(#a)"/>
-<rect class="step" x="1365" y="1324" width="405" height="44" rx="6"/>
-<text class="b" x="1377" y="1342">6 Weekly run</text>
-<text class="xs" x="1377" y="1359">scheduled task; first &quot;run log&quot; issue on Monday</text>
-<path class="ln" d="M1567.5 1310V1324" marker-end="url(#a)"/>
-<rect class="step" x="1365" y="1382" width="405" height="44" rx="6"/>
-<text class="b" x="1377" y="1400">7 Team mode (SETUP s. 12)</text>
-<text class="xs" x="1377" y="1417">claims, check &quot;Claims&quot;, reconciler, people</text>
-<path class="ln" d="M1567.5 1368V1382" marker-end="url(#a)"/>
+<text class="xs" x="40" y="1317">built and tested slice by slice</text>
+<path class="ln" d="M115.5 1264V1282" marker-end="url(#a)"/>
+<path class="ln" d="M294.5 1282V1264" marker-end="url(#a)"/>
+<text class="xs" x="30" y="1352">Left: what is decided and specified. Right: how</text>
+<text class="xs" x="30" y="1368">each level is shown true. Gates G1 to G8 check</text>
+<text class="xs" x="30" y="1384">every link; the trace matrix is generated.</text>
+<rect class="step" x="398" y="1034" width="315" height="44" rx="6"/>
+<text class="b" x="410" y="1052">1 Identify</text>
+<text class="xs" x="410" y="1069">any thread, the same day, state Proposed</text>
+<rect class="step" x="398" y="1092" width="315" height="44" rx="6"/>
+<text class="b" x="410" y="1110">2 Analyse</text>
+<text class="xs" x="410" y="1127">severity, occurrence, detection, 1 to 10</text>
+<path class="ln" d="M555.5 1078V1092" marker-end="url(#a)"/>
+<rect class="step" x="398" y="1150" width="315" height="44" rx="6"/>
+<text class="b" x="410" y="1168">3 Evaluate</text>
+<text class="xs" x="410" y="1185">Action Priority H, M or L (AIAG-VDA table)</text>
+<path class="ln" d="M555.5 1136V1150" marker-end="url(#a)"/>
+<rect class="step" x="398" y="1208" width="315" height="44" rx="6"/>
+<text class="b" x="410" y="1226">4 Treat</text>
+<text class="xs" x="410" y="1243">a gate or test first; else a slice or an owner step</text>
+<path class="ln" d="M555.5 1194V1208" marker-end="url(#a)"/>
+<rect class="own" x="398" y="1266" width="315" height="44" rx="6"/>
+<text class="b" x="410" y="1284">5 Accept the residual</text>
+<text class="xs" x="410" y="1301">owner accepts H and M; the thread accepts L</text>
+<path class="ln" d="M555.5 1252V1266" marker-end="url(#a)"/>
+<rect class="step" x="398" y="1324" width="315" height="44" rx="6"/>
+<text class="b" x="410" y="1342">6 Monitor</text>
+<text class="xs" x="410" y="1359">weekly R-RSK; H 1 month, M 3, L 6</text>
+<path class="ln" d="M555.5 1310V1324" marker-end="url(#a)"/>
+<rect class="step" x="398" y="1382" width="315" height="44" rx="6"/>
+<text class="b" x="410" y="1400">7 Record and report</text>
+<text class="xs" x="410" y="1417">register in git; quarterly summary</text>
+<path class="ln" d="M555.5 1368V1382" marker-end="url(#a)"/>
+<path class="ln" d="M713 1404.0H727V1056.0H713" marker-end="url(#a)"/>
+<text class="xs" x="398" y="1454">A risk that a gate can close becomes a gate.</text>
+<rect class="own" x="1084" y="1034" width="315" height="44" rx="6"/>
+<text class="b" x="1096" y="1052">NL1 Set</text>
+<text class="xs" x="1096" y="1069">which norms apply, and at what level</text>
+<rect class="step" x="1084" y="1092" width="315" height="44" rx="6"/>
+<text class="b" x="1096" y="1110">NL2 Identify</text>
+<text class="xs" x="1096" y="1127">clause map per norm; ISO/IEC 25010 sweep</text>
+<path class="ln" d="M1241.5 1078V1092" marker-end="url(#a)"/>
+<rect class="step" x="1084" y="1150" width="315" height="44" rx="6"/>
+<text class="b" x="1096" y="1168">NL3 Derive</text>
+<text class="xs" x="1096" y="1185">each gap: an NF row whose measure can fail</text>
+<path class="ln" d="M1241.5 1136V1150" marker-end="url(#a)"/>
+<rect class="step" x="1084" y="1208" width="315" height="44" rx="6"/>
+<text class="b" x="1096" y="1226">NL4 Implement</text>
+<text class="xs" x="1096" y="1243">a slice with a specification, or a document</text>
+<path class="ln" d="M1241.5 1194V1208" marker-end="url(#a)"/>
+<rect class="step" x="1084" y="1266" width="315" height="44" rx="6"/>
+<text class="b" x="1096" y="1284">NL5 Verify</text>
+<text class="xs" x="1096" y="1301">labels start with the NF ID; weekly run</text>
+<path class="ln" d="M1241.5 1252V1266" marker-end="url(#a)"/>
+<rect class="step" x="1084" y="1324" width="315" height="44" rx="6"/>
+<text class="b" x="1096" y="1342">NL6 Review</text>
+<text class="xs" x="1096" y="1359">quarterly, on triggers; open gaps become risks</text>
+<path class="ln" d="M1241.5 1310V1324" marker-end="url(#a)"/>
+<path class="ln" d="M1399 1346.0H1413V1114.0H1399" marker-end="url(#a)"/>
+<text class="xs" x="1084" y="1396">Beside the feature loop, with the same gates.</text>
+<text class="xs" x="1084" y="1412">Only the owner changes &quot;Applies&quot; or &quot;Level&quot;.</text>
+<rect class="own" x="1427" y="1034" width="335" height="44" rx="6"/>
+<text class="b" x="1439" y="1052">1 Repository from the template</text>
+<text class="xs" x="1439" y="1069">&quot;Use this template&quot;, private, slug as name</text>
+<rect class="own" x="1427" y="1092" width="335" height="44" rx="6"/>
+<text class="b" x="1439" y="1110">2 Claude project</text>
+<text class="xs" x="1439" y="1127">connect GitHub, Cloudflare; paste instructions</text>
+<path class="ln" d="M1594.5 1078V1092" marker-end="url(#a)"/>
+<rect class="step" x="1427" y="1150" width="335" height="44" rx="6"/>
+<text class="b" x="1439" y="1168">3 &quot;bootstrap &lt;app&gt; with the loop&quot;</text>
+<text class="xs" x="1439" y="1185">the bootstrap-loop skill asks five questions</text>
+<path class="ln" d="M1594.5 1136V1150" marker-end="url(#a)"/>
+<rect class="step" x="1427" y="1208" width="335" height="44" rx="6"/>
+<text class="b" x="1439" y="1226">4 Config, init, resources</text>
+<text class="xs" x="1439" y="1243">loop.config.json, npm run init, D1, R2, builds</text>
+<path class="ln" d="M1594.5 1194V1208" marker-end="url(#a)"/>
+<rect class="own" x="1427" y="1266" width="335" height="44" rx="6"/>
+<text class="b" x="1439" y="1284">5 Owner&#x27;s steps, one list</text>
+<text class="xs" x="1439" y="1301">two-factor, Cloudflare app, Access token, secrets</text>
+<path class="ln" d="M1594.5 1252V1266" marker-end="url(#a)"/>
+<rect class="step" x="1427" y="1324" width="335" height="44" rx="6"/>
+<text class="b" x="1439" y="1342">6 Weekly run</text>
+<text class="xs" x="1439" y="1359">scheduled task; first &quot;run log&quot; issue on Monday</text>
+<path class="ln" d="M1594.5 1310V1324" marker-end="url(#a)"/>
+<rect class="step" x="1427" y="1382" width="335" height="44" rx="6"/>
+<text class="b" x="1439" y="1400">7 Team mode (SETUP s. 12)</text>
+<text class="xs" x="1439" y="1417">claims, check &quot;Claims&quot;, reconciler, people</text>
+<path class="ln" d="M1594.5 1368V1382" marker-end="url(#a)"/>
+<rect class="step" x="741" y="1034" width="315" height="178" rx="6"/>
+<text class="b" x="753" y="1054">Product norms: what the app must meet</text>
+<text class="xs" x="753" y="1071">candidates; the owner sets Applies and Level</text>
+<text class="s" x="753" y="1094">GDPR; ePrivacy Art. 5(3)</text>
+<text class="s" x="753" y="1113">OWASP ASVS 5.0; OWASP Top 10 for LLM 2025</text>
+<text class="s" x="753" y="1132">WCAG 2.2 AA; European Accessibility Act</text>
+<text class="s" x="753" y="1151">AI Act Art. 50 transparency</text>
+<text class="s" x="753" y="1170">Licences and provider terms</text>
+<text class="s" x="753" y="1189">Cyber Resilience Act; NIS2, when in scope</text>
+<rect class="step" x="741" y="1226" width="315" height="186" rx="6"/>
+<text class="b" x="753" y="1246">Process norms: how the kit makes the app</text>
+<text class="xs" x="753" y="1263">mimicked by the rules, kept by the Method thread</text>
+<text class="s" x="753" y="1286">ISO 9001 quality; ISO 31000 risk</text>
+<text class="s" x="753" y="1305">ISO/IEC 27001 Annex A; NIST SSDF; SAMM</text>
+<text class="s" x="753" y="1324">ISO/IEC 25010 quality model</text>
+<text class="s" x="753" y="1343">ISO/IEC/IEEE 29148 requirements</text>
+<text class="s" x="753" y="1362">IEEE 1012 V&amp;V; ISO/IEC/IEEE 29119-4 tests</text>
+<text class="s" x="753" y="1381">ECSS-M-ST-80C; AIAG-VDA FMEA</text>
+<text class="s" x="753" y="1400">ISO/IEC 27005; NIST AI RMF; ISO/IEC 23894</text>
+<path class="ln" d="M1056 1064H1067V1056H1084" marker-end="url(#a)"/>
+<text class="xs" x="741" y="1432">Product norms enter NL1. Process norms shape</text>
+<text class="xs" x="741" y="1448">the rules, the V&amp;V and the risk columns.</text>
 <rect x="10" y="1496" width="1780" height="88" rx="10" fill="#1c1917"/>
 <text class="b" x="30" y="1522" fill="#fafaf9">Start a machine: the one line each engineer runs once, in a terminal, on their own computer</text>
 <text class="mono" x="30" y="1550">gh repo clone &lt;owner&gt;/&lt;app&gt; &amp;&amp; cd &lt;app&gt; &amp;&amp; npm ci &amp;&amp; npm run check &amp;&amp; npm run claim -- status</text>

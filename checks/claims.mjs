@@ -26,7 +26,7 @@ export function teamConfig(c = CONFIG) {
     exclusive: t.exclusive || { migrations: ['migrations/'], 'prelive-allow-list': ['prelive/allow-list.json'] },
     // The Great Reconciler (docs/team-work.md s. 10): person to GitHub login, the owner's login, and its times.
     people: t.people || {},
-    ownerLogin: t.ownerLogin || c.github?.owner || '',
+    ownerLogin: t.ownerLogin || '',
     reconcile: { graceHours: 4, nearHours: 1, ...t.reconcile },
   };
 }

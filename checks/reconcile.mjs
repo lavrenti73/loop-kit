@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { lease, tag, isRequirement, workingHours, parseClaimsLine, changedRows } from './claims.mjs';
 
-export const LABEL = 'reconcile', LOG_LABEL = 'reconcile log', OWNER_LABEL = 'to owner';
+export const LABEL = 'reconcile', LOG_LABEL = 'reconcile log', OWNER_LABEL = 'to owner', DONE_LABEL = 'reconcile done';
 /** Kinds of conflict that go to the owner at once (decision 2026-12-17-great-reconciler, point 4). */
 export const SERIOUS = ['money', 'security', 'live-data', 'owner-decision'];
 export const LOG_TITLE = 'Reconciler log';
@@ -22,6 +22,14 @@ export const personOf = (holder) => String(holder).split('/')[0];
 /** How a person is named in an issue: an @-mention when team.people has the login. */
 export const mention = (person, cfg) => (cfg.people[person] ? `@${cfg.people[person]}` : `${person} (no GitHub login in team.people)`);
 const mentionLogin = (login) => `@${login}`;
+/** Text from a document, a claim or a quote, made safe for an issue body: no @-mention notifies anyone, and each
+ *  line of a quote stays inside its quote block. */
+export const quiet = (text) => String(text ?? '').replace(/@(?=[A-Za-z0-9])/g, '@\u200b');
+const quote = (text) => quiet(text).split(/\r?\n/).map((l) => `  > ${l}`).join('\n');
+/** How the owner is named in text that must not notify: only the escalation comment mentions the owner. */
+const ownerName = (cfg) => (cfg.ownerLogin ? `the owner (${cfg.ownerLogin})` : 'the owner (no login in team.ownerLogin)');
+/** Run times wander by some minutes, so a grace of 4 h counts as reached from 3.5 h on: the first run after it. */
+export const RUN_SLACK = 0.5;
 
 /* ---------- Claims ---------- */
 
@@ -42,7 +50,7 @@ export function claimFindings(claims, { now, tips = new Map(), cfg }) {
   }
   return [...groups.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, list]) => {
     const [holder, state] = k.split('|'), tags = list.map((x) => tag(x.c)).sort().join(', '), who = mention(personOf(holder), cfg);
-    const l = list[0].l, ext = list.filter((x) => x.c.external).map((x) => `${tag(x.c)}: ${x.c.external}`);
+    const l = list.reduce((a, x) => (x.l.left < a.left ? x.l : a), list[0].l), ext = list.filter((x) => x.c.external).map((x) => `${tag(x.c)}: ${quiet(x.c.external)}`);
     const text = {
       near: { title: `Claim ending soon: ${holder} (${tags})`, what: `No work for ${h(l.silent)} of ${h(l.limit)} working hours. After ${h(l.left)} more without a commit or evidence, another person may take it over.`, proposal: 'Push the work in progress: a commit on the branch renews the claim. Otherwise run `renew`, `handover` or `release`.' },
       expired: { title: `Claim expired: ${holder} (${tags})`, what: `No work for ${h(l.silent)} working hours; the lease is ${h(l.limit)}. The holder keeps it until someone takes it with \`take --reclaim\`.`, proposal: 'Renew it with a commit or `renew`, hand it over, or release it. Nobody removes a claim that nobody wants.' },
@@ -50,7 +58,7 @@ export function claimFindings(claims, { now, tips = new Map(), cfg }) {
     }[state];
     return {
       key: `claim:${holder}:${state}`, kind: 'claim', title: text.title, people: [who], serious: state === 'long' ? 'owner-decision' : null,
-      what: text.what, evidence: [`\`npm run claim -- status\` lists ${tags}, last work ${l.lastWork}.`, ...ext.map((x) => `Changed outside Git: ${x}. A new holder reads that state first.`)],
+      what: text.what, evidence: [...list.map((x) => `\`npm run claim -- status\`: ${tag(x.c)}, last work ${x.l.lastWork}, ${h(x.l.silent)} silent of ${h(x.l.limit)}.`), ...ext.map((x) => `Changed outside Git: ${x}. A new holder reads that state first.`)],
       proposal: text.proposal,
     };
   });
@@ -63,9 +71,12 @@ function rowsOf(files) {
   const out = [];
   for (const [file, text] of files) {
     if (!/^docs\/(specs\/.*|requirements\/nfr)\.md$/.test(file)) continue;
+    let fence = false;
     String(text).split('\n').forEach((l, i) => {
+      if (/^\s*(```|~~~)/.test(l)) fence = !fence;
+      if (fence) return;
       const m = l.match(/^\|\s*([A-Z][A-Za-z0-9-]*)\s*\|/);
-      if (m && isRequirement(m[1])) out.push({ id: m[1], file, line: i + 1, text: l.trim() });
+      if (m && isRequirement(m[1])) out.push({ id: m[1], file, line: i + 1, text: quiet(l.trim()) });
     });
   }
   return out;
@@ -76,7 +87,12 @@ const at = (r) => `${r.file}#L${r.line}`;
 export function docFindings(files) {
   const out = [], rows = rowsOf(files), byId = new Map();
   for (const r of rows) byId.set(r.id, [...(byId.get(r.id) || []), r]);
-  for (const [id, list] of byId) {
+  for (const [id, all] of byId) {
+    // An NF row of nfr.md that names the specification holding the same ID in its "Was" column is one row shown in
+    // two places (the kit's NF-PRE rows), not a second definition.
+    const nfr = all.filter((r) => r.file === 'docs/requirements/nfr.md'), specs = all.filter((r) => r.file !== 'docs/requirements/nfr.md');
+    const mirrors = nfr.filter((r) => specs.length === 1 && r.text.split('|')[2]?.includes(specs[0].file.replace(/^docs\//, '')));
+    const list = all.filter((r) => !mirrors.includes(r));
     if (list.length < 2) continue;
     out.push({ key: `dup-id:${id}`, kind: 'document', title: `Requirement ID defined twice: ${id}`, people: [], serious: null,
       what: `${id} has ${list.length} rows. Two texts for one ID mean two behaviours under one name.`,
@@ -98,7 +114,7 @@ export function docFindings(files) {
     for (const x of list) {
       const link = x.spec.match(/\]\(\.\.\/specs\/([^)#\s]+)\)/)?.[1];
       if (link && !files.has(`docs/specs/${link}`)) out.push({ key: `register:${f}:spec`, kind: 'document', title: `Register links a missing specification: ${f}`, people: [], serious: null,
-        what: `The register row of ${f} links docs/specs/${link}, which is not on main.`, evidence: [`\`docs/requirements/feature-register.md#L${x.line}\`: ${x.spec}`],
+        what: `The register row of ${f} links docs/specs/${link}, which is not on main.`, evidence: [`\`docs/requirements/feature-register.md#L${x.line}\`: ${quiet(x.spec)}`],
         proposal: 'Correct the link, or push the specification if it exists only on a branch or in a chat.' });
       if (/^M[34]\b/.test(x.maturity) && !link) out.push({ key: `register:${f}:nospec`, kind: 'document', title: `Feature at ${x.maturity} with no specification: ${f}`, people: [], serious: null,
         what: `${f} is at ${x.maturity}, which needs a specification, and its row links none.`, evidence: [`\`docs/requirements/feature-register.md#L${x.line}\``],
@@ -127,7 +143,7 @@ export function prFindings(prs) {
     if (list.length < 2) continue;
     out.push({ key: `overlap:${id}`, kind: 'pull request', title: `Open pull requests change one requirement: ${id}`, people: [...new Set(list.map((p) => mentionLogin(p.author)))], serious: null,
       what: `${list.length} open pull requests change the row of ${id}. Only one of them can hold its claim; the check "Claims" refuses the others at the merge.`,
-      evidence: list.map((p) => `Pull request #${p.number} by ${p.author}${p.claims.includes(id) ? ', with the claim' : ', without the claim'}`),
+      evidence: list.map((p) => `Pull request #${p.number} by ${p.author}${p.draft ? ' (draft)' : ''}${p.claims.includes(id) ? ', with the claim' : ', without the claim'}`),
       proposal: `The pull request that holds the claim on ${id} keeps the change. The other removes it, or waits and takes the claim after.` });
   }
   for (const p of prs) {
@@ -156,16 +172,19 @@ export function contradiction({ a, b, quoteA, quoteB, people = [], proposal, ser
   for (const [q, n] of [[quoteA, '--quote-a'], [quoteB, '--quote-b']]) if (!/\S{3,}/.test(q || '')) throw new Error(`${n} quotes the passage word for word; a contradiction without both texts is not filed`);
   if (!/\S{3,}/.test(proposal || '')) throw new Error('--proposal says how to solve it');
   if (serious && !SERIOUS.includes(serious)) throw new Error(`--serious is one of ${SERIOUS.join(', ')}`);
-  const key = `contradiction:${createHash('sha256').update([a, b].sort().join('\n')).digest('hex').slice(0, 12)}`;
+  // The key holds the files and the quoted texts, not the line numbers: the same contradiction after a line shift is
+  // the same issue.
+  const side = (r, q) => `${r.replace(/#.*$/, '')}\n${q.trim()}`;
+  const key = `contradiction:${createHash('sha256').update([side(a, quoteA), side(b, quoteB)].sort().join('\n\n')).digest('hex').slice(0, 12)}`;
   return { key, kind: 'contradiction', title: `Contradiction: ${a} and ${b}`, people: people.map((p) => (p.startsWith('@') ? p : mention(p, cfg))), serious,
-    what: 'Two passages on main say different things. Neither side merges the disputed point until they agree.', evidence: [`\`${a}\`:\n  > ${quoteA}`, `\`${b}\`:\n  > ${quoteB}`], proposal };
+    what: 'Two passages on main say different things. Neither side merges the disputed point until they agree.', evidence: [`\`${a}\`:\n${quote(quoteA)}`, `\`${b}\`:\n${quote(quoteB)}`], proposal: quiet(proposal) };
 }
 
 /* ---------- Issues ---------- */
 
 /** Title, body and labels of a new issue for a finding. */
 export function issueFor(f, { cfg }) {
-  const owner = cfg.ownerLogin ? `@${cfg.ownerLogin}` : 'the owner';
+  const owner = ownerName(cfg);
   const next = f.serious ? `This is ${f.serious.replace('-', ' ')}: it goes to ${owner} now. The people concerned are mentioned so that they can stop work on it.`
     : `Solve it here. The next reconciler run checks the documents or claims themselves, not this thread, and closes the issue when the cause is gone. Still open after ${cfg.reconcile.graceHours} working hours, it goes to ${owner}.`;
   return {
@@ -177,11 +196,12 @@ export function issueFor(f, { cfg }) {
   };
 }
 
-/** What to do with the open issues. findings: this run's; issues: open issues with label LABEL, as
+/** What to do with the issues. findings: this run's; issues: open issues with label LABEL; closed: closed issues that
+ *  still carry LABEL, which only a person closes (the tool swaps it for DONE_LABEL). Both as
  *  {number, title, body, createdAt, labels: [names]}. Contradictions are found by reading, so the script keeps them
  *  open; the reading thread closes them with the evidence. */
-export function plan({ findings, issues, now, cfg }) {
-  const found = new Map(findings.map((f) => [f.key, f])), seen = new Set(), out = { open: [], escalate: [], close: [], keep: [] };
+export function plan({ findings, issues, closed = [], now, cfg }) {
+  const found = new Map(findings.map((f) => [f.key, f])), seen = new Set(), out = { open: [], reopen: [], escalate: [], close: [], keep: [] };
   for (const i of issues) {
     const key = keyOf(i.body);
     if (!key || seen.has(key)) continue;
@@ -190,27 +210,41 @@ export function plan({ findings, issues, now, cfg }) {
     if (!f && !manual) { out.close.push({ issue: i, reason: 'the cause is gone: the documents or claims no longer show it' }); continue; }
     out.keep.push(i);
     const waited = workingHours(i.createdAt, now, cfg);
-    if (!i.labels.includes(OWNER_LABEL) && (f?.serious || waited >= cfg.reconcile.graceHours)) out.escalate.push({ issue: i, waited, serious: f?.serious || null });
+    if (!i.labels.includes(OWNER_LABEL) && (f?.serious || waited >= cfg.reconcile.graceHours - RUN_SLACK)) out.escalate.push({ issue: i, waited, serious: f?.serious || null });
   }
-  for (const f of findings) if (!seen.has(f.key)) out.open.push(f);
+  // A finding closed by hand while its cause is still there is reopened, with its age and labels: closing it does not
+  // restart the clock towards the owner.
+  const shut = new Map();
+  for (const i of closed) { const k = keyOf(i.body); if (k && !shut.has(k)) shut.set(k, i); }
+  for (const f of found.values()) {
+    if (seen.has(f.key)) continue;
+    seen.add(f.key);
+    const i = shut.get(f.key);
+    if (!i) { out.open.push(f); continue; }
+    out.reopen.push({ issue: i, finding: f });
+    const waited = workingHours(i.createdAt, now, cfg);
+    if (!i.labels.includes(OWNER_LABEL) && (f.serious || waited >= cfg.reconcile.graceHours - RUN_SLACK)) out.escalate.push({ issue: i, waited, serious: f.serious || null });
+  }
   return out;
 }
 
 /** The comment that sends an issue to the owner. */
 export function escalation({ waited, serious }, { cfg }) {
-  const owner = cfg.ownerLogin ? `@${cfg.ownerLogin}` : 'Owner';
+  const owner = cfg.ownerLogin ? `@${cfg.ownerLogin}` : 'Owner (no login in team.ownerLogin, so nobody was notified)';
   return `${owner}: ${serious ? `this is ${serious.replace('-', ' ')}, so it comes to you at once` : `still open after ${h(waited)} working hours`}. Both positions and the proposal are above. Please decide in writing in this issue; every coordinator reads it at the next sync.`;
 }
 
 /** One dated entry of the log. Silence must be visible, so a run with nothing open still writes "All is ok". */
-export function logEntry({ now, sha, open, opened, closed, escalated, cfg }) {
+export function logEntry({ now, sha, open, opened, closed, escalated, skipped = [], cfg }) {
   const head = `Run ${new Date(now).toISOString()} on main ${String(sha).slice(0, 12)}.`;
   const mark = `<!-- run:${sha} -->`;
-  if (!open.length) return `${mark}\n${head} **All is ok.**${closed.length ? ` Closed: ${closed.map((n) => `#${n}`).join(', ')}.` : ''}`;
+  const skip = skipped.map((x) => `Not read: ${x}. The run checked everything else.`);
+  if (!open.length && !skip.length) return `${mark}\n${head} **All is ok.**${closed.length ? ` Closed: ${closed.map((n) => `#${n}`).join(', ')}.` : ''}`;
+  if (!open.length) return [mark, `${head} Nothing open, but not all was read.`, ...skip, ...(closed.length ? [`Closed: ${closed.map((n) => `#${n}`).join(', ')}.`] : [])].join('\n');
   const owner = escalated.length && cfg.ownerLogin ? `@${cfg.ownerLogin} ` : '';
   return [mark, `${head} ${open.length} open.`, ...open.map((i) => `- #${i.number} ${i.title}${i.labels?.includes(OWNER_LABEL) || escalated.includes(i.number) ? ' (to owner)' : ''}`),
     ...(opened.length ? [`New: ${opened.map((n) => `#${n}`).join(', ')}.`] : []), ...(closed.length ? [`Closed: ${closed.map((n) => `#${n}`).join(', ')}.`] : []),
-    ...(escalated.length ? [`${owner}Now with you: ${escalated.map((n) => `#${n}`).join(', ')}.`] : [])].join('\n');
+    ...(escalated.length ? [`${owner}Now with you: ${escalated.map((n) => `#${n}`).join(', ')}.`] : []), ...skip].join('\n');
 }
 
 /* ---------- Sync: what changed since a commit ---------- */

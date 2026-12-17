@@ -3,16 +3,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import * as C from './claims.mjs';
 import * as R from './reconcile.mjs';
 import { ROOT } from './config.mjs';
-import { main, parseArgs } from '../scripts/reconcile.mjs';
+import { main, parseArgs, GitHub } from '../scripts/reconcile.mjs';
 import { main as claim } from '../scripts/claim.mjs';
 
-const cfg = C.teamConfig({ app: { timeZone: 'Europe/Warsaw' }, github: { owner: 'boss' }, team: { enabled: true, people: { marta: 'marta-gh', jan: 'jan-gh' } } });
+const cfg = C.teamConfig({ app: { timeZone: 'Europe/Warsaw' }, team: { enabled: true, ownerLogin: 'boss', people: { marta: 'marta-gh', jan: 'jan-gh' } } });
 const MON = '2026-12-14T08:00:00Z';   // Monday, 09:00 in Warsaw
 const at = (hours, from = MON) => new Date(+new Date(from) + hours * 3600000).toISOString();
 const A = 'marta/build-a', B = 'jan/build-b';
@@ -121,7 +121,7 @@ test('NF-OPS15: a new finding opens one issue; one already open is kept, not ope
 
 test('NF-OPS15: an issue goes to the owner after 4 working hours open, or at once when serious, and only once', () => {
   const f = [{ key: 'dup-id:F001-R1', serious: null }, { key: `claim:${A}:long`, serious: 'owner-decision' }];
-  const early = R.plan({ findings: f, issues: [issue(3, 'dup-id:F001-R1'), issue(5, `claim:${A}:long`)], now: at(3.9), cfg });
+  const early = R.plan({ findings: f, issues: [issue(3, 'dup-id:F001-R1'), issue(5, `claim:${A}:long`)], now: at(3.4), cfg });
   assert.deepEqual(early.escalate.map((e) => e.issue.number), [5]);
   const later = R.plan({ findings: f, issues: [issue(3, 'dup-id:F001-R1'), issue(5, `claim:${A}:long`, MON, [R.LABEL, R.OWNER_LABEL])], now: at(4), cfg });
   assert.deepEqual(later.escalate.map((e) => e.issue.number), [3]);
@@ -142,8 +142,10 @@ test('NF-OPS15: an issue body carries its key, the evidence, the people, the pro
   const i = R.issueFor(f, { cfg });
   assert.equal(R.keyOf(i.body), f.key);
   assert.deepEqual(i.labels, [R.LABEL, R.OWNER_LABEL]);
-  for (const re of [/\*\*Evidence:\*\*/, /> one/, /> two/, /@marta-gh/, /\*\*Proposal:\*\* keep one/, /goes to @boss now/, /never decides/]) assert.match(i.body, re);
-  assert.match(R.issueFor({ ...f, serious: null }, { cfg }).body, /Still open after 4 working hours, it goes to @boss/);
+  for (const re of [/\*\*Evidence:\*\*/, /> one/, /> two/, /@marta-gh/, /\*\*Proposal:\*\* keep one/, /goes to the owner \(boss\) now/, /never decides/]) assert.match(i.body, re);
+  const calm = R.issueFor({ ...f, serious: null }, { cfg }).body;
+  assert.match(calm, /Still open after 4 working hours, it goes to the owner \(boss\)/);
+  assert.doesNotMatch(calm, /@boss/, 'only the escalation comment notifies the owner');
 });
 
 test('NF-OPS15: the log says "All is ok" when nothing is open, and lists what is open otherwise; the owner is mentioned only for new escalations', () => {
@@ -195,17 +197,20 @@ function fakeGitHub(prs = []) {
   const gh = (args, input) => {
     const method = args[1] === '-X' ? args[2] : 'GET', path = args[1] === '-X' ? args[3] : args[1], data = input ? JSON.parse(input) : null;
     s.calls.push(`${method} ${path.replace(/[?&]per_page=100&page=\d+/, '')}`);
+    if (s.fail?.(method, path)) throw new Error(`HTTP 502 on ${method} ${path}`);
     let m;
-    if (method === 'GET' && (m = path.match(/issues\?state=open&labels=([^&]+)/))) {
+    if (method === 'GET' && (m = path.match(/issues\?state=(open|closed)&labels=([^&]+)/))) {
       const page = +path.match(/[?&]page=(\d+)/)[1];
-      return JSON.stringify(page > 1 ? [] : s.issues.filter((i) => i.state === 'open' && i.labels.includes(decodeURIComponent(m[1]))).map((i) => ({ ...i, labels: i.labels.map((name) => ({ name })) })));
+      const all = s.issues.filter((i) => i.state === m[1] && i.labels.includes(decodeURIComponent(m[2]))).map((i) => ({ ...i, labels: i.labels.map((name) => ({ name })) }));
+      return JSON.stringify([...all, ...(s.pr ? [{ number: 99, title: 'a pull request', body: all[0]?.body, labels: [{ name: decodeURIComponent(m[2]) }], pull_request: {} }] : [])].slice((page - 1) * 100, page * 100));
     }
     if (method === 'GET' && /pulls\?state=open/.test(path)) return JSON.stringify(+path.match(/[?&]page=(\d+)/)[1] > 1 ? [] : prs);
-    if (method === 'GET' && (m = path.match(/issues\/(\d+)\/comments/))) return JSON.stringify(+path.match(/[?&]page=(\d+)/)[1] > 1 ? [] : (s.comments[m[1]] || []).map((body) => ({ body })));
+    if (method === 'GET' && (m = path.match(/issues\/(\d+)\/comments/))) { const page = +path.match(/[?&]page=(\d+)/)[1]; return JSON.stringify((s.comments[m[1]] || []).map((body, i) => ({ body, user: { login: s.authors?.[m[1]]?.[i] || 'boss' } })).slice((page - 1) * 100, page * 100)); }
     if (method === 'POST' && /\/issues$/.test(path)) { const n = s.issues.length + 1; s.issues.push({ number: n, state: 'open', created_at: s.now, ...data }); return JSON.stringify({ number: n }); }
     if (method === 'POST' && (m = path.match(/issues\/(\d+)\/comments/))) { (s.comments[m[1]] ||= []).push(data.body); return '{}'; }
     if (method === 'POST' && (m = path.match(/issues\/(\d+)\/labels/))) { s.issues[m[1] - 1].labels.push(...data.labels); return '[]'; }
     if (method === 'PATCH' && (m = path.match(/issues\/(\d+)$/))) { Object.assign(s.issues[m[1] - 1], data); return '{}'; }
+    if (s.fail?.(method, path)) throw new Error(`HTTP 502 on ${method} ${path}`);
     throw new Error(`unexpected call ${method} ${path}`);
   };
   return { s, gh };
@@ -226,7 +231,7 @@ test('NF-OPS15: a whole run on a real remote: pings an expired claim, reports a 
     git(c, 'add', '.'); git(c, 'commit', '-qm', 'main moves'); git(c, 'push', '-q', 'origin', 'main');
     assert.equal(claim(['take', 'F001-R5', '--holder', A, '--branch', 'gone'], { cwd: c, cfg, now: new Date(MON), out: () => {}, gh: () => '' }), 0);
 
-    const { s, gh } = fakeGitHub([{ number: 12, user: { login: 'jan-gh' }, body: 'Claims: F001-R2#1' }]);
+    const { s, gh } = fakeGitHub([{ number: 12, user: { login: 'jan-gh' }, body: 'Claims: F001-R2#1', base: { ref: 'main' } }]);
     s.now = at(5);
     const first = run(c, ['run'], { gh, now: new Date(at(5)) });
     assert.equal(first.code, 0, first.text);
@@ -253,6 +258,7 @@ test('NF-OPS15: a whole run on a real remote: pings an expired claim, reports a 
     run(c, ['run'], { gh, now: new Date(at(12)) });
     assert.deepEqual(s.issues.filter((i) => i.state === 'open' && i.labels.includes(R.LABEL)).map((i) => i.number), [3]);
     assert.match(s.comments[2].at(-1), /Closed by the reconciler run on main [0-9a-f]{12}: the cause is gone/);
+    assert.deepEqual(s.issues[1].labels, [R.OWNER_LABEL, R.DONE_LABEL], 'the tool swaps "reconcile" for "reconcile done" when it closes');
     assert.match(s.comments[log.number].at(-1), /1 open\.\n- #3 .* \(to owner\)\nClosed: #1, #2\./);
     assert.ok(s.calls.every((x) => !/claims|pulls\/12\b|merge/.test(x) || x.startsWith('GET')), 'it writes only issues and comments');
   } finally { r.end(); }
@@ -302,4 +308,128 @@ test('NF-OPS15: with team mode on, the reconciler workflow is installed and equa
   assert.match(tpl, /^permissions:\n {2}contents: read\n {2}issues: write\n {2}pull-requests: read\n\n/m);
   assert.match(tpl, /node scripts\/reconcile\.mjs run/);
   assert.match(tpl, /^ {6}- uses: actions\/checkout@[0-9a-f]{40} /m);
+});
+
+/* ---------- After the review of PR 5 ---------- */
+
+test('NF-OPS15: the kit\'s own documents give no finding; an NF row that names its specification is one row in two places', () => {
+  const read = (dir) => readdirSync(join(ROOT, dir)).filter((f) => f.endsWith('.md')).map((f) => `${dir}/${f}`);
+  const files = new Map([...read('docs/specs'), 'docs/requirements/nfr.md', 'docs/requirements/feature-register.md'].map((f) => [f, readFileSync(join(ROOT, f), 'utf8')]));
+  assert.deepEqual(R.docFindings(files).map((f) => f.key), []);
+  const nf = (was) => `| ID | Was | Requirement |\n|---|---|---|\n| NF-PRE1 | ${was} | x |\n`;
+  const two = (was) => new Map([['docs/requirements/nfr.md', nf(was)], ['docs/specs/prelive.md', spec([['NF-PRE1', 'x']])]]);
+  assert.deepEqual(R.docFindings(two('specs/prelive.md')).map((f) => f.key), []);
+  assert.deepEqual(R.docFindings(two('specs/other.md')).map((f) => f.key), ['dup-id:NF-PRE1']);
+});
+
+test('NF-OPS15: rows inside a code fence are examples, not requirements', () => {
+  const f = new Map([['docs/specs/a.md', `${spec([['F001-R1', 'x']])}\n\`\`\`\n| F001-R1 | example |\n\`\`\`\n`], ['docs/requirements/feature-register.md', register(['| F001 | x | P1 | M3 | d | [a.md](../specs/a.md) |'])]]);
+  assert.deepEqual(R.docFindings(f), []);
+});
+
+test('NF-OPS15: text from documents, claims and quotes notifies nobody, and a quote of several lines stays quoted', () => {
+  const f = R.contradiction({ a: 'docs/a.md#L1', b: 'docs/b.md#L2', quoteA: 'ask @jan-gh\nsecond line', quoteB: 'two', proposal: 'cc @boss', cfg });
+  assert.doesNotMatch(f.evidence.join('\n') + f.proposal, /@[a-z]/);
+  assert.match(f.evidence[0], /\n {2}> ask @\u200bjan-gh\n {2}> second line$/);
+  const moved = R.contradiction({ a: 'docs/a.md#L9', b: 'docs/b.md#L20', quoteA: 'ask @jan-gh\nsecond line', quoteB: 'two', proposal: 'keep the first', cfg });
+  assert.equal(moved.key, f.key, 'the same contradiction after a line shift is the same issue');
+  let claims = held(['migrations', 'F001-R1']);
+  claims = new Map([...claims, ...C.external({ claims, names: ['migrations'], holder: A, what: 'asked @boss', now: MON }).records.map((c) => [c.name, c])]);
+  assert.doesNotMatch(R.claimFindings(claims, { now: at(4), cfg })[0].evidence.join('\n'), /@b/);
+});
+
+test('NF-OPS15: each claim of a group shows its own lease; a released claim gives no finding', () => {
+  let claims = held(['F001-R1', 'F001-R2'], A, { branch: 'build-a' });
+  const f = R.claimFindings(claims, { now: at(4), cfg });
+  assert.equal(f[0].evidence.filter((e) => /last work/.test(e)).length, 2);
+  claims = new Map([...claims, ...C.release({ claims, holder: A, now: at(1) }).records.map((c) => [c.name, c])]);
+  assert.deepEqual(R.claimFindings(claims, { now: at(30), cfg }), []);
+});
+
+test('NF-OPS15: one key found twice opens one issue; a finding closed by hand is reopened with its age, not opened anew', () => {
+  const f = [{ key: 'register:F002:nospec', serious: null }, { key: 'register:F002:nospec', serious: null }, { key: 'dup-id:F001-R1', serious: null }];
+  const p = R.plan({ findings: f, issues: [], closed: [issue(8, 'dup-id:F001-R1'), issue(2, 'dup-id:F001-R1')], now: at(1), cfg });
+  assert.deepEqual(p.open.map((x) => x.key), ['register:F002:nospec']);
+  assert.deepEqual(p.reopen.map((x) => x.issue.number), [8]);
+});
+
+test('NF-OPS15: escalation reaches the first run after the grace time, even when a run starts some minutes early', () => {
+  const p = (h) => R.plan({ findings: [{ key: 'k:1', serious: null }], issues: [issue(3, 'k:1', '2026-12-14T08:07:40Z')], now: at(h, '2026-12-14T08:07:00Z'), cfg }).escalate.length;
+  assert.equal(p(3.4), 0);
+  assert.equal(p(3.99), 1, 'a run at 13:06 still sends the issue opened at 09:07');
+});
+
+test('NF-OPS15: the log names what a run could not read, so a partial run never says "All is ok"', () => {
+  const t = R.logEntry({ now: at(1), sha: 'a'.repeat(40), open: [], opened: [], closed: [], escalated: [], skipped: ['pull request #7 (no merge base)'], cfg });
+  assert.doesNotMatch(t, /All is ok/);
+  assert.match(t, /Not read: pull request #7/);
+});
+
+test('NF-OPS15: the GitHub reader takes every page, leaves pull requests out of the issues, and text options may start with "--"', () => {
+  const pages = (path) => { const page = +path.match(/[?&]page=(\d+)/)[1]; return JSON.stringify(Array.from({ length: page === 1 ? 100 : page === 2 ? 100 : 7 }, (_, i) => ({ number: page * 1000 + i, title: 't', body: '', created_at: MON, labels: [], ...(i === 0 ? { pull_request: {} } : {}) }))); };
+  const g = new GitHub((a) => pages(a[1]));
+  assert.equal(g.openIssues('reconcile').length, 207 - 3);
+  assert.deepEqual(parseArgs(['report', '--quote-a', '--not really', '--note', '--x']), { command: 'report', names: [], quoteA: '--not really', note: '--x' });
+  assert.throws(() => parseArgs(['report', '--a', '--b']));
+});
+
+test('NF-OPS15: stacked, broken and hand-closed pull requests and issues on a real remote; a failed comment leaves no owner label', () => {
+  const r = remote();
+  try {
+    const { c } = r;
+    const push = (ref) => git(c, 'push', '-q', 'origin', ref);
+    // PR 1 changes F001-R1; PR 2 sits on PR 1's branch and changes only code.
+    git(c, 'checkout', '-qb', 'one'); writeFileSync(join(c, 'docs/specs/a.md'), spec([['F001-R1', 'one, changed'], ['F001-R2', 'two']])); git(c, 'commit', '-qam', '1'); push('one'); push('one:refs/pull/1/head');
+    git(c, 'checkout', '-qb', 'two'); writeFileSync(join(c, 'x.js'), '1'); git(c, 'add', '.'); git(c, 'commit', '-qm', '2'); push('two:refs/pull/2/head');
+    // PR 3 has no history in common with main.
+    git(c, 'checkout', '-q', '--orphan', 'alone'); git(c, 'commit', '-qm', 'alone', '--allow-empty'); push('alone:refs/pull/3/head');
+    // A duplicate row on main.
+    git(c, 'checkout', '-q', 'main'); writeFileSync(join(c, 'docs/specs/b.md'), spec([['F001-R2', 'again']])); git(c, 'add', '.'); git(c, 'commit', '-qm', 'dup'); push('main');
+    // The local checkout is elsewhere: the run reads main from the remote, not the working tree.
+    git(c, 'checkout', '-q', 'two');
+    const prs = [{ number: 1, user: { login: 'marta-gh' }, body: '', base: { ref: 'main' } }, { number: 2, user: { login: 'jan-gh' }, body: '', base: { ref: 'one' } }, { number: 3, user: { login: 'jan-gh' }, body: '', base: { ref: 'main' } }];
+    const { s, gh } = fakeGitHub(prs);
+    s.now = MON;
+    s.pr = true;
+    const one = run(c, ['run'], { gh, now: new Date(MON) });
+    assert.equal(one.code, 0, one.text);
+    const titles = s.issues.filter((i) => i.labels.includes(R.LABEL)).map((i) => i.title);
+    assert.deepEqual(titles, ['Requirement ID defined twice: F001-R2'], 'no overlap of PR 1 and its stack, and the pull request in the issue list is left out');
+    assert.match(one.text, /Not read: pull request #3/);
+
+    // Closed by hand: reopened at the next run, with its age, so it goes on to the owner.
+    s.issues[0].state = 'closed';
+    s.fail = (m, p) => m === 'POST' && /issues\/1\/comments/.test(p) && s.issues[0].state === 'open' && s.comments[1]?.length >= 1;
+    const two = run(c, ['run'], { gh, now: new Date(at(5)) });
+    assert.equal(s.issues[0].state, 'open');
+    assert.match(s.comments[1][0], /^Reopened by the reconciler/);
+    assert.equal(two.code, 2, 'the escalation comment failed');
+    assert.deepEqual(s.issues[0].labels, [R.LABEL], 'so no owner label: the next run tries again');
+    s.fail = null;
+    run(c, ['run'], { gh, now: new Date(at(6)) });
+    assert.deepEqual(s.issues[0].labels, [R.LABEL, R.OWNER_LABEL]);
+    assert.match(s.comments[1].at(-1), /^@boss: still open/);
+  } finally { r.end(); }
+});
+
+test('NF-OPS16: last-read trusts only the team, read-done takes only commits of main, and changes works without team mode', () => {
+  const r = remote();
+  try {
+    const { c } = r, { s, gh } = fakeGitHub(), first = git(c, 'rev-parse', 'HEAD').trim();
+    s.now = MON;
+    assert.equal(run(c, ['read-done', '--sha', 'f'.repeat(40), '--note', 'read it all'], { gh }).code, 1);
+    assert.equal(run(c, ['read-done', '--sha', first, '--note', 'read it all'], { gh }).code, 0);
+    writeFileSync(join(c, 'docs/specs/a.md'), spec([['F001-R1', 'one'], ['F001-R2', 'new']])); git(c, 'commit', '-qam', 'x'); git(c, 'push', '-q', 'origin', 'main');
+    const head = git(c, 'rev-parse', 'HEAD').trim(), log = s.issues.find((i) => i.title === R.LOG_TITLE).number;
+    s.comments[log].push(`<!-- read:${head} -->\nfake`);
+    s.authors = { [log]: ['boss', 'stranger'] };
+    assert.match(run(c, ['changes', '--since', 'last-read'], { gh }).text, /docs\/specs\/a\.md: F001-R2/, 'the stranger\'s mark is ignored');
+    s.authors = { [log]: ['boss', 'jan-gh'] };
+    assert.match(run(c, ['changes', '--since', 'last-read'], { gh }).text, /^Nothing changed/, 'the last mark of the team counts');
+    const off = C.teamConfig({ app: {} });
+    assert.match(run(c, ['changes', '--since', first], { cfg: off, gh }).text, /F001-R2/);
+    assert.match(run(c, ['changes', '--since', '-1'], { gh }).text, /^Refused: "-1" is not a commit/);
+    s.issues.push({ number: 9, state: 'open', labels: [R.LABEL], body: `${R.marker('dup-id:F001-R1')}\nx`, created_at: MON });
+    assert.equal(run(c, ['close', '9', '--evidence', 'both rows agree now'], { gh }).code, 1, 'close is for contradictions only');
+  } finally { r.end(); }
 });

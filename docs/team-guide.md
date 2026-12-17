@@ -152,5 +152,5 @@ Start with `npm run claim -- status`. It shows the holder, the last work and the
 - Never change the claim number in a pull request to make the check green. Take the claim, or stop.
 - Never use another person's holder name.
 - Never renew a claim when no work was done.
-- Never close a reconciler issue by hand to make it go away. Correct the text; the next run closes it.
+- Never close a reconciler issue by hand to make it go away. The next run reopens it, with its age. Correct the text; the next run closes it.
 - Never merge past a red "Claims" check. Only an administrator could, and it defeats the purpose.
