@@ -44,7 +44,7 @@ The requirements are catalogue rows, kept in `docs/requirements/nfr.md`; the cop
 | ID | Requirement | Kind | Derived from | Allocated to | Verified by | Fails if |
 |---|---|---|---|---|---|---|
 | NF-PRE1 | A Preview binds prelive resources only | NF | Claude's choice | C3.checks/prelive-guard.mjs, C2.Preview | Test | The guard passes a `previews` block that differs from the allow list |
-| NF-PRE2 | Live never binds a prelive resource; live files stay in the EU | NF | Claude's choice | C3.checks/prelive-guard.mjs, C2.R2 | Test | `--production` passes with APP_ENV, a prelive resource or a non-EU bucket at the top level |
+| NF-PRE2 | Live never binds a prelive resource, live files stay in the EU, and only `main` deploys to live | NF | Claude's choice | C3.checks/prelive-guard.mjs, C2.R2 | Test | `--production` passes with APP_ENV, a prelive resource or a non-EU bucket at the top level, or on a build of another branch |
 | NF-PRE3 | A branch cannot weaken the check of its own Preview | NF | Claude's choice | C1.WorkersBuilds | Test | The Preview command deploys with a branch's weakened guard or widened allow list |
 | NF-PRE4 | A deployed Preview holds the allow-listed bindings and only the owner and the threads reach it | NF | Claude's choice | C3.checks/prelive-bindings.mjs, C1.Access | Test | `checks/prelive-bindings.mjs` passes API reads that show another binding or a wider policy |
 

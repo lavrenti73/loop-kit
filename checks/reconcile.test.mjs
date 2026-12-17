@@ -62,7 +62,7 @@ test('NF-OPS15: one requirement ID with two rows, in one file or two, is a confl
   const f = R.docFindings(files);
   assert.deepEqual(f.map((x) => x.key), ['dup-id:F001-R1']);
   assert.equal(f[0].evidence.length, 2);
-  assert.match(f[0].evidence.join('\n'), /docs\/specs\/a\.md#L7.*answers 200[\s\S]*docs\/specs\/b\.md#L7.*answers 204/);
+  assert.match(f[0].evidence.join('\n'), /docs\/specs\/a\.md#L7`:\n {2}~~~text\n {2}\| F001-R1 \| answers 200 \|\n {2}~~~[\s\S]*docs\/specs\/b\.md#L7[\s\S]*answers 204/);
 });
 
 test('NF-OPS15: the register and the specifications must agree: number once, link exists, M3 has a specification, no orphan feature', () => {
@@ -132,8 +132,8 @@ test('NF-OPS15: an issue goes to the owner after 4 working hours open, or at onc
 
 test('NF-OPS15: a contradiction stays open until a reading closes it, and escalates like the others', () => {
   const p = R.plan({ findings: [], issues: [issue(6, 'contradiction:abc'), issue(7, 'contradiction:abc')], now: at(5), cfg });
-  assert.deepEqual(p.close, []);
   assert.deepEqual(p.keep.map((i) => i.number), [6], 'a second issue with the same key is not counted twice');
+  assert.deepEqual(p.close.map((x) => [x.issue.number, x.reason]), [[7, 'a second issue for the same finding as #6']]);
   assert.deepEqual(p.escalate.map((e) => e.issue.number), [6]);
 });
 
@@ -142,7 +142,7 @@ test('NF-OPS15: an issue body carries its key, the evidence, the people, the pro
   const i = R.issueFor(f, { cfg });
   assert.equal(R.keyOf(i.body), f.key);
   assert.deepEqual(i.labels, [R.LABEL, R.OWNER_LABEL]);
-  for (const re of [/\*\*Evidence:\*\*/, /> one/, /> two/, /@marta-gh/, /\*\*Proposal:\*\* keep one/, /goes to the owner \(boss\) now/, /never decides/]) assert.match(i.body, re);
+  for (const re of [/\*\*Evidence:\*\*/, /~~~text\n {2}one\n {2}~~~/, /~~~text\n {2}two\n/, /@marta-gh/, /\*\*Proposal:\*\* keep one/, /goes to @boss now/, /never decides/]) assert.match(i.body, re);
   const calm = R.issueFor({ ...f, serious: null }, { cfg }).body;
   assert.match(calm, /Still open after 4 working hours, it goes to the owner \(boss\)/);
   assert.doesNotMatch(calm, /@boss/, 'only the escalation comment notifies the owner');
@@ -193,7 +193,7 @@ function remote() {
 
 /** A recorded GitHub: issues, comments and pull requests in memory, answering the REST paths the tool uses. */
 function fakeGitHub(prs = []) {
-  const s = { issues: [], comments: {}, calls: [] };
+  const s = { issues: [], comments: {}, times: {}, calls: [] };
   const gh = (args, input) => {
     const method = args[1] === '-X' ? args[2] : 'GET', path = args[1] === '-X' ? args[3] : args[1], data = input ? JSON.parse(input) : null;
     s.calls.push(`${method} ${path.replace(/[?&]per_page=100&page=\d+/, '')}`);
@@ -205,11 +205,11 @@ function fakeGitHub(prs = []) {
       return JSON.stringify([...all, ...(s.pr ? [{ number: 99, title: 'a pull request', body: all[0]?.body, labels: [{ name: decodeURIComponent(m[2]) }], pull_request: {} }] : [])].slice((page - 1) * 100, page * 100));
     }
     if (method === 'GET' && /pulls\?state=open/.test(path)) return JSON.stringify(+path.match(/[?&]page=(\d+)/)[1] > 1 ? [] : prs);
-    if (method === 'GET' && (m = path.match(/issues\/(\d+)\/comments/))) { const page = +path.match(/[?&]page=(\d+)/)[1]; return JSON.stringify((s.comments[m[1]] || []).map((body, i) => ({ body, user: { login: s.authors?.[m[1]]?.[i] || 'boss' } })).slice((page - 1) * 100, page * 100)); }
+    if (method === 'GET' && (m = path.match(/issues\/(\d+)\/comments/))) { const page = +path.match(/[?&]page=(\d+)/)[1]; return JSON.stringify((s.comments[m[1]] || []).map((body, i) => ({ body, created_at: s.times[m[1]]?.[i], user: { login: s.authors?.[m[1]]?.[i] || 'boss' } })).slice((page - 1) * 100, page * 100)); }
     if (method === 'POST' && /\/issues$/.test(path)) { const n = s.issues.length + 1; s.issues.push({ number: n, state: 'open', created_at: s.now, ...data }); return JSON.stringify({ number: n }); }
-    if (method === 'POST' && (m = path.match(/issues\/(\d+)\/comments/))) { (s.comments[m[1]] ||= []).push(data.body); return '{}'; }
+    if (method === 'POST' && (m = path.match(/issues\/(\d+)\/comments/))) { (s.comments[m[1]] ||= []).push(data.body); (s.times[m[1]] ||= []).push(s.now); return '{}'; }
     if (method === 'POST' && (m = path.match(/issues\/(\d+)\/labels/))) { s.issues[m[1] - 1].labels.push(...data.labels); return '[]'; }
-    if (method === 'PATCH' && (m = path.match(/issues\/(\d+)$/))) { Object.assign(s.issues[m[1] - 1], data); return '{}'; }
+    if (method === 'PATCH' && (m = path.match(/issues\/(\d+)$/))) { Object.assign(s.issues[m[1] - 1], data, data.state === 'closed' ? { closed_at: s.now } : {}); return '{}'; }
     if (s.fail?.(method, path)) throw new Error(`HTTP 502 on ${method} ${path}`);
     throw new Error(`unexpected call ${method} ${path}`);
   };
@@ -239,7 +239,8 @@ test('NF-OPS15: a whole run on a real remote: pings an expired claim, reports a 
     assert.deepEqual(titles, [`Claim expired: ${A} (F001-R5#1)`, 'Requirement ID defined twice: F001-R1', 'Pull request #12 works on an older text of F001-R2']);
     const log = s.issues.find((i) => i.title === R.LOG_TITLE);
     assert.ok(log.labels.includes(R.LOG_LABEL));
-    assert.match(s.comments[log.number][0], /3 open\.[\s\S]*New: #1, #2, #3\./);
+    assert.equal(log.number, 1, 'the log exists before the first finding');
+    assert.match(s.comments[log.number][0], /3 open\.[\s\S]*New: #2, #3, #4\./);
     assert.match(first.text, /3 open/);
 
     // The same state again: nothing new opens. Four working hours later all three go to the owner, once.
@@ -247,19 +248,19 @@ test('NF-OPS15: a whole run on a real remote: pings an expired claim, reports a 
     assert.equal(again.code, 0, again.text);
     assert.equal(s.issues.length, 4);
     run(c, ['run'], { gh, now: new Date(at(10)) });
-    assert.deepEqual(s.issues.filter((i) => i.labels.includes(R.OWNER_LABEL)).map((i) => i.number), [1, 2, 3]);
-    assert.match(s.comments[1].at(-1), /^@boss: still open after/);
+    assert.deepEqual(s.issues.filter((i) => i.labels.includes(R.OWNER_LABEL)).map((i) => i.number), [2, 3, 4]);
+    assert.match(s.comments[2].at(-1), /^@boss: still open after/);
     run(c, ['run'], { gh, now: new Date(at(11)) });
-    assert.equal(s.comments[1].length, 1, 'escalated once');
+    assert.equal(s.comments[2].length, 1, 'escalated once');
 
     // The duplicate row is removed and the claim released: their issues close, with a reason.
     git(c, 'rm', '-q', 'docs/specs/b.md'); git(c, 'commit', '-qm', 'one row'); git(c, 'push', '-q', 'origin', 'main');
     assert.equal(claim(['release', '--holder', A], { cwd: c, cfg, now: new Date(at(11)), out: () => {}, gh: () => '' }), 0);
     run(c, ['run'], { gh, now: new Date(at(12)) });
-    assert.deepEqual(s.issues.filter((i) => i.state === 'open' && i.labels.includes(R.LABEL)).map((i) => i.number), [3]);
-    assert.match(s.comments[2].at(-1), /Closed by the reconciler run on main [0-9a-f]{12}: the cause is gone/);
-    assert.deepEqual(s.issues[1].labels, [R.OWNER_LABEL, R.DONE_LABEL], 'the tool swaps "reconcile" for "reconcile done" when it closes');
-    assert.match(s.comments[log.number].at(-1), /1 open\.\n- #3 .* \(to owner\)\nClosed: #1, #2\./);
+    assert.deepEqual(s.issues.filter((i) => i.state === 'open' && i.labels.includes(R.LABEL)).map((i) => i.number), [4]);
+    assert.match(s.comments[3].at(-1), /Closed by the reconciler run on main [0-9a-f]{12}: the cause is gone/);
+    assert.deepEqual(s.issues[2].labels, [R.OWNER_LABEL, R.DONE_LABEL], 'the tool swaps "reconcile" for "reconcile done" when it closes');
+    assert.match(s.comments[log.number].at(-1), /1 open\.\n- #4 .* \(to owner\)\nClosed: #2, #3\./);
     assert.ok(s.calls.every((x) => !/claims|pulls\/12\b|merge/.test(x) || x.startsWith('GET')), 'it writes only issues and comments');
   } finally { r.end(); }
 });
@@ -329,13 +330,15 @@ test('NF-OPS15: rows inside a code fence are examples, not requirements', () => 
 
 test('NF-OPS15: text from documents, claims and quotes notifies nobody, and a quote of several lines stays quoted', () => {
   const f = R.contradiction({ a: 'docs/a.md#L1', b: 'docs/b.md#L2', quoteA: 'ask @jan-gh\nsecond line', quoteB: 'two', proposal: 'cc @boss', cfg });
-  assert.doesNotMatch(f.evidence.join('\n') + f.proposal, /@[a-z]/);
-  assert.match(f.evidence[0], /\n {2}> ask @\u200bjan-gh\n {2}> second line$/);
+  assert.equal(f.evidence[0], '`docs/a.md#L1`:\n  ~~~text\n  ask @jan-gh\n  second line\n  ~~~', 'word for word, inside a fence: GitHub notifies nobody from code');
+  assert.equal(f.proposal, 'cc @\u200bboss');
+  assert.equal(R.quiet('mail bob@corp.com, see `@scope/pkg`'), 'mail bob@corp.com, see `@scope/pkg`');
+  assert.match(R.fence('a\n~~~\nb'), /^ {2}~~~~text\n[\s\S]*\n {2}~~~~$/, 'the fence is longer than any tildes in the text');
   const moved = R.contradiction({ a: 'docs/a.md#L9', b: 'docs/b.md#L20', quoteA: 'ask @jan-gh\nsecond line', quoteB: 'two', proposal: 'keep the first', cfg });
   assert.equal(moved.key, f.key, 'the same contradiction after a line shift is the same issue');
   let claims = held(['migrations', 'F001-R1']);
   claims = new Map([...claims, ...C.external({ claims, names: ['migrations'], holder: A, what: 'asked @boss', now: MON }).records.map((c) => [c.name, c])]);
-  assert.doesNotMatch(R.claimFindings(claims, { now: at(4), cfg })[0].evidence.join('\n'), /@b/);
+  assert.match(R.claimFindings(claims, { now: at(4), cfg })[0].evidence.join('\n'), /as recorded:\n {2}~~~text\n {2}asked @boss\n {2}~~~/);
 });
 
 test('NF-OPS15: each claim of a group shows its own lease; a released claim gives no finding', () => {
@@ -348,9 +351,13 @@ test('NF-OPS15: each claim of a group shows its own lease; a released claim give
 
 test('NF-OPS15: one key found twice opens one issue; a finding closed by hand is reopened with its age, not opened anew', () => {
   const f = [{ key: 'register:F002:nospec', serious: null }, { key: 'register:F002:nospec', serious: null }, { key: 'dup-id:F001-R1', serious: null }];
-  const p = R.plan({ findings: f, issues: [], closed: [issue(8, 'dup-id:F001-R1'), issue(2, 'dup-id:F001-R1')], now: at(1), cfg });
+  const shut = (n, closedAt) => ({ ...issue(n, 'dup-id:F001-R1'), closedAt });
+  const p = R.plan({ findings: f, issues: [], closed: [shut(8, at(0.5)), shut(2, at(0.6))], lastRun: at(0.2), now: at(1), cfg });
   assert.deepEqual(p.open.map((x) => x.key), ['register:F002:nospec']);
   assert.deepEqual(p.reopen.map((x) => x.issue.number), [8]);
+  const later = R.plan({ findings: f, issues: [], closed: [shut(8, at(0.5))], lastRun: at(0.7), now: at(30), cfg });
+  assert.deepEqual(later.open.map((x) => x.key), ['register:F002:nospec', 'dup-id:F001-R1'], 'closed before the last run: a new incident gets a new issue');
+  assert.deepEqual(R.plan({ findings: f, issues: [], closed: [shut(8, at(0.5))], lastRun: null, now: at(1), cfg }).reopen, []);
 });
 
 test('NF-OPS15: escalation reaches the first run after the grace time, even when a run starts some minutes early', () => {
@@ -398,17 +405,19 @@ test('NF-OPS15: stacked, broken and hand-closed pull requests and issues on a re
     assert.match(one.text, /Not read: pull request #3/);
 
     // Closed by hand: reopened at the next run, with its age, so it goes on to the owner.
-    s.issues[0].state = 'closed';
-    s.fail = (m, p) => m === 'POST' && /issues\/1\/comments/.test(p) && s.issues[0].state === 'open' && s.comments[1]?.length >= 1;
+    const dup = s.issues[1];
+    Object.assign(dup, { state: 'closed', closed_at: at(1) });
+    s.now = at(5);
+    s.fail = (m, p) => m === 'POST' && /issues\/2\/comments/.test(p) && dup.state === 'open' && s.comments[2]?.length >= 1;
     const two = run(c, ['run'], { gh, now: new Date(at(5)) });
-    assert.equal(s.issues[0].state, 'open');
-    assert.match(s.comments[1][0], /^Reopened by the reconciler/);
+    assert.equal(dup.state, 'open');
+    assert.match(s.comments[2][0], /^Reopened by the reconciler/);
     assert.equal(two.code, 2, 'the escalation comment failed');
-    assert.deepEqual(s.issues[0].labels, [R.LABEL], 'so no owner label: the next run tries again');
+    assert.deepEqual(dup.labels, [R.LABEL], 'so no owner label: the next run tries again');
     s.fail = null;
     run(c, ['run'], { gh, now: new Date(at(6)) });
-    assert.deepEqual(s.issues[0].labels, [R.LABEL, R.OWNER_LABEL]);
-    assert.match(s.comments[1].at(-1), /^@boss: still open/);
+    assert.deepEqual(dup.labels, [R.LABEL, R.OWNER_LABEL]);
+    assert.match(s.comments[2].at(-1), /^@boss: still open/);
   } finally { r.end(); }
 });
 
@@ -431,5 +440,70 @@ test('NF-OPS16: last-read trusts only the team, read-done takes only commits of 
     assert.match(run(c, ['changes', '--since', '-1'], { gh }).text, /^Refused: "-1" is not a commit/);
     s.issues.push({ number: 9, state: 'open', labels: [R.LABEL], body: `${R.marker('dup-id:F001-R1')}\nx`, created_at: MON });
     assert.equal(run(c, ['close', '9', '--evidence', 'both rows agree now'], { gh }).code, 1, 'close is for contradictions only');
+  } finally { r.end(); }
+});
+
+/* ---------- After round 2 of the review ---------- */
+
+test('NF-OPS15: what an unread pull request would show stays open: its "behind" issue and every overlap', () => {
+  const issues = [issue(3, 'behind:12'), issue(4, 'overlap:F001-R1'), issue(5, 'behind:13')];
+  const unknown = (k) => k === 'behind:12' || k.startsWith('overlap:');
+  const p = R.plan({ findings: [], issues, unknown, now: at(1), cfg });
+  assert.deepEqual(p.keep.map((i) => i.number), [3, 4]);
+  assert.deepEqual(p.close.map((x) => x.issue.number), [5]);
+});
+
+test('NF-OPS15: a short grace time still waits most of it; 30 minutes of slack apply from 4 hours up', () => {
+  assert.equal(R.grace(cfg), 3.5);
+  assert.equal(R.grace(C.teamConfig({ team: { reconcile: { graceHours: 0.5 } } })), 0.4375);
+});
+
+test('NF-OPS15: an NF row that mirrors its specification with another text, or twice, is a finding', () => {
+  const nf = (rows) => `| ID | Was | Requirement |\n|---|---|---|\n${rows.map((t) => `| NF-PRE1 | specs/prelive.md | ${t} |`).join('\n')}\n`;
+  const files = (rows) => new Map([['docs/requirements/nfr.md', nf(rows)], ['docs/specs/prelive.md', spec([['NF-PRE1', 'Live never binds prelive']])]]);
+  assert.deepEqual(R.docFindings(files(['Live never binds prelive'])), []);
+  assert.deepEqual(R.docFindings(files(['Live binds prelive'])).map((f) => f.key), ['dup-id:NF-PRE1']);
+  assert.deepEqual(R.docFindings(files(['Live never binds prelive', 'Live never binds prelive'])).map((f) => f.key), ['dup-id:NF-PRE1']);
+});
+
+test('NF-OPS15: a serious report notifies the owner in the issue and the log; a hand-closed contradiction is reopened; labels survive a close', () => {
+  const r = remote();
+  try {
+    const { c } = r, { s, gh } = fakeGitHub();
+    s.now = MON;
+    const args = ['report', '--a', 'docs/specs/a.md#L7', '--quote-a', 'one', '--b', 'docs/decisions/x.md#L3', '--quote-b', 'not one', '--people', 'marta', '--proposal', 'follow the decision'];
+    assert.match(run(c, [...args, '--serious', 'money'], { gh }).text, /^Opened #1: .*\(to owner now\)/);
+    assert.match(s.issues[0].body, /goes to @boss now/);
+    assert.deepEqual(s.issues[0].labels, [R.LABEL, R.OWNER_LABEL]);
+    // Closed by hand: the same report reopens it, it does not open a second issue.
+    Object.assign(s.issues[0], { state: 'closed', closed_at: at(1) });
+    assert.match(run(c, [...args, '--serious', 'money'], { gh, now: new Date(at(2)) }).text, /^Reopened #1/);
+    assert.equal(s.issues.length, 1);
+    assert.ok(s.calls.some((x) => x.includes(`state=closed&labels=reconcile&since=${new Date(+new Date(at(2)) - 30 * 864e5).toISOString()}`)), 'closed issues of the last 30 days');
+    assert.equal(run(c, ['close', '1', '--evidence', 'the decision record now says one'], { gh }).code, 0);
+    assert.deepEqual(s.issues[0].labels, [R.OWNER_LABEL, R.DONE_LABEL], 'a close keeps the other labels');
+    // A serious finding found by a run: the log mentions the owner at once.
+    writeFileSync(join(c, 'docs/specs/b.md'), spec([['F001-R1', 'again']])); git(c, 'add', '.'); git(c, 'commit', '-qm', 'dup'); git(c, 'push', '-q', 'origin', 'main');
+    assert.equal(claim(['take', 'F001-R7', '--holder', A], { cwd: c, cfg, now: new Date(at(-24 * 30)), out: () => {}, gh: () => '' }), 0);
+    run(c, ['run'], { gh, now: new Date(at(3)) });
+    const log = s.issues.find((i) => i.title === R.LOG_TITLE).number;
+    assert.match(s.comments[log].at(-1), /@boss Now with you: #\d+\./, 'the claim held for long reaches the owner in this run');
+  } finally { r.end(); }
+});
+
+test('NF-OPS16: the team\'s logins are compared without regard to capitals, and an empty team trusts no mark', () => {
+  const r = remote();
+  try {
+    const { c } = r, { s, gh } = fakeGitHub(), first = git(c, 'rev-parse', 'HEAD').trim();
+    s.now = MON;
+    run(c, ['read-done', '--sha', first, '--note', 'read it all'], { gh });
+    const log = s.issues.find((i) => i.title === R.LOG_TITLE).number;
+    s.authors = { [log]: ['BOSS'] };
+    assert.match(run(c, ['changes', '--since', 'last-read'], { gh }).text, /^Nothing changed/);
+    const caps = C.teamConfig({ team: { enabled: true, ownerLogin: 'Boss' } });
+    s.authors = { [log]: ['boss'] };
+    assert.match(run(c, ['changes', '--since', 'last-read'], { gh, cfg: caps }).text, /^Nothing changed/);
+    const nobody = C.teamConfig({ team: { enabled: true } });
+    assert.match(run(c, ['changes', '--since', 'last-read'], { gh, cfg: nobody }).text, /team\.ownerLogin and team\.people are empty/);
   } finally { r.end(); }
 });

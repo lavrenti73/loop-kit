@@ -24,12 +24,20 @@ export const mention = (person, cfg) => (cfg.people[person] ? `@${cfg.people[per
 const mentionLogin = (login) => `@${login}`;
 /** Text from a document, a claim or a quote, made safe for an issue body: no @-mention notifies anyone, and each
  *  line of a quote stays inside its quote block. */
-export const quiet = (text) => String(text ?? '').replace(/@(?=[A-Za-z0-9])/g, '@\u200b');
-const quote = (text) => quiet(text).split(/\r?\n/).map((l) => `  > ${l}`).join('\n');
+export const quiet = (text) => String(text ?? '').replace(/(^|[^A-Za-z0-9_.\/`-])@(?=[A-Za-z0-9])/g, '$1@\u200b');
+/** Text quoted word for word: a fenced block, where GitHub notifies nobody and changes nothing. The fence is longer
+ *  than any run of tildes in the text, so the text cannot close it. */
+export const fence = (text, indent = '  ') => {
+  const t = String(text ?? ''), n = Math.max(3, ...[...t.matchAll(/~+/g)].map((m) => m[0].length + 1));
+  return [`${'~'.repeat(n)}text`, ...t.split(/\r?\n/), '~'.repeat(n)].map((l) => `${indent}${l}`).join('\n');
+};
 /** How the owner is named in text that must not notify: only the escalation comment mentions the owner. */
 const ownerName = (cfg) => (cfg.ownerLogin ? `the owner (${cfg.ownerLogin})` : 'the owner (no login in team.ownerLogin)');
 /** Run times wander by some minutes, so a grace of 4 h counts as reached from 3.5 h on: the first run after it. */
 export const RUN_SLACK = 0.5;
+/** Working hours after which an open issue goes to the owner: the grace time less the slack, and never less than
+ *  seven eighths of it, so a short grace time does not send everything at the first run. */
+export const grace = (cfg) => cfg.reconcile.graceHours - Math.min(RUN_SLACK, cfg.reconcile.graceHours / 8);
 
 /* ---------- Claims ---------- */
 
@@ -50,7 +58,7 @@ export function claimFindings(claims, { now, tips = new Map(), cfg }) {
   }
   return [...groups.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, list]) => {
     const [holder, state] = k.split('|'), tags = list.map((x) => tag(x.c)).sort().join(', '), who = mention(personOf(holder), cfg);
-    const l = list.reduce((a, x) => (x.l.left < a.left ? x.l : a), list[0].l), ext = list.filter((x) => x.c.external).map((x) => `${tag(x.c)}: ${quiet(x.c.external)}`);
+    const l = list.reduce((a, x) => (x.l.left < a.left ? x.l : a), list[0].l), ext = list.filter((x) => x.c.external).map((x) => `${tag(x.c)}, as recorded:\n${fence(x.c.external)}`);
     const text = {
       near: { title: `Claim ending soon: ${holder} (${tags})`, what: `No work for ${h(l.silent)} of ${h(l.limit)} working hours. After ${h(l.left)} more without a commit or evidence, another person may take it over.`, proposal: 'Push the work in progress: a commit on the branch renews the claim. Otherwise run `renew`, `handover` or `release`.' },
       expired: { title: `Claim expired: ${holder} (${tags})`, what: `No work for ${h(l.silent)} working hours; the lease is ${h(l.limit)}. The holder keeps it until someone takes it with \`take --reclaim\`.`, proposal: 'Renew it with a commit or `renew`, hand it over, or release it. Nobody removes a claim that nobody wants.' },
@@ -76,7 +84,7 @@ function rowsOf(files) {
       if (/^\s*(```|~~~)/.test(l)) fence = !fence;
       if (fence) return;
       const m = l.match(/^\|\s*([A-Z][A-Za-z0-9-]*)\s*\|/);
-      if (m && isRequirement(m[1])) out.push({ id: m[1], file, line: i + 1, text: quiet(l.trim()) });
+      if (m && isRequirement(m[1])) out.push({ id: m[1], file, line: i + 1, text: l.trim() });
     });
   }
   return out;
@@ -88,15 +96,17 @@ export function docFindings(files) {
   const out = [], rows = rowsOf(files), byId = new Map();
   for (const r of rows) byId.set(r.id, [...(byId.get(r.id) || []), r]);
   for (const [id, all] of byId) {
-    // An NF row of nfr.md that names the specification holding the same ID in its "Was" column is one row shown in
-    // two places (the kit's NF-PRE rows), not a second definition.
+    // One NF row of nfr.md that names, in its "Was" column, the one specification holding the same ID, with the same
+    // requirement text, is one row shown in two places (the kit's NF-PRE rows), not a second definition. Any other
+    // pair, or a different text, is a finding.
     const nfr = all.filter((r) => r.file === 'docs/requirements/nfr.md'), specs = all.filter((r) => r.file !== 'docs/requirements/nfr.md');
-    const mirrors = nfr.filter((r) => specs.length === 1 && r.text.split('|')[2]?.includes(specs[0].file.replace(/^docs\//, '')));
-    const list = all.filter((r) => !mirrors.includes(r));
+    const cell = (r, i) => (r.text.split('|')[i] || '').trim();
+    const mirror = all.length === 2 && nfr.length === 1 && specs.length === 1 && cell(nfr[0], 2).includes(specs[0].file.replace(/^docs\//, '')) && cell(nfr[0], 3) === cell(specs[0], 2);
+    const list = mirror ? [] : all;
     if (list.length < 2) continue;
     out.push({ key: `dup-id:${id}`, kind: 'document', title: `Requirement ID defined twice: ${id}`, people: [], serious: null,
       what: `${id} has ${list.length} rows. Two texts for one ID mean two behaviours under one name.`,
-      evidence: list.map((r) => `\`${at(r)}\`: ${r.text}`),
+      evidence: list.map((r) => `\`${at(r)}\`:\n${fence(r.text)}`),
       proposal: `The holder of the claim on ${id} keeps one row. The other row gets the next free number of its feature.` });
   }
   const reg = String(files.get('docs/requirements/feature-register.md') || '');
@@ -114,7 +124,7 @@ export function docFindings(files) {
     for (const x of list) {
       const link = x.spec.match(/\]\(\.\.\/specs\/([^)#\s]+)\)/)?.[1];
       if (link && !files.has(`docs/specs/${link}`)) out.push({ key: `register:${f}:spec`, kind: 'document', title: `Register links a missing specification: ${f}`, people: [], serious: null,
-        what: `The register row of ${f} links docs/specs/${link}, which is not on main.`, evidence: [`\`docs/requirements/feature-register.md#L${x.line}\`: ${quiet(x.spec)}`],
+        what: `The register row of ${f} links docs/specs/${link}, which is not on main.`, evidence: [`\`docs/requirements/feature-register.md#L${x.line}\`:\n${fence(x.spec)}`],
         proposal: 'Correct the link, or push the specification if it exists only on a branch or in a chat.' });
       if (/^M[34]\b/.test(x.maturity) && !link) out.push({ key: `register:${f}:nospec`, kind: 'document', title: `Feature at ${x.maturity} with no specification: ${f}`, people: [], serious: null,
         what: `${f} is at ${x.maturity}, which needs a specification, and its row links none.`, evidence: [`\`docs/requirements/feature-register.md#L${x.line}\``],
@@ -177,14 +187,15 @@ export function contradiction({ a, b, quoteA, quoteB, people = [], proposal, ser
   const side = (r, q) => `${r.replace(/#.*$/, '')}\n${q.trim()}`;
   const key = `contradiction:${createHash('sha256').update([side(a, quoteA), side(b, quoteB)].sort().join('\n\n')).digest('hex').slice(0, 12)}`;
   return { key, kind: 'contradiction', title: `Contradiction: ${a} and ${b}`, people: people.map((p) => (p.startsWith('@') ? p : mention(p, cfg))), serious,
-    what: 'Two passages on main say different things. Neither side merges the disputed point until they agree.', evidence: [`\`${a}\`:\n${quote(quoteA)}`, `\`${b}\`:\n${quote(quoteB)}`], proposal: quiet(proposal) };
+    what: 'Two passages on main say different things. Neither side merges the disputed point until they agree.', evidence: [`\`${a}\`:\n${fence(quoteA)}`, `\`${b}\`:\n${fence(quoteB)}`], proposal: quiet(proposal) };
 }
 
 /* ---------- Issues ---------- */
 
 /** Title, body and labels of a new issue for a finding. */
 export function issueFor(f, { cfg }) {
-  const owner = ownerName(cfg);
+  // Only a serious finding mentions the owner in the issue itself: it goes to the owner at once.
+  const owner = f.serious && cfg.ownerLogin ? `@${cfg.ownerLogin}` : ownerName(cfg);
   const next = f.serious ? `This is ${f.serious.replace('-', ' ')}: it goes to ${owner} now. The people concerned are mentioned so that they can stop work on it.`
     : `Solve it here. The next reconciler run checks the documents or claims themselves, not this thread, and closes the issue when the cause is gone. Still open after ${cfg.reconcile.graceHours} working hours, it goes to ${owner}.`;
   return {
@@ -200,30 +211,33 @@ export function issueFor(f, { cfg }) {
  *  still carry LABEL, which only a person closes (the tool swaps it for DONE_LABEL). Both as
  *  {number, title, body, createdAt, labels: [names]}. Contradictions are found by reading, so the script keeps them
  *  open; the reading thread closes them with the evidence. */
-export function plan({ findings, issues, closed = [], now, cfg }) {
-  const found = new Map(findings.map((f) => [f.key, f])), seen = new Set(), out = { open: [], reopen: [], escalate: [], close: [], keep: [] };
+export function plan({ findings, issues, closed = [], lastRun = null, unknown = () => false, now, cfg }) {
+  const found = new Map(findings.map((f) => [f.key, f])), seen = new Map(), out = { open: [], reopen: [], escalate: [], close: [], keep: [] };
   for (const i of issues) {
     const key = keyOf(i.body);
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
+    if (!key) continue;
+    if (seen.has(key)) { out.close.push({ issue: i, reason: `a second issue for the same finding as #${seen.get(key)}` }); continue; }
+    seen.set(key, i.number);
     const f = found.get(key), manual = key.startsWith('contradiction:');
-    if (!f && !manual) { out.close.push({ issue: i, reason: 'the cause is gone: the documents or claims no longer show it' }); continue; }
+    // A key this run could not check (a pull request it could not read) stays as it is.
+    if (!f && !manual && !unknown(key)) { out.close.push({ issue: i, reason: 'the cause is gone: the documents or claims no longer show it' }); continue; }
     out.keep.push(i);
     const waited = workingHours(i.createdAt, now, cfg);
-    if (!i.labels.includes(OWNER_LABEL) && (f?.serious || waited >= cfg.reconcile.graceHours - RUN_SLACK)) out.escalate.push({ issue: i, waited, serious: f?.serious || null });
+    if (!i.labels.includes(OWNER_LABEL) && (f?.serious || waited >= grace(cfg))) out.escalate.push({ issue: i, waited, serious: f?.serious || null });
   }
-  // A finding closed by hand while its cause is still there is reopened, with its age and labels: closing it does not
-  // restart the clock towards the owner.
+  // A finding closed by hand since the last run, while its cause is still there, is reopened with its age and labels:
+  // closing it does not restart the clock towards the owner. One closed before the last run ended its incident; the
+  // same key found again later is a new incident and gets a new issue.
   const shut = new Map();
-  for (const i of closed) { const k = keyOf(i.body); if (k && !shut.has(k)) shut.set(k, i); }
+  for (const i of closed) { const k = keyOf(i.body); if (k && !shut.has(k) && lastRun && i.closedAt && +new Date(i.closedAt) > +new Date(lastRun)) shut.set(k, i); }
   for (const f of found.values()) {
     if (seen.has(f.key)) continue;
-    seen.add(f.key);
+    seen.set(f.key, 0);
     const i = shut.get(f.key);
     if (!i) { out.open.push(f); continue; }
     out.reopen.push({ issue: i, finding: f });
     const waited = workingHours(i.createdAt, now, cfg);
-    if (!i.labels.includes(OWNER_LABEL) && (f.serious || waited >= cfg.reconcile.graceHours - RUN_SLACK)) out.escalate.push({ issue: i, waited, serious: f.serious || null });
+    if (!i.labels.includes(OWNER_LABEL) && (f.serious || waited >= grace(cfg))) out.escalate.push({ issue: i, waited, serious: f.serious || null });
   }
   return out;
 }

@@ -157,7 +157,11 @@ Do this when a second person starts threads on the repository. Method: `docs/tea
 1. **Owner:** decide it, in words, for a decision record. Team mode makes one check blocking (P6). Review RSK-14, RSK-15 and RSK-16 on the same day.
 2. **Owner:** check the GitHub plan. Required checks on a private repository need GitHub Pro, Team or Enterprise. Without one, the gate reports and blocks nothing (RSK-16).
 3. **Owner:** invite each person on GitHub, with their own login and two-factor sign-in. Each person creates their own Claude project on the repository (step 7) and reads `docs/team-guide.md`. Decide whether personal Claude accounts are allowed. Cloudflare access is a separate decision (RSK-5).
-4. By pull request, copy `docs/templates/claims.yml` to `.github/workflows/claims.yml`, and `docs/templates/reconciler.yml` to `.github/workflows/reconciler.yml`. In the same pull request set `team.enabled` to true in `loop.config.json`, with the time zone, working hours and `team.exclusive`. `npm run check` fails when a copy is missing, or differs from its template. In Workers Builds, exclude the path `claims/*` from the build watch paths, so that claims start no Preview. After the merge, test the store from a Claude thread:
+4. By pull request, copy `docs/templates/claims.yml` to `.github/workflows/claims.yml`, and `docs/templates/reconciler.yml` to `.github/workflows/reconciler.yml` after setting its cron to three times in the project's working hours (the cron is UTC). In the same pull request set `team.enabled` to true in `loop.config.json`, with the time zone, working hours, `team.exclusive`, `team.ownerLogin` and `team.people` (each person to their GitHub login; without them the reconciler's issues notify nobody). Create the reconciler's labels before the merge:
+   ```
+   for l in reconcile "reconcile log" "reconcile done" "to owner"; do gh api repos/<owner>/<slug>/labels -f name="$l" -f color=fb923c >/dev/null || true; done
+   ```
+   `npm run check` fails when a copy is missing, or differs from its template. In Workers Builds, exclude the path `claims/*` from the build watch paths, so that claims start no Preview. After the merge, test the store from a Claude thread:
    ```
    npm run claim -- take NF-OPS13 --holder owner/setup
    npm run claim -- status
@@ -175,9 +179,8 @@ Do this when a second person starts threads on the repository. Method: `docs/tea
 
    On `main` the rule covers direct pushes too. Administrators may still push documents to `main`. Everyone else sends documents by pull request, with `Claims: none, documents only, no row` or with their claims.
 
-6. The Great Reconciler. By pull request, set `team.ownerLogin` and `team.people` (each person to their GitHub login) in `loop.config.json`. Without them its issues name people but notify nobody. In `docs/templates/reconciler.yml` set the cron to three times in the project's working hours (it is UTC), and copy it again to `.github/workflows/reconciler.yml`. Create the labels, then start one run by hand:
+6. The Great Reconciler. After the merge of step 4, start one run by hand:
    ```
-   for l in reconcile "reconcile log" "reconcile done" "to owner"; do gh api repos/<owner>/<slug>/labels -f name="$l" -f color=fb923c >/dev/null || true; done
    gh api -X POST repos/<owner>/<slug>/actions/workflows/reconciler.yml/dispatches -f ref=main
    ```
    **Owner:** in your own Claude project, create the scheduled task "<app> reconciler", a few minutes after each run of the workflow: "Start a Review thread with docs/team-work.md section 10.3."

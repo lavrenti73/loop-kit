@@ -166,8 +166,8 @@ The script costs no model time. Only meaning needs Claude, and only for document
 
 1. Reads the claims, the documents of `main` and the open pull requests.
 2. Opens one issue per new finding, with label `reconcile`. The body carries the evidence, the people concerned (`team.people` maps a person to a GitHub login), a proposal and the next step. One holder in one state is one issue, so a claim gets one ping per state, not one per run.
-3. Closes each issue whose cause is gone, with the commit it checked, and swaps its label `reconcile` for `reconcile done`. It checks the documents and claims themselves, never a statement that the conflict is solved. An issue closed by hand while its cause is still there is reopened at the next run, with its age: closing it does not restart the clock.
-4. Sends to {{OWNER}} each issue open for `team.reconcile.graceHours` working hours (default 4), at the first run after that time. Runs start some minutes late or early, so 30 minutes less counts. It adds the label `to owner` and a comment that mentions `team.ownerLogin`, once per issue. Nothing else mentions {{OWNER}}: the issue text names them without a notification.
+3. Closes each issue whose cause is gone, with the commit it checked, and swaps its label `reconcile` for `reconcile done`. It checks the documents and claims themselves, never a statement that the conflict is solved. An issue closed by hand since the last run, while its cause is still there, is reopened with its age: closing it does not restart the clock. A contradiction closed by hand is reopened when a reading reports it again. A cause that returns after a run saw it gone is a new incident, with a new issue. A pull request the run could not read leaves its issues and every overlap as they are.
+4. Sends to {{OWNER}} each issue open for `team.reconcile.graceHours` working hours (default 4), at the first run after that time. Runs start some minutes late or early, so 30 minutes less counts. It adds the label `to owner` and a comment that mentions `team.ownerLogin`, once per issue. A serious finding mentions {{OWNER}} in the issue itself, at once. Other issues name {{OWNER}} without a notification.
 5. Writes one dated entry in the issue "Reconciler log": **All is ok**, or the open issues with links. {{OWNER}} is mentioned only when something new reaches them. A pull request it could not read is named in the entry, and that run never says "All is ok".
 
 ### 10.3 One reading
@@ -202,6 +202,6 @@ Each run and each reading leaves a dated entry, so "all is ok" never looks like 
 - The script finds what a rule can prove: IDs, links, rows, claims. Meaning depends on the reading, which is a model's judgement and can miss a contradiction or see one that is not there.
 - The schedule is in UTC in the workflow file; set it to the project's working hours.
 - Mentions need `team.people` and `team.ownerLogin`. A person without a login is named in the issue but not notified.
-- Text from documents, claims and quotes enters an issue with each `@` made inert, so a quoted text notifies nobody.
-- A pull request on another branch (a stack) is compared with that branch. An NF row of `nfr.md` that names, in its "Was" column, the specification holding the same ID is one row in two places, not a duplicate. Rows inside a code fence are examples.
-- The mark of a finished reading counts only from the owner or a person of `team.people`; `read-done` takes only a commit of `main`.
+- Text from documents, claims and quotes enters an issue word for word inside a fenced block, where GitHub notifies nobody. The tool's own words make each `@` before a name inert.
+- A pull request on another branch (a stack) is compared with that branch. One NF row of `nfr.md` that names, in its "Was" column, the one specification holding the same ID, with the same requirement text, is one row in two places, not a duplicate. A different text is a finding. Rows inside a code fence are examples.
+- The mark of a finished reading counts only from the owner or a person of `team.people`, compared without regard to capitals; `read-done` takes only a commit of `main`.

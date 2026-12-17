@@ -67,7 +67,7 @@ export class GitHub {
   }
   issues(query) {
     return this.all(`repos/{owner}/{repo}/issues?${query}`).filter((i) => !i.pull_request)
-      .map((i) => ({ number: i.number, title: i.title, body: i.body || '', createdAt: i.created_at, labels: (i.labels || []).map((l) => (typeof l === 'string' ? l : l.name)) }));
+      .map((i) => ({ number: i.number, title: i.title, body: i.body || '', createdAt: i.created_at, closedAt: i.closed_at || null, labels: (i.labels || []).map((l) => (typeof l === 'string' ? l : l.name)) }));
   }
   create(issue) { return this.send('POST', 'repos/{owner}/{repo}/issues', issue).number; }
   comment(n, body) { this.send('POST', `repos/{owner}/{repo}/issues/${n}/comments`, { body }); }
@@ -106,7 +106,7 @@ function pullRequests(store, gh, main) {
       const own = store.git(['merge-base', base, ref]).trim(), fromMain = store.git(['merge-base', main, ref]).trim();
       prs.push({ number: p.number, author: p.user?.login || 'unknown', draft: !!p.draft, rows: movedRows(store, own, ref), claims: R.claimedIds(p.body), movedOnMain: movedRows(store, fromMain, main) });
     } catch (e) {
-      skipped.push(`pull request #${p.number} (${String(e.stderr || e.message).trim().split('\n')[0]})`);
+      skipped.push({ number: p.number, why: R.quiet(String(e.stderr || e.message).trim().split('\n')[0]) });
     }
   }
   return { prs, skipped };
@@ -118,9 +118,13 @@ function run(o, { store, gh, cfg, now, out }) {
   const files = new Map(listAt(store, main, DOCS).map((f) => [f, at(store, main, f)]));
   const { claims } = store.read();
   const tips = store.tips([...claims.values()].filter((c) => c.state !== 'released').map((c) => c.branch));
-  const { prs, skipped } = pullRequests(store, gh, main);
+  const { prs, skipped: unread } = pullRequests(store, gh, main);
   const findings = [...R.claimFindings(claims, { now, tips, cfg }), ...R.docFindings(files), ...R.prFindings(prs)];
-  const issues = gh.openIssues(R.LABEL), p = R.plan({ findings, issues, closed: gh.closedIssues(R.LABEL, now), now, cfg });
+  // What an unread pull request would have shown stays as it is: its "behind" issue, and every overlap.
+  const gone = new Set(unread.map((x) => x.number)), skipped = unread.map((x) => `pull request #${x.number} (${x.why})`);
+  const unknown = (k) => (k.startsWith('behind:') && gone.has(+k.slice(7))) || (gone.size > 0 && k.startsWith('overlap:'));
+  const log = logIssue(gh, !o.dry), lastRun = log && gh.all(`repos/{owner}/{repo}/issues/${log}/comments`).filter((c) => /<!-- run:/.test(String(c.body))).at(-1)?.created_at || null;
+  const issues = gh.openIssues(R.LABEL), p = R.plan({ findings, issues, closed: gh.closedIssues(R.LABEL, now), lastRun, unknown, now, cfg });
   if (o.dry) {
     out([`Dry run on main ${main.slice(0, 12)}: ${findings.length} findings.`, ...p.open.map((f) => `open: ${f.title}`), ...p.close.map((x) => `close: #${x.issue.number} ${x.issue.title}`),
       ...p.reopen.map((x) => `reopen: #${x.issue.number} ${x.issue.title}`), ...p.escalate.map((x) => `to owner: #${x.issue.number} ${x.issue.title}`),
@@ -151,15 +155,16 @@ function run(o, { store, gh, cfg, now, out }) {
     escalated.push(e.issue.number);
   }
   const entry = R.logEntry({ now, sha: main, open: open.sort((a, b) => a.number - b.number), opened, closed, escalated, skipped, cfg });
-  gh.comment(logIssue(gh), entry);
+  gh.comment(log, entry);
   out(entry.split('\n').slice(1).join('\n'));
   return 0;
 }
 
 /** The open log issue, created on the first run. */
-function logIssue(gh) {
+function logIssue(gh, create = true) {
   const found = gh.openIssues(R.LOG_LABEL).find((i) => i.title === R.LOG_TITLE);
   if (found) return found.number;
+  if (!create) return null;
   return gh.create({ title: R.LOG_TITLE, labels: [R.LOG_LABEL], body: 'One comment per reconciler run, and one per reading of the documents (docs/team-work.md s. 10). A run that did not happen leaves no comment: the weekly run R-CLM and each coordinator at the start of the day look at the date of the last one.' });
 }
 
@@ -168,9 +173,10 @@ function logIssue(gh) {
 function lastRead(gh, cfg) {
   const n = gh.openIssues(R.LOG_LABEL).find((i) => i.title === R.LOG_TITLE)?.number;
   if (!n) throw new Error('no reconciler log yet: give --since <commit>');
-  const team = new Set([cfg.ownerLogin, ...Object.values(cfg.people)].filter(Boolean));
-  const shas = gh.all(`repos/{owner}/{repo}/issues/${n}/comments`).filter((c) => team.has(c.user?.login)).map((c) => String(c.body).match(/<!-- read:([0-9a-f]{40}) -->/)?.[1]).filter(Boolean);
-  if (!shas.length) throw new Error('the log holds no finished reading yet: give --since <commit>');
+  const team = new Set([cfg.ownerLogin, ...Object.values(cfg.people)].filter(Boolean).map((x) => x.toLowerCase()));
+  if (!team.size) throw new Error('team.ownerLogin and team.people are empty, so no reading mark can be trusted: give --since <commit>');
+  const shas = gh.all(`repos/{owner}/{repo}/issues/${n}/comments`).filter((c) => team.has(String(c.user?.login).toLowerCase())).map((c) => String(c.body).match(/<!-- read:([0-9a-f]{40}) -->/)?.[1]).filter(Boolean);
+  if (!shas.length) throw new Error('the log holds no finished reading by the owner or a person of team.people yet: give --since <commit>');
   return shas.at(-1);
 }
 
@@ -188,6 +194,14 @@ export function main(argv, deps = {}) {
         const f = R.contradiction({ a: o.a, b: o.b, quoteA: o.quoteA, quoteB: o.quoteB, people: (o.people || '').split(',').map((x) => x.trim()).filter(Boolean), proposal: o.proposal, serious: o.serious || null, cfg });
         const same = gh.openIssues(R.LABEL).find((i) => R.keyOf(i.body) === f.key);
         if (same) { out(`Already open: #${same.number} ${same.title}`); return 0; }
+        // Closed by hand (it still carries the label "reconcile") while the texts still disagree: reopened, with its age.
+        const shut = gh.closedIssues(R.LABEL, now).find((i) => R.keyOf(i.body) === f.key);
+        if (shut) {
+          gh.reopen(shut.number);
+          gh.comment(shut.number, 'Reopened: the reading finds the same contradiction on main. Correct the text; a reading closes the issue when both texts agree.');
+          out(`Reopened #${shut.number}: ${shut.title}`);
+          return 0;
+        }
         const n = gh.create(R.issueFor(f, { cfg }));
         out(`Opened #${n}: ${f.title}${f.serious ? ' (to owner now)' : ''}`);
         return 0;
