@@ -189,6 +189,7 @@ test('NF-PRE2: a build of another branch does not deploy to live, stopped by the
   // The guard alone: an old setting without the branch test.
   const guard = sh('node checks/prelive-guard.mjs --production && npx wrangler deploy', 'feature/x');
   assert.equal(guard.status, 1); assert.match(guard.stderr, /needs branch main, not "feature\/x"/);
+  assert.equal(productionBranchErrors({ WORKERS_CI: '1', WORKERS_CI_BRANCH: 'main2' }).length, 1);
   assert.deepEqual(productionBranchErrors({}), [], 'on a computer the branch is not known');
   assert.match(productionBranchErrors({ WORKERS_CI: '1' })[0], /not null/);
 });
