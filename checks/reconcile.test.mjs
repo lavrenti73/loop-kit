@@ -507,3 +507,51 @@ test('NF-OPS16: the team\'s logins are compared without regard to capitals, and 
     assert.match(run(c, ['changes', '--since', 'last-read'], { gh, cfg: nobody }).text, /team\.ownerLogin and team\.people are empty/);
   } finally { r.end(); }
 });
+
+/* ---------- After round 3 of the review ---------- */
+
+test('NF-OPS15: every quoted text ends its item with a closed fence, and a row of an unknown feature notifies nobody', () => {
+  const f = R.docFindings(new Map([['docs/specs/a.md', spec([['F009-R1', 'ask @boss and @marta-gh']])], ['docs/requirements/feature-register.md', register([])]]));
+  assert.deepEqual(f.map((x) => x.key), ['register:F009:missing']);
+  assert.match(f[0].evidence[0], /:\n {2}~~~text\n {2}\| F009-R1 \| ask @boss and @marta-gh \|\n {2}~~~$/);
+  let claims = held(['migrations', 'F001-R1']);
+  claims = new Map([...claims, ...C.external({ claims, names: ['migrations'], holder: A, what: 'xyz', now: MON }).records.map((c) => [c.name, c])]);
+  const ev = R.claimFindings(claims, { now: at(4), cfg })[0].evidence.at(-1);
+  assert.match(ev, /^Changed outside Git, so a new holder reads that state first: migrations#1, as recorded:\n {2}~~~text\n {2}xyz\n {2}~~~$/);
+  assert.equal(R.quiet('see @jan, (@marta) and a.b@c.d'), 'see @\u200bjan, (@\u200bmarta) and a.b@c.d');
+});
+
+test('NF-OPS15: of two open issues for one finding the older stays, whatever order GitHub lists them in', () => {
+  const p = R.plan({ findings: [{ key: 'k:1', serious: null }], issues: [issue(9, 'k:1', at(2)), issue(3, 'k:1', MON, [R.LABEL, R.OWNER_LABEL])], now: at(3), cfg });
+  assert.deepEqual(p.keep.map((i) => i.number), [3]);
+  assert.deepEqual(p.close.map((x) => x.issue.number), [9]);
+  assert.deepEqual(p.escalate, []);
+});
+
+test('NF-OPS15: a serious report of a contradiction already filed goes to the owner at once; a run entry from a stranger is not the last run', () => {
+  const r = remote();
+  try {
+    const { c } = r, { s, gh } = fakeGitHub();
+    s.now = MON;
+    const args = ['report', '--a', 'docs/specs/a.md#L7', '--quote-a', 'one', '--b', 'docs/decisions/x.md#L3', '--quote-b', 'not one', '--proposal', 'follow the decision'];
+    run(c, args, { gh });
+    assert.deepEqual(s.issues[0].labels, [R.LABEL]);
+    assert.match(run(c, [...args, '--serious', 'security'], { gh }).text, /^Already open: #1 .*\(to owner now\)$/);
+    assert.deepEqual(s.issues[0].labels, [R.LABEL, R.OWNER_LABEL]);
+    assert.match(s.comments[1].at(-1), /^@boss: this is security/);
+    Object.assign(s.issues[0], { state: 'closed', closed_at: at(1), labels: [R.LABEL] });
+    assert.match(run(c, [...args, '--serious', 'security'], { gh, now: new Date(at(2)) }).text, /^Reopened #1: .*\(to owner now\)$/);
+
+    // A hand-closed finding with a forged run entry after it: still reopened, because only the team's entries count.
+    writeFileSync(join(c, 'docs/specs/b.md'), spec([['F001-R1', 'again']])); git(c, 'add', '.'); git(c, 'commit', '-qm', 'dup'); git(c, 'push', '-q', 'origin', 'main');
+    s.now = at(3);
+    run(c, ['run'], { gh, now: new Date(at(3)) });
+    const dup = s.issues.find((i) => /defined twice/.test(i.title)), log = s.issues.find((i) => i.title === R.LOG_TITLE).number;
+    Object.assign(dup, { state: 'closed', closed_at: at(3.5) });
+    s.now = at(3.6);
+    s.comments[log].push('<!-- run:x -->'); (s.times[log] ||= []).push(at(3.6)); s.authors = { [log]: [...s.comments[log].map(() => 'boss').slice(0, -1), 'stranger'] };
+    s.now = at(4);
+    run(c, ['run'], { gh, now: new Date(at(4)) });
+    assert.equal(dup.state, 'open');
+  } finally { r.end(); }
+});

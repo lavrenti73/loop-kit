@@ -22,9 +22,9 @@ export const personOf = (holder) => String(holder).split('/')[0];
 /** How a person is named in an issue: an @-mention when team.people has the login. */
 export const mention = (person, cfg) => (cfg.people[person] ? `@${cfg.people[person]}` : `${person} (no GitHub login in team.people)`);
 const mentionLogin = (login) => `@${login}`;
-/** Text from a document, a claim or a quote, made safe for an issue body: no @-mention notifies anyone, and each
- *  line of a quote stays inside its quote block. */
-export const quiet = (text) => String(text ?? '').replace(/(^|[^A-Za-z0-9_.\/`-])@(?=[A-Za-z0-9])/g, '$1@\u200b');
+/** The tool's own words with text from elsewhere in them (a proposal, a Git error): no @-mention notifies anyone.
+ *  An "@" inside a word, as in an e-mail address, or right after a backtick (code), is no mention and stays. Quoted text goes into fence() instead. */
+export const quiet = (text) => String(text ?? '').replace(/(^|[^A-Za-z0-9_`])@(?=[A-Za-z0-9])/g, '$1@\u200b');
 /** Text quoted word for word: a fenced block, where GitHub notifies nobody and changes nothing. The fence is longer
  *  than any run of tildes in the text, so the text cannot close it. */
 export const fence = (text, indent = '  ') => {
@@ -66,7 +66,7 @@ export function claimFindings(claims, { now, tips = new Map(), cfg }) {
     }[state];
     return {
       key: `claim:${holder}:${state}`, kind: 'claim', title: text.title, people: [who], serious: state === 'long' ? 'owner-decision' : null,
-      what: text.what, evidence: [...list.map((x) => `\`npm run claim -- status\`: ${tag(x.c)}, last work ${x.l.lastWork}, ${h(x.l.silent)} silent of ${h(x.l.limit)}.`), ...ext.map((x) => `Changed outside Git: ${x}. A new holder reads that state first.`)],
+      what: text.what, evidence: [...list.map((x) => `\`npm run claim -- status\`: ${tag(x.c)}, last work ${x.l.lastWork}, ${h(x.l.silent)} silent of ${h(x.l.limit)}.`), ...ext.map((x) => `Changed outside Git, so a new holder reads that state first: ${x}`)],
       proposal: text.proposal,
     };
   });
@@ -137,7 +137,7 @@ export function docFindings(files) {
     if (f && !feats.has(f) && !specFeats.has(f)) specFeats.set(f, r);
   }
   for (const [f, r] of specFeats) out.push({ key: `register:${f}:missing`, kind: 'document', title: `Requirements of a feature missing from the register: ${f}`, people: [], serious: null,
-    what: `A specification defines requirements of ${f}, and the feature register has no row for it.`, evidence: [`\`${at(r)}\`: ${r.text}`],
+    what: `A specification defines requirements of ${f}, and the feature register has no row for it.`, evidence: [`\`${at(r)}\`:\n${fence(r.text)}`],
     proposal: `Add the row of ${f} to the register, or renumber the requirements to the feature they belong to.` });
   return out;
 }
@@ -213,7 +213,9 @@ export function issueFor(f, { cfg }) {
  *  open; the reading thread closes them with the evidence. */
 export function plan({ findings, issues, closed = [], lastRun = null, unknown = () => false, now, cfg }) {
   const found = new Map(findings.map((f) => [f.key, f])), seen = new Map(), out = { open: [], reopen: [], escalate: [], close: [], keep: [] };
-  for (const i of issues) {
+  // Oldest first, whatever order GitHub lists them in: of two issues for one finding, the older one keeps its age,
+  // its labels and its discussion.
+  for (const i of [...issues].sort((a, b) => a.number - b.number)) {
     const key = keyOf(i.body);
     if (!key) continue;
     if (seen.has(key)) { out.close.push({ issue: i, reason: `a second issue for the same finding as #${seen.get(key)}` }); continue; }

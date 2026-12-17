@@ -123,7 +123,9 @@ function run(o, { store, gh, cfg, now, out }) {
   // What an unread pull request would have shown stays as it is: its "behind" issue, and every overlap.
   const gone = new Set(unread.map((x) => x.number)), skipped = unread.map((x) => `pull request #${x.number} (${x.why})`);
   const unknown = (k) => (k.startsWith('behind:') && gone.has(+k.slice(7))) || (gone.size > 0 && k.startsWith('overlap:'));
-  const log = logIssue(gh, !o.dry), lastRun = log && gh.all(`repos/{owner}/{repo}/issues/${log}/comments`).filter((c) => /<!-- run:/.test(String(c.body))).at(-1)?.created_at || null;
+  // A run entry counts from the workflow's token or from the team, not from anyone who can comment.
+  const runners = new Set(['github-actions[bot]', cfg.ownerLogin, ...Object.values(cfg.people)].filter(Boolean).map((x) => x.toLowerCase()));
+  const log = logIssue(gh, !o.dry), lastRun = log && gh.all(`repos/{owner}/{repo}/issues/${log}/comments`).filter((c) => /<!-- run:/.test(String(c.body)) && runners.has(String(c.user?.login).toLowerCase())).at(-1)?.created_at || null;
   const issues = gh.openIssues(R.LABEL), p = R.plan({ findings, issues, closed: gh.closedIssues(R.LABEL, now), lastRun, unknown, now, cfg });
   if (o.dry) {
     out([`Dry run on main ${main.slice(0, 12)}: ${findings.length} findings.`, ...p.open.map((f) => `open: ${f.title}`), ...p.close.map((x) => `close: #${x.issue.number} ${x.issue.title}`),
@@ -192,14 +194,21 @@ export function main(argv, deps = {}) {
       case 'run': return run(o, { store, gh, cfg, now, out });
       case 'report': {
         const f = R.contradiction({ a: o.a, b: o.b, quoteA: o.quoteA, quoteB: o.quoteB, people: (o.people || '').split(',').map((x) => x.trim()).filter(Boolean), proposal: o.proposal, serious: o.serious || null, cfg });
-        const same = gh.openIssues(R.LABEL).find((i) => R.keyOf(i.body) === f.key);
-        if (same) { out(`Already open: #${same.number} ${same.title}`); return 0; }
+        // A serious contradiction that is already filed, open or closed by hand, still goes to the owner at once.
+        const toOwner = (i) => {
+          if (!f.serious || i.labels.includes(R.OWNER_LABEL)) return '';
+          gh.comment(i.number, R.escalation({ serious: f.serious }, { cfg }));
+          gh.label(i.number, [R.OWNER_LABEL]);
+          return ' (to owner now)';
+        };
+        const same = gh.openIssues(R.LABEL).sort((a, b) => a.number - b.number).find((i) => R.keyOf(i.body) === f.key);
+        if (same) { out(`Already open: #${same.number} ${same.title}${toOwner(same)}`); return 0; }
         // Closed by hand (it still carries the label "reconcile") while the texts still disagree: reopened, with its age.
         const shut = gh.closedIssues(R.LABEL, now).find((i) => R.keyOf(i.body) === f.key);
         if (shut) {
           gh.reopen(shut.number);
           gh.comment(shut.number, 'Reopened: the reading finds the same contradiction on main. Correct the text; a reading closes the issue when both texts agree.');
-          out(`Reopened #${shut.number}: ${shut.title}`);
+          out(`Reopened #${shut.number}: ${shut.title}${toOwner(shut)}`);
           return 0;
         }
         const n = gh.create(R.issueFor(f, { cfg }));
