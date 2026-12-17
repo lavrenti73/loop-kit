@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import * as C from './claims.mjs';
 import { ROOT } from './config.mjs';
-import { main, parseArgs, Store } from '../scripts/claim.mjs';
+import { main, parseArgs, Store, Moved } from '../scripts/claim.mjs';
 
 const cfg = C.teamConfig({ app: { timeZone: 'Europe/Warsaw' }, team: { enabled: true } });
 const MON = '2026-12-14T08:00:00Z';   // Monday, 09:00 in Warsaw
@@ -228,32 +228,46 @@ test('NF-OPS13: two people who read the same state and write: the second push is
   const r = remote(2);
   try {
     const [a, b] = r.clones.map((c) => new Store(c));
-    const ra = a.read(), rb = b.read(), none = new Map();
-    a.write(C.take({ claims: none, names: ['F001-R1'], holder: A, now: MON, cfg }).records, ra);
-    refused(() => b.write(C.take({ claims: none, names: ['F001-R2', 'F001-R1'], holder: B, now: MON, cfg }).records, rb), /someone else changed one of these claims/);
-    assert.deepEqual([...b.read().keys()], ['F001-R1'], 'F001-R2 was not written either');
-    // The same on an existing claim: both read number 1; one hands it over first.
-    const [sa, sb] = [a.read(), b.read()], recs = (s) => new Map([...s].map(([k, v]) => [k, v.record]));
-    b.write(C.handover({ claims: recs(sb), holder: A, to: B, now: at(1) }).records, sb);
-    refused(() => a.write(C.renew({ claims: recs(sa), holder: A, evidence: 'issue 12', now: at(1) }).records, sa), /someone else changed/);
+    const ra = a.read(), rb = b.read();
+    assert.equal(ra.head, null);
+    a.write(C.take({ claims: ra.claims, names: ['F001-R1'], holder: A, now: MON, cfg }).records, ra.head);
+    assert.throws(() => b.write(C.take({ claims: rb.claims, names: ['F001-R2', 'F001-R1'], holder: B, now: MON, cfg }).records, rb.head), Moved);
+    assert.deepEqual([...b.read().claims.keys()], ['F001-R1'], 'F001-R2 was not written either');
+    const sa = a.read(), sb = b.read();
+    b.write(C.handover({ claims: sb.claims, holder: A, to: B, now: at(1) }).records, sb.head);
+    assert.throws(() => a.write(C.renew({ claims: sa.claims, holder: A, evidence: 'issue 12', now: at(1) }).records, sa.head), Moved);
+    assert.equal(a.read().claims.get('F001-R1').holder, B);
   } finally { r.end(); }
 });
+
+/** Runs one `take` per clone, all at the same time, each in its own process. */
+const race = (clones, namesOf) => {
+  const code = `import(${JSON.stringify(new URL('../scripts/claim.mjs', import.meta.url).href)}).then((m) => { const [cwd, cfg, ...argv] = JSON.parse(process.argv[1]); process.exitCode = m.main(argv, { cwd, cfg, now: new Date('${MON}'), gh: () => '' }); })`;
+  return Promise.all(clones.map((c, i) => new Promise((done) => {
+    const p = spawn(process.execPath, ['-e', code, JSON.stringify([c, cfg, 'take', ...namesOf(i), '--holder', `p${i}/build`])], { stdio: ['ignore', 'pipe', 'pipe'] });
+    let text = ''; p.stdout.on('data', (d) => { text += d; }); p.stderr.on('data', (d) => { text += d; });
+    p.on('close', (status) => done({ status, text }));
+  })));
+};
 
 test('NF-OPS13: of six processes that take overlapping sets at the same time exactly one succeeds, and it holds the whole set', async () => {
   const r = remote(6);
   try {
-    const code = `import(${JSON.stringify(new URL('../scripts/claim.mjs', import.meta.url).href)}).then((m) => { const [cwd, cfg, ...argv] = JSON.parse(process.argv[1]); process.exitCode = m.main(argv, { cwd, cfg, now: new Date('${MON}'), gh: () => '' }); })`;
-    const results = await Promise.all(r.clones.map((c, i) => new Promise((done) => {
-      const names = i % 2 ? ['F001-R1', 'F001-R2', 'migrations'] : ['migrations', 'F001-R3', 'F001-R1'];
-      const p = spawn(process.execPath, ['-e', code, JSON.stringify([c, cfg, 'take', ...names, '--holder', `p${i}/build`])], { stdio: ['ignore', 'pipe', 'pipe'] });
-      let text = ''; p.stdout.on('data', (d) => { text += d; }); p.stderr.on('data', (d) => { text += d; });
-      p.on('close', (status) => done({ status, text }));
-    })));
+    const results = await race(r.clones, (i) => (i % 2 ? ['F001-R1', 'F001-R2', 'migrations'] : ['migrations', 'F001-R3', 'F001-R1']));
     const shown = results.map((x) => `${x.status}: ${x.text}`).join('\n');
     assert.deepEqual(results.map((x) => x.status).sort(), [0, 1, 1, 1, 1, 1], shown);
-    const held = [...new Store(r.clones[0]).read().values()].map((v) => v.record);
+    const held = [...new Store(r.clones[0]).read().claims.values()];
     assert.equal(held.length, 3, shown);
     assert.deepEqual([...new Set(held.map((c) => c.holder))], [`p${results.findIndex((x) => x.status === 0)}/build`]);
+  } finally { r.end(); }
+});
+
+test('NF-OPS13: six processes that take unrelated claims at the same time all succeed', async () => {
+  const r = remote(6);
+  try {
+    const results = await race(r.clones, (i) => [`F001-R${i + 1}`]);
+    assert.deepEqual(results.map((x) => x.status), [0, 0, 0, 0, 0, 0], results.map((x) => x.text).join('\n'));
+    assert.deepEqual([...new Store(r.clones[0]).read().claims.values()].map((c) => `${c.name} ${c.holder}`).sort(), [0, 1, 2, 3, 4, 5].map((i) => `F001-R${i + 1} p${i}/build`));
   } finally { r.end(); }
 });
 
@@ -314,8 +328,9 @@ test('NF-OPS13: a failed push is an error, not a lost race; a history of records
     const [a] = r.clones;
     assert.equal(run(a, `take F001-R1 --holder ${A}`).code, 0);
     assert.equal(run(a, `release --holder ${A}`).code, 0);
-    assert.equal(git(r.bare, 'rev-list', '--count', 'refs/claims/F001-R1').trim(), '2');
-    writeFileSync(join(r.bare, 'hooks/pre-receive'), '#!/bin/sh\necho "refs/claims is not allowed here" >&2\nexit 1\n', { mode: 0o755 });
+    assert.equal(git(r.bare, 'rev-list', '--count', 'claims').trim(), '2');
+    writeFileSync(join(r.bare, 'hooks/pre-receive'), '#!/bin/sh\necho "claims is not allowed here" >&2\nexit 1\n', { mode: 0o755 });
+    assert.equal(git(r.bare, 'ls-tree', '-r', '--name-only', 'claims').trim(), 'claims/F001-R1.json', 'the branch holds claims and no code');
     const x = run(a, `take F001-R1 --holder ${A}`);
     assert.equal(x.code, 2, x.text);
     assert.match(x.text, /not allowed here/);

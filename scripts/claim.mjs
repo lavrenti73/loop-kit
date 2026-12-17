@@ -13,19 +13,26 @@
 //   npm run claim -- verify --pr <n>            the gate on one pull request; the last step before a merge
 //   node scripts/claim.mjs verify --event       in the workflow: PR_NUMBER, PR_BODY, BASE_SHA, HEAD_SHA
 //
-// Store: one Git ref per claim, refs/claims/<name>, on the remote. The ref points at a commit with an empty tree whose
-// message holds the record; its parent is the record that was read. A change is one atomic push without force, so Git
-// accepts it only while every ref is still at the record that was read. Of two people who take a claim at the same time
-// one succeeds, and nothing of the other's set is written. A ref is never deleted: a released claim keeps its number.
-// Refs outside refs/heads/ start no build and no workflow.
+// Store: the branch "claims" of the remote, with one file per claim, claims/<name>.json, and no code. It shares no
+// history with main and is never merged. A change is one commit on the state that was read, pushed without force, so
+// Git accepts it only while nobody else has written. Otherwise the tool reads again and decides again. Of two people who
+// take a claim at the same time one succeeds, and nothing of the other's set is written. A file is never removed: a
+// released claim keeps its number. A branch is used because a Claude cloud session may push branches and nothing else.
 //
 // Exit 0: done, or the gate passes. 1: refused, or a gate finding. 2: usage, Git or network error. 3: the claim was
 // taken over, but the old pull request could not be set to draft.
 import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as C from '../checks/claims.mjs';
 
-const REMOTE = 'origin', REFS = 'refs/claims/';
+const REMOTE = 'origin', BRANCH = 'refs/heads/claims', STATE = 'refs/claim-state', DIR = 'claims/';
+/** How often a change is decided again after someone else wrote first. */
+const ATTEMPTS = 20;
+/** Someone else wrote between the read and the push. */
+export class Moved extends Error {}
 /** Local copy of a branch tip. Encoded, so a branch "a" and a later branch "a/b" do not collide. */
 const tipRef = (b) => `refs/claim-tips/${encodeURIComponent(b)}`;
 const OPTIONS = ['holder', 'kind', 'uses', 'branch', 'pr', 'settled', 'owner-word', 'what', 'evidence', 'to'];
@@ -56,18 +63,19 @@ export class Store {
   constructor(cwd = process.cwd()) { this.cwd = cwd; }
   git(args, opt = {}) { return execFileSync('git', args, { cwd: this.cwd, encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['pipe', 'pipe', 'pipe'], ...opt }); }
 
-  /** Reads every claim from the remote: name to {sha, record}. */
+  /** Reads the claims of the remote: {head, claims: name to record}. head is null before the first claim. */
   read() {
-    this.git(['fetch', '--quiet', '--no-tags', '--prune', REMOTE, `+${REFS}*:${REFS}*`]);
-    const out = new Map();
-    for (const l of this.git(['for-each-ref', '--format=%(objectname) %(refname)', REFS]).split('\n').filter(Boolean)) {
-      const [sha, ref] = l.split(' '), name = ref.slice(REFS.length);
-      const msg = this.git(['log', '-1', '--format=%B', sha]);
-      let record;
-      try { record = JSON.parse(msg.slice(msg.indexOf('{'))); } catch { throw new Error(`${ref} holds no readable record; look at it with: git log ${ref}`); }
-      out.set(name, { sha, record });
+    if (!this.git(['ls-remote', REMOTE, BRANCH]).trim()) return { head: null, claims: new Map() };
+    this.git(['fetch', '--quiet', '--no-tags', REMOTE, `+${BRANCH}:${STATE}`]);
+    const head = this.git(['rev-parse', STATE]).trim(), claims = new Map();
+    for (const f of this.git(['ls-tree', '--name-only', head, DIR]).split('\n').filter((x) => x.endsWith('.json'))) {
+      const name = f.slice(DIR.length, -5);
+      let r = null;
+      try { r = JSON.parse(this.git(['show', `${head}:${f}`])); } catch { /* reported below */ }
+      if (r?.name !== name || !Number.isInteger(r.number)) throw new Error(`${f} on the branch "claims" holds no readable record; see: git log ${STATE} -- ${f}`);
+      claims.set(name, r);
     }
-    return out;
+    return { head, claims };
   }
 
   /** Time of the last commit of each branch that still exists on the remote. */
@@ -80,24 +88,27 @@ export class Store {
     return new Map(have.map((b) => [b, new Date(+this.git(['log', '-1', '--format=%ct', tipRef(b)]) * 1000).toISOString()]));
   }
 
-  /** Writes the records in one atomic push. before: the result of read() the records were made from. */
-  write(records, before) {
-    const tree = this.git(['hash-object', '-t', 'tree', '-w', '--stdin'], { input: '' }).trim();
-    const specs = [];
-    for (const r of records) {
-      const old = before.get(r.name)?.sha, ref = `${REFS}${r.name}`;
-      const msg = `claim ${C.tag(r)}: ${r.state} by ${r.holder}\n\n${JSON.stringify(r, null, 1)}\n`;
-      const who = { GIT_AUTHOR_NAME: r.holder, GIT_COMMITTER_NAME: r.holder, GIT_AUTHOR_EMAIL: 'claim@localhost', GIT_COMMITTER_EMAIL: 'claim@localhost' };
-      const sha = this.git(['commit-tree', tree, ...(old ? ['-p', old] : []), '-F', '-'], { input: msg, env: { ...process.env, ...who } }).trim();
-      specs.push(`${sha}:${ref}`);
-    }
-    const p = spawnSync('git', ['push', '--atomic', '--porcelain', '--no-verify', REMOTE, ...specs], { cwd: this.cwd, encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' } });
+  /** Writes the records as one commit on top of head. Throws Moved when the branch is no longer at head. */
+  write(records, head) {
+    const tmp = mkdtempSync(join(tmpdir(), 'claim-'));
+    let sha;
+    try {
+      const who = { GIT_AUTHOR_NAME: records[0].holder, GIT_COMMITTER_NAME: records[0].holder, GIT_AUTHOR_EMAIL: 'claim@localhost', GIT_COMMITTER_EMAIL: 'claim@localhost' };
+      const env = { ...process.env, ...who, GIT_INDEX_FILE: join(tmp, 'index') };
+      this.git(['read-tree', head || '--empty'], { env });
+      for (const r of records) {
+        const blob = this.git(['hash-object', '-w', '--stdin'], { input: `${JSON.stringify(r, null, 2)}\n` }).trim();
+        this.git(['update-index', '--add', '--cacheinfo', `100644,${blob},${DIR}${r.name}.json`], { env });
+      }
+      const tree = this.git(['write-tree'], { env }).trim();
+      const msg = `${records.map((r) => `${C.tag(r)} ${r.state}`).join(', ')}: ${records[0].holder}\n`;
+      sha = this.git(['commit-tree', tree, ...(head ? ['-p', head] : []), '-F', '-'], { input: msg, env }).trim();
+    } finally { rmSync(tmp, { recursive: true, force: true }); }
+    const p = spawnSync('git', ['push', '--porcelain', '--no-verify', REMOTE, `${sha}:${BRANCH}`], { cwd: this.cwd, encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' } });
     if (p.status === 0) return;
     const text = `${p.stdout}${p.stderr}`;
-    if (/non-fast-forward|fetch first|already exists|cannot lock ref|failed to update ref|incorrect old value/i.test(text)) {
-      throw new C.Refused('nothing was written: someone else changed one of these claims at the same moment. Run status, then try again.');
-    }
-    throw new Error(`the push of ${REFS}* failed:\n${text.trim()}`);
+    if (/non-fast-forward|fetch first|already exists|cannot lock ref|failed to update ref|incorrect old value/i.test(text)) throw new Moved('someone else wrote first');
+    throw new Error(`the push to the branch "claims" failed:\n${text.trim()}`);
   }
 }
 
@@ -110,8 +121,6 @@ function toDraft(gh, pr) {
   }
   return why;
 }
-
-const records = (stored) => new Map([...stored].map(([k, v]) => [k, v.record]));
 
 /** The status table. */
 export function statusText(claims, { now, tips, cfg }) {
@@ -147,6 +156,30 @@ function pullRequest(o, store, gh) {
   return { ...inp, files, rows: [...new Set(rows)] };
 }
 
+/** What one command changes, decided on the claims that were just read. */
+function decide(o, base, store, tipsOf) {
+  let r;
+  switch (o.command) {
+    case 'take': {
+      const here = o.branch || store.git(['rev-parse', '--abbrev-ref', 'HEAD']).trim();
+      const branch = ['main', 'HEAD'].includes(here) ? null : here;
+      r = C.take({ ...base, names: o.names, kind: o.kind, branch, pr: o.pr, uses: o.uses ? o.uses.split(',').map((x) => x.trim()).filter(Boolean) : [], reclaim: o.reclaim, ownerWord: o.ownerWord, settled: o.settled, tips: tipsOf(o.names.map((n) => base.claims.get(n))) });
+      break;
+    }
+    case 'bind':
+      if (!o.pr && !o.branch) throw new Error('bind takes --pr, --branch or both');
+      r = C.bind({ ...base, pr: o.pr, branch: o.branch }); break;
+    case 'external': r = C.external({ ...base, names: o.names, what: o.what }); break;
+    case 'renew': r = C.renew({ ...base, evidence: o.evidence }); break;
+    case 'handover': r = C.handover({ ...base, to: o.to, kind: o.kind }); break;
+    case 'release': r = C.release({ ...base, settled: o.settled }); break;
+    case 'wait': r = C.wait(base); break;
+    case 'resume': r = C.resume(base); break;
+    default: throw new Error(`unknown command "${o.command ?? ''}"`);
+  }
+  return r;
+}
+
 /** Runs one command. deps: cwd, cfg, now, gh, out; the tests replace them. */
 export function main(argv, deps = {}) {
   const out = deps.out || ((s) => console.log(s)), cfg = deps.cfg || C.teamConfig(), now = deps.now || new Date();
@@ -157,37 +190,29 @@ export function main(argv, deps = {}) {
       if (o.command === 'verify') { out('Claims: pass. Team mode is off (team.enabled in loop.config.json).'); return 0; }
       throw new Error('team mode is off: set team.enabled to true in loop.config.json (docs/team-work.md s. 7)');
     }
-    const stored = store.read(), claims = records(stored), base = { claims, holder: o.holder, now, cfg };
     const tipsOf = (list) => store.tips(list.filter((c) => c && c.state !== 'released').map((c) => c.branch));
-
-    if (o.command === 'status') { out(statusText(claims, { now, cfg, tips: tipsOf([...claims.values()]) })); return 0; }
+    if (o.command === 'status') {
+      const { claims } = store.read();
+      out(statusText(claims, { now, cfg, tips: tipsOf([...claims.values()]) }));
+      return 0;
+    }
     if (o.command === 'verify') {
-      const p = pullRequest(o, store, gh), f = C.gateFindings({ ...p, claims, cfg });
+      const { claims } = store.read(), p = pullRequest(o, store, gh), f = C.gateFindings({ ...p, claims, cfg });
       out(f.length ? `Claims: ${f.length} finding${f.length > 1 ? 's' : ''}\n${f.map((x) => `- ${x}`).join('\n')}` : `Claims: pass (pull request ${p.pr}, ${p.files.length} files)`);
       return f.length ? 1 : 0;
     }
 
     let r;
-    switch (o.command) {
-      case 'take': {
-        const here = o.branch || store.git(['rev-parse', '--abbrev-ref', 'HEAD']).trim();
-        const branch = ['main', 'HEAD'].includes(here) ? null : here;
-        r = C.take({ ...base, names: o.names, kind: o.kind, branch, pr: o.pr, uses: o.uses ? o.uses.split(',').map((x) => x.trim()).filter(Boolean) : [], reclaim: o.reclaim, ownerWord: o.ownerWord, settled: o.settled, tips: tipsOf(o.names.map((n) => claims.get(n))) });
-        if (!branch) out('No branch is recorded, so commits do not renew this claim. Create the branch, then run bind --branch <name>.');
-        break;
+    for (let attempt = 1; ; attempt++) {
+      const { head, claims } = store.read();
+      r = decide(o, { claims, holder: o.holder, now, cfg }, store, tipsOf);
+      try { store.write(r.records, head); break; } catch (e) {
+        if (!(e instanceof Moved)) throw e;
+        if (attempt === ATTEMPTS) throw new Error(`someone else wrote first ${ATTEMPTS} times in a row. Try again.`, { cause: e });
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20 + Math.random() * 100 * attempt);
       }
-      case 'bind':
-        if (!o.pr && !o.branch) throw new Error('bind takes --pr, --branch or both');
-        r = C.bind({ ...base, pr: o.pr, branch: o.branch }); break;
-      case 'external': r = C.external({ ...base, names: o.names, what: o.what }); break;
-      case 'renew': r = C.renew({ ...base, evidence: o.evidence }); break;
-      case 'handover': r = C.handover({ ...base, to: o.to, kind: o.kind }); break;
-      case 'release': r = C.release({ ...base, settled: o.settled }); break;
-      case 'wait': r = C.wait(base); break;
-      case 'resume': r = C.resume(base); break;
-      default: throw new Error(`unknown command "${o.command ?? ''}"`);
     }
-    store.write(r.records, stored);
+    if (o.command === 'take' && !r.records[0].branch) out('No branch is recorded, so commits do not renew this claim. Create the branch, then run bind --branch <name>.');
     for (const n of r.notices || []) out(`Note: ${n}`);
     const held = r.records.filter((c) => c.state !== 'released');
     out(held.length ? `${held[0].state === 'waiting' ? 'Waiting' : 'Held'} by ${held[0].holder}. Line for the pull request body:\n${C.claimsLine(held)}` : 'Released.');
