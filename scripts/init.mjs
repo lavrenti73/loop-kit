@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url';
 
 const TEXT = new Set(['.md', '.mjs', '.js', '.json', '.jsonc', '.yml', '.yaml', '.sql', '.toml', '.txt', '']);
 const SKIP = new Set(['node_modules', '.git', '.wrangler', 'fixtures']);
-const SELF = 'scripts/init.mjs';
+/** Files that hold placeholders on purpose: this script and its own test. Filling them would break the test. */
+const KEEP = new Set(['scripts/init.mjs', 'checks/init.test.mjs']);
 
 /** Placeholder name -> value, read from the configuration. An empty value means "not known yet". */
 export function values(c) {
@@ -49,7 +50,7 @@ function* files(dir, root) {
     if (SKIP.has(name)) continue;
     const p = join(dir, name);
     if (statSync(p).isDirectory()) yield* files(p, root);
-    else if (TEXT.has(extname(name)) && relative(root, p) !== SELF) yield p;
+    else if (TEXT.has(extname(name)) && !KEEP.has(relative(root, p).split('\\').join('/'))) yield p;
   }
 }
 

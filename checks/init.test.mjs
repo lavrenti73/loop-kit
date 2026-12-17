@@ -1,7 +1,9 @@
 // NF-OPS12: `npm run init` fills the template's placeholders from loop.config.json and lists the ones left.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, chmodSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fill, values, set, run } from '../scripts/init.mjs';
@@ -40,4 +42,30 @@ test('NF-OPS12: a run over a tree changes text files, names the package, skips n
   const second = run(root, { ...config, cloudflare: { ...config.cloudflare, liveDatabaseId: 'id-1' } });
   assert.deepEqual(second.changed, ['docs/a.md']);
   assert.deepEqual(second.left, {});
+});
+
+test('NF-OPS12: a run leaves the files alone that hold placeholders on purpose, so the checks pass right after it', () => {
+  const root = mkdtempSync(join(tmpdir(), 'init-')), text = 'const a = "{{APP}}";';
+  mkdirSync(join(root, 'scripts')); mkdirSync(join(root, 'checks'));
+  for (const f of ['scripts/init.mjs', 'checks/init.test.mjs', 'checks/other.mjs']) writeFileSync(join(root, f), text);
+  assert.deepEqual(run(root, config).changed, ['checks/other.mjs']);
+  assert.equal(readFileSync(join(root, 'checks/init.test.mjs'), 'utf8'), text);
+});
+
+test('NF-OPS12: the label step of SETUP.md creates the 31 labels with their whole names', () => {
+  const md = readFileSync(fileURLToPath(new URL('../SETUP.md', import.meta.url)), 'utf8');
+  const script = md.split('```').find((b) => b.includes('labels -f name=')).replaceAll('<owner>/<slug>', 'o/s');
+  const dir = mkdtempSync(join(tmpdir(), 'labels-'));
+  try {
+    // A stand-in for gh that writes down the name of each label it is asked to create.
+    writeFileSync(join(dir, 'gh'), '#!/bin/sh\nfor a in "$@"; do case "$a" in name=*) echo "${a#name=}" >> "$OUT";; esac; done\n');
+    chmodSync(join(dir, 'gh'), 0o755);
+    const r = spawnSync('bash', ['-e', '-c', script], { encoding: 'utf8', env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, OUT: join(dir, 'out') } });
+    assert.equal(r.status, 0, r.stderr);
+    const names = readFileSync(join(dir, 'out'), 'utf8').trim().split('\n');
+    assert.equal(new Set(names).size, 31, names.join(', '));
+    assert.equal(names.length, 31);
+    for (let n = 1; n <= 17; n++) assert.ok(names.includes(`activity: A${n}`));
+    assert.ok(!names.includes('activity:') && !names.includes('A1') && names.includes('run log'));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
