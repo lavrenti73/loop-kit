@@ -327,7 +327,7 @@ Applies when `team.enabled` is true in `loop.config.json`. Guide for each person
 - **On the pull request.** The body carries the line `Claims:` with each claim number. One set of claims belongs to one pull request.
 - **Before a change outside Git** (a migration, a cloud setting) the thread runs `external`. A refusal means: do not make the change.
 - **Waiting.** At a gate or a review the thread runs `wait`. Requirements stay claimed; exclusive resources are freed. `resume` takes them back.
-- **Stalled claims.** Work renews a claim: a commit, or recorded evidence. After 4 working hours without work (a thread) or 12 (a person) the next person may take it with `--reclaim`. Nobody removes a claim that nobody wants.
+- **Stalled claims.** Work renews a claim: a commit on its branch, or recorded evidence. A thread that commits documents straight to `main` runs `renew` with the commit link. After 4 working hours without work (a thread) or 12 (a person) the next person may take it with `--reclaim`. Nobody removes a claim that nobody wants.
 - **Outside changes hold a stalled claim.** It is taken only after the next person has read that state and said so with `--settled`.
 - **The gate.** The check "Claims" fails a pull request whose claim was taken over. It also fails one that changes a requirement row or an exclusive resource without a claim. `main` requires it: the one exception to P6.
 - **Before the merge** the merging thread runs `npm run claim -- verify --pr <n>`. After the deploy check it runs `release`.

@@ -28,7 +28,7 @@ Claims are stored in the GitHub repository, on the branch `claims`. Everyone see
 
 - **Privacy.** On a personal plan (Free, Pro, Max or Ultra), switch off the setting that lets your chats and coding sessions improve Claude. Ask {{OWNER}} whether personal accounts are allowed for this project's code and data.
 - **Some things are not in GitHub.** Your chats, your project's memory and files, your connectors and your environment's secrets stay in your account. Nobody else sees them.
-- **So write it down in the repository.** A decision, a design or a finding that exists only in your chat does not exist for the team.
+- **So write it down in the repository.** A decision or finding in your chat alone does not exist for the team.
 
 **{{OWNER}}'s approval.** Your Claude cannot hear {{OWNER}}. An approval counts when {{OWNER}} writes it on GitHub, in the pull request or an issue, from their own login. "{{OWNER}} told me it is fine" is not an approval.
 
@@ -50,8 +50,8 @@ You can say these things to your coordinator in plain words. The thread runs the
 | After the merge | "Release the claims" | `npm run claim -- release --holder marta/build-f003` |
 
 - **Claim everything you need at once.** You get all of it or nothing. If you need more later, release and claim again.
-- **Copy the `Claims:` line** that the command prints into the pull request. After `resume` a number may have changed, so copy it again.
-- **Push often.** A pushed commit shows that you work, and renews your claim.
+- **Copy the `Claims:` line** that the command prints into the pull request. After `resume` a number may have changed, so copy it again. If your pull request became a draft meanwhile, mark it ready.
+- **Push often.** A commit on your branch renews your claim. Documents that go straight to `main` do not: run `renew --evidence "<commit link>"`.
 - **Work yourself, without a thread?** Add `--kind person`. You then have 12 working hours in place of 4.
 
 ## 4. Something is stalled: what to do
@@ -89,7 +89,7 @@ Start with `npm run claim -- status`. It shows the holder, the last work and the
 1. Stop. Do not merge, and do not apply a migration.
 2. Push what you have, so that nothing is lost.
 3. Run `status` and talk to the new holder.
-4. Agree who goes on. The new holder can use `handover` to give it back.
+4. Agree who goes on. The new holder can give it back: `npm run claim -- handover --holder jan/build-f003 --to marta/build-f003`.
 
 **Your own work will stop for a while**
 
@@ -106,6 +106,7 @@ Start with `npm run claim -- status`. It shows the holder, the last work and the
 | `… holds no claim` | It was released, or someone took it over | Run `status` before anything else |
 | `does not hold migrations. Do not make the change` | Your claim is gone or waiting | Do not apply the migration. Run `status` |
 | `the claim is now …#2` on the pull request | Your number is old | "Someone took your claim over", above |
+| `this pull request lost …` | Someone took a requirement of this pull request | The same. Changing the line to "none" does not help |
 | `carries no claim on …` on the pull request | You changed something you did not claim | Claim it, or remove that change |
 | `someone else wrote first 20 times` | Many people wrote at once | Run the command again |
 

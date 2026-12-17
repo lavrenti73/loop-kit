@@ -69,7 +69,7 @@ stateDiagram-v2
 | Situation | Signal | Result |
 |---|---|---|
 | Finished | `release`, after the merge | Free; the number is kept |
-| Given to someone | `handover --to` | New holder, new number, same branch |
+| Given to someone | `handover --to`, all claims or named ones | New holder, new number. Same branch when the receiver held nothing and gets everything; otherwise the claims join the receiver's pull request |
 | Waiting | `wait` | Requirement kept for up to 36 working hours; resources freed |
 | Silent | No commit and no evidence for 4 working hours (thread) or 12 (person) | Takeable with `take --reclaim`; the holder keeps it until someone does |
 | Active, but held for more than four leases | Shown by `status` | The coordinator asks {{OWNER}} to split the slice or give it to someone else |
@@ -79,7 +79,7 @@ stateDiagram-v2
 - **Work renews a claim, not a clock.** The last commit on the holder's branch counts, or recorded evidence. A process that only runs proves nothing about progress.
 - **Hours are working hours** of `team.workingDays` and `team.workingHours`, in the project's time zone. A night or a weekend does not expire a claim. A team of threads that works at all hours sets `["00:00", "24:00"]` and seven days.
 - **Changes outside Git need a person or thread to look.** A branch isolates code. It does not isolate a migration applied to prelive. For `migrations`, compare `d1_migrations` with the files before `--settled` (rules s. 7).
-- **On `take --reclaim` the tool sets the former pull request to draft.** That pull request may still show a green check from before. GitHub does not merge a draft, and marking it ready runs the gate again.
+- **The tool sets a pull request that loses a claim to draft.** This holds for `take --reclaim`, and for a resource that a waiting holder had freed. That pull request may still show a green check from before. GitHub does not merge a draft, and marking it ready runs the gate again.
 
 ## 6. What the gate checks
 
@@ -88,6 +88,8 @@ The workflow "Claims" runs on every pull request in team mode. Its file is `docs
 - the body has no `Claims:` line, or more than one;
 - a claim on the line was never taken, is released, or now has another number;
 - a claim names another pull request, or the claims belong to more than one holder;
+- the pull request lost a requirement to someone else, whatever its `Claims:` line says now;
+- a requirement is bound to the pull request and missing from its line;
 - the pull request changes a requirement row, or a file of an exclusive resource, and carries no claim on it.
 
 A pull request that touches neither writes `Claims: none, <reason of three words or more>`.
@@ -110,6 +112,8 @@ Steps and checks: `SETUP.md`, section 12. {{OWNER}} decides it, because it makes
 - **The holder's name is declared, not proven.** Anyone with push access can write any claim (RSK-15). The history of each claim shows every change: `git log origin/claims -- claims/<name>.json`.
 - **Without the required check the gate only reports.** GitHub offers required checks on private repositories from the Pro plan up. Without it, `verify` before the merge is a rule that a thread can forget (RSK-16).
 - **A few seconds stay open.** A merge between the new claim and the change to draft goes through. It needs a silent holder that merges at that moment.
+- **A branch can still cheat on purpose.** It can open a new pull request with `Claims: none`, or add a second workflow with a check of the same name. Review reads every change under `.github/` (A8).
+- **Work on `main` renews nothing.** A thread that commits documents straight to `main` runs `renew` with the commit link.
 - **Documents on `main` pass no gate.** A specification edited by a direct docs commit is protected by the rule only.
 - **The gate reads requirement rows, not meaning.** A change of code behind a requirement nobody named is for Review (A16).
 - **The branch `claims` can be damaged by hand.** A forced push or a deletion loses the numbers. SETUP.md step 12.5 forbids both.
