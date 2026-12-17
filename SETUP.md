@@ -46,7 +46,7 @@ Platform facts here were read in December 2026. Cloudflare and GitHub change the
    ```
 5. Commit to `main`: "Start <app> from the loop kit". This first commit holds code and docs together; from now on they are separate (rules s. 2).
 
-**Check:** `npm run check` passes; `npm run init` prints only `liveDatabaseId`, `preliveDatabaseId` and the account id as open; the read back lists all 31 labels, among them `activity: A1` to `activity: A17`, and no label `activity:` or `A1`.
+**Check:** `npm run check` passes; `npm run init` prints only `liveDatabaseId` and `preliveDatabaseId` as open; the read back lists all 31 labels, among them `activity: A1` to `activity: A17`, and no label `activity:` or `A1`.
 
 ## 3. Cloudflare resources (a thread through the connector, or wrangler)
 
@@ -80,10 +80,12 @@ Then:
    | Non-production branch builds | On |
    | Preview command | the constant `PREVIEW_DEPLOY` of `checks/prelive-bindings.mjs` |
 
+   A deploy step that fails with no message was not a build of `main`: the first part of the command stopped it. Start a production build through the API with `"branch": "main"`, not with a commit hash alone.
+
    Never start a branch build with `POST /builds/workers/{tag}/builds`. That endpoint runs the production command on any branch it is given. Build a Preview again with a push, or with `POST /builds/workers/{tag}/previews/{preview_id}/builds` and a commit hash.
 3. If the Worker existed before Previews: `POST /builds/workers/{tag}/migrate_to_previews` once.
 
-**Check:** a push to `main` gives a green "Workers Builds" check on the commit; a push to a test branch builds a Preview whose log shows "prelive guard: pass".
+**Check:** a push to `main` gives a green "Workers Builds" check on the commit; a push to a test branch builds a Preview whose log shows "prelive guard: pass". Then start one build of the test branch, with no unreviewed change on it, through `POST /builds/workers/{tag}/builds`: it must fail, and live must keep its version.
 
 ## 5. Access
 
