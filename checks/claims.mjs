@@ -94,6 +94,12 @@ export const tag = (c) => `${c.name}#${c.number}`;
 /** The line a pull request body carries. */
 export const claimsLine = (list) => `Claims: ${[...list].sort((a, b) => (a.name < b.name ? -1 : 1)).map(tag).join(', ')}`;
 
+/** Pull requests that lost a claim, carried from the old record to the next. now: the pull request of the new holder. */
+const lost = (old, pr) => {
+  const l = [...new Set([...(old?.displaced || []), ...(old?.pr ? [old.pr] : [])])].filter((x) => x !== pr);
+  return l.length ? { displaced: l } : {};
+};
+
 /* ---------- Changes. Each returns the records to write, all or none ---------- */
 
 /** Takes a whole set at once. A holder that already holds a claim is refused: holding some and waiting for others is
@@ -122,11 +128,14 @@ export function take({ claims, names, holder, kind = 'thread', branch = null, pr
   if (problems.length) refuse(`nothing was taken:\n${problems.map((x) => `- ${x}`).join('\n')}`);
   const t = iso(now);
   const records = want.map((name) => ({
-    name, number: (claims.get(name)?.number || 0) + 1, state: 'held', holder, kind, branch, pr, uses, external: null, at: t, since: t,
+    name, number: (claims.get(name)?.number || 0) + 1, state: 'held', holder, kind, branch, pr, uses, external: null, at: t, since: t, ...lost(claims.get(name), pr),
     ...(evicted.some((c) => c.name === name) ? { takenFrom: claims.get(name).holder, ...(ownerWord && { ownerWord }), ...(settled && claims.get(name).external && { settled }) } : {}),
   }));
   const shared = [...claims.values()].filter((c) => live(c) && c.holder !== holder && c.uses?.some((u) => uses.includes(u)));
-  return { records, evicted, notices: shared.map((c) => `${c.holder} also works on ${c.uses.filter((u) => uses.includes(u)).join(', ')} (${tag(c)})`) };
+  // A pull request that waits has given its resource back, but it may still show a green check from before.
+  const waiting = [...claims.values()].filter((c) => c.state === 'waiting' && c.holder !== holder && c.freed?.some((n) => want.includes(n)));
+  const drafts = [...new Set([...evicted, ...waiting].map((c) => c.pr).filter((x) => x && x !== pr))];
+  return { records, drafts, notices: shared.map((c) => `${c.holder} also works on ${c.uses.filter((u) => uses.includes(u)).join(', ')} (${tag(c)})`) };
 }
 
 function mineOrRefuse(claims, holder) {
@@ -138,7 +147,10 @@ function mineOrRefuse(claims, holder) {
 
 /** Records the pull request or branch of a holder's claims. One set of claims belongs to one pull request. */
 export function bind({ claims, holder, pr, branch, now }) {
-  return { records: mineOrRefuse(claims, holder).map((c) => ({ ...c, pr: pr ?? c.pr, branch: branch ?? c.branch, at: iso(now) })) };
+  return { records: mineOrRefuse(claims, holder).map((c) => {
+    const { displaced, ...rest } = c, left = (displaced || []).filter((x) => x !== (pr ?? c.pr));
+    return { ...rest, pr: pr ?? c.pr, branch: branch ?? c.branch, at: iso(now), ...(left.length && { displaced: left }) };
+  }) };
 }
 
 /** Records work that left no commit, such as a refutation posted on an issue. A commit on the branch needs no renewal. */
@@ -166,7 +178,7 @@ export function wait({ claims, holder, now }) {
   const mine = mineOrRefuse(claims, holder);
   const kept = mine.filter((c) => isRequirement(c.name)), res = mine.filter((c) => !isRequirement(c.name));
   if (!kept.length) refuse(`${holder} holds no requirement, so nothing would stay claimed. Release the resources, or keep them.`);
-  if (mine.every((c) => c.state === 'waiting' || c.external)) refuse(`${holder} is already waiting`);
+  if (kept.every((c) => c.state === 'waiting')) refuse(`${holder} is already waiting`);
   const free = res.filter((c) => !c.external), t = iso(now);
   return { records: [
     ...kept.map((c) => ({ ...c, state: 'waiting', at: t, freed: free.map((x) => x.name) })),
@@ -184,20 +196,30 @@ export function resume({ claims, holder, now }) {
   const { kind, branch, pr, uses } = back[0];
   return { records: [
     ...back.map(({ freed: _, ...c }) => ({ ...c, state: 'held', at: t })),
-    ...freed.map((name) => ({ name, number: (claims.get(name)?.number || 0) + 1, state: 'held', holder, kind, branch, pr, uses, external: null, at: t, since: t })),
+    ...freed.map((name) => ({ name, number: (claims.get(name)?.number || 0) + 1, state: 'held', holder, kind, branch, pr, uses, external: null, at: t, since: t, ...lost(claims.get(name), pr) })),
   ] };
 }
 
-/** Gives every claim of one holder to another, with new numbers and the same branch. */
-export function handover({ claims, holder, to, kind, now }) {
-  const mine = mineOrRefuse(claims, holder);
+/** Gives claims to another holder, with new numbers: all of them, or the named ones. A receiver that holds nothing and
+ *  gets everything goes on with the same branch and pull request. Otherwise the claims join the receiver's own pull
+ *  request, and the giver's loses them. Giving is not waiting, so a receiver that holds claims closes no circle. */
+export function handover({ claims, holder, to, names = [], kind, now }) {
+  const all = mineOrRefuse(claims, holder);
   checkHolder(to);
   if (to === holder) refuse('--to names the same holder');
   if (kind && !KINDS.includes(kind)) refuse('--kind is thread or person');
-  const theirs = ofHolder(claims, to);
-  if (theirs.length) refuse(`${to} already holds ${theirs.map(tag).join(', ')}`);
-  const t = iso(now);
-  return { records: mine.map((c) => ({ ...c, holder: to, kind: kind || c.kind, number: c.number + 1, at: t, since: t, takenFrom: holder })) };
+  const foreign = names.filter((n) => !all.some((c) => c.name === n));
+  if (foreign.length) refuse(`${holder} does not hold ${foreign.join(', ')}`);
+  const given = names.length ? all.filter((c) => names.includes(c.name)) : all, t = iso(now);
+  const own = ofHolder(claims, to)[0], same = !own && given.length === all.length;
+  const pr = same ? all[0].pr : own?.pr ?? null, branch = same ? all[0].branch : own?.branch ?? null;
+  return {
+    records: given.map(({ displaced: _, freed, ...c }) => ({
+      ...c, holder: to, kind: own?.kind || kind || c.kind, number: c.number + 1, state: own ? own.state : c.state, branch, pr, at: t, since: t, takenFrom: holder,
+      ...(same && freed ? { freed } : {}), ...lost(claims.get(c.name), pr),
+    })),
+    drafts: same ? [] : [...new Set(given.map((c) => c.pr).filter((x) => x && x !== pr))],
+  };
 }
 
 /** Ends every claim of a holder. The number stays in the record, so the next holder gets a higher one. */
@@ -254,11 +276,15 @@ export function gateFindings({ body, pr, files, rows, claims, cfg }) {
     if (!c) { out.push(`${t}: this claim was never taken`); continue; }
     if (c.number !== e.number) { out.push(`${t}: the claim is now ${tag(c)}, ${c.state} by ${c.holder}. This pull request lost it and must not merge`); continue; }
     if (!live(c)) { out.push(`${t}: the claim is released. Take it again before the merge`); continue; }
-    if (c.state === 'waiting' && !isRequirement(c.name)) out.push(`${t}: run resume before the merge`);
     if (c.pr !== pr) out.push(`${t}: the claim names ${c.pr ? `pull request ${c.pr}` : 'no pull request'}, not ${pr}. Run: npm run claim -- bind --holder ${c.holder} --pr ${pr}`);
   }
   const holders = new Set(entries.map((e) => claims.get(e.name)).filter((c, i) => c && c.number === entries[i].number).map((c) => c.holder));
   if (holders.size > 1) out.push(`the claims belong to ${holders.size} holders: ${[...holders].join(', ')}`);
+  for (const c of claims.values()) {
+    if (carried.has(c.name) || !isRequirement(c.name)) continue;
+    if (c.displaced?.includes(pr)) out.push(`this pull request lost ${c.name}, now ${tag(c)} (${c.state}, ${c.holder}). It must not merge without that claim`);
+    else if (live(c) && c.pr === pr) out.push(`${tag(c)} is bound to this pull request and missing from its "Claims:" line`);
+  }
   for (const n of touchedResources(files, cfg)) if (!carried.has(n)) out.push(`the pull request changes ${cfg.exclusive[n].join(', ')} and carries no claim on ${n}`);
   for (const id of rows) if (!carried.has(id)) out.push(`the pull request changes the row of ${id} and carries no claim on it`);
   return out;

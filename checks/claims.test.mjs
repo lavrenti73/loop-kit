@@ -74,7 +74,7 @@ test('NF-OPS13: an expired claim stays with its holder until someone takes it wi
   const r = C.take({ claims, names: ['F001-R1'], holder: B, now: at(5), reclaim: true, cfg });
   assert.equal(r.records[0].number, 2);
   assert.equal(r.records[0].takenFrom, A);
-  assert.deepEqual(r.evicted.map((c) => c.holder), [A]);
+  assert.equal(C.take({ claims: start(['F001-R1'], { pr: 7 }), names: ['F001-R1'], holder: B, now: at(5), reclaim: true, cfg }).drafts[0], 7);
   refused(() => C.renew({ claims: apply(claims, r), holder: A, evidence: 'https://example.org/1', now: at(6) }), /someone has taken it over/);
 });
 
@@ -155,7 +155,7 @@ test('NF-OPS13: a handover moves every claim with new numbers, and a released cl
 
 test('NF-OPS14: the "Claims:" line is read once, with numbers, outside HTML comments', () => {
   assert.deepEqual(C.parseClaimsLine('x\nClaims: F001-R1#3, `migrations#12`\n').entries, [{ name: 'F001-R1', number: 3 }, { name: 'migrations', number: 12 }]);
-  assert.match(C.parseClaimsLine('<!-- Claims: F001-R1#1 -->').errors[0], /has no "Claims:" line/);
+  assert.match(C.parseClaimsLine('<!--\nClaims: F001-R1#1\n-->').errors[0], /has no "Claims:" line/);
   assert.match(C.parseClaimsLine('Claims: F001-R1#1\nClaims: F001-R2#1').errors[0], /more than one/);
   assert.match(C.parseClaimsLine('Claims: F001-R1').errors[0], /not a claim with its number/);
   assert.match(C.parseClaimsLine('Claims: <F001-R1#1 or none>').errors[0], /not a claim with its number/);
@@ -200,6 +200,47 @@ test('NF-OPS14: changed rows and exclusive paths are read from the files', () =>
   assert.deepEqual(C.changedRows(row('F001-R1', 'a'), ''), ['F001-R1']);
   assert.deepEqual(C.touchedResources(['migrations/0001.sql', 'src/migrations/x.js'], cfg), ['migrations']);
   assert.deepEqual(C.touchedResources(['src/migrations/x.js', 'prelive/allow-list.json.md'], cfg), []);
+});
+
+test('NF-OPS14: a pull request that lost a requirement fails whatever its "Claims:" line says, until it holds the claim again', () => {
+  let claims = start(['F001-R1'], { pr: 7 });
+  const none = (pr) => C.gateFindings({ body: 'Claims: none, small refactor only', pr, files: ['src/a.js'], rows: [], claims, cfg });
+  assert.match(none(7).join(), /F001-R1#1 is bound to this pull request and missing/);
+  claims = apply(claims, C.take({ claims, names: ['F001-R1'], holder: B, pr: 8, now: at(5), reclaim: true, cfg }));
+  assert.match(none(7).join(), /this pull request lost F001-R1, now F001-R1#2/);
+  assert.deepEqual(none(9), []);
+  claims = apply(claims, C.release({ claims, holder: B, now: at(6) }));
+  assert.match(none(7).join(), /lost F001-R1/, 'also after the new holder is done');
+  claims = apply(claims, C.take({ claims, names: ['F001-R1'], holder: 'eva/c', now: at(7), cfg }));
+  assert.deepEqual(claims.get('F001-R1').displaced, [7, 8]);
+  claims = apply(claims, C.release({ claims, holder: 'eva/c', now: at(7) }));
+  claims = apply(claims, C.take({ claims, names: ['F001-R1'], holder: A, now: at(8), cfg }));
+  claims = apply(claims, C.bind({ claims, holder: A, pr: 7, now: at(8) }));
+  assert.deepEqual(C.gateFindings({ body: 'Claims: F001-R1#4', pr: 7, files: [], rows: [], claims, cfg }), []);
+});
+
+test('NF-OPS14: taking a resource that a waiting holder freed sets the waiting pull request to draft', () => {
+  let claims = start(undefined, { pr: 7 });
+  claims = apply(claims, C.wait({ claims, holder: A, now: at(1) }));
+  assert.deepEqual(C.take({ claims, names: ['F001-R2', 'migrations'], holder: B, now: at(1), cfg }).drafts, [7]);
+  assert.deepEqual(C.take({ claims, names: ['F001-R2'], holder: B, now: at(1), cfg }).drafts, []);
+});
+
+test('NF-OPS13: a claim can be given back to a holder that kept the rest of its set, and joins its pull request', () => {
+  let claims = start(undefined, { pr: 7, branch: 'a' });
+  claims = apply(claims, C.take({ claims, names: ['migrations'], holder: B, pr: 8, branch: 'b', now: at(5), reclaim: true, cfg }));
+  const r = C.handover({ claims, holder: B, to: A, now: at(5) });
+  assert.deepEqual([r.records[0].number, r.records[0].pr, r.records[0].branch, r.records[0].holder, r.drafts], [3, 7, 'a', A, [8]]);
+  const part = C.handover({ claims: start(undefined, { pr: 7, branch: 'a' }), holder: A, to: B, names: ['migrations'], now: at(1) });
+  assert.deepEqual(part.records.map((c) => [C.tag(c), c.pr, c.branch]), [['migrations#2', null, null]]);
+  refused(() => C.handover({ claims, holder: B, to: A, names: ['F001-R9'], now: at(5) }), /does not hold F001-R9/);
+});
+
+test('NF-OPS13: a requirement marked with an outside change can wait, and evidence is needed to renew', () => {
+  let claims = start(['F001-R1']);
+  claims = apply(claims, C.external({ claims, names: ['F001-R1'], holder: A, what: 'a KV setting on prelive', now: at(1) }));
+  assert.equal(C.wait({ claims, holder: A, now: at(1) }).records[0].state, 'waiting');
+  refused(() => C.renew({ claims, holder: A, now: at(1) }), /--evidence/);
 });
 
 /* ---------- The tool, on a real Git remote ---------- */
@@ -306,6 +347,35 @@ test('NF-OPS14: a stalled holder loses the claim, its pull request becomes a dra
   } finally { r.end(); }
 });
 
+test('NF-OPS14: verify reads changed rows and exclusive files from Git: behind main, renamed, and in a whole run', () => {
+  const r = remote(1);
+  try {
+    const [a] = r.clones, spec = (t) => `# s\n\n| ID | Requirement |\n|---|---|\n| F001-R1 | ${t} |\n`;
+    const commit = (m) => { git(a, 'add', '-A'); git(a, 'commit', '-qm', m); return git(a, 'rev-parse', 'HEAD').trim(); };
+    mkdirSync(join(a, 'docs/specs'), { recursive: true }); writeFileSync(join(a, 'docs/specs/a.md'), spec('one')); commit('spec');
+    git(a, 'checkout', '-qb', 'work'); git(a, 'mv', 'docs/specs/a.md', 'docs/a.md'); const moved = commit('moved away');
+    git(a, 'checkout', '-q', '-B', 'plain', 'main'); writeFileSync(join(a, 'x.js'), '1'); const plain = commit('code');
+    git(a, 'checkout', '-q', 'main'); writeFileSync(join(a, 'migrations/0002.sql'), 'y'); writeFileSync(join(a, 'docs/specs/a.md'), spec('two')); const base = commit('main moves');
+    const verify = (head) => run(a, 'verify --pr 7', { gh: () => JSON.stringify({ body: 'Claims: none, small change only', base: { sha: base }, head: { sha: head } }) });
+    assert.match(verify(moved).text, /changes the row of F001-R1/);
+    assert.equal(verify(plain).code, 0, 'what main did since is not the work of the branch');
+  } finally { r.end(); }
+});
+
+test('NF-OPS13: each command prints every claim the holder still holds, and main is not recorded as a branch', () => {
+  const r = remote(1);
+  try {
+    const [a] = r.clones;
+    const t = run(a, `take F001-R1 migrations --holder ${A}`);
+    assert.match(t.text, /No branch is recorded/);
+    assert.equal(new Store(a).read().claims.get('F001-R1').branch, null);
+    const all = /Claims: F001-R1#1, migrations#1$/;
+    assert.match(run(a, ['external', 'migrations', '--holder', A, '--what', '0002 on prelive']).text, all);
+    assert.match(run(a, `wait --holder ${A}`).text, all);
+    assert.match(run(a, `resume --holder ${A}`).text, all);
+  } finally { r.end(); }
+});
+
 test('NF-OPS14: the old pull request is set to draft in two ways; when both fail the tool says so and exits 3', () => {
   const r = remote(1);
   try {
@@ -351,12 +421,13 @@ test('NF-OPS13: the options are read and wrong ones refused', () => {
 
 const TEMPLATE = 'docs/templates/claims.yml', INSTALLED = '.github/workflows/claims.yml';
 /** Findings when team mode is on and the gate is not installed as the template has it. */
-const installFindings = (enabled, installed, template) => (!enabled || installed === template ? [] : [`team mode is on, and ${INSTALLED} ${installed === null ? 'is missing' : 'differs from'} ${installed === null ? `(copy ${TEMPLATE})` : TEMPLATE}`]);
+const installFindings = (enabled, installed, template) => (enabled === (installed !== null) && (!enabled || installed === template) ? [] : !enabled ? [`${INSTALLED} is installed and team mode is off`] : [`team mode is on, and ${INSTALLED} ${installed === null ? 'is missing' : 'differs from'} ${installed === null ? `(copy ${TEMPLATE})` : TEMPLATE}`]);
 const textOf = (p) => (existsSync(join(ROOT, p)) ? readFileSync(join(ROOT, p), 'utf8') : null);
 
 test('NF-OPS14: with team mode on, the gate workflow is installed and equals its template', () => {
   assert.deepEqual(installFindings(C.teamConfig().enabled, textOf(INSTALLED), textOf(TEMPLATE)), []);
   assert.deepEqual(installFindings(false, null, 'x'), []);
+  assert.match(installFindings(false, 'x', 'x')[0], /team mode is off/);
   assert.match(installFindings(true, null, 'x')[0], /is missing \(copy docs\/templates\/claims\.yml\)/);
   assert.match(installFindings(true, 'y', 'x')[0], /differs from docs\/templates\/claims\.yml/);
 });
@@ -365,6 +436,9 @@ test('NF-OPS14: the workflow runs the tool of main, on every event that can chan
   const w = textOf(TEMPLATE);
   for (const e of ['opened', 'edited', 'synchronize', 'reopened', 'ready_for_review']) assert.match(w, new RegExp(`types: \\[.*\\b${e}\\b`));
   assert.match(w, /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/);
+  assert.match(w, /^ {2}pull_request_target:$/m);
+  assert.doesNotMatch(w, /^ {2}pull_request:/m);
+  assert.doesNotMatch(w, /ref: .*head/);
   assert.match(w, /node scripts\/claim\.mjs verify --event/);
   // GitHub counts a skipped required check as passed, so a job condition would open the gate.
   assert.doesNotMatch(w, /^\s*if:/m);
