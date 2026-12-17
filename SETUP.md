@@ -74,10 +74,11 @@ Then:
    | Setting | Value |
    |---|---|
    | Build command | `npm ci` |
-   | Deploy command | `node checks/prelive-guard.mjs --production && npx wrangler deploy` |
+   | Deploy command | `[ "$WORKERS_CI_BRANCH" = "main" ] && node checks/prelive-guard.mjs --production && npx wrangler deploy` |
    | Non-production branch builds | On |
    | Preview command | the constant `PREVIEW_DEPLOY` of `checks/prelive-bindings.mjs` |
 
+   Never start a branch build with `POST /builds/workers/{tag}/builds`. That endpoint runs the production command on any branch it is given. Build a Preview again with a push, or with `POST /builds/workers/{tag}/previews/{preview_id}/builds` and a commit hash.
 3. If the Worker existed before Previews: `POST /builds/workers/{tag}/migrate_to_previews` once.
 
 **Check:** a push to `main` gives a green "Workers Builds" check on the commit; a push to a test branch builds a Preview whose log shows "prelive guard: pass".

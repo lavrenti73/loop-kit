@@ -55,7 +55,7 @@ The requirements are catalogue rows, kept in `docs/requirements/nfr.md`; the cop
 | Setting | Value |
 |---|---|
 | Build command | `npm ci` (add `&& npm run build` when the app has a page) |
-| Deploy command (production, `main`) | `node checks/prelive-guard.mjs --production && npx wrangler deploy` |
+| Deploy command (production, `main`) | `[ "$WORKERS_CI_BRANCH" = "main" ] && node checks/prelive-guard.mjs --production && npx wrangler deploy` |
 | Preview command (other branches) | `git fetch --depth=1 origin main && git show FETCH_HEAD:checks/prelive-guard.mjs > /tmp/prelive-guard.mjs && git show FETCH_HEAD:prelive/allow-list.json > /tmp/allow-list.json && node /tmp/prelive-guard.mjs --allow /tmp/allow-list.json && npx wrangler preview` |
 | Non-production branch builds | On |
 
