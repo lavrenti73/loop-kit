@@ -1,0 +1,273 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 920" width="1600" height="920" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#1c1917">
+  <title>The Loop for a team: 1 to n engineers, GitHub as the authority, the Great Reconciler, and one engineer enlarged</title>
+  <!-- Source of the picture in docs/team-work.md section 9 and docs/team-guide.md section 1. Owner: Method. Redraw when
+       a role, a sync point or a reconciler step changes (rules s. 19). Boxes aligned; arrows elbow, never diagonal. -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#44403c"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+    <marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0e7490"/></marker>
+    <style>
+      .h { font-size: 15px; font-weight: 700; }
+      .b { font-weight: 700; }
+      .s { font-size: 11.5px; fill: #44403c; }
+      .xs { font-size: 11px; fill: #57534e; }
+      .box { fill: #fafaf9; stroke: #78716c; stroke-width: 1.2; }
+      .gh { fill: #eef2ff; stroke: #4338ca; stroke-width: 1.6; }
+      .ghi { fill: #ffffff; stroke: #818cf8; stroke-width: 1; }
+      .rec { fill: #fff7ed; stroke: #c2410c; stroke-width: 1.6; }
+      .reci { fill: #ffffff; stroke: #fb923c; stroke-width: 1; }
+      .eng { fill: #fafaf9; stroke: #78716c; stroke-width: 1.2; }
+      .zoom { fill: #ecfeff; stroke: #0e7490; stroke-width: 2; }
+      .local { fill: none; stroke: #78716c; stroke-width: 1; stroke-dasharray: 5 4; }
+      .ln { fill: none; stroke: #44403c; stroke-width: 1.3; }
+      .lo { fill: none; stroke: #c2410c; stroke-width: 1.5; }
+      .lt { fill: none; stroke: #0e7490; stroke-width: 1.5; stroke-dasharray: 6 4; }
+      .panel { fill: none; stroke: #d6d3d1; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="920" fill="#ffffff"/>
+
+  <!-- ============ Left: the team ============ -->
+  <rect class="panel" x="10" y="10" width="770" height="850" rx="10"/>
+  <text class="h" x="30" y="40">The Loop for a team: engineers 1, 2, ... n</text>
+  <text class="s" x="30" y="58">Engineers never exchange state directly. Everything passes through GitHub.</text>
+
+  <!-- Owner -->
+  <rect class="box" x="300" y="78" width="260" height="62" rx="8"/>
+  <text class="b" x="430" y="102" text-anchor="middle">Owner: the Great Architect</text>
+  <text class="s" x="430" y="120" text-anchor="middle">decides at the gates, in writing,</text>
+  <text class="s" x="430" y="134" text-anchor="middle">on GitHub, from the owner's login</text>
+
+  <!-- GitHub -->
+  <rect class="gh" x="280" y="190" width="300" height="470" rx="10"/>
+  <text class="b" x="430" y="214" text-anchor="middle">GitHub repository: the authority</text>
+  <rect class="ghi" x="300" y="228" width="260" height="66" rx="6"/>
+  <text class="b" x="312" y="248">main</text>
+  <text class="s" x="312" y="266">rules, instructions vN, specifications,</text>
+  <text class="s" x="312" y="282">register, decisions, code</text>
+  <rect class="ghi" x="300" y="306" width="260" height="66" rx="6"/>
+  <text class="b" x="312" y="326">branch "claims"</text>
+  <text class="s" x="312" y="344">one file per claim, with its number;</text>
+  <text class="s" x="312" y="360">one holder per requirement</text>
+  <rect class="ghi" x="300" y="384" width="260" height="66" rx="6"/>
+  <text class="b" x="312" y="404">pull requests</text>
+  <text class="s" x="312" y="422">"Claims:" line; the check "Claims"</text>
+  <text class="s" x="312" y="438">blocks an old claim number</text>
+  <rect class="reci" x="300" y="462" width="260" height="82" rx="6"/>
+  <text class="b" x="312" y="482">issues</text>
+  <text class="s" x="312" y="500">findings and checks; reconciler pings</text>
+  <text class="s" x="312" y="516">and conflicts, with both texts quoted;</text>
+  <text class="s" x="312" y="532">the people concerned solve them here</text>
+  <rect class="reci" x="300" y="556" width="260" height="66" rx="6"/>
+  <text class="b" x="312" y="576">reconciler log</text>
+  <text class="s" x="312" y="594">one dated entry per run: "All is ok"</text>
+  <text class="s" x="312" y="610">or what is open; silence shows</text>
+
+  <!-- Engineers -->
+  <rect class="eng" x="30" y="190" width="200" height="120" rx="8"/>
+  <text class="b" x="44" y="212">Engineer 1</text>
+  <text class="s" x="44" y="230">own Claude project:</text>
+  <text class="s" x="44" y="246">coordinator and threads</text>
+  <rect class="local" x="44" y="256" width="172" height="42" rx="5"/>
+  <text class="xs" x="54" y="274">local copy: clone, pasted</text>
+  <text class="xs" x="54" y="289">instructions, memory</text>
+
+  <rect class="zoom" x="30" y="340" width="200" height="120" rx="8"/>
+  <text class="b" x="44" y="362">Engineer 2</text>
+  <text class="s" x="44" y="380">own Claude project:</text>
+  <text class="s" x="44" y="396">coordinator and threads</text>
+  <rect class="local" x="44" y="406" width="172" height="42" rx="5"/>
+  <text class="xs" x="54" y="424">local copy: clone, pasted</text>
+  <text class="xs" x="54" y="439">instructions, memory</text>
+
+  <text class="h" x="130" y="500" text-anchor="middle">...</text>
+
+  <rect class="eng" x="30" y="530" width="200" height="120" rx="8"/>
+  <text class="b" x="44" y="552">Engineer n</text>
+  <text class="s" x="44" y="570">own Claude project:</text>
+  <text class="s" x="44" y="586">coordinator and threads</text>
+  <rect class="local" x="44" y="596" width="172" height="42" rx="5"/>
+  <text class="xs" x="54" y="614">local copy: clone, pasted</text>
+  <text class="xs" x="54" y="629">instructions, memory</text>
+
+  <!-- Engineer to GitHub: push up, fetch back -->
+  <path class="ln" d="M230 236H280" marker-end="url(#a)"/>
+  <path class="ln" d="M280 264H230" marker-end="url(#a)"/>
+  <path class="ln" d="M230 386H280" marker-end="url(#a)"/>
+  <path class="ln" d="M280 414H230" marker-end="url(#a)"/>
+  <path class="ln" d="M230 576H280" marker-end="url(#a)"/>
+  <path class="ln" d="M280 604H230" marker-end="url(#a)"/>
+  <text class="xs" x="236" y="230">push</text>
+  <text class="xs" x="236" y="278">sync</text>
+  <text class="xs" x="236" y="380">push</text>
+  <text class="xs" x="236" y="428">sync</text>
+  <text class="xs" x="236" y="570">push</text>
+  <text class="xs" x="236" y="618">sync</text>
+
+  <!-- Great Reconciler -->
+  <rect class="rec" x="610" y="250" width="155" height="330" rx="10"/>
+  <text class="b" x="687" y="274" text-anchor="middle">Great Reconciler</text>
+  <text class="s" x="687" y="292" text-anchor="middle">3 runs per working day</text>
+  <text class="s" x="622" y="318">1 Claims: near expiry,</text>
+  <text class="s" x="622" y="334">expired, held for long</text>
+  <text class="s" x="622" y="358">2 Ping the holder in</text>
+  <text class="s" x="622" y="374">an issue, once a state</text>
+  <text class="s" x="622" y="398">3 Conflicts: an ID</text>
+  <text class="s" x="622" y="414">twice, register and</text>
+  <text class="s" x="622" y="430">specs, PRs on one row,</text>
+  <text class="s" x="622" y="446">a branch behind, two</text>
+  <text class="s" x="622" y="462">texts that contradict</text>
+  <text class="s" x="622" y="486">4 Log: "All is ok", or</text>
+  <text class="s" x="622" y="502">a short list with links</text>
+  <text class="xs" x="622" y="530">Never decides. Never</text>
+  <text class="xs" x="622" y="545">removes a claim or</text>
+  <text class="xs" x="622" y="560">picks between texts.</text>
+
+  <path class="lo" d="M580 330H610" marker-end="url(#o)"/>
+  <text class="xs" x="583" y="324">reads</text>
+  <path class="lo" d="M610 500H580" marker-end="url(#o)"/>
+  <path class="lo" d="M610 590H580" marker-end="url(#o)"/>
+  <path class="lo" d="M687 580V590H610"/>
+  <text class="xs" x="584" y="494">writes</text>
+
+  <!-- Escalation to the owner, and the owner's written answer -->
+  <path class="lo" d="M687 250V109H560" marker-end="url(#o)"/>
+  <text class="xs" x="572" y="160">open after 4 working</text>
+  <text class="xs" x="572" y="174">hours, or serious</text>
+  <path class="ln" d="M430 140V190" marker-end="url(#a)"/>
+  <text class="xs" x="438" y="170">decision in the issue</text>
+
+  <!-- Conflict path -->
+  <rect class="box" x="30" y="690" width="735" height="104" rx="8"/>
+  <text class="b" x="44" y="712">Path of a conflict</text>
+  <text class="s" x="44" y="732">1 The reconciler opens one issue: both passages quoted, the people mentioned, a proposal.</text>
+  <text class="s" x="44" y="748">2 Work on that point pauses; the rest goes on.   3 The engineers agree; the claim holder corrects the text.</text>
+  <text class="s" x="44" y="764">4 The next run checks the text itself and closes the issue.   5 Still open after 4 working hours: to the owner.</text>
+  <text class="s" x="44" y="782">Money, security, live data and the owner's own decisions go to the owner at once.</text>
+
+  <!-- Zoom guide from engineer 2 -->
+  <path class="lt" d="M30 400H18V880H1200V860" marker-end="url(#t)"/>
+  <text class="xs" x="560" y="874" fill="#0e7490">engineer 2, enlarged on the right</text>
+
+  <!-- ============ Right: engineer 2 enlarged ============ -->
+  <rect class="zoom" x="800" y="10" width="790" height="850" rx="10" style="fill:#f8feff"/>
+  <text class="h" x="820" y="40">Engineer 2, enlarged: the local roles</text>
+  <text class="s" x="820" y="58">The same in every engineer's box. Only the coordinator talks to the person; threads do the work.</text>
+
+  <!-- GitHub strip -->
+  <rect class="gh" x="1540" y="140" width="34" height="470" rx="6"/>
+  <text class="b" x="1562" y="375" text-anchor="middle" transform="rotate(-90 1562 375)">GitHub</text>
+
+  <!-- Person -->
+  <rect class="box" x="820" y="78" width="300" height="56" rx="8"/>
+  <text class="b" x="834" y="100">Engineer 2, a person</text>
+  <text class="s" x="834" y="120">talks only to their coordinator</text>
+
+  <path class="ln" d="M970 134V160" marker-end="url(#a)"/>
+
+  <!-- Coordinator -->
+  <rect class="box" x="820" y="160" width="700" height="112" rx="8"/>
+  <text class="b" x="834" y="182">Coordinator: the engineer's own Claude project chat</text>
+  <text class="s" x="834" y="202">Starts and briefs threads, holder names jan/&lt;thread&gt;. Writes no application code.</text>
+  <text class="s" x="834" y="220">Syncs at the start of the day; tells each affected thread when a part it uses changed.</text>
+  <text class="s" x="834" y="238">Compares its pasted instructions vN with the repository's; asks the person to paste the new text.</text>
+  <text class="s" x="834" y="256">Reads claims, pings and the reconciler log. Project memory holds habits only: the repository wins.</text>
+  <path class="ln" d="M1520 216H1540" marker-end="url(#a)"/>
+
+  <!-- Bus to threads -->
+  <path class="ln" d="M1170 272V292"/>
+  <path class="ln" d="M877 292H1463"/>
+  <path class="ln" d="M877 292V310" marker-end="url(#a)"/>
+  <path class="ln" d="M994 292V310" marker-end="url(#a)"/>
+  <path class="ln" d="M1111 292V310" marker-end="url(#a)"/>
+  <path class="ln" d="M1228 292V310" marker-end="url(#a)"/>
+  <path class="ln" d="M1345 292V310" marker-end="url(#a)"/>
+  <path class="ln" d="M1463 292V310" marker-end="url(#a)"/>
+
+  <!-- Threads -->
+  <g>
+    <rect class="box" x="820" y="310" width="113" height="168" rx="7"/>
+    <text class="b" x="830" y="330">Ideation</text>
+    <text class="xs" x="830" y="350">shapes a need;</text>
+    <text class="xs" x="830" y="365">options and</text>
+    <text class="xs" x="830" y="380">the decision</text>
+    <text class="xs" x="830" y="395">record, M0 to M2</text>
+    <text class="xs" x="830" y="420">claims: none;</text>
+    <text class="xs" x="830" y="435">documents to</text>
+    <text class="xs" x="830" y="450">main</text>
+  </g>
+  <g>
+    <rect class="box" x="937" y="310" width="113" height="168" rx="7"/>
+    <text class="b" x="947" y="330">Architecture</text>
+    <text class="xs" x="947" y="350">specification,</text>
+    <text class="xs" x="947" y="365">requirement</text>
+    <text class="xs" x="947" y="380">rows, diagrams</text>
+    <text class="xs" x="947" y="420">takes the rows</text>
+    <text class="xs" x="947" y="435">before it writes</text>
+    <text class="xs" x="947" y="450">their text</text>
+  </g>
+  <g>
+    <rect class="box" x="1054" y="310" width="113" height="168" rx="7"/>
+    <text class="b" x="1064" y="330">Design</text>
+    <text class="xs" x="1064" y="350">screens and the</text>
+    <text class="xs" x="1064" y="365">design part of</text>
+    <text class="xs" x="1064" y="380">a specification</text>
+    <text class="xs" x="1064" y="420">takes the rows</text>
+    <text class="xs" x="1064" y="435">it changes</text>
+  </g>
+  <g>
+    <rect class="box" x="1171" y="310" width="113" height="168" rx="7" style="stroke:#0e7490;stroke-width:1.8"/>
+    <text class="b" x="1181" y="330">Build</text>
+    <text class="xs" x="1181" y="350">code by pull</text>
+    <text class="xs" x="1181" y="365">request; tests;</text>
+    <text class="xs" x="1181" y="380">migrations</text>
+    <text class="xs" x="1181" y="405">take, bind,</text>
+    <text class="xs" x="1181" y="420">external, wait,</text>
+    <text class="xs" x="1181" y="435">resume, verify,</text>
+    <text class="xs" x="1181" y="450">release</text>
+  </g>
+  <g>
+    <rect class="box" x="1288" y="310" width="113" height="168" rx="7"/>
+    <text class="b" x="1298" y="330">Review</text>
+    <text class="xs" x="1298" y="350">on the other</text>
+    <text class="xs" x="1298" y="365">model; findings;</text>
+    <text class="xs" x="1298" y="380">weekly run</text>
+    <text class="xs" x="1298" y="420">claims nothing;</text>
+    <text class="xs" x="1298" y="435">never reviews</text>
+    <text class="xs" x="1298" y="450">its own work</text>
+  </g>
+  <g>
+    <rect class="box" x="1405" y="310" width="115" height="168" rx="7"/>
+    <text class="b" x="1415" y="330">Method</text>
+    <text class="xs" x="1415" y="350">rules and</text>
+    <text class="xs" x="1415" y="365">instructions;</text>
+    <text class="xs" x="1415" y="380">raises vN on</text>
+    <text class="xs" x="1415" y="395">each change</text>
+    <text class="xs" x="1415" y="420">writes the sync</text>
+    <text class="xs" x="1415" y="435">rule; does not</text>
+    <text class="xs" x="1415" y="450">run it</text>
+  </g>
+  <path class="ln" d="M1520 394H1540" marker-end="url(#a)"/>
+
+  <!-- Local copies -->
+  <path class="ln" d="M1170 478V500" marker-end="url(#a)"/>
+  <rect class="local" x="820" y="500" width="700" height="110" rx="8" style="stroke:#0e7490"/>
+  <text class="b" x="834" y="522">Local copies: may be out of date; GitHub wins</text>
+  <text class="s" x="834" y="544">A clone per thread: code and documents as of its last fetch.</text>
+  <text class="s" x="834" y="562">What a running thread has already read: a specification changed since stays old until it reads again.</text>
+  <text class="s" x="834" y="580">The pasted project instructions, with their version vN. Project memory and project files.</text>
+  <text class="s" x="834" y="598">Claims are not copied: the claim tool reads GitHub on every command.</text>
+  <path class="ln" d="M1540 555H1520" marker-end="url(#a)"/>
+
+  <!-- Sync points -->
+  <rect class="box" x="820" y="636" width="754" height="208" rx="8" style="fill:#ffffff;stroke:#0e7490"/>
+  <text class="b" x="834" y="658">When engineer 2 syncs with GitHub (rules s. 19)</text>
+  <text class="s" x="834" y="682">1  Start of the day: the coordinator fetches main, compares instructions vN, reads claims, pings and the reconciler log.</text>
+  <text class="s" x="834" y="704">2  Start of a thread: it fetches before it reads the specification or takes a claim.</text>
+  <text class="s" x="834" y="726">3  After a wait for a review or a word: it fetches again, because others kept working.</text>
+  <text class="s" x="834" y="748">4  Before the pull request is marked ready, and before the merge: bring in main, test again, verify the claims.</text>
+  <text class="s" x="834" y="770">5  A part it uses changed on main: the coordinator tells that thread, and the thread reads that part again.</text>
+  <text class="s" x="834" y="798">Push often. The reconciler sees only GitHub: work that is not pushed does not exist for the team.</text>
+  <text class="s" x="834" y="818">Command for points 1 and 5: npm run reconcile -- changes --since &lt;last synced commit&gt;</text>
+</svg>
