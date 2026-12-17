@@ -212,11 +212,14 @@ test('NF-OPS14: a pull request that lost a requirement fails whatever its "Claim
   claims = apply(claims, C.release({ claims, holder: B, now: at(6) }));
   assert.match(none(7).join(), /lost F001-R1/, 'also after the new holder is done');
   claims = apply(claims, C.take({ claims, names: ['F001-R1'], holder: 'eva/c', now: at(7), cfg }));
-  assert.deepEqual(claims.get('F001-R1').displaced, [7, 8]);
+  assert.deepEqual(claims.get('F001-R1').displaced, [7], 'pull request 8 gave it up and is not marked');
   claims = apply(claims, C.release({ claims, holder: 'eva/c', now: at(7) }));
   claims = apply(claims, C.take({ claims, names: ['F001-R1'], holder: A, now: at(8), cfg }));
   claims = apply(claims, C.bind({ claims, holder: A, pr: 7, now: at(8) }));
   assert.deepEqual(C.gateFindings({ body: 'Claims: F001-R1#4', pr: 7, files: [], rows: [], claims, cfg }), []);
+  assert.equal(claims.get('F001-R1').displaced, undefined, 'bind clears the mark');
+  claims = apply(claims, C.release({ claims, holder: A, now: at(9) }));
+  assert.deepEqual(none(7), []);
 });
 
 test('NF-OPS14: taking a resource that a waiting holder freed sets the waiting pull request to draft', () => {
@@ -224,6 +227,35 @@ test('NF-OPS14: taking a resource that a waiting holder freed sets the waiting p
   claims = apply(claims, C.wait({ claims, holder: A, now: at(1) }));
   assert.deepEqual(C.take({ claims, names: ['F001-R2', 'migrations'], holder: B, now: at(1), cfg }).drafts, [7]);
   assert.deepEqual(C.take({ claims, names: ['F001-R2'], holder: B, now: at(1), cfg }).drafts, []);
+});
+
+test('NF-OPS14: resume also sets another waiting pull request to draft that gave the resource back', () => {
+  let claims = start(undefined, { pr: 7 });
+  claims = apply(claims, C.wait({ claims, holder: A, now: at(1) }));
+  claims = apply(claims, C.take({ claims, names: ['F001-R2', 'migrations'], holder: B, pr: 8, now: at(1), cfg }));
+  claims = apply(claims, C.wait({ claims, holder: B, now: at(2) }));
+  assert.deepEqual(C.resume({ claims, holder: A, now: at(2) }).drafts, [8]);
+});
+
+test('NF-OPS14: the holder of a claim can clear a pull request that lost it, with a reason, and nobody else can', () => {
+  let claims = start(['F001-R1'], { pr: 7 });
+  claims = apply(claims, C.take({ claims, names: ['F001-R1'], holder: B, pr: 8, now: at(5), reclaim: true, cfg }));
+  const c = (o) => C.clear({ claims, names: ['F001-R1'], holder: B, pr: 7, reason: 'work removed in abc123', ...o });
+  refused(() => c({ holder: A }), /only jan\/build-b may clear/);
+  refused(() => c({ reason: '' }), /--reason/);
+  refused(() => c({ pr: 9 }), /did not lose/);
+  claims = apply(claims, C.release({ claims, holder: B, now: at(6) }));
+  claims = apply(claims, c({}));
+  assert.deepEqual(C.gateFindings({ body: 'Claims: none, work on it removed', pr: 7, files: [], rows: [], claims, cfg }), []);
+  assert.match(claims.get('F001-R1').cleared, /7: work removed/);
+});
+
+test('NF-OPS13: an exclusive resource is not handed to a holder that waits', () => {
+  let claims = start(['F001-R1']);
+  claims = apply(claims, C.wait({ claims, holder: A, now: at(1) }));
+  claims = apply(claims, C.take({ claims, names: ['migrations', 'F001-R2'], holder: B, now: at(1), cfg }));
+  refused(() => C.handover({ claims, holder: B, to: A, names: ['migrations'], now: at(1) }), /is waiting and cannot hold/);
+  assert.equal(C.handover({ claims, holder: B, to: A, names: ['F001-R2'], now: at(1) }).records[0].state, 'waiting');
 });
 
 test('NF-OPS13: a claim can be given back to a holder that kept the rest of its set, and joins its pull request', () => {
@@ -369,6 +401,7 @@ test('NF-OPS13: each command prints every claim the holder still holds, and main
     const t = run(a, `take F001-R1 migrations --holder ${A}`);
     assert.match(t.text, /No branch is recorded/);
     assert.equal(new Store(a).read().claims.get('F001-R1').branch, null);
+    run(a, `take F001-R9 --holder ${B}`);
     const all = /Claims: F001-R1#1, migrations#1$/;
     assert.match(run(a, ['external', 'migrations', '--holder', A, '--what', '0002 on prelive']).text, all);
     assert.match(run(a, `wait --holder ${A}`).text, all);

@@ -94,11 +94,18 @@ export const tag = (c) => `${c.name}#${c.number}`;
 /** The line a pull request body carries. */
 export const claimsLine = (list) => `Claims: ${[...list].sort((a, b) => (a.name < b.name ? -1 : 1)).map(tag).join(', ')}`;
 
-/** Pull requests that lost a claim, carried from the old record to the next. now: the pull request of the new holder. */
-const lost = (old, pr) => {
-  const l = [...new Set([...(old?.displaced || []), ...(old?.pr ? [old.pr] : [])])].filter((x) => x !== pr);
+/** Pull requests that lost a claim, carried from the old record to the next. pr: the pull request of the new holder.
+ *  taken: the old holder lost the claim now. A holder that released it gave it up, and its pull request is not marked. */
+const lost = (old, pr, taken) => {
+  const l = [...new Set([...(old?.displaced || []), ...(taken && old?.pr ? [old.pr] : [])])].filter((x) => x !== pr);
   return l.length ? { displaced: l } : {};
 };
+
+/** The pull requests of some claims, without the one that goes on. */
+const prsOf = (list, pr) => [...new Set(list.map((c) => c.pr).filter((x) => x && x !== pr))];
+/** Claims of other holders that wait and gave back one of these resources. Their pull requests may still show a green
+ *  check from before, so they become drafts when someone takes the resource. */
+const waitingFor = (claims, names, holder) => [...claims.values()].filter((c) => c.state === 'waiting' && c.holder !== holder && c.freed?.some((n) => names.includes(n)));
 
 /* ---------- Changes. Each returns the records to write, all or none ---------- */
 
@@ -128,13 +135,11 @@ export function take({ claims, names, holder, kind = 'thread', branch = null, pr
   if (problems.length) refuse(`nothing was taken:\n${problems.map((x) => `- ${x}`).join('\n')}`);
   const t = iso(now);
   const records = want.map((name) => ({
-    name, number: (claims.get(name)?.number || 0) + 1, state: 'held', holder, kind, branch, pr, uses, external: null, at: t, since: t, ...lost(claims.get(name), pr),
+    name, number: (claims.get(name)?.number || 0) + 1, state: 'held', holder, kind, branch, pr, uses, external: null, at: t, since: t, ...lost(claims.get(name), pr, evicted.some((c) => c.name === name)),
     ...(evicted.some((c) => c.name === name) ? { takenFrom: claims.get(name).holder, ...(ownerWord && { ownerWord }), ...(settled && claims.get(name).external && { settled }) } : {}),
   }));
   const shared = [...claims.values()].filter((c) => live(c) && c.holder !== holder && c.uses?.some((u) => uses.includes(u)));
-  // A pull request that waits has given its resource back, but it may still show a green check from before.
-  const waiting = [...claims.values()].filter((c) => c.state === 'waiting' && c.holder !== holder && c.freed?.some((n) => want.includes(n)));
-  const drafts = [...new Set([...evicted, ...waiting].map((c) => c.pr).filter((x) => x && x !== pr))];
+  const drafts = prsOf([...evicted, ...waitingFor(claims, want, holder)], pr);
   return { records, drafts, notices: shared.map((c) => `${c.holder} also works on ${c.uses.filter((u) => uses.includes(u)).join(', ')} (${tag(c)})`) };
 }
 
@@ -194,9 +199,9 @@ export function resume({ claims, holder, now }) {
   const busy = freed.map((n) => claims.get(n)).filter(live);
   if (busy.length) refuse(`nothing was resumed: ${busy.map((c) => `${tag(c)} is ${c.state} by ${c.holder}`).join('; ')}`);
   const { kind, branch, pr, uses } = back[0];
-  return { records: [
+  return { drafts: prsOf(waitingFor(claims, freed, holder), pr), records: [
     ...back.map(({ freed: _, ...c }) => ({ ...c, state: 'held', at: t })),
-    ...freed.map((name) => ({ name, number: (claims.get(name)?.number || 0) + 1, state: 'held', holder, kind, branch, pr, uses, external: null, at: t, since: t, ...lost(claims.get(name), pr) })),
+    ...freed.map((name) => ({ name, number: (claims.get(name)?.number || 0) + 1, state: 'held', holder, kind, branch, pr, uses, external: null, at: t, since: t })),
   ] };
 }
 
@@ -212,14 +217,28 @@ export function handover({ claims, holder, to, names = [], kind, now }) {
   if (foreign.length) refuse(`${holder} does not hold ${foreign.join(', ')}`);
   const given = names.length ? all.filter((c) => names.includes(c.name)) : all, t = iso(now);
   const own = ofHolder(claims, to)[0], same = !own && given.length === all.length;
+  if (own?.state === 'waiting' && given.some((c) => !isRequirement(c.name))) refuse(`${to} is waiting and cannot hold an exclusive resource. It runs resume first.`);
   const pr = same ? all[0].pr : own?.pr ?? null, branch = same ? all[0].branch : own?.branch ?? null;
   return {
-    records: given.map(({ displaced: _, freed, ...c }) => ({
-      ...c, holder: to, kind: own?.kind || kind || c.kind, number: c.number + 1, state: own ? own.state : c.state, branch, pr, at: t, since: t, takenFrom: holder,
-      ...(same && freed ? { freed } : {}), ...lost(claims.get(c.name), pr),
+    records: given.map(({ freed, ...c }) => ({
+      ...c, displaced: undefined, holder: to, kind: own?.kind || kind || c.kind, number: c.number + 1, state: own ? own.state : c.state, branch, pr, at: t, since: t, takenFrom: holder,
+      ...(same && freed ? { freed } : {}), ...lost(c, pr, true),
     })),
-    drafts: same ? [] : [...new Set(given.map((c) => c.pr).filter((x) => x && x !== pr))],
+    drafts: same ? [] : prsOf(given, pr),
   };
+}
+
+/** Lets a pull request merge again that lost a claim, after its work on that requirement was removed or both agreed.
+ *  Only the holder of the claim says so, or its last holder when the claim is free. */
+export function clear({ claims, names, holder, pr, reason }) {
+  checkHolder(holder);
+  if (names.length !== 1 || !pr) refuse('clear takes one claim and --pr, the pull request that lost it');
+  if (!/\S{3,}/.test(reason || '')) refuse('--reason says why, for example "the work on it was removed in <commit link>"');
+  const c = claims.get(names[0]);
+  if (c?.holder !== holder) refuse(`only ${c?.holder || 'its holder'} may clear ${names[0]}`);
+  if (!c.displaced?.includes(pr)) refuse(`pull request ${pr} did not lose ${names[0]}`);
+  const left = c.displaced.filter((x) => x !== pr);
+  return { records: [{ ...c, displaced: left.length ? left : undefined, cleared: `pull request ${pr}: ${reason}` }] };
 }
 
 /** Ends every claim of a holder. The number stays in the record, so the next holder gets a higher one. */

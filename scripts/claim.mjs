@@ -9,6 +9,7 @@
 //   npm run claim -- wait | resume --holder <h>
 //   npm run claim -- renew --holder <h> --evidence "<link>"
 //   npm run claim -- handover [<name>...] --holder <h> --to <h2> [--kind thread|person]
+//   npm run claim -- clear <name> --holder <h> --pr <n> --reason "<why>"     a pull request that lost it may merge
 //   npm run claim -- release --holder <h> [--settled "<text>"]
 //   npm run claim -- verify --pr <n>            the gate on one pull request; the last step before a merge
 //   node scripts/claim.mjs verify --event       in the workflow: PR_NUMBER, PR_BODY, BASE_SHA, HEAD_SHA
@@ -35,7 +36,7 @@ const ATTEMPTS = 20;
 export class Moved extends Error {}
 /** Local copy of a branch tip. Encoded, so a branch "a" and a later branch "a/b" do not collide. */
 const tipRef = (b) => `refs/claim-tips/${encodeURIComponent(b)}`;
-const OPTIONS = ['holder', 'kind', 'uses', 'branch', 'pr', 'settled', 'owner-word', 'what', 'evidence', 'to'];
+const OPTIONS = ['holder', 'kind', 'uses', 'branch', 'pr', 'settled', 'owner-word', 'what', 'evidence', 'to', 'reason'];
 const FLAGS = ['reclaim', 'event'];
 
 /** {command, names, ...options}. */
@@ -172,6 +173,7 @@ function decide(o, base, store, tipsOf) {
     case 'external': r = C.external({ ...base, names: o.names, what: o.what }); break;
     case 'renew': r = C.renew({ ...base, evidence: o.evidence }); break;
     case 'handover': r = C.handover({ ...base, to: o.to, names: o.names, kind: o.kind }); break;
+    case 'clear': r = C.clear({ ...base, names: o.names, pr: o.pr, reason: o.reason }); break;
     case 'release': r = C.release({ ...base, settled: o.settled }); break;
     case 'wait': r = C.wait(base); break;
     case 'resume': r = C.resume(base); break;
@@ -215,7 +217,9 @@ export function main(argv, deps = {}) {
     if (o.command === 'take' && !r.records[0].branch) out('No branch is recorded, so commits do not renew this claim. Create the branch, then run bind --branch <name>.');
     for (const n of r.notices || []) out(`Note: ${n}`);
     const held = [...after.values()].filter((c) => c.state !== 'released' && c.holder === (o.to || o.holder));
-    out(held.length ? `${held.some((c) => c.state === 'waiting') ? 'Waiting' : 'Held'} by ${held[0].holder}. Line for the pull request body:\n${C.claimsLine(held)}` : 'Released.');
+    out(held.length ? `${held.some((c) => c.state === 'waiting') ? 'Waiting' : 'Held'} by ${held[0].holder}. Line for the pull request body:\n${C.claimsLine(held)}` : o.command === 'release' ? 'Released.' : `${o.to || o.holder} holds no claim.`);
+
+    if (o.command === 'clear') out(`Pull request ${o.pr} no longer needs ${o.names[0]}. Edit its body, so that the check runs again.`);
 
     let code = 0;
     for (const pr of r.drafts || []) {
