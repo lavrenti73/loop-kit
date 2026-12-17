@@ -101,6 +101,16 @@ export class Store {
   }
 }
 
+/** Sets a pull request to draft. Returns null, or why it failed. gh uses GraphQL for this, which Claude Code sessions
+ *  refuse; they offer a REST route of their own instead. */
+function toDraft(gh, pr) {
+  let why = null;
+  for (const a of [['pr', 'ready', String(pr), '--undo'], ['api', '-X', 'POST', `repos/{owner}/{repo}/pulls/${pr}/ccr/convert_to_draft`]]) {
+    try { gh(a); return null; } catch (e) { why = String(e.stderr || e.message).trim().split('\n')[0]; }
+  }
+  return why;
+}
+
 const records = (stored) => new Map([...stored].map(([k, v]) => [k, v.record]));
 
 /** The status table. */
@@ -185,10 +195,10 @@ export function main(argv, deps = {}) {
     let code = 0;
     for (const pr of new Set((r.evicted || []).map((c) => c.pr).filter(Boolean))) {
       //: a pull request keeps the green check it got before the claim moved. A draft cannot be merged; marking it ready runs the check again.
-      try { gh(['pr', 'ready', String(pr), '--undo']); out(`Pull request ${pr} of the former holder is now a draft.`); } catch (e) {
-        out(`NOT BLOCKED: pull request ${pr} of the former holder could not be set to draft (${String(e.stderr || e.message).trim().split('\n')[0]}). Do it by hand now: gh pr ready ${pr} --undo`);
-        code = 3;
-      }
+      const failed = toDraft(gh, pr);
+      if (!failed) { out(`Pull request ${pr} of the former holder is now a draft.`); continue; }
+      out(`NOT BLOCKED: pull request ${pr} of the former holder could not be set to draft (${failed}). Do it by hand now: gh pr ready ${pr} --undo`);
+      code = 3;
     }
     return code;
   } catch (e) {

@@ -292,14 +292,19 @@ test('NF-OPS14: a stalled holder loses the claim, its pull request becomes a dra
   } finally { r.end(); }
 });
 
-test('NF-OPS14: when the old pull request cannot be set to draft the tool says so and exits 3', () => {
+test('NF-OPS14: the old pull request is set to draft in two ways; when both fail the tool says so and exits 3', () => {
   const r = remote(1);
   try {
     const [a] = r.clones;
     run(a, `take F001-R1 --holder ${A} --pr 7`);
-    const x = run(a, ['take', 'F001-R1', '--holder', B, '--reclaim'], { now: new Date(at(5)), gh: () => { throw new Error('no token'); } });
+    const x = run(a, ['take', 'F001-R1', '--holder', B, '--reclaim', '--pr', '8'], { now: new Date(at(5)), gh: () => { throw new Error('no token'); } });
     assert.equal(x.code, 3);
     assert.match(x.text, /NOT BLOCKED: pull request 7 .*no token/);
+    // In a Claude Code session gh cannot use GraphQL; the second way is the session's own REST route.
+    const calls = [];
+    const y = run(a, ['take', 'F001-R1', '--holder', A, '--reclaim'], { now: new Date(at(10)), gh: (c) => { calls.push(c.join(' ')); if (c[0] === 'pr') throw new Error('HTTP 403: GitHub GraphQL is not available'); return ''; } });
+    assert.equal(y.code, 0, y.text);
+    assert.deepEqual(calls, ['pr ready 8 --undo', 'api -X POST repos/{owner}/{repo}/pulls/8/ccr/convert_to_draft']);
   } finally { r.end(); }
 });
 
