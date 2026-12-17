@@ -140,6 +140,9 @@ export function checkAccess(workerJson, deploymentJson, appsJson, scriptsJson) {
 
 /** The Preview command must run `main`'s guard with `main`'s allow list (docs/specs/prelive.md, section 5). */
 export const PREVIEW_DEPLOY = 'git fetch --depth=1 origin main && git show FETCH_HEAD:checks/prelive-guard.mjs > /tmp/prelive-guard.mjs && git show FETCH_HEAD:prelive/allow-list.json > /tmp/allow-list.json && node /tmp/prelive-guard.mjs --allow /tmp/allow-list.json && npx wrangler preview';
+/** The production Deploy command. A build started through the API runs it on any branch it is given. The branch test is
+ * in the Cloudflare setting, not in code of the branch, so such a build stops before anything deploys. */
+export const PRODUCTION_DEPLOY = '[ "$WORKERS_CI_BRANCH" = "main" ] && node checks/prelive-guard.mjs --production && npx wrangler deploy';
 const SETTING_KEYS = ['build_command', 'deploy_command', 'root_directory', 'path_includes', 'path_excludes'];
 
 /**

@@ -6,8 +6,8 @@ import { readFileSync, writeFileSync, mkdtempSync, copyFileSync, mkdirSync } fro
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { check, parseJsonc, loadAllow } from './prelive-guard.mjs';
-import { check as checkBindings, checkAccess, checkPreviewSettings, PREVIEW_DEPLOY } from './prelive-bindings.mjs';
+import { check, parseJsonc, loadAllow, productionBranchErrors } from './prelive-guard.mjs';
+import { check as checkBindings, checkAccess, checkPreviewSettings, PREVIEW_DEPLOY, PRODUCTION_DEPLOY } from './prelive-bindings.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const CFG = parseJsonc(readFileSync(new URL('wrangler.jsonc', ROOT), 'utf8'));
@@ -173,4 +173,26 @@ test('NF-PRE3: every existing Preview builds with the base settings, and the bas
   const b = fx.builds(); b.result.previews_base_config.deploy_command = 'node checks/prelive-guard.mjs && npx wrangler preview';
   assert.ok(checkPreviewSettings(b, fx.previews()).some((e) => /not main's guard/.test(e)));
   assert.ok(checkPreviewSettings(fx.builds(), []).some((e) => /no Preview settings/.test(e)));
+});
+
+test('NF-PRE2: a build of another branch does not deploy to live, stopped by the setting and again by the guard', () => {
+  const env = (branch) => ({ ...process.env, WORKERS_CI: '1', WORKERS_CI_BRANCH: branch });
+  const sh = (cmd, branch) => spawnSync('sh', ['-c', cmd.replace('npx wrangler deploy', 'echo DEPLOYED')], { cwd: ROOT, encoding: 'utf8', env: env(branch) });
+  const main = sh(PRODUCTION_DEPLOY, 'main');
+  assert.equal(main.status, 0, main.stderr); assert.match(main.stdout, /DEPLOYED/);
+  for (const b of ['feature/x', '', 'main2']) {
+    const other = sh(PRODUCTION_DEPLOY, b);
+    assert.notEqual(other.status, 0, b); assert.doesNotMatch(other.stdout, /DEPLOYED/);
+  }
+  // The setting alone: a branch that removed the test from its own guard still does not deploy.
+  assert.doesNotMatch(sh(PRODUCTION_DEPLOY.replace(/node \S+ --production/, 'true'), 'feature/x').stdout, /DEPLOYED/);
+  // The guard alone: an old setting without the branch test.
+  const guard = sh('node checks/prelive-guard.mjs --production && npx wrangler deploy', 'feature/x');
+  assert.equal(guard.status, 1); assert.match(guard.stderr, /needs branch main, not "feature\/x"/);
+  assert.deepEqual(productionBranchErrors({}), [], 'on a computer the branch is not known');
+  assert.match(productionBranchErrors({ WORKERS_CI: '1' })[0], /not null/);
+});
+
+test('NF-PRE2: SETUP.md and the prelive specification name the production command of the code', () => {
+  for (const f of ['SETUP.md', 'docs/specs/prelive.md']) assert.ok(readFileSync(new URL(f, ROOT), 'utf8').includes(`\`${PRODUCTION_DEPLOY}\``), f);
 });
