@@ -175,4 +175,12 @@ Do this when a second person starts threads on the repository. Method: `docs/tea
 
    On `main` the rule covers direct pushes too. Administrators may still push documents to `main`. Everyone else sends documents by pull request, with `Claims: none, documents only, no row` or with their claims.
 
-**Check:** two people run `take` on the same requirement; one is refused and sees the other's name. A pull request whose body carries a wrong claim number shows "Claims" red and cannot be merged by a person without administration rights.
+6. The Great Reconciler. By pull request, set `team.ownerLogin` and `team.people` (each person to their GitHub login) in `loop.config.json`. In `docs/templates/reconciler.yml` set the cron to three times in the project's working hours (it is UTC), then copy it to `.github/workflows/reconciler.yml`. `npm run check` fails when the copy differs. Create the labels, then start one run by hand:
+   ```
+   for l in reconcile "reconcile log" "to owner"; do gh api repos/<owner>/<slug>/labels -f name="$l" -f color=fb923c >/dev/null || true; done
+   gh api -X POST repos/<owner>/<slug>/actions/workflows/reconciler.yml/dispatches -f ref=main
+   ```
+   **Owner:** in your own Claude project, create the scheduled task "<app> reconciler", a few minutes after each run of the workflow: "Start a Review thread with docs/team-work.md section 10.3."
+7. Each person's coordinator syncs from the first day (`docs/team-work.md` section 9). Paste the current `PROJECT-INSTRUCTIONS.md` into each project; its `Instructions version` line is what they compare.
+
+**Check:** two people run `take` on the same requirement; one is refused and sees the other's name. The issue "Reconciler log" exists with one entry, "All is ok" or a list. `npm run reconcile -- changes --since HEAD~1` lists the last commit's files. A pull request whose body carries a wrong claim number shows "Claims" red and cannot be merged by a person without administration rights.

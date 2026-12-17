@@ -47,6 +47,9 @@
     "exclusive": {
       "migrations": ["migrations/"],
       "prelive-allow-list": ["prelive/allow-list.json"]
-    }
+    },
+    "ownerLogin": "",
+    "people": {},
+    "reconcile": { "graceHours": 4, "nearHours": 1 }
   }
 }

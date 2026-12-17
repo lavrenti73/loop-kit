@@ -47,5 +47,8 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.scripts/watch-issue.mjs | C1.GitHub | Opens or updates the daily and nightly issues | `file:scripts/watch-issue.mjs` |
 | C3.workflows/pr-gates.yml | C1.GitHub | Workflow "PR gates" | `file:.github/workflows/pr-gates.yml` |
 | C3.docs/templates/claims.yml | C1.GitHub | Workflow "Claims", installed and required on `main` in team mode | `file:docs/templates/claims.yml` |
+| C3.checks/reconcile.mjs | C1.GitHub | Decides what the Great Reconciler reports: claim pings, conflicts, the issue plan, the log | `file:checks/reconcile.mjs` |
+| C3.scripts/reconcile.mjs | C1.GitHub | The `reconcile` command: one run on GitHub issues, contradiction reports, the sync list of changes | `file:scripts/reconcile.mjs` |
+| C3.docs/templates/reconciler.yml | C1.GitHub | Workflow "Reconciler", installed in team mode; three runs per working day | `file:docs/templates/reconciler.yml` |
 | C3.workflows/nightly.yml | C1.GitHub | Workflow "Nightly check" | `file:.github/workflows/nightly.yml` |
 | C3.workflows/watch.yml | C1.GitHub | Workflow "Daily watch" | `file:.github/workflows/watch.yml` |

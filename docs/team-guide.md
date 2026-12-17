@@ -4,6 +4,8 @@ For everyone who builds on {{APP}} with Claude. Read it once before your first t
 
 ## 1. The idea
 
+![The Loop for a team: engineers 1 to n, GitHub as the authority, the Great Reconciler, and one engineer enlarged](architecture/diagrams/team-loop.svg)
+
 Two people must not build the same requirement at the same time. So before work starts, your thread **claims** the requirement.
 
 - A claim has one holder, written `<person>/<thread>`, for example `marta/build-f003`.
@@ -23,6 +25,14 @@ Claims are stored in the GitHub repository, on the branch `claims`. Everyone see
 | Your own Claude account with Claude Code on the web | Your threads run there |
 | Your own Claude project on this repository, with the text of `PROJECT-INSTRUCTIONS.md` as its instructions | Your coordinator then follows the same rules |
 | Cloudflare access, only if {{OWNER}} gives it to you | Needed to apply migrations or change settings, not to write code |
+
+**Start your machine.** Once, in a terminal on your own computer, with `git`, the GitHub CLI `gh` (signed in), Node 24 and `uv` (for the Semgrep rules of `npm run check`) installed:
+
+```
+gh repo clone <owner>/<app> && cd <app> && npm ci && npm run check && npm run claim -- status
+```
+
+It proves that you can read the repository, that the checks pass on your machine, and that you can read the claims. Then say "sync" in your own Claude project. Your threads in the cloud make their own clones; this local copy is for you.
 
 **May I use my private Claude account?** Technically yes. The rules, specifications, code, claims and findings are in GitHub, so any account can work from them. Three points first:
 
@@ -53,6 +63,32 @@ You can say these things to your coordinator in plain words. The thread runs the
 - **Copy the `Claims:` line** that the command prints into the pull request. After `resume` a number may have changed, so copy it again. If your pull request became a draft meanwhile, mark it ready.
 - **Push often.** A commit on your branch renews your claim. Documents that go straight to `main` do not: run `renew --evidence "<commit link>"`.
 - **Work yourself, without a thread?** Add `--kind person`. You then have 12 working hours in place of 4.
+
+**Stay in sync.** Your coordinator keeps your copies in step with GitHub (team-work.md s. 9). Say "sync" at the start of the day; it then:
+
+1. fetches `main` and compares the instructions version of your Claude project with `PROJECT-INSTRUCTIONS.md`. Different? Paste the new text into your project;
+2. shows your claims, the reconciler issues that name you, and the date of the last entry of "Reconciler log";
+3. runs `npm run reconcile -- changes --since <last synced commit>` and tells each open thread what changed in a part it claims or uses.
+
+A thread also fetches when it starts, after a wait, and before the pull request is marked ready.
+
+## 3a. The Great Reconciler
+
+A script runs three times per working day and looks for claims that need their holder's word and for texts on `main` that disagree. A Review thread of {{OWNER}}'s then reads the changed documents for contradictions in meaning. Both write GitHub issues with label `reconcile`, and one entry per run in the issue "Reconciler log". The reconciler decides nothing: it removes no claim and picks no text.
+
+| You get an issue | Do this |
+|---|---|
+| "Claim ending soon" | Push your work; a commit renews the claim. Done or stopped? `release` or `handover` |
+| "Claim expired" | The same, now. Someone may take it over at any time |
+| "Claim held for long" | {{OWNER}} decides: split the slice or give it to someone. Say in the issue what remains |
+| "Requirement ID defined twice", "Register ...", "Open pull requests change one requirement" | Agree in the issue who changes what. The holder of the claim corrects the text |
+| "Pull request #n works on an older text" | Bring `main` into your branch, read the new row, test again |
+| "Contradiction: ..." | Both passages are quoted. Agree in the issue; the claim holder corrects the text |
+
+- **You have 4 working hours** to solve it with the other person. The next run checks the text itself and closes the issue when the conflict is gone. Saying "solved" does not close it.
+- **Still open after that,** it goes to {{OWNER}}, who decides in writing in the same issue.
+- **Money, security, live data,** or a clash with one of {{OWNER}}'s decisions go to {{OWNER}} at once. Stop work on that point.
+- **Until it is solved,** do not merge the disputed requirement. Everything else goes on.
 
 ## 4. Something is stalled: what to do
 
@@ -116,4 +152,5 @@ Start with `npm run claim -- status`. It shows the holder, the last work and the
 - Never change the claim number in a pull request to make the check green. Take the claim, or stop.
 - Never use another person's holder name.
 - Never renew a claim when no work was done.
+- Never close a reconciler issue by hand to make it go away. Correct the text; the next run closes it.
 - Never merge past a red "Claims" check. Only an administrator could, and it defeats the purpose.

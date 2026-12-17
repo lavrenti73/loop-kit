@@ -17,7 +17,14 @@ A template repository for building an app on Cloudflare with a Claude coordinato
 | Checks | `checks/`, `scripts/` | Trace gates G1 to G8, PR gates (report and G7 diagram gate), lessons index check, two-way mutation, jitter runner, Semgrep rules |
 | Workflows | `.github/workflows/` | Check (by hand), PR gates, daily advisory watch, nightly check |
 | Team mode (off by default) | `docs/team-guide.md`, `docs/team-work.md`, `scripts/claim.mjs`, `checks/claims.mjs`, `docs/templates/claims.yml` | One holder per requirement and per resource that Git cannot merge; stalled claims can be taken over; a holder that lost its claim cannot merge |
+| Great Reconciler and sync (team mode) | `docs/team-work.md` s. 9 and 10, `scripts/reconcile.mjs`, `checks/reconcile.mjs`, `docs/templates/reconciler.yml` | Three times per working day: pings holders of stalled claims and reports conflicts in issues, which go to the owner only when the people cannot solve them; tells each coordinator what changed since its last sync |
 | Starter app | `src/index.js`, `migrations/`, `wrangler.jsonc` | A health route (F001) and a settings table, enough for every gate to run |
+
+## The loop for a team
+
+![The Loop for a team: engineers 1 to n, GitHub as the authority, the Great Reconciler, and one engineer enlarged](docs/architecture/diagrams/team-loop.svg)
+
+Each engineer has their own Claude project: a coordinator and typed threads, with local copies that can fall behind. GitHub is the only shared state. Claims give one holder per requirement; the Great Reconciler finds stalled claims and conflicts, and sends the owner only what stays open. Method: [docs/team-work.md](docs/team-work.md); guide for each person: [docs/team-guide.md](docs/team-guide.md).
 
 ## Starting a new app
 
@@ -43,6 +50,7 @@ Change the loop here first, by pull request. Apps made earlier do not follow on 
 | `npm run trace -- --write` | Regenerates `docs/verification/trace-matrix.md` |
 | `npm run pr:gates -- --pr <n>` | Runs the PR gates on one pull request |
 | `npm run claim -- status` | Team mode: lists who holds what; `take`, `wait`, `release` and the others are in `docs/team-work.md` section 4 |
+| `npm run reconcile -- changes --since <commit>` | Team mode: what changed on `main` since a sync, grouped by who must be told; `run`, `report` and the others are in `docs/team-work.md` section 10 |
 | `npm run mutate` | Two-way mutation run of a fix |
 | `npm run check:jitter -- <test file>` | Runs a test 15 times under timing jitter |
 | `npm run guard` | Prelive guard on `wrangler.jsonc` (`-- --production` for live) |

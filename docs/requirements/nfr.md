@@ -4,7 +4,7 @@ A non-functional requirement says how well, how safely or at what cost the app w
 
 Rows that a norm requires name it in the "Was" column (`NORM-GDPR Art. 30`), from the NFR loop of [norms.md](norms.md). Areas: NF-SEC (threat rows), NF-OPS (operations and the loop's tools), NF-PRE (prelive), NF-COST, NF-DATA, NF-SAFE, NF-UI, NF-A11Y, NF-PRIV, NF-AI, NF-LIC.
 
-The rows NF-OPS1 to NF-OPS8, NF-OPS13, NF-OPS14 and NF-PRE1 to NF-PRE4 come with the kit: they hold the loop's own tools to account. Keep them.
+The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS16 and NF-PRE1 to NF-PRE4 come with the kit: they hold the loop's own tools to account. Keep them.
 
 ## Security: the threat model's rows
 
@@ -47,6 +47,8 @@ The rows NF-OPS1 to NF-OPS8, NF-OPS13, NF-OPS14 and NF-PRE1 to NF-PRE4 come with
 | NF-OPS12 | SETUP.md, step 2 | A new project from the template has no placeholder left once its configuration is complete | `npm run init` fills each known placeholder, keeps and lists each unknown one, and can run again | C3.scripts/init.mjs | Test |
 | NF-OPS13 | rules s. 19, claims | In team mode a requirement or an exclusive resource has one holder at a time, and a stalled holder can be replaced | Of two sets taken at the same moment with a common claim, one is written whole and the other not at all; an expired claim is taken with `--reclaim` and a higher number | C3.scripts/claim.mjs, C3.checks/claims.mjs | Test |
 | NF-OPS14 | rules s. 19, claim gate | In team mode a holder that lost its claim can neither merge nor apply a change outside Git | The check "Claims" fails on an old claim number, and `external` refuses the holder; `main` requires the check (weekly run R-CLM) | C3.checks/claims.mjs, C3.docs/templates/claims.yml | Test |
+| NF-OPS15 | rules s. 19, Great Reconciler | In team mode a stalled claim and a conflict on `main` reach the people concerned within one run, and {{OWNER}} when they stay open | A claim near expiry, expired or held for long, an ID with two rows, a register that disagrees, two pull requests on one row and a branch behind a changed row each open one issue; the issue closes when its cause is gone and goes to the owner after the grace time or at once when serious; each run writes a log entry | C3.scripts/reconcile.mjs, C3.checks/reconcile.mjs, C3.docs/templates/reconciler.yml | Test |
+| NF-OPS16 | rules s. 19, sync | In team mode each coordinator can tell which parts changed on `main` since its last sync, and whether its instructions are current | `changes` lists every changed file grouped by who must be told, with changed requirement IDs, and warns when the instructions changed without a new version | C3.scripts/reconcile.mjs, C3.checks/reconcile.mjs | Test |
 
 ## Prelive
 

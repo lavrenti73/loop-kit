@@ -1,6 +1,6 @@
 # {{APP}}: team work and claims
 
-How to work with it, and what to do when something is stalled: [team-guide.md](team-guide.md). Short form: [rules.md](rules.md), section 19. Tool: `npm run claim` (`scripts/claim.mjs`, `checks/claims.mjs`). Gate: the workflow "Claims". Decision record: [2026-12-17-team-work-claims.md](decisions/2026-12-17-team-work-claims.md).
+How to work with it, and what to do when something is stalled: [team-guide.md](team-guide.md). Picture of the whole team: [team-loop.svg](architecture/diagrams/team-loop.svg). Short form: [rules.md](rules.md), section 19. Tool: `npm run claim` (`scripts/claim.mjs`, `checks/claims.mjs`). Gate: the workflow "Claims". Decision record: [2026-12-17-team-work-claims.md](decisions/2026-12-17-team-work-claims.md).
 
 ## 1. Result in short
 
@@ -120,3 +120,85 @@ Steps and checks: `SETUP.md`, section 12. {{OWNER}} decides it, because it makes
 - **The branch `claims` can be damaged by hand.** A forced push or a deletion loses the numbers. SETUP.md step 12.5 forbids both.
 - **A wrong clock can shift an expiry.** It cannot make two holders valid, because validity comes from the number.
 - The default hours are Claude's proposal, not measured. Compare them with the silences of your own pull requests after a month.
+
+## 9. Sync: local copies and GitHub
+
+Picture: [team-loop.svg](architecture/diagrams/team-loop.svg). Each engineer works through their own Claude project, so each holds copies that can fall behind GitHub. The repository is the authority (rules s. 1); a copy never is.
+
+| Copy | What goes wrong when it is old | Who refreshes it |
+|---|---|---|
+| Code and documents in a thread's clone | Work built on an old specification | The thread, for its own clone |
+| What a running thread has already read | It keeps working from a text that changed | The coordinator tells it; the thread reads the part again |
+| The project instructions pasted into the Claude project | One engineer follows old rules | The coordinator compares versions; the person pastes the new text |
+| Project memory and project files | A decision remembered after it changed | The coordinator; the repository wins |
+| Claims | Seldom: the claim tool reads GitHub on every command | The tool |
+
+**Who runs the sync.** Each engineer's coordinator, for that engineer's threads. The Method thread writes this rule and changes it; it does not run it.
+
+**When.**
+
+1. **Start of the day.** The coordinator fetches `main`. It compares the line `Instructions version` of its own instructions with `PROJECT-INSTRUCTIONS.md`, reads `npm run claim -- status`, the open issues with label `reconcile` that name its person, and the last entry of the issue "Reconciler log".
+2. **Start of a thread.** The thread fetches before it reads the specification or takes a claim.
+3. **After a wait** for a review or for {{OWNER}}'s word. The thread fetches again, because others kept working.
+4. **Before the pull request is marked ready, and before the merge.** The thread brings `main` into its branch, runs `npm run check` again and runs `npm run claim -- verify`.
+5. **When a part it uses changes.** The coordinator runs `npm run reconcile -- changes --since <last synced commit>`. The output groups the changes by who must be told, with the requirement IDs whose rows changed. The coordinator tells only the threads that claim or use those IDs; each one reads the part again.
+
+Point 5 matters most. Fetching files is not enough: a thread that has read the old text keeps it in its context.
+
+**Instructions version.** `PROJECT-INSTRUCTIONS.md` carries the line `Instructions version: N`. The Method thread raises N in the same commit as any change of that file. `changes` warns when the file changed and N did not.
+
+**Push often.** The reconciler sees only GitHub. Work that exists only on someone's computer or in a chat does not exist for the team.
+
+## 10. The Great Reconciler
+
+Several times per working day it looks for what nobody owns yet: claims that need their holder's word, and texts on `main` that disagree. It reports. It never decides: it removes no claim, merges nothing and chooses no text. Otherwise it would be a second architect that nobody reviews. Decision record: [2026-12-17-great-reconciler.md](decisions/2026-12-17-great-reconciler.md).
+
+### 10.1 Two parts
+
+| Part | Who | When | Finds |
+|---|---|---|---|
+| Script | Workflow "Reconciler" (`docs/templates/reconciler.yml`, `npm run reconcile -- run`) | 3 times per working day; by hand from the Actions tab | Claims near expiry, expired or held for long; one requirement ID with two rows; register and specifications that disagree; two open pull requests on one requirement row; a pull request whose claimed or changed row moved on `main` |
+| Reading | A Review thread started by {{OWNER}}'s coordinator | A few minutes after each script run | Two texts on `main` that contradict each other in meaning, among the documents changed since the last reading |
+
+The script costs no model time. Only meaning needs Claude, and only for documents that changed.
+
+### 10.2 One script run
+
+1. Reads the claims, the documents of `main` and the open pull requests.
+2. Opens one issue per new finding, with label `reconcile`. The body carries the evidence, the people concerned (`team.people` maps a person to a GitHub login), a proposal and the next step. One holder in one state is one issue, so a claim gets one ping per state, not one per run.
+3. Closes each issue whose cause is gone, with the commit it checked. It checks the documents and claims themselves, never a statement that the conflict is solved.
+4. Sends to {{OWNER}} each issue open for `team.reconcile.graceHours` working hours (default 4), by the label `to owner` and a comment that mentions `team.ownerLogin`. It does this once per issue.
+5. Writes one dated entry in the issue "Reconciler log": **All is ok**, or the open issues with links. {{OWNER}} is mentioned only when something new reaches them.
+
+### 10.3 One reading
+
+The brief of the Review thread:
+
+1. Run `npm run reconcile -- changes --since last-read`.
+2. Read each changed decision, specification and rule. Compare it with the texts it touches, and with {{OWNER}}'s decision records.
+3. For each contradiction: `npm run reconcile -- report --a <path#Ln> --quote-a "<text>" --b <path#Ln> --quote-b "<text>" --people <persons> --proposal "<how>"`. Both passages are quoted word for word, or nothing is filed. Add `--serious money|security|live-data|owner-decision` where it applies.
+4. For each open contradiction whose texts now agree: `npm run reconcile -- close <n> --evidence "<both texts as they are now>"`.
+5. `npm run reconcile -- read-done --sha <main commit read> --note "<n documents read, k contradictions>"`.
+
+A false alarm costs everyone's attention, and people then stop reading the issues. So a contradiction counts only when both passages are quoted and they cannot both hold.
+
+### 10.4 Path of a conflict
+
+1. The reconciler opens one issue, mentions the people concerned and proposes a solution.
+2. Work on that point pauses: neither side merges the disputed requirement. Everything else goes on. The pause is a rule, not a block: the check "Claims" does not read conflicts, so a false alarm stops no valid work.
+3. The people agree in the issue. The holder of the claim on that requirement corrects the text. If nobody holds it, the one who corrects it claims it first.
+4. The next run checks the text itself. If the conflict is gone, it closes the issue.
+5. Still open after 4 working hours: it goes to {{OWNER}}, with both positions and the proposal. {{OWNER}} decides in writing in the same issue.
+
+These go to {{OWNER}} at once, with the people still mentioned: money, security, live data, and anything that contradicts {{OWNER}}'s own decisions. Two engineers can agree on a text that contradicts a decision record; the reading compares their solution with the records too.
+
+### 10.5 Silence is visible
+
+Each run and each reading leaves a dated entry, so "all is ok" never looks like "it did not run". Each coordinator reads the date of the last entry at the start of the day. The weekly run R-CLM checks one script entry per scheduled run of the week.
+
+### 10.6 Limits
+
+- It sees only GitHub, not unpushed work.
+- The script finds what a rule can prove: IDs, links, rows, claims. Meaning depends on the reading, which is a model's judgement and can miss a contradiction or see one that is not there.
+- The schedule is in UTC in the workflow file; set it to the project's working hours.
+- Mentions need `team.people`. A person without a login is named in the issue but not notified.
