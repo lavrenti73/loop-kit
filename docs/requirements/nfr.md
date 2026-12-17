@@ -53,6 +53,6 @@ The rows NF-OPS1 to NF-OPS8, NF-OPS13, NF-OPS14 and NF-PRE1 to NF-PRE4 come with
 | ID | Was | Requirement | Measure | Allocated to | Verified by |
 |---|---|---|---|---|---|
 | NF-PRE1 | specs/prelive.md | A Preview binds prelive resources only | The `previews` block equals `prelive/allow-list.json`; every top-level binding has a counterpart | C3.checks/prelive-guard.mjs, C2.Preview | Test |
-| NF-PRE2 | specs/prelive.md | Live never binds a prelive resource, and live files stay in the EU | `--production` fails on APP_ENV, a prelive database or bucket, or a bucket outside the jurisdiction | C3.checks/prelive-guard.mjs, C2.R2 | Test |
+| NF-PRE2 | specs/prelive.md | Live never binds a prelive resource, live files stay in the EU, and only `main` deploys to live | `--production` fails on APP_ENV, a prelive database or bucket, a bucket outside the jurisdiction, or a build of another branch; the deploy command tests the branch first | C3.checks/prelive-guard.mjs, C2.R2 | Test |
 | NF-PRE3 | specs/prelive.md | A branch cannot weaken the check of its own Preview | The Preview command runs `main`'s guard and allow list, and fails when `main` has none | C3.checks/prelive-bindings.mjs, C1.WorkersBuilds | Test |
 | NF-PRE4 | specs/prelive.md | A deployed Preview holds the allow-listed bindings and only the owner and the threads reach it | `checks/prelive-bindings.mjs` passes on the API reads (A17 P1, P2) | C3.checks/prelive-bindings.mjs, C1.Access | Test |

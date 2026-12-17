@@ -114,6 +114,12 @@ export function check(cfg, { production = false, allow = null } = {}) {
   return errors;
 }
 
+/** On Workers Builds (WORKERS_CI=1) --production passes only for a build of main. Outside it the branch is not known. */
+export function productionBranchErrors(env = process.env) {
+  if (env.WORKERS_CI !== '1' || env.WORKERS_CI_BRANCH === 'main') return [];
+  return [`--production on Workers Builds needs branch main, not ${JSON.stringify(env.WORKERS_CI_BRANCH || null)}.`];
+}
+
 const isMain = !!process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
 if (isMain) {
   const args = process.argv.slice(2);
@@ -124,6 +130,7 @@ if (isMain) {
   let errors;
   try { errors = check(parseJsonc(readFileSync(file, 'utf8')), { production, allow: loadAllow(allowFile) }); }
   catch (e) { errors = [`${file} or ${allowFile} could not be read: ${(e && e.message) || e}`]; }
+  if (production) errors.push(...productionBranchErrors());
   if (errors.length) {
     console.error(`prelive guard${production ? ' --production' : ''}: FAILED`);
     for (const e of errors) console.error('  - ' + e);
