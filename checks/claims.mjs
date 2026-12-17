@@ -217,7 +217,7 @@ export function handover({ claims, holder, to, names = [], kind, now }) {
   if (foreign.length) refuse(`${holder} does not hold ${foreign.join(', ')}`);
   const given = names.length ? all.filter((c) => names.includes(c.name)) : all, t = iso(now);
   const own = ofHolder(claims, to)[0], same = !own && given.length === all.length;
-  if (own?.state === 'waiting' && given.some((c) => !isRequirement(c.name))) refuse(`${to} is waiting and cannot hold an exclusive resource. It runs resume first.`);
+  if (own?.state === 'waiting' && given.some((c) => !isRequirement(c.name))) refuse(`${to} is waiting and cannot hold an exclusive resource. Instead: ${holder} runs release, ${to} runs resume, then ${holder} takes its other claims again.`);
   const pr = same ? all[0].pr : own?.pr ?? null, branch = same ? all[0].branch : own?.branch ?? null;
   return {
     records: given.map(({ freed, ...c }) => ({

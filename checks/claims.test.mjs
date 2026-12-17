@@ -254,7 +254,7 @@ test('NF-OPS13: an exclusive resource is not handed to a holder that waits', () 
   let claims = start(['F001-R1']);
   claims = apply(claims, C.wait({ claims, holder: A, now: at(1) }));
   claims = apply(claims, C.take({ claims, names: ['migrations', 'F001-R2'], holder: B, now: at(1), cfg }));
-  refused(() => C.handover({ claims, holder: B, to: A, names: ['migrations'], now: at(1) }), /is waiting and cannot hold/);
+  refused(() => C.handover({ claims, holder: B, to: A, names: ['migrations'], now: at(1) }), /is waiting and cannot hold.*jan\/build-b runs release, marta\/build-a runs resume/);
   assert.equal(C.handover({ claims, holder: B, to: A, names: ['F001-R2'], now: at(1) }).records[0].state, 'waiting');
 });
 
@@ -265,6 +265,9 @@ test('NF-OPS13: a claim can be given back to a holder that kept the rest of its 
   assert.deepEqual([r.records[0].number, r.records[0].pr, r.records[0].branch, r.records[0].holder, r.drafts], [3, 7, 'a', A, [8]]);
   const part = C.handover({ claims: start(undefined, { pr: 7, branch: 'a' }), holder: A, to: B, names: ['migrations'], now: at(1) });
   assert.deepEqual(part.records.map((c) => [C.tag(c), c.pr, c.branch]), [['migrations#2', null, null]]);
+  assert.deepEqual(part.records[0].displaced, [7]);
+  const whole = C.handover({ claims: start(undefined, { pr: 7, branch: 'a' }), holder: A, to: B, now: at(1) });
+  assert.ok(whole.records.every((c) => c.pr === 7 && !c.displaced) && !whole.drafts.length, 'the same pull request goes on');
   refused(() => C.handover({ claims, holder: B, to: A, names: ['F001-R9'], now: at(5) }), /does not hold F001-R9/);
 });
 
