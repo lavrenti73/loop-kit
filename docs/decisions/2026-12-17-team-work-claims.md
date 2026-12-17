@@ -22,8 +22,10 @@ None in this record. An app that turns team mode on adds its own record with the
 4. **A set is taken whole or not at all, and once.** Not chosen: adding claims one by one, which lets two holders wait for each other.
 5. **A claim that changed something outside Git is not takeable on time alone.** The next holder first reads that state.
 6. **In team mode the check "Claims" blocks a merge.** It is the one exception to P6. Not chosen: a report only, because then a removed claim protects nothing.
-7. **Claims are Git refs.** Not chosen: issue labels or assignees, which are not atomic; files under `docs/`, because each commit to `main` deploys again; a service of its own, which adds a system to run.
+7. **Claims are files on one branch, `claims`.** Not chosen: one Git ref per claim outside the branches, because Claude's cloud sessions may push branches only; issue labels or assignees, which are not atomic; files on `main`, because each commit to `main` deploys again; a service of its own, which adds a system to run.
 8. **Team mode is off by default.** An app with one owner keeps the loop as it was.
+
+9. **{{OWNER}}'s word counts when it is on GitHub, from {{OWNER}}'s login.** Each person has their own Claude project, so a word in one chat reaches no other. Not chosen: a word passed on by a colleague.
 
 ## Norms and risks touched
 

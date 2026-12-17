@@ -12,6 +12,7 @@ One folder per life cycle process of ISO/IEC/IEEE 12207:2017. A file goes to the
 |---|---|---|
 | [rules.md](rules.md) | Life cycle model management | Working rules of the coordinator project, thread types, gates |
 | [team-work.md](team-work.md) | Life cycle model management; configuration management | Team mode: who holds which requirement, and when a stalled claim ends |
+| [team-guide.md](team-guide.md) | Life cycle model management | Guide for each person in team mode: daily steps, stalled claims, messages |
 | [requirements/](requirements/) | Stakeholder needs and requirements definition | Functional: [feature-register.md](requirements/feature-register.md). Normative: [norms.md](requirements/norms.md) and clause maps in `requirements/norms/`. Quality: [nfr.md](requirements/nfr.md). Shaping notes in [shaping/](requirements/shaping/) |
 | [specs/](specs/) | Requirements and design definition, per slice | Slice specifications with requirements, sequence diagrams, tests. Only specifications go here: the trace gates read every file. Prelive pattern: [prelive.md](specs/prelive.md) |
 | [architecture/](architecture/) | Architecture definition; design definition | Components ([components.md](architecture/components.md)), diagram register ([diagrams.md](architecture/diagrams.md)), DFD ([dfd.md](architecture/dfd.md)); detailed design in `design/` |

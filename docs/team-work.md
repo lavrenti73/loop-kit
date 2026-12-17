@@ -1,6 +1,6 @@
 # {{APP}}: team work and claims
 
-Short form: [rules.md](rules.md), section 19. Tool: `npm run claim` (`scripts/claim.mjs`, `checks/claims.mjs`). Gate: the workflow "Claims". Decision record: [2026-12-17-team-work-claims.md](decisions/2026-12-17-team-work-claims.md).
+How to work with it, and what to do when something is stalled: [team-guide.md](team-guide.md). Short form: [rules.md](rules.md), section 19. Tool: `npm run claim` (`scripts/claim.mjs`, `checks/claims.mjs`). Gate: the workflow "Claims". Decision record: [2026-12-17-team-work-claims.md](decisions/2026-12-17-team-work-claims.md).
 
 ## 1. Result in short
 
@@ -98,14 +98,20 @@ In team mode, `main` requires this check. It is the one exception to P6, and it 
 
 Steps and checks: `SETUP.md`, section 12. {{OWNER}} decides it, because it makes one check blocking.
 
-**How claims are stored.** Each claim is a Git ref, `refs/claims/<name>`, that points at a commit holding the record. A change is one atomic push without force. Git accepts it only while every ref is still at the record that was read. Labels, assignees and memory cannot do this: two people can both write them and both believe they succeeded. A file under `docs/` could, but each commit to `main` deploys again (lesson L008).
+**How claims are stored.** The branch `claims` holds one file per claim, `claims/<name>.json`, and no code. It shares no history with `main` and is never merged. A change is one commit, pushed without force. Git accepts it only while nobody else has written since the read. Otherwise the tool reads again and decides again.
+
+- **Why not labels, assignees or memory.** Two people can both write them, and both believe they succeeded.
+- **Why not a file on `main`.** Each commit to `main` deploys again (lesson L008).
+- **Why not a ref of its own kind.** Claude's cloud sessions may push branches and nothing else (Claude Code Docs, "Configure cloud environments", read 2026-12-17). A test push of another ref was refused with 403.
+- **Builds.** Workers Builds starts a Preview build for a push to any other branch. SETUP.md step 12.4 excludes the path `claims/*`.
 
 ## 8. Limits
 
-- **The holder's name is declared, not proven.** Anyone with push access can write any claim (RSK-15). The history of each claim shows every change: `git log refs/claims/<name>`.
+- **The holder's name is declared, not proven.** Anyone with push access can write any claim (RSK-15). The history of each claim shows every change: `git log origin/claims -- claims/<name>.json`.
 - **Without the required check the gate only reports.** GitHub offers required checks on private repositories from the Pro plan up. Without it, `verify` before the merge is a rule that a thread can forget (RSK-16).
 - **A few seconds stay open.** A merge between the new claim and the change to draft goes through. It needs a silent holder that merges at that moment.
 - **Documents on `main` pass no gate.** A specification edited by a direct docs commit is protected by the rule only.
 - **The gate reads requirement rows, not meaning.** A change of code behind a requirement nobody named is for Review (A16).
+- **The branch `claims` can be damaged by hand.** A forced push or a deletion loses the numbers. SETUP.md step 12.5 forbids both.
 - **A wrong clock can shift an expiry.** It cannot make two holders valid, because validity comes from the number.
 - The default hours are Claude's proposal, not measured. Compare them with the silences of your own pull requests after a month.

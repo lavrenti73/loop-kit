@@ -151,14 +151,14 @@ Do this when a second person starts threads on the repository. Method: `docs/tea
 
 1. **Owner:** decide it, in words, for a decision record. Team mode makes one check blocking (P6). Review RSK-14, RSK-15 and RSK-16 on the same day.
 2. **Owner:** check the GitHub plan. Required checks on a private repository need GitHub Pro, Team or Enterprise. Without one, the gate reports and blocks nothing (RSK-16).
-3. **Owner:** invite each person on GitHub, with their own login and two-factor sign-in. Each person creates their own Claude project on the repository (step 7). Cloudflare access is a separate decision (RSK-5).
-4. By pull request, copy `docs/templates/claims.yml` to `.github/workflows/claims.yml`. In the same pull request set `team.enabled` to true in `loop.config.json`, with the time zone, working hours and `team.exclusive`. `npm run check` fails when one comes without the other. After the merge, test the store from a Claude thread:
+3. **Owner:** invite each person on GitHub, with their own login and two-factor sign-in. Each person creates their own Claude project on the repository (step 7) and reads `docs/team-guide.md`. Decide whether personal Claude accounts are allowed. Cloudflare access is a separate decision (RSK-5).
+4. By pull request, copy `docs/templates/claims.yml` to `.github/workflows/claims.yml`. In the same pull request set `team.enabled` to true in `loop.config.json`, with the time zone, working hours and `team.exclusive`. `npm run check` fails when one comes without the other. In Workers Builds, exclude the path `claims/*` from the build watch paths, so that claims start no Preview. After the merge, test the store from a Claude thread:
    ```
    npm run claim -- take NF-OPS13 --holder owner/setup
    npm run claim -- status
    npm run claim -- release --holder owner/setup
    ```
-   A refused push to `refs/claims/` means that this environment sends branches only. Stop and tell the owner: threads there cannot take claims.
+   A refused push means that this environment may not write the branch `claims`. Stop and tell the owner: threads there cannot take claims.
 5. **Owner**, or a thread with administration rights, requires the check on `main`:
    ```
    gh api -X PUT repos/<owner>/<slug>/branches/main/protection --input - <<'JSON'
@@ -166,6 +166,8 @@ Do this when a second person starts threads on the repository. Method: `docs/tea
     "required_pull_request_reviews": null, "restrictions": null}
    JSON
    ```
-   The rule covers direct pushes too. Administrators may still push documents to `main`. Everyone else sends documents by pull request, with `Claims: none, documents only, no row` or with their claims.
+   Protect the branch `claims` in the same way, with `"required_status_checks": null`. That forbids a forced push and a deletion, and still allows the tool's pushes.
+
+   On `main` the rule covers direct pushes too. Administrators may still push documents to `main`. Everyone else sends documents by pull request, with `Claims: none, documents only, no row` or with their claims.
 
 **Check:** two people run `take` on the same requirement; one is refused and sees the other's name. A pull request whose body carries a wrong claim number shows "Claims" red and cannot be merged by a person without administration rights.

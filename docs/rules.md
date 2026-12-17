@@ -320,7 +320,7 @@ Register in full: [architecture/diagrams.md](architecture/diagrams.md). Basis: I
 
 ## 19. Team work: claims
 
-Applies when `team.enabled` is true in `loop.config.json`. Method in full: [team-work.md](team-work.md). Basis: leases (Gray and Cheriton, 1989); fencing tokens (Kleppmann, 2016).
+Applies when `team.enabled` is true in `loop.config.json`. Guide for each person: [team-guide.md](team-guide.md). Method in full: [team-work.md](team-work.md). Basis: leases (Gray and Cheriton, 1989); fencing tokens (Kleppmann, 2016).
 
 - **One holder.** A requirement, and a resource whose changes Git cannot merge (`team.exclusive`), has one holder at a time: `<person>/<thread>`. Components are shown to others and never locked.
 - **Take first.** A thread takes its whole set with `npm run claim -- take` before the specification text or the first code commit. It gets the set or nothing. To widen it, it releases all and takes again.
@@ -331,4 +331,6 @@ Applies when `team.enabled` is true in `loop.config.json`. Method in full: [team
 - **Outside changes hold a stalled claim.** It is taken only after the next person has read that state and said so with `--settled`.
 - **The gate.** The check "Claims" fails a pull request whose claim was taken over. It also fails one that changes a requirement row or an exclusive resource without a claim. `main` requires it: the one exception to P6.
 - **Before the merge** the merging thread runs `npm run claim -- verify --pr <n>`. After the deploy check it runs `release`.
+- **{{OWNER}}'s word** counts in team mode when {{OWNER}} writes it on GitHub, from their own login. Each person has their own Claude project, and a chat reaches nobody else.
+- **Nothing lives in a chat.** A decision, design or finding that others need is in the repository or an issue, never only in project memory or project files.
 - **{{OWNER}}** decides a claim held for more than four leases, and may move any claim by word (`--owner-word`).

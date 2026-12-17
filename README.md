@@ -16,7 +16,7 @@ A template repository for building an app on Cloudflare with a Claude coordinato
 | Prelive | `docs/specs/prelive.md`, `prelive/`, `checks/prelive-*.mjs` | Worker Previews bound to prelive D1 and R2 in the EU, guarded from `main` |
 | Checks | `checks/`, `scripts/` | Trace gates G1 to G8, PR gates (report and G7 diagram gate), lessons index check, two-way mutation, jitter runner, Semgrep rules |
 | Workflows | `.github/workflows/` | Check (by hand), PR gates, daily advisory watch, nightly check |
-| Team mode (off by default) | `docs/team-work.md`, `scripts/claim.mjs`, `checks/claims.mjs`, `docs/templates/claims.yml` | One holder per requirement and per resource that Git cannot merge; stalled claims can be taken over; a holder that lost its claim cannot merge |
+| Team mode (off by default) | `docs/team-guide.md`, `docs/team-work.md`, `scripts/claim.mjs`, `checks/claims.mjs`, `docs/templates/claims.yml` | One holder per requirement and per resource that Git cannot merge; stalled claims can be taken over; a holder that lost its claim cannot merge |
 | Starter app | `src/index.js`, `migrations/`, `wrangler.jsonc` | A health route (F001) and a settings table, enough for every gate to run |
 
 ## Starting a new app
