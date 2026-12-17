@@ -37,5 +37,16 @@
   },
   "trace": {
     "promptsFile": "src/prompts.js"
+  },
+  "team": {
+    "enabled": false,
+    "workingDays": [1, 2, 3, 4, 5],
+    "workingHours": ["08:00", "20:00"],
+    "leaseHours": { "thread": 4, "person": 12, "waiting": 36 },
+    "longHoldLeases": 4,
+    "exclusive": {
+      "migrations": ["migrations/"],
+      "prelive-allow-list": ["prelive/allow-list.json"]
+    }
   }
 }

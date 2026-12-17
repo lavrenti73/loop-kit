@@ -15,6 +15,7 @@
     "trace": "node --disable-warning=ExperimentalWarning scripts/trace.mjs",
     "mutate": "node scripts/mutate.mjs",
     "pr:gates": "node scripts/pr-gates.mjs",
+    "claim": "node scripts/claim.mjs",
     "sast": "uvx semgrep@1.188.0 scan --config checks/rules.yaml --error --metrics=off --disable-version-check --quiet .",
     "check:rules": "uvx semgrep@1.188.0 --test --metrics=off --disable-version-check checks/"
   },

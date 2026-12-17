@@ -3,6 +3,8 @@
 
 Spec: <link to docs/specs/...>. Feature: F0xx. Fixes #<n> (for a finding).
 
+Claims: <team mode only: the line that `npm run claim` printed, or "none" with a reason; otherwise delete this line>
+
 ## Stop point
 
 1. Truth table. <each input condition, each combination that matters, the expected result>
