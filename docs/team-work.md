@@ -79,6 +79,7 @@ stateDiagram-v2
 - **Work renews a claim, not a clock.** The last commit on the holder's branch counts, or recorded evidence. A process that only runs proves nothing about progress.
 - **Hours are working hours** of `team.workingDays` and `team.workingHours`, in the project's time zone. A night or a weekend does not expire a claim. A team of threads that works at all hours sets `["00:00", "24:00"]` and seven days.
 - **Changes outside Git need a person or thread to look.** A branch isolates code. It does not isolate a migration applied to prelive. For `migrations`, compare `d1_migrations` with the files before `--settled` (rules s. 7).
+- **A pull request that lost a requirement stays blocked** until it holds the claim again, or the claim's holder runs `clear` with a reason. A holder that released a claim gave it up, and its pull request is not marked.
 - **The tool sets a pull request that loses a claim to draft.** This holds for `take --reclaim`, and for a resource that a waiting holder had freed. That pull request may still show a green check from before. GitHub does not merge a draft, and marking it ready runs the gate again.
 
 ## 6. What the gate checks

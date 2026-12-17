@@ -89,7 +89,8 @@ Start with `npm run claim -- status`. It shows the holder, the last work and the
 1. Stop. Do not merge, and do not apply a migration.
 2. Push what you have, so that nothing is lost.
 3. Run `status` and talk to the new holder.
-4. Agree who goes on. The new holder can give it back: `npm run claim -- handover --holder jan/build-f003 --to marta/build-f003`.
+4. Agree who goes on. The new holder can give it back, by name: `npm run claim -- handover F003-R12 --holder jan/build-f003 --to marta/build-f003`.
+5. The new holder keeps it? Remove your work on that requirement. The new holder then runs `npm run claim -- clear F003-R12 --holder jan/build-f003 --pr 12 --reason "<commit link>"`, and your other work can merge.
 
 **Your own work will stop for a while**
 
