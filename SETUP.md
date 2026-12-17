@@ -36,15 +36,17 @@ Platform facts here were read in December 2026. Cloudflare and GitHub change the
    ```
 4. Create the labels the loop uses:
    ```
-   for l in finding check "run log" "ops change" refuted unproven "fix: code" "fix: dashboard" \
-     "severity: critical" "severity: high" "severity: medium" "severity: low" "severity: question" \
-     "activity: run" $(seq -f "activity: A%g" 1 17); do
+   labels=(finding check "run log" "ops change" refuted unproven "fix: code" "fix: dashboard"
+     "severity: critical" "severity: high" "severity: medium" "severity: low" "severity: question" "activity: run")
+   for n in $(seq 1 17); do labels+=("activity: A$n"); done
+   for l in "${labels[@]}"; do
      gh api repos/<owner>/<slug>/labels -f name="$l" -f color=ededed >/dev/null || true
    done
+   gh api --paginate repos/<owner>/<slug>/labels --jq '.[].name'   # read back
    ```
 5. Commit to `main`: "Start <app> from the loop kit". This first commit holds code and docs together; from now on they are separate (rules s. 2).
 
-**Check:** `npm run check` passes; `npm run init` prints only `liveDatabaseId`, `preliveDatabaseId` and the account id as open; the labels page lists the labels.
+**Check:** `npm run check` passes; `npm run init` prints only `liveDatabaseId`, `preliveDatabaseId` and the account id as open; the read back lists all 31 labels, among them `activity: A1` to `activity: A17`, and no label `activity:` or `A1`.
 
 ## 3. Cloudflare resources (a thread through the connector, or wrangler)
 
