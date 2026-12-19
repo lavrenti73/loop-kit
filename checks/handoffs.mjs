@@ -14,7 +14,7 @@ export const MAX_WORDS = 600;
 export const TEMPLATE = 'docs/templates/handoff.md';
 const NAME = /^(\d{4}-\d{2}-\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 const PR = /^\[[^\]]+\]\(https:\/\/github\.com\/[^/\s]+\/[^/\s]+\/pull\/\d+\)$|^https:\/\/github\.com\/[^/\s]+\/[^/\s]+\/pull\/\d+$/;
-const ENDED = /^(\d{4})-(\d{2})-(\d{2}) ([01]\d|2[0-3]):[0-5]\d [A-Za-z][A-Za-z0-9+:-]*$/;
+const ENDED = /^(\d{4})-(\d{2})-(\d{2}) ([01]\d|2[0-3]):[0-5]\d \S.*$/;
 const PLACEHOLDER = /<[^>]+>/;
 
 /** Reads the handoff files and the template from the repository. A missing folder is an empty one. */

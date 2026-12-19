@@ -103,6 +103,7 @@ test('NF-OPS17: "Ended" must be a real date with a time, and a field given twice
   fails(field(GOOD, 'Ended', '2026-12-19 16:40'), /"Ended" is not a real date and time/, undefined);
   fails(field(GOOD, 'Ended', '2026-12-19 16:40:99 whatever'), /"Ended" is not a real date and time/);
   assert.deepEqual(one(field(GOOD, 'Ended', '2026-12-19 16:40 UTC+1')), [], 'a zone as an offset');
+  for (const z of ['+01:00', 'Europe/Berlin', 'Central European Time']) assert.deepEqual(one(field(GOOD, 'Ended', `2026-12-19 16:40 ${z}`)), [], `zone label ${z}: app.timeZoneLabel is free text`);
   fails(field(GOOD, 'Ended', '2026-02-30 10:00 CET'), /"Ended" is not a real date and time/, '2026-02-30-build-f003-orders.md');
   fails(GOOD.replace(/^- Next: .*$/m, '$&\n- Reason: checkpoint'), /field "Reason" is given twice/);
 });
