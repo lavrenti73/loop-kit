@@ -174,6 +174,11 @@ test('NF-OPS16: the changes are grouped by who must be told, with the requiremen
   assert.match(R.changesText({ from: 'a'.repeat(40), to: 'b'.repeat(40), files: [], rows: {}, versions: [1, 1] }), /^Nothing changed/);
 });
 
+test('NF-OPS16, NF-OPS17: a new handoff is listed in its own group, before code, so the coordinator briefs the successor with it', () => {
+  const t = R.changesText({ from: 'a'.repeat(40), to: 'b'.repeat(40), files: ['src/x.js', 'docs/handoffs/2026-12-19-build-f003.md'], rows: {}, versions: [3, 3] });
+  assert.match(t, /Handoffs: [^\n]*rules s\. 20\)?:\n- docs\/handoffs\/2026-12-19-build-f003\.md\nCode and other files:\n- src\/x\.js/);
+});
+
 /* ---------- The tool, on a real Git remote ---------- */
 
 const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });

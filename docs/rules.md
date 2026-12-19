@@ -39,6 +39,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 | Review findings | GitHub issues with labels `finding`, severity and activity | Review |
 | Cloud changes outside a slice | GitHub issues with label `ops change` | The thread that made the change |
 | What a slice changed, tests run, choices | The pull request and its report | Build |
+| What a successor thread needs: goal, decisions and why, options rejected, open items | `docs/handoffs/<date>-<slug>.md`, one per ended thread (section 20) | The thread that ends |
 | Live state, in progress, next steps | The coordinator's status report, on demand | Coordinator |
 
 Rules:
@@ -86,14 +87,14 @@ Rules:
 A brief is the coordinator's first message to a thread.
 
 - First line: the thread type, from section 5.
-- What to read, by path and section. No fact restated from a document.
+- What to read, by path and section. No fact restated from a document. For a follow-up, the predecessor's handoff comes first (section 20).
 - The steps in order.
 - "Needs {{OWNER}}'s word": each point where the thread stops and reports.
 - The lessons of the area (section 16), by ID.
 - For a Review thread: the model it must run on (section 8), with the record of {{OWNER}}'s choice.
 - At most ten lines.
 
-A thread ends with a report to the coordinator: the result, the pull request link, the choices to confirm, and what needs {{OWNER}}'s word. {{OWNER}}'s own steps are listed apart.
+A thread ends with its handoff on `main` (section 20). Its report to the coordinator gives the result, the pull request link and the handoff link. It also lists the choices to confirm and what needs {{OWNER}}'s word. {{OWNER}}'s own steps are listed apart.
 
 {{OWNER}} may bypass any route or rule of this section in one sentence.
 
@@ -147,7 +148,7 @@ Duties by type:
 - **Migration.** An additive migration is applied to prelive, then to the live database before the merge of the code that uses it. A deleting one waits for {{OWNER}}'s confirmation of that change. The owner reads `d1_migrations` first and puts each file's SHA-256 in the PR report, per database.
 - **PR report:** what changed, in the words of the page; the stop point; tests run and their counts; the mutation block of each fix; for a page change, before and after screenshots at 1440, 1024 and 390 px, checked by a Design or Review thread in round 1; suites not run; migrations and whether they are applied; what is not in the slice; choices to confirm; what the tests did not cover; any red check, explained. Template: [.github/pull_request_template.md](../.github/pull_request_template.md).
 - **PR gates.** The workflow "PR gates" checks each pull request that is not a draft. It fails when the body lacks the stop point or a PR report heading, or, for a change under the page folder, screenshots at the three widths or "No visible change:" with a reason. It also runs gate G7 (section 18). A red mark blocks nothing (P6); Review reads it in round 1. Run by hand, also on a draft: `npm run pr:gates -- --pr <n>`. Edit the body before a push, so one run covers both.
-- **At the merge:** the Build thread runs the deploy check (build status of the merge commit, live code holds the change, applied migrations match the repository). For a page-only slice, fetch one changed asset from the live host, or write "assets not verified". It opens one issue labelled `check` per check {{OWNER}} must do on a device, body starting `Validates:` and need IDs. It sets the feature to M4 in the register and does the docs update (section 8), in one commit straight to `main`.
+- **At the merge:** the Build thread runs the deploy check (build status of the merge commit, live code holds the change, applied migrations match the repository). For a page-only slice, fetch one changed asset from the live host, or write "assets not verified". It opens one issue labelled `check` per check {{OWNER}} must do on a device, body starting `Validates:` and need IDs. It sets the feature to M4 in the register and does the docs update (section 8). The same commit, straight to `main`, holds the thread's handoff (section 20). Then the thread ends.
 - **Corrections** after {{OWNER}} uses the page: each batch is its own slice. A correction that changes a rule becomes a decision record.
 
 ## 8. Review loop
@@ -332,9 +333,32 @@ Applies when `team.enabled` is true in `loop.config.json`. Guide for each person
 - **The gate.** The check "Claims" fails a pull request whose claim was taken over. It also fails one that changes a requirement row or an exclusive resource without a claim. `main` requires it: the one exception to P6.
 - **Before the merge** the merging thread runs `npm run claim -- verify --pr <n>`. After the deploy check it runs `release`.
 - **{{OWNER}}'s word** counts in team mode when {{OWNER}} writes it on GitHub, from their own login. Each person has their own Claude project, and a chat reaches nobody else.
-- **Nothing lives in a chat.** A decision, design or finding that others need is in the repository or an issue, never only in project memory or project files.
+- **Nothing lives in a chat.** A decision, design or finding that others need is in the repository or an issue, never only in project memory or project files. A thread's handoff is on `main` (section 20).
 - **{{OWNER}}** decides a claim held for more than four leases, and may move any claim by word (`--owner-word`).
 - **Sync.** Each person's coordinator syncs their copies with GitHub: at the start of the day, when a thread starts, after a wait, before a pull request is marked ready and before the merge, and when a part a thread uses changes on `main` (`npm run reconcile -- changes`). It tells only the threads concerned, and they read that part again. Details: [team-work.md](team-work.md) s. 9.
 - **Instructions version.** `PROJECT-INSTRUCTIONS.md` carries `Instructions version: N`. The Method thread raises N with each change of that file. A coordinator whose N differs asks its person to paste the new text.
 - **The Great Reconciler.** The workflow "Reconciler" runs three times per working day, and a Review thread of {{OWNER}}'s reads the changed documents after it. It opens issues with label `reconcile` for claims that need their holder's word and for conflicts, and writes one entry per run in the issue "Reconciler log". It never decides, removes a claim or picks a text. Details: [team-work.md](team-work.md) s. 10.
 - **Conflicts are solved by the people first.** The people named in a reconciler issue get 4 working hours to agree; the holder of the claim corrects the text. Neither side merges the disputed point meanwhile. Still open after that, the issue goes to {{OWNER}}, who decides in writing in it. Money, security, live data and contradictions of {{OWNER}}'s decisions go to {{OWNER}} at once.
+
+## 20. Thread life: one thread, one pull request, a handoff
+
+Template: [templates/handoff.md](templates/handoff.md). Folder: [handoffs/](handoffs/README.md). Decision record: [2026-12-19-thread-handoff.md](decisions/2026-12-19-thread-handoff.md). Check: `checks/handoffs.test.mjs` (NF-OPS17).
+
+Each turn of a thread reads its whole conversation again. The cost of a thread therefore grows with the square of its length, and its answers get less reliable as the context fills. A new thread that starts from a short handoff pays for neither.
+
+- **One thread, one deliverable.** A Build thread has one pull request. Once that pull request is opened, the thread takes no new work. Review fixes, the deploy check and the docs update of that pull request stay in it, because that context is still needed. A follow-up is a new thread.
+- **When a thread ends.** Build: after the deploy check and the docs update (section 7). Review: after the clean pass, or at the stop after three rounds (section 8); the review of the deployment may be a new thread. Ideation, Architecture, Design and Method: when the decision record, specification or rule change is on `main`.
+- **The handoff is the last step.** Before it reports and ends, the thread writes `docs/handoffs/<yyyy-mm-dd>-<slug>.md` from the template. It runs `node --test checks/handoffs.test.mjs`, then commits the file straight to `main`.
+- **Reason.** `merged`: the pull request is merged. `done`: the deliverable is on `main` without a merge. `checkpoint`: the budget below came first. `stopped`: {{OWNER}} stopped the thread, or it ended without a handoff.
+- **Deploys.** A Build thread puts its handoff in the docs commit that sets M4, so it causes no extra deploy. Any other handoff is a docs commit of its own, and it redeploys the same code (lesson L008).
+- **Fixed form, at most 600 words.** Goal, what changed, decisions and why, options rejected, open items, risks, pointers. Pointers name files, commits, issues and tests; they copy no text. "Options rejected" exists so that a successor does not argue them again.
+- **The repository holds what lasts.** {{OWNER}}'s decisions go in a decision record first, lessons in `docs/improvement/lessons/`, risks in the register. The handoff links them. It is a snapshot and never the authority: where it disagrees with a record, a specification or the code, those win.
+- **The coordinator checks it.** Before it calls a thread done, or starts its successor, the coordinator reads the handoff on `main`. No file means the thread is not done: the coordinator asks it to write one. The thread's report to the coordinator (section 4) carries the handoff's link.
+- **A thread that ended without one.** A thread can stop, crash or lose its session before its last step. The successor's first step is then the missing handoff, with reason `stopped`. It writes it from the branch, the pull request, the commits and the issues, and says so under "Open items".
+- **A successor starts from the handoff.** Its brief names the handoff path as the first thing to read. It gets no transcript and no summary of the old chat.
+- **Budget: about 60% of the context window, and at most 200,000 tokens.** The first limit reached counts. A thread that reaches it before its deliverable is done stops at the next safe point. A safe point has every change committed and pushed, and no migration or cloud change half applied. The thread writes a handoff with reason `checkpoint` and a "Next" field that names the next step. The coordinator starts a successor of the same type on the same branch and pull request.
+- **How a thread knows.** Where the session shows its context use, the thread reads it after each long step. Where it does not, the coordinator asks for a checkpoint after one working day of the thread, or after its second review round. An automatic summary of the conversation (compaction) means the budget has passed: the thread checkpoints at once. That handoff is weaker, because the summary has already dropped detail; it leans on the repository and says what it could not recover.
+- **The coordinator.** Its chat grows too. It keeps no state that exists only there: the queue is in project memory, everything else in GitHub (section 1). When it reaches the same budget, it writes a handoff of its own, `Thread: Coordinator` and reason `checkpoint`, with the open threads and the queue under "Open items". {{OWNER}} then starts a new project chat, whose first step is to read that handoff.
+- **Team mode.** A checkpoint moves the claims with `npm run claim -- handover --holder <person>/<thread> --to <person>/<new thread>`, so the successor keeps the branch. The claims get new numbers: the successor copies the new `Claims:` line into the pull request. After a merge, `release` runs as in section 19. The handoff on `main` is the only channel to a successor in another person's project, because a chat reaches nobody else.
+- **Check of the method.** The monthly Method round reads the month's handoffs beside the first messages of their successors. A question that a successor had to ask again is a gap in the form (RSK-18, [improvement/pdca.md](improvement/pdca.md) s. 8).
+- **{{OWNER}}** may keep a thread open past its pull request, or past the budget, in one sentence. The thread then notes it under "Decisions and why" in its handoff.

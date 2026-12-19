@@ -38,6 +38,7 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.checks/prelive-bindings.mjs | C1.Threads | API reads of a Preview: bindings, Access, build settings | `file:checks/prelive-bindings.mjs` |
 | C3.checks/trace | C1.GitHub | The trace model, gates and matrix | `dir:checks/trace` |
 | C3.checks/lessons.mjs | C1.GitHub | The lessons index check | `file:checks/lessons.mjs` |
+| C3.checks/handoffs.mjs | C1.GitHub | The handoff check: fixed form and word limit of each file in `docs/handoffs/` | `file:checks/handoffs.mjs` |
 | C3.checks/pr-gates.mjs | C1.GitHub | Report gate and diagram gate G7 | `file:checks/pr-gates.mjs` |
 | C3.scripts/init.mjs | C1.Threads | Fills the template's placeholders from `loop.config.json` | `file:scripts/init.mjs` |
 | C3.scripts/mutate.mjs | C1.Threads | Two-way mutation runs of a fix | `file:scripts/mutate.mjs` |

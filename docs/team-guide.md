@@ -72,6 +72,8 @@ You can say these things to your coordinator in plain words. The thread runs the
 
 A thread also fetches when it starts, after a wait, and before the pull request is marked ready.
 
+**One thread, one pull request.** A thread ends after its pull request merges, the deploy check passes and the docs are updated. Its last step is a handoff in `docs/handoffs/` (rules s. 20). A follow-up, yours or a colleague's, is a new thread that starts from that file. It is the only way your thread's reasons reach a colleague's project.
+
 ## 3a. The Great Reconciler
 
 A script runs three times per working day and looks for claims that need their holder's word and for texts on `main` that disagree. A Review thread of {{OWNER}}'s then reads the changed documents for contradictions in meaning. Both write GitHub issues with label `reconcile`, and one entry per run in the issue "Reconciler log". The reconciler decides nothing: it removes no claim and picks no text.
@@ -132,7 +134,8 @@ Start with `npm run claim -- status`. It shows the holder, the last work and the
 
 - You wait for someone: `wait`. Do not wait longer than 36 working hours without asking {{OWNER}}.
 - You go on holiday or change task: `handover` to a colleague, or `release`.
-- Your thread ended and the work is not finished: start a new thread with the same holder name and go on.
+- Your thread checkpointed at about 60% of its context, or 200,000 tokens (rules s. 20). It wrote a handoff and ran `handover --holder <you>/<thread> --to <you>/<new thread>`. Start the new thread from that handoff. Copy the new `Claims:` line into the pull request.
+- Your thread ended without a handoff and the work is not finished: start a new thread with the same holder name. Its first step is the missing handoff, from the branch and the pull request.
 
 ## 5. Messages
 

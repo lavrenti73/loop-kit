@@ -278,6 +278,7 @@ export function changesText({ from, to, files, rows, versions }) {
     ['Specifications and requirements: tell each thread that claims or uses these IDs', (f) => /^docs\/(specs\/|requirements\/nfr\.md)/.test(f)],
     ['Decisions', (f) => f.startsWith('docs/decisions/')],
     ['Register', (f) => f === 'docs/requirements/feature-register.md'],
+    ['Handoffs: give each to the successor of its thread, in the brief; a snapshot, not an authority (rules s. 20)', (f) => f.startsWith('docs/handoffs/')],
     ['Code and other files', () => true],
   ];
   const left = new Set(files), out = [`Changes on main from ${from.slice(0, 12)} to ${to.slice(0, 12)}:`];
