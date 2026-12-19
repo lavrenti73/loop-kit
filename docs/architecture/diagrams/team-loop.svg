@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1596" width="1800" height="1596" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#1c1917">
-  <title>The Loop for a team: engineers 1 to n, GitHub as the authority, the Great Reconciler, one engineer enlarged, and the loops behind the work</title>
-  <!-- Picture of docs/team-work.md s. 9 and 10, docs/team-guide.md s. 1 and the README. Owner: Method. Redraw when a role,
-       a sync point, a reconciler step, a V&amp;V phase, a risk step, a norm of the registers, an NFR loop step or a setup step changes.
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1886" width="1800" height="1886" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#1c1917">
+  <title>The Loop for a team: engineers 1 to n, GitHub as the authority, the Great Reconciler, one engineer enlarged, the loops behind the work, and the life of one thread</title>
+  <!-- Picture of docs/team-work.md s. 9 and 10, docs/rules.md s. 20, docs/team-guide.md s. 1 and the README. Owner: Method. Redraw when a role,
+       a sync point, a reconciler step, a V&amp;V phase, a risk step, a norm of the registers, an NFR loop step, a setup step or a step of thread life changes.
        Boxes aligned; arrows elbow, never diagonal. -->
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#44403c"/></marker>
@@ -33,7 +33,7 @@
       .own { fill: #fef9c3; stroke: #a16207; stroke-width: 1; }
     </style>
   </defs>
-  <rect x="0" y="0" width="1800" height="1596" fill="#ffffff"/>
+  <rect x="0" y="0" width="1800" height="1886" fill="#ffffff"/>
 <rect class="panel" x="10" y="10" width="880" height="860" rx="10"/>
 <text class="h" x="30" y="42">The Loop for a team: engineers 1, 2, ... n</text>
 <text class="s" x="30" y="62">Engineers never exchange state directly. Everything passes through GitHub, the only shared state.</text>
@@ -380,8 +380,53 @@
 <path class="ln" d="M1056 1064H1067V1056H1084" marker-end="url(#a)"/>
 <text class="xs" x="741" y="1432">Product norms enter NL1. Process norms shape</text>
 <text class="xs" x="741" y="1448">the rules, the V&amp;V and the risk columns.</text>
-<rect x="10" y="1496" width="1780" height="88" rx="10" fill="#1c1917"/>
-<text class="b" x="30" y="1522" fill="#fafaf9">Start a machine: the one line each engineer runs once, in a terminal, on their own computer</text>
-<text class="mono" x="30" y="1550">gh repo clone &lt;owner&gt;/&lt;app&gt; &amp;&amp; cd &lt;app&gt; &amp;&amp; npm ci &amp;&amp; npm run check &amp;&amp; npm run claim -- status</text>
-<text class="monos" x="30" y="1573">Then, in your own Claude project on the same repository, say &quot;sync&quot;. The owner, once per app, says &quot;bootstrap &lt;app&gt; with the loop&quot; in a new Claude project.</text>
+<rect class="panel" x="10" y="1496" width="1780" height="274" rx="10"/>
+<text class="h" x="30" y="1528">Thread life: one thread, one pull request, a handoff (rules s. 20)</text>
+<text class="s" x="30" y="1548">Each turn re-reads the whole thread, so cost grows with the square of its length. A successor starts from a short file, never from the transcript.</text>
+<rect class="step" x="30" y="1566" width="270" height="80" rx="6"/>
+<text class="b" x="42" y="1588">1 Brief</text>
+<text class="xs" x="42" y="1610">type and paths to read; for a follow-up,</text>
+<text class="xs" x="42" y="1627">the predecessor's handoff comes first</text>
+<path class="ln" d="M300 1606H324" marker-end="url(#a)"/>
+<rect class="step" x="324" y="1566" width="270" height="80" rx="6"/>
+<text class="b" x="336" y="1588">2 Work</text>
+<text class="xs" x="336" y="1610">claims, specification, code, tests;</text>
+<text class="xs" x="336" y="1627">every change committed and pushed</text>
+<path class="ln" d="M594 1606H618" marker-end="url(#a)"/>
+<rect class="step" x="618" y="1566" width="270" height="80" rx="6" style="stroke:#0e7490;stroke-width:1.8"/>
+<text class="b" x="630" y="1588">3 Pull request opens</text>
+<text class="xs" x="630" y="1610">no new work from here on;</text>
+<text class="xs" x="630" y="1627">review fixes stay in this thread</text>
+<path class="ln" d="M888 1606H912" marker-end="url(#a)"/>
+<rect class="step" x="912" y="1566" width="270" height="80" rx="6"/>
+<text class="b" x="924" y="1588">4 Merge and deploy check</text>
+<text class="xs" x="924" y="1610">merge word, deploy check, and the</text>
+<text class="xs" x="924" y="1627">docs update that sets M4 (rules s. 7)</text>
+<path class="ln" d="M1182 1606H1206" marker-end="url(#a)"/>
+<rect class="step" x="1206" y="1566" width="270" height="80" rx="6" style="stroke:#0e7490;stroke-width:1.8"/>
+<text class="b" x="1218" y="1588">5 Handoff, the last step</text>
+<text class="xs" x="1218" y="1610">docs/handoffs/&lt;date&gt;-&lt;slug&gt;.md; Build:</text>
+<text class="xs" x="1218" y="1627">in the M4 commit; at most 600 words</text>
+<path class="ln" d="M1476 1606H1500" marker-end="url(#a)"/>
+<rect class="step" x="1500" y="1566" width="270" height="80" rx="6"/>
+<text class="b" x="1512" y="1588">6 Thread ends</text>
+<text class="xs" x="1512" y="1610">the coordinator reads the handoff on</text>
+<text class="xs" x="1512" y="1627">main first; no file means not done</text>
+<path class="lo" d="M459 1646V1676" marker-end="url(#o)"/>
+<rect class="rec" x="324" y="1676" width="534" height="60" rx="6"/>
+<text class="b" x="336" y="1696">Checkpoint: about 60% of the context, at most 200,000 tokens</text>
+<text class="xs" x="336" y="1713">from step 2, 3 or 4: stop at a safe point and write the handoff</text>
+<text class="xs" x="336" y="1729">with reason "checkpoint"; the successor goes on, same branch, same pull request</text>
+<path class="lo" d="M858 1706H1341V1646" marker-end="url(#o)"/>
+<text class="xs" x="872" y="1698" fill="#c2410c">before the deliverable is done</text>
+<rect class="ghi" x="1366" y="1676" width="404" height="60" rx="6"/>
+<text class="b" x="1378" y="1696">The handoff only points; GitHub holds what lasts</text>
+<text class="xs" x="1378" y="1713">decisions: docs/decisions/; lessons: improvement/lessons/</text>
+<text class="xs" x="1378" y="1729">risks: the register; open work: issues; the diff: the pull request</text>
+<path class="lt" d="M1770 1606H1782V1752H18V1606H30" marker-end="url(#t)"/>
+<text class="xs" x="40" y="1766" fill="#0e7490">successor: a new thread of the right type, briefed with the handoff path</text>
+<rect x="10" y="1786" width="1780" height="88" rx="10" fill="#1c1917"/>
+<text class="b" x="30" y="1812" fill="#fafaf9">Start a machine: the one line each engineer runs once, in a terminal, on their own computer</text>
+<text class="mono" x="30" y="1840">gh repo clone &lt;owner&gt;/&lt;app&gt; &amp;&amp; cd &lt;app&gt; &amp;&amp; npm ci &amp;&amp; npm run check &amp;&amp; npm run claim -- status</text>
+<text class="monos" x="30" y="1863">Then, in your own Claude project on the same repository, say &quot;sync&quot;. The owner, once per app, says &quot;bootstrap &lt;app&gt; with the loop&quot; in a new Claude project.</text>
 </svg>

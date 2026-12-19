@@ -113,7 +113,8 @@ A Method thread runs the Act step. ISO 9001 10.2.1 asks for the cause, a search 
    A gate or test is code: it goes to a Build slice through the normal loop. The Method thread writes the rule that names it.
 5. **Decide and record.** The thread writes a decision record (rules s. 6), naming the lessons it acts on. A change that touches {{OWNER}}'s gates (rules s. 3) or changes what the app does goes to {{OWNER}} on a card. Every other change is decided by the thread and listed as "Choices beyond the decisions, to confirm". The round ends with a digest to {{OWNER}} of these other changes, with links.
 6. **Close the lesson.** Its status becomes `Adopted`, `Knowledge` or `Withdrawn`, with a link to the decision record. The rule change and the status change go in the same docs commit.
-7. **Check effectiveness.** The lesson's "Effect check" says what shows the step works. The first weekly run after adoption reads it and notes the result in its run log. A recurrence is trigger T4.
+7. **Read the month's handoffs** (rules s. 20). Compare each with the first messages of its successor. A question the successor had to ask again, or a choice it reversed without a reason, is a gap in the form (RSK-18). Two gaps of one kind become a lesson.
+8. **Check effectiveness.** The lesson's "Effect check" says what shows the step works. The first weekly run after adoption reads it and notes the result in its run log. A recurrence is trigger T4.
 
 ## 9. Status values
 

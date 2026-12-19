@@ -46,6 +46,7 @@ The holder is `<person>/<thread>`, for example `marta/build-f003`. Two threads o
 | Work that left no commit, such as a refutation | `npm run claim -- renew --holder marta/build-f003 --evidence "<link>"` | Renews the lease. A commit on the branch renews it without a command |
 | Last step before the merge | `npm run claim -- verify --pr 12` | Runs the gate against the claims of this moment |
 | After the merge and the deploy check | `npm run claim -- release --holder marta/build-f003 --settled "merged in PR 12"` | Ends every claim of the holder. `--settled` is needed only after `external` |
+| The thread checkpoints at about 60% of its context, or 200,000 tokens (rules s. 20) | `npm run claim -- handover --holder marta/build-f003 --to marta/build-f003b` | The successor thread holds the claims with new numbers, on the same branch. It copies the new `Claims:` line |
 | At any time | `npm run claim -- status` | Lists each claim, its last work and the time left |
 
 A holder takes its set once. To widen it, the holder releases everything and takes the larger set. It never holds one claim while it asks for another, so two holders cannot wait for each other.
@@ -132,6 +133,7 @@ Picture: [team-loop.svg](architecture/diagrams/team-loop.svg). Each engineer wor
 | The project instructions pasted into the Claude project | One engineer follows old rules | The coordinator compares versions; the person pastes the new text |
 | Project memory and project files | A decision remembered after it changed | The coordinator; the repository wins |
 | Claims | Seldom: the claim tool reads GitHub on every command | The tool |
+| A thread's own context, as it grows | Each turn costs more, and the thread reads its early text less reliably | The thread: a checkpoint at about 60%, or 200,000 tokens, with a handoff (rules s. 20) |
 
 **Who runs the sync.** Each engineer's coordinator, for that engineer's threads. The Method thread writes this rule and changes it; it does not run it.
 
