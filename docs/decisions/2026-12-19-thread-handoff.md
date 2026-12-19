@@ -1,12 +1,13 @@
 # One thread, one pull request, and a handoff in place of the transcript
 
-Thread: Method, "Add thread handoff after PRs to loop-kit". Status: decided on 2026-12-19, 10:27 CET, by the kit's owner. In an app, it takes effect with the kit's rules; an app's owner may correct any choice below.
+Thread: Method, "Add thread handoff after PRs to loop-kit". Status: decided on 2026-12-19, 10:27 CET, by the kit's owner; limits and RSK-18 confirmed at 11:18 CET. In an app, it takes effect with the kit's rules; an app's owner may correct any choice below.
 
 ## The kit owner's words
 
 - 2026-12-19, 10:26 CET: "Something about the loop we learned: thread context size is growing and consuming 80% of tokens. We need to implement a role of stoping a thread after a PR and handing over the context (not full ofc). Ideas?"
 - The coordinator proposed: one thread per pull request; a fixed handoff template; the repository as the memory; the thread writes the handoff and the coordinator checks it; a soft budget near 60% of the context.
 - 2026-12-19, 10:27 CET: "yes"
+- 2026-12-19, 11:18 CET, to the merge word, the limits of 600 words, 60%, 200,000 tokens, one working day and two review rounds, and the treatment of RSK-18: "approved"
 
 ## Facts given before the questions
 
