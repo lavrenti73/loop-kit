@@ -92,7 +92,7 @@ const hostGlob = (g) => new RegExp('^' + String(g).split('/')[0].replace(/[.+?^$
  * it covers live on every host, and version addresses. One has `preview_worker`: it covers the Previews. Both admit only
  * the owner's emails (those of the Worker app); the Preview app also admits one service token; none bypasses or admits
  * everyone. An app on a host name goes before both, and a wildcard such as `*-<worker>` also matches version addresses
- * of live, so an app on a host name that covers a Preview host fails.
+ * of live, so an app on a workers.dev name of this Worker fails. A custom domain is not read: this file does not know it.
  */
 export function checkAccess(workerJson, deploymentJson, appsJson) {
   const errors = [];
@@ -101,10 +101,11 @@ export function checkAccess(workerJson, deploymentJson, appsJson) {
   const url = (dep.urls || [])[0] || '';
   const m = /^https:\/\/([^.]+\.([^.]+)\.workers\.dev)/.exec(url);
   if (!m) return [`the deployment has no workers.dev URL to derive the subdomain from (${url || 'none'}).`];
-  const name = worker.name || CONFIG.cloudflare?.worker || 'myapp', sample = `some-branch-${name}.${m[2]}.workers.dev`;
+  const name = worker.name || CONFIG.cloudflare?.worker || 'myapp', own = `${name}.${m[2]}.workers.dev`;
   const dests = (a) => (a.destinations && a.destinations.length ? a.destinations : (a.domain ? [{ type: 'public', uri: a.domain }] : []));
   const attached = (a, type) => dests(a).some((d) => d.type === type && d.worker_id === worker.id);
-  const byHost = (a) => dests(a).filter((d) => d.uri && [m[1], sample].some((h) => hostGlob(d.uri).test(h)));
+  // The Worker's own workers.dev addresses: live, this Preview, and any glob that ends like them (Previews and versions).
+  const byHost = (a) => dests(a).filter((d) => d.uri && ([m[1], own, `some-branch-${own}`].some((h) => hostGlob(d.uri).test(h)) || d.uri.split('/')[0].toLowerCase().endsWith(`-${own}`)));
   const workerApp = apps.find((a) => attached(a, 'worker'));
   if (!workerApp) errors.push('no Access app protects the Worker itself (destination type worker).');
   const owner = new Set();
@@ -127,16 +128,17 @@ export function checkAccess(workerJson, deploymentJson, appsJson) {
       } else if (p.decision !== 'deny') errors.push(`${a.name}: policy ${p.name} has decision ${p.decision}.`);
       for (const r of p.include || []) if (r.everyone) errors.push(`${a.name}: policy ${p.name} includes everyone.`);
     }
-    for (const d of byHost(a)) errors.push(`${a.name}: ${d.uri} covers Previews by host name, which can also match version addresses of live. Attach the app to the Worker (preview_worker).`);
+    for (const d of byHost(a)) errors.push(`${a.name}: ${d.uri} covers the Worker by host name. It goes before the apps on the Worker, and a wildcard also matches version addresses of live. Attach it to the Worker (worker or preview_worker).`);
   }
   if (tokens.size > 1) errors.push(`more than one service token is admitted to the Preview hosts (${tokens.size}).`);
   if (workerApp && tokens.size && (workerApp.policies || []).some((p) => p.decision === 'non_identity')) errors.push('the Worker app admits a service token, so it would open live too.');
   return errors;
 }
 
-/** The start of every build command: packages install without their install scripts, which would run before any review.
- * Workers Builds also installs by itself, with scripts, unless the build variable SKIP_DEPENDENCY_INSTALL is 1. */
-export const INSTALL = 'npm ci --ignore-scripts';
+/** The build command, alone or followed by the page's build: packages install without their install scripts, which would
+ * run before any review. Workers Builds also installs by itself, with scripts, unless the build variable
+ * SKIP_DEPENDENCY_INSTALL is 1; the test at the start fails a build without it. */
+export const INSTALL = '[ "$SKIP_DEPENDENCY_INSTALL" = "1" ] && npm ci --ignore-scripts';
 /** The Preview command must run `main`'s guard with `main`'s allow list (docs/specs/prelive.md, section 5). */
 export const PREVIEW_DEPLOY = 'git fetch --depth=1 origin main && git show FETCH_HEAD:checks/prelive-guard.mjs > /tmp/prelive-guard.mjs && git show FETCH_HEAD:prelive/allow-list.json > /tmp/allow-list.json && node /tmp/prelive-guard.mjs --allow /tmp/allow-list.json && npx wrangler preview';
 /** The production Deploy command. A build started through the API runs it on any branch it is given. The branch test is
@@ -153,7 +155,7 @@ export function checkPreviewSettings(buildsJson, previewsJson) {
   const cfg = (body(buildsJson) || {}).previews_base_config;
   if (!cfg) return ['the build configuration has no previews_base_config.'];
   if (cfg.deploy_command !== PREVIEW_DEPLOY) errors.push(`previews_base_config deploy command is ${JSON.stringify(cfg.deploy_command)}, not main's guard.`);
-  if (!new RegExp(`^${INSTALL}( && |$)`).test(cfg.build_command || '')) errors.push(`previews_base_config build command is ${JSON.stringify(cfg.build_command)}; it must start with ${INSTALL}.`);
+  if (![INSTALL, `${INSTALL} && npm run build`].includes(cfg.build_command)) errors.push(`previews_base_config build command is ${JSON.stringify(cfg.build_command)}, not ${INSTALL}, alone or with "&& npm run build".`);
   const list = [].concat(body(previewsJson) || []).map(body);
   if (!list.length) errors.push('no Preview settings were given.');
   for (const p of list) {

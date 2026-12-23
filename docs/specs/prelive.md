@@ -54,7 +54,7 @@ The requirements are catalogue rows, kept in `docs/requirements/nfr.md`; the cop
 
 | Setting | Value |
 |---|---|
-| Build command (live and Previews) | `npm ci --ignore-scripts` (add `&& npm run build` when the app has a page) |
+| Build command (live and Previews) | `[ "$SKIP_DEPENDENCY_INSTALL" = "1" ] && npm ci --ignore-scripts` (add `&& npm run build` when the app has a page) |
 | Build variable `SKIP_DEPENDENCY_INSTALL` | `1` |
 | Deploy command (production, `main`) | `[ "$WORKERS_CI_BRANCH" = "main" ] && node checks/prelive-guard.mjs --production && npx wrangler deploy` |
 | Preview command (other branches) | `git fetch --depth=1 origin main && git show FETCH_HEAD:checks/prelive-guard.mjs > /tmp/prelive-guard.mjs && git show FETCH_HEAD:prelive/allow-list.json > /tmp/allow-list.json && node /tmp/prelive-guard.mjs --allow /tmp/allow-list.json && npx wrangler preview` |
@@ -62,7 +62,7 @@ The requirements are catalogue rows, kept in `docs/requirements/nfr.md`; the cop
 
 The Preview command is the constant `PREVIEW_DEPLOY` of `checks/prelive-bindings.mjs`, and `checkPreviewSettings` compares every Preview's settings with it (weekly R13).
 
-A Preview build runs before any review, so a package's install script would run unreviewed code. `--ignore-scripts` stops that. Workers Builds also installs packages by itself before the build command, with their scripts; the variable turns that off (Cloudflare docs, "Build image", read 2026-12-23). Wrangler needs no install script: its bundler and runtime ship as ready packages.
+A Preview build runs before any review, so a package's install script would run unreviewed code. `--ignore-scripts` stops that. Workers Builds also installs packages by itself before the build command, with their scripts; the variable turns that off, and the build command fails without it (Cloudflare docs, "Build image", read 2026-12-23). Wrangler needs no install script: its bundler and runtime ship as ready packages.
 
 Changing the allow list: a change of `prelive/allow-list.json` on `main`, by pull request, reviewed under A1. The guard itself changes the same way.
 
@@ -72,7 +72,7 @@ Changing the allow list: a change of `prelive/allow-list.json` on `main`, by pul
 - One self-hosted application has the destination `preview_worker` with the Worker's id, and two policies: allow {{OWNER}}'s email; service auth for one service token, `<slug>-prelive-threads`.
 - The cloud environment of the Claude project allows the host pattern and adds the service token's two headers to requests there (an environment network secret), so threads reach every Preview with no per-PR step.
 - The application of live has the destination `worker`: it covers every address of the Worker. It admits no service token. `checkAccess` of `checks/prelive-bindings.mjs` fails otherwise.
-- Cloudflare's page does not say which of the two applications covers a version address, nor how `worker` and `preview_worker` rank. The checks of SETUP.md step 5 show both.
+- Cloudflare's page does not say which of the two applications covers a version address, nor how `worker` and `preview_worker` rank. The checks of SETUP.md step 5 show both, and weekly step R11 repeats them.
 - Access on a Worker refuses WebSocket connections. An app that needs them asks for a decision first, because an application on a host name brings the wildcard back.
 
 ## 7. Migrations on two databases

@@ -75,8 +75,8 @@ Then:
 
    | Setting | Value |
    |---|---|
-   | Build command, live and Previews | `npm ci --ignore-scripts` |
-   | Build variable `SKIP_DEPENDENCY_INSTALL`, live and Previews | `1`: without it, Workers Builds installs once more by itself, with install scripts |
+   | Build command, live and Previews | `[ "$SKIP_DEPENDENCY_INSTALL" = "1" ] && npm ci --ignore-scripts` |
+   | Build variable `SKIP_DEPENDENCY_INSTALL`, live and Previews | `1`: without it, Workers Builds installs first by itself, with install scripts. The build command then fails |
    | Build watch paths, exclude | `docs/operations/progress/*`: the daily count then causes no deploy (lesson L008) |
    | Deploy command | `[ "$WORKERS_CI_BRANCH" = "main" ] && node checks/prelive-guard.mjs --production && npx wrangler deploy` |
    | Non-production branch builds | On |
@@ -93,13 +93,13 @@ Then:
 
 Attach Access to the Worker itself, not to host names. A wildcard on host names also matches version addresses of the live Worker, so the threads' token would open them. Source: Cloudflare docs, "Cloudflare Access" for Workers, read 2026-12-23.
 
-1. **Owner:** live. In Workers and Pages, open the Worker, tab Access, "Protect this Worker behind Access", "All traffic" (destination type `worker`). Policy: allow the owner's email. No service token. It covers every address of the Worker.
-2. **Owner:** Previews. Add a second self-hosted application with the destination type `preview_worker` and the same Worker. Two policies: allow the owner's email; service auth for the service token of step 3. Where the dashboard does not offer a second one, create it with the API: `POST /accounts/{a}/access/apps`.
-3. **Owner:** create the service token `<slug>-prelive-threads` (Zero Trust, Access, Service credentials). Only a person creates tokens. Copy its client id and secret once.
+1. **Owner:** create the service token `<slug>-prelive-threads` (Zero Trust, Access, Service credentials). Only a person creates tokens. Copy its client id and secret once.
+2. **Owner:** live. In Workers and Pages, open the Worker, tab Access, "Protect this Worker behind Access", "All traffic" (destination type `worker`). Policy: allow the owner's email. No service token. It covers every address of the Worker.
+3. **Owner:** Previews. In Zero Trust, Access, Applications, add a second self-hosted application. Its destination is the same Worker, preview deployments only (destination type `preview_worker`). Two policies: allow the owner's email; service auth for the token of step 1.
 4. **Owner:** in the Claude environment that runs this project's threads, allow the host pattern `*.<subdomain>.workers.dev` and add a network secret that sends the headers `CF-Access-Client-Id` and `CF-Access-Client-Secret` to that pattern. The value never goes into the repository or a chat.
 5. No application on a host name may cover the Worker or its Previews: it would go before both.
 
-**Check:** `node checks/prelive-bindings.mjs` on the API reads of A17 P1 passes; a thread's `GET /api/health` on a Preview answers `prelive`; a browser without sign-in gets the Access page on the live address and on a version address of live. With the service token's two headers, the live address and the version address still refuse. If a version address opens with the token, stop, remove the token's policy and tell the owner.
+**Check:** `node checks/prelive-bindings.mjs` on the API reads of A17 P1 passes; a thread's `GET /api/health` on a Preview answers `prelive`; a browser without sign-in gets the Access page on the live address and on a version address of live. With the service token's two headers, the live address and the version address still refuse. `npx wrangler versions list` gives the version ids; a version address is `<first 8 characters of the id>-<worker>.<subdomain>.workers.dev`. No version address exists when version URLs are off, or when the Worker has a Durable Object; the check is then met. If one opens with the token, remove the token's policy and tell the owner. The loop then runs with the fallback "prelive unavailable" (rules s. 8) until the owner decides. The checks that need a thread or the connector run after steps 6 and 7.
 
 ## 6. Connectors for the Claude project
 
@@ -135,7 +135,7 @@ Ask the coordinator to create a scheduled task named "<app> weekly run", every M
 Then the daily count (rules s. 14; `docs/operations/progress/README.md`):
 
 1. Ask the coordinator to create a scheduled task named "<app> daily count", every morning in the owner's time zone. Its prompt: "Run the daily count: docs/operations/progress/README.md. Then post the morning line to the owner." In team mode, only in the owner's project.
-2. Ask it to make the owner's page: a private page with the graphs, drawn from `daily.csv`. The page's link goes in `docs/operations/progress/README.md`.
+2. Ask it to make the owner's page: a private Claude Artifact with the graphs, drawn from `daily.csv`. Each count publishes it again under the same link. The page's link goes in `docs/operations/progress/README.md`.
 
 **Check:** the next morning `daily.csv` has one row, its `open` equals the number of open issues on GitHub without pull requests, the page shows the same number, and the owner got one line.
 

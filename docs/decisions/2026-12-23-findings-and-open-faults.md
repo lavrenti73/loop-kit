@@ -34,6 +34,8 @@ Open notes, not rules. The first three wait for the owner; the last two are agre
 - A boundary suite for date and money rules: around midnight, clock changes, leap days, zero and maximum amounts.
 - The weekly run compares the week's escaped defects with its new lessons.
 
+Twelve further changes, made to the loop in the first project, wait for the owner's choice. None is applied here.
+
 ## Norms and risks touched
 
 NF-OPS18 (new). NF-PRE3 and NF-PRE4: the two corrections below.
@@ -42,6 +44,9 @@ NF-OPS18 (new). NF-PRE3 and NF-PRE4: the two corrections below.
 
 - **Form for the loop's own reviews:** one issue per pull request or specification, with one row per finding. It limits the number of issues. Its severity label is the highest among its open rows.
 - **"Still in the code"** means present on `main`, or left in the pull request when it merges.
+- **Before the owner has rated a finding,** the severity that Review proposes counts for the limit. Otherwise a High would pause nothing until the owner answers.
+- **A missing or old count:** the coordinator counts on GitHub itself. **A seventh kind, `release`,** marks work for the first live release, which the limit does not count.
+- **The pull request names the count it read,** on a line "Open faults". No other record would show that a build started within the limit.
 - **The value 10** rests on judgement, not on a measurement: about two or three fix batches, so that a pause stays short.
 - **Critical counts as High**, and a slice already in review may finish.
 - **Accepting a fault of Medium or above as it is** is now one of the owner's gates (rules s. 3). It follows from rule 1.
@@ -49,4 +54,4 @@ NF-OPS18 (new). NF-PRE3 and NF-PRE4: the two corrections below.
 - **Weekly step R-FND** checks the four rules. Without it no step would notice that one is not followed.
 - **The daily commit causes no deploy:** its folder is excluded from the build watch paths (lesson L008).
 - **Access is attached to the Worker**, for live and for Previews. A wildcard on host names also matches version addresses of live. `checks/prelive-bindings.mjs` now fails on it.
-- **Builds install packages without their install scripts**, live and Previews. The build variable `SKIP_DEPENDENCY_INSTALL` is needed too, because Workers Builds otherwise installs first by itself, with scripts.
+- **Builds install packages without their install scripts**, live and Previews. The build variable `SKIP_DEPENDENCY_INSTALL` is needed too, because Workers Builds otherwise installs first by itself, with scripts. The build command tests the variable, so a build without it fails.

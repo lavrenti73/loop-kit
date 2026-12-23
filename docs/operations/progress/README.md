@@ -12,9 +12,9 @@ Totals of the project's issues, one row per day. Rules: [rules.md](../../rules.m
 | `issue-kinds.csv` | Open issue | `issue, kind` |
 | `findings.csv` | Finding of an outside review | `finding, review, file, reviewer_rating, issue` |
 
-- `date` is the day in {{OWNER}}'s time zone ({{TZ_LABEL}}); `counted_at` is the time of the count, in UTC. `complete` is `yes` when the whole day is counted, else `no`.
-- `opened` and `closed` cover that day. `open` and the `open_*` columns are read at `counted_at`: all open issues without pull requests. The `fault_*` columns cover open issues of kind `fault`; `fault_high` includes Critical.
-- `findings` is the number of rows of `findings.csv`. `findings_without_issue` is the number of those rows with an empty `issue`.
+- `date` is the day in {{OWNER}}'s time zone ({{TZ_LABEL}}); `counted_at` is the time of the count, in UTC. `complete` is `yes` when all events of that day were read and every open issue has a kind, else `no`.
+- `opened` and `closed` cover that day. `open` and the `open_*` columns are read at `counted_at`: all open issues without pull requests. The count runs the next morning, so `open` can differ from the day before plus `opened` minus `closed`. The `fault_*` columns cover open issues of kind `fault`; `fault_high` includes Critical.
+- `findings` is the number of rows of `findings.csv`. `findings_without_issue` is the number of those rows with an empty `issue`. Both are 0 while no outside review exists.
 
 ## Kinds
 
@@ -25,18 +25,19 @@ Totals of the project's issues, one row per day. Rules: [rules.md](../../rules.m
 | `legal` | Legal work | No |
 | `documents` | Documents and specifications; `reconcile` issues | No |
 | `logs` | Run logs, `ops change` issues, the table issue of a review | No |
+| `release` | Work for the first live release | No |
 | `probably_fixed` | A fault whose fix is on `main`, not yet confirmed | No |
 
-A High that is work for the first live release stays out of the `fault_*` columns. The note of the day names it, and the page shows it apart from the limit (rules s. 8).
+The page shows each High of kind `legal` or `release` apart from the limit: it must be closed before the first live release (rules s. 8).
 
 ## The count, each morning
 
 1. Bring `main` up to date. Read the open issues, without pull requests, and the open, close and label events since the last row.
 2. Open each new issue without a kind and sort it into `issue-kinds.csv`. Remove the rows of closed issues. The sorting is Claude's, and the page says so.
-3. Compare the findings in the files of outside reviews with `findings.csv`; add the missing rows.
+3. Compare the findings in the files of outside reviews (`docs/reviews/`) with `findings.csv`; add the missing rows.
 4. Add yesterday's row to `daily.csv`, and rows for days that are missing before it.
 5. Commit the three files straight to `main`, in one docs commit that holds nothing else. SETUP.md step 4 keeps such a commit from deploying.
-6. Redraw the page from `daily.csv`: opened, closed and open per day; open by severity; the distance to the limit; the findings without a ticket.
+6. Redraw the page, a Claude Artifact, from `daily.csv` and publish it again under the same link: opened, closed and open per day; open by severity; the distance to the limit; the findings without a ticket.
 7. The coordinator posts one line to {{OWNER}}: issues opened, closed and still open. It adds the pause, when the limit is passed.
 
 ## Rules for the count

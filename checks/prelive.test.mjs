@@ -158,9 +158,11 @@ test('NF-PRE4: only the owner and one service token reach the Preview hosts, nev
     ['another email', (a) => { prev(a).policies[0].include.push({ email: { email: 'someone@example.org' } }); }, /an email the Worker app does not/],
     ['a second service token', (a) => prev(a).policies[1].include.push({ service_token: { token_id: 'other' } }), /more than one service token/],
     ['the token on the Worker app', (a) => wapp(a).policies.push({ name: 't', decision: 'non_identity', include: [{ service_token: { token_id: 't1' } }] }), /would open live too/],
-    ['a wildcard on host names', (a) => { prev(a).destinations = [{ type: 'public', uri: '*-myapp.sub.workers.dev' }]; }, /also match version addresses of live/],
-    ['a wildcard beside the attached app', (a) => prev(a).destinations.push({ type: 'public', uri: '*.sub.workers.dev/api' }), /also match version addresses of live/],
+    ['a wildcard on host names', (a) => { prev(a).destinations = [{ type: 'public', uri: '*-myapp.sub.workers.dev' }]; }, /covers the Worker by host name/],
+    ['a wildcard beside the attached app', (a) => prev(a).destinations.push({ type: 'public', uri: '*.sub.workers.dev/api' }), /covers the Worker by host name/],
     ['an app on the one Preview host', (a) => a.push({ name: 'one', domain: 'feature-myapp.sub.workers.dev', policies: [] }), /one: feature-myapp/],
+    ['an open app on the live host', (a) => a.push({ name: 'open', domain: 'myapp.sub.workers.dev/api', policies: [{ name: 'all', decision: 'bypass', include: [{ everyone: {} }] }] }), /open: myapp\.sub/],
+    ['an app on some version addresses', (a) => a.push({ name: 'v', domain: 'v*-myapp.sub.workers.dev', policies: [] }), /v: v\*-myapp/],
     ['the Previews of another Worker', (a) => { prev(a).destinations[0].worker_id = 'w2'; }, /no Access app covers the Worker's Previews/],
     ['no Preview app', (a) => a.splice(a.indexOf(prev(a)), 1), /no Access app covers the Worker's Previews/]
   ];
@@ -174,14 +176,20 @@ test('NF-PRE3: every existing Preview builds with the base settings, and the bas
   assert.ok(checkPreviewSettings(fx.builds(), old).some((e) => /Preview feature: deploy_command/.test(e)));
   const b = fx.builds(); b.result.previews_base_config.deploy_command = 'node checks/prelive-guard.mjs && npx wrangler preview';
   assert.ok(checkPreviewSettings(b, fx.previews()).some((e) => /not main's guard/.test(e)));
-  for (const cmd of ['npm ci', 'npm ci && npm run build', 'npm ci --ignore-scripts=false', undefined]) {
+  for (const cmd of ['npm ci', 'npm ci --ignore-scripts', INSTALL + ' && npm ci', INSTALL + '=false', undefined]) {
     const c = fx.builds(); c.result.previews_base_config.build_command = cmd;
-    assert.ok(checkPreviewSettings(c, fx.previews()).some((e) => /must start with npm ci --ignore-scripts/.test(e)), String(cmd));
+    assert.ok(checkPreviewSettings(c, fx.previews()).some((e) => /build command is/.test(e)), String(cmd));
   }
   const page = fx.builds(), pv = fx.previews();
   page.result.previews_base_config.build_command = pv[0].settings.build_command = INSTALL + ' && npm run build';
   assert.deepEqual(checkPreviewSettings(page, pv), []);
   assert.ok(checkPreviewSettings(fx.builds(), []).some((e) => /no Preview settings/.test(e)));
+});
+
+test('NF-PRE3: a build whose automatic install was left on fails before it installs anything more', () => {
+  const sh = (skip) => { const env = { ...process.env }; delete env.SKIP_DEPENDENCY_INSTALL; if (skip) env.SKIP_DEPENDENCY_INSTALL = skip; return spawnSync('sh', ['-c', INSTALL.replace('npm ci', 'echo INSTALLED')], { encoding: 'utf8', env }); };
+  assert.match(sh('1').stdout, /INSTALLED --ignore-scripts/);
+  for (const v of [undefined, '0']) { const r = sh(v); assert.notEqual(r.status, 0); assert.doesNotMatch(r.stdout, /INSTALLED/); }
 });
 
 test('NF-PRE2: a build of another branch does not deploy to live, stopped by the setting and again by the guard', () => {

@@ -61,11 +61,11 @@ Every candidate finding is presumed false until this step fails to refute it. Wh
 - Medium: harm needs a second condition, such as spending close to a ceiling without passing it; a background job stops and stays stopped; data goes to a third party without need.
 - Low: a hardening gap with no current path to harm; a rule without a test; maintainability.
 - Question: needs {{OWNER}}'s decision.
-- A rating of medium or high needs {{OWNER}}'s word.
+- A rating of medium or above needs {{OWNER}}'s word. Until then the label shows the severity that Review proposes, and it counts (rules s. 8).
 
 Register: GitHub issues with the labels `finding`, one `severity: …`, one `activity: A1` to `activity: A17` (or `activity: run`), one `fix: code` or `fix: dashboard`. A finding closed by counter-analysis carries `refuted` or `unproven`. The fixing pull request closes them ("Fixes #n").
 
-The issue of one of the loop's own reviews is titled "Review findings: PR <n>", or "Review findings: <specification>". Its body is one table: number, claim, evidence, "Refuted if", severity, end, reason, who decided and when. Its `severity:` label is the highest among its open rows. In a row, `refuted` or `unproven` is written in the cell "End". The issue closes when every row has an end other than Planned. "Still in the code" means present on `main`, or left in the pull request when it merges.
+The issue of one of the loop's own reviews is titled "Review findings: PR <n>", or "Review findings: <specification or record>". Its body is one table: number, claim, evidence, "Refuted if", severity, end, reason, who decided and when. Its `severity:` label is the highest among its open rows. In a row, `refuted` or `unproven` is written in the cell "End". The issue closes when every row has an end other than Planned. "Still in the code" means present on `main`, or left in the pull request when it merges.
 
 ## Activities
 
