@@ -5,7 +5,7 @@ Rules: [../rules.md](../rules.md), section 14. Phases before it: rules section 8
 ## 1. What the run is
 
 - The weekly run is the Operate phase. Build ends at the merge word; Release ends when a feature is done; Operate checks the live app between releases.
-- One run has two parts. Part R checks the infrastructure: Worker, D1, R2, Durable Objects, cron, builds, cost and usage, plus the registers (R-RSK, R-NRM, R-DGM, R-LSN), the finding tickets (R-FND) and, in team mode, the claims (R-CLM). Part V checks for technical vulnerabilities: packages, static rules, secrets, Access and edge.
+- One run has two parts. Part R checks the infrastructure: Worker, D1, R2, Durable Objects, cron, builds, cost and usage, plus the registers (R-RSK, R-NRM, R-DGM, R-LSN), the finding tickets (R-FND), provisional choices and credentials (R-PRV) and, in team mode, the claims (R-CLM). Part V checks for technical vulnerabilities: packages, static rules, secrets, Access and edge.
 - Every check is read-only. A run changes no setting, no data and no code. It makes no paid call in the app.
 - A failed check becomes a GitHub issue (section 6). The fix goes through the Build and Release loop like any other slice.
 - Each check names the NF and component IDs it verifies. A run result is verification evidence for those NFRs in operation (rules s. 13).
@@ -47,6 +47,7 @@ The weekly run replaces no activity of `docs/verification/code-checks.md`. Week 
 | R-DGM | Diagrams (rules s. 18) | For each diagram in `docs/architecture/diagrams.md`: `git log <checked commit>..main` for a change matching its "Redraw when" trigger | One line per diagram. Out of date for more than 14 days: a low finding | RSK-13 |
 | R-LSN | Lessons (rules s. 16) | Each `Open` lesson with its age; each newly `Adopted` lesson's effect check measured | In the first run of a month the list goes to the coordinator, which starts the monthly Method round. A failed effect check is a T4 lesson | Process |
 | R-FND | Finding tickets and the daily count (rules s. 8 and 14) | One finished review of the week: its findings against its tickets and rows. Three dismissed tickets, read. Open issues with label `finding` older than two days. `docs/operations/progress/daily.csv`: the week's rows, and the newest row against GitHub's number of open issues. Each feature pull request of the week: the first commit of its branch against the row, or the count on GitHub, that its line "Open faults" names | Both numbers of the review are equal; each dismissed ticket gives reason, evidence and who decided; each old issue has a batch or a reason; no day is missing; `open` was right at `counted_at`; `findings_without_issue` is 0; no feature build started above the limit | NF-OPS18 |
+| R-PRV | Provisional choices and credentials (rules s. 2 and 3) | Open rows of `docs/decisions/provisional-register.md` past "By when". `docs/operations/credential-inventory.md` against what the connector lists by name: Worker secrets, Access service tokens, build tokens. "Last rotated" against the last rotation date | One line per overdue row, to the coordinator, which asks again that day. A credential with no row, or one not rotated within 14 days of the date, is a finding | NF-OPS22 |
 | R-CLM | Claims and the reconciler (rules s. 19), in team mode only | `npm run claim -- status`; `gh api repos/{{GITHUB_REPO}}/branches/main/protection/required_status_checks`; the comments of the issue "Reconciler log" this week; the closed issues that still carry the label `reconcile` (closed by hand: the tool swaps it for `reconcile done`) | `main` requires the check "Claims"; each claim held for long, or with a change outside Git and no work for a week, is listed to the coordinator; one script entry per scheduled run and one reading per script run (a missing one is a low finding); each issue the reconciler had to reopen, and each run that could not read a pull request, is listed | NF-OPS13 to NF-OPS16, RSK-16, RSK-17 |
 
 Q1, stuck and failed jobs. Write it when the app has its first background job. Form (one scalar subquery per job table; thresholds are the job's longest normal run plus slack):
@@ -115,7 +116,7 @@ Run on a fresh clone of `main`.
 | V1 | Known vulnerable packages | `npm audit --package-lock-only`, with and without `--omit=dev` | 0 advisories; or each has an issue, rated by section 7 | C2.Worker |
 | V2 | Package age | `npm outdated`; `wrangler` and `compatibility_date` | Each major version behind is listed; `wrangler` at most 2 months behind | C2.Worker |
 | V3 | Static rules | `npm run sast` and `npm run check:rules` | Exit 0 | NF-SAFE1 |
-| V4 | Secrets in the week's commits | Cloud clones are shallow: `git fetch --unshallow` first. `git log -p` of the commits since the last run, searched for key patterns (`sk-ant-`, `-----BEGIN`, `Bearer `, 32+ hex or base64 runs) | Nothing found | C1.App |
+| V4 | Secrets in the week's commits. The workflow "PR security" searches pull requests only; this step also covers commits straight to `main` | Cloud clones are shallow: `git fetch --unshallow` first. `git log -p` of the commits since the last run, searched for key patterns (`sk-ant-`, `-----BEGIN`, `Bearer `, 32+ hex or base64 runs) | Nothing found | C1.App |
 | V5 | Workflow and pins | When `.github/workflows/` or `package.json` changed: A8 | No unpinned action; every package from `registry.npmjs.org` with integrity | |
 | V6 | Access and edge, from outside | Without a session: `/api/` refused or sent to the Access sign-in; response headers hold the CSP and `X-Frame-Options: DENY` | Both hold | C1.Access, C2.Worker |
 
@@ -146,6 +147,7 @@ Threads read and change Cloudflare settings through the connector. Part L keeps 
 | L5 | Anthropic Console: billing and API keys | Automatic reload off; balance; only expected keys |
 | L6 | Cloudflare, billing and usage | Usage in line with R6 |
 | L7 | GitHub, Settings, Password and authentication | Two-factor sign-in on (RSK-4) |
+| L8 | Rotation, four times a year. An issue of its own, opened by the first run on or after 15 January, 15 April, 15 July and 15 October | One line per credential of `docs/operations/credential-inventory.md` with "Rotates: yes", its steps and its check. This one takes longer than 2 minutes |
 
 The run thread compares the answers with the previous month's issue. A change {{OWNER}} did not expect becomes a finding.
 

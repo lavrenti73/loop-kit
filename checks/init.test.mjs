@@ -47,9 +47,10 @@ test('NF-OPS12: a run over a tree changes text files, names the package, skips n
 test('NF-OPS12: a run leaves the files alone that hold placeholders on purpose, so the checks pass right after it', () => {
   const root = mkdtempSync(join(tmpdir(), 'init-')), text = 'const a = "{{APP}}";';
   mkdirSync(join(root, 'scripts')); mkdirSync(join(root, 'checks'));
-  for (const f of ['scripts/init.mjs', 'checks/init.test.mjs', 'checks/other.mjs']) writeFileSync(join(root, f), text);
+  const keep = ['scripts/init.mjs', 'checks/init.test.mjs', 'checks/startup.test.mjs'];
+  for (const f of [...keep, 'checks/other.mjs']) writeFileSync(join(root, f), text);
   assert.deepEqual(run(root, config).changed, ['checks/other.mjs']);
-  assert.equal(readFileSync(join(root, 'checks/init.test.mjs'), 'utf8'), text);
+  for (const f of keep) assert.equal(readFileSync(join(root, f), 'utf8'), text, f);
 });
 
 test('NF-OPS12: the label step of SETUP.md creates the 31 labels with their whole names', () => {

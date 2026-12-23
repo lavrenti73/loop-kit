@@ -10,7 +10,7 @@ Rules: [rules.md](../rules.md) s. 8, "Prelive". Check: A17 in [code-checks.md](.
 - The Preview binds only the resources of `prelive/allow-list.json`. `main`'s guard checks that before the Preview deploys, so a branch cannot weaken its own check.
 - The live deploy runs the guard with `--production` first: live never binds a prelive resource, and live files stay in the EU jurisdiction.
 - Prelive data is test data. A thread may reset it without asking. It holds no copy of live data.
-- Prelive makes no paid call. There is no model key in prelive; `APP_ENV` "prelive" makes the code answer from a mock.
+- Prelive makes no paid call. There is no model key in prelive; `APP_ENV` "prelive" makes the code answer from a mock. The one way to a paid service is the broker of section 13, after {{OWNER}}'s word.
 
 ## 2. Platform facts this rests on
 
@@ -119,9 +119,22 @@ When Previews fail for a platform reason, the loop runs as before prelive: the P
 
 Claude's estimate, not measured: Previews are included in the Workers paid plan; prelive D1 and R2 stay inside the free allowances for test data; no model calls.
 
-## 13. Threats
+## 13. Unreviewed code is untrusted
 
-Threat model rows 9 and 10 (boundary B9).
+Threat model rows 9, 10 and 12 (boundary B9). A Preview runs a branch's code before anyone has read it. Code on any branch but `main` may be hostile, whoever pushed it: a thread can be steered by text it read, and a package can change. So the question for each thing a Preview gets is what the worst code could do with it.
+
+| A Preview gets | The worst that code can do | The bound |
+|---|---|---|
+| Prelive D1 and R2 | Read, change and delete everything in them, for all Previews at once | Made-up rows only, never a copy of live data; reset without asking (section 8) |
+| Storage and requests on the account | Fill the bucket, use up the plan's allowance, slow other Previews | R12 and R13 list the use each week. No hard limit is set here: Cloudflare bills use above the plan |
+| The network | Send what it holds to any address | It holds test data and no key |
+| Requests of threads, with the headers of the service token | Possibly read the token: Cloudflare's page on service tokens does not say whether they are removed before the code runs (read 2026-12-23) | The token opens Previews only. Live refuses it (R11). It rotates (CR-2) |
+| The sign-in of {{OWNER}} on a Preview | Act as {{OWNER}} on that Preview; show a false page | Preview data only. Never type a secret into a Preview |
+| The build, before the Preview runs | Use the build token, which can deploy | Install scripts are off (section 5). The rest is risk RSK-3 |
+
+- **A new binding, variable or secret** for Previews gets a row here in the pull request that changes `prelive/allow-list.json`. A thing without a bound is not given.
+- **Paid services go through a broker.** The key never enters a Preview. When a check needs a real paid answer, a small Worker, deployed from `main`, holds the key. It accepts a fixed list of calls, counts them, and refuses above a day cap in its own store. The Preview reaches it by a service binding, which calls the deployed version (PF5), so a branch cannot change it.
+- **The broker is a feature of its own:** a specification, a review, a row in the allow list, and {{OWNER}}'s word on the cap (rules s. 3). The kit ships none. A Preview must not be able to raise the cap or to name another model than the list holds.
 
 ## 14. The app's own prelive parts
 

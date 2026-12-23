@@ -12,11 +12,12 @@ A template repository for building an app on Cloudflare with a Claude coordinato
 | Risk | `docs/risk/` | FMEA risk method (S, O, D, AIAG-VDA Action Priority), register with 16 seed risks, threat model by boundary |
 | Norms | `docs/requirements/norms.md` | Normative framework and the NFR loop NL1 to NL6 |
 | Improvement | `docs/improvement/` | PDCA cycle and lessons, with 11 inherited lessons |
-| Operations | `docs/operations/run-process.md` | The weekly run: R1 to R15, registers, V1 to V6, monthly part L |
+| Operations | `docs/operations/` | The weekly run: R1 to R15, registers, V1 to V6, monthly part L. Credential inventory with four rotation dates a year. Option: overnight stall check |
+| Outside reviews | `docs/reviews/external/README.md` | Instructions for a reviewer from another maker: five types, one file form, and how its findings are triaged |
 | Progress | `docs/operations/progress/` | Daily count of issues opened, closed and open; the limit on open faults reads it |
 | Prelive | `docs/specs/prelive.md`, `prelive/`, `checks/prelive-*.mjs` | Worker Previews bound to prelive D1 and R2 in the EU, guarded from `main` |
-| Checks | `checks/`, `scripts/` | Trace gates G1 to G8, PR gates (report and G7 diagram gate), lessons index check, two-way mutation, jitter runner, Semgrep rules |
-| Workflows | `.github/workflows/` | Check (by hand), PR gates, daily advisory watch, nightly check |
+| Checks | `checks/`, `scripts/` | Trace gates G1 to G8, PR gates (report and G7 diagram gate), lessons index check, two-way mutation, jitter runner, Semgrep rules, start-up check in Cloudflare's runtime. Option: write protection per operation |
+| Workflows | `.github/workflows/` | Check (by hand), PR gates, PR security, daily advisory watch, nightly check |
 | Team mode (off by default) | `docs/team-guide.md`, `docs/team-work.md`, `scripts/claim.mjs`, `checks/claims.mjs`, `docs/templates/claims.yml` | One holder per requirement and per resource that Git cannot merge; stalled claims can be taken over; a holder that lost its claim cannot merge |
 | Great Reconciler and sync (team mode) | `docs/team-work.md` s. 9 and 10, `scripts/reconcile.mjs`, `checks/reconcile.mjs`, `docs/templates/reconciler.yml` | Three times per working day: pings holders of stalled claims and reports conflicts in issues, which go to the owner only when the people cannot solve them; tells each coordinator what changed since its last sync |
 | Starter app | `src/index.js`, `migrations/`, `wrangler.jsonc` | A health route (F001) and a settings table, enough for every gate to run |

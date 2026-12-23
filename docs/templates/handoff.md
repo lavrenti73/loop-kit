@@ -4,7 +4,7 @@
 - Holder: <person>/<thread> in team mode, or none
 - Ended: <yyyy-mm-dd hh:mm {{TZ_LABEL}}>
 - Reason: <merged | done | checkpoint | stopped>
-- Pull request: <link to the pull request, or none>
+- Pull request: <link to each pull request of the thread, separated by commas, or none>
 - Next: <what a successor does first, and its thread type; or none>
 
 ## Goal

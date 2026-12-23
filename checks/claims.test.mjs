@@ -59,6 +59,19 @@ test('NF-OPS13: a claim that is renewed again and again is shown as held for lon
 
 /* ---------- Take, reclaim ---------- */
 
+test('NF-OPS13: a thread that builds a feature slice releases its set after each merge and takes the next set for the next pull request', () => {
+  let claims = apply(start(), C.bind({ claims: start(), holder: A, pr: 12, branch: 'f001-a', now: at(1) }));
+  claims = apply(claims, C.external({ claims, names: ['migrations'], holder: A, what: '0004_orders.sql on live', now: at(1) }));
+  refused(() => C.take({ claims, names: ['F001-R2', 'migrations'], holder: A, now: at(2), cfg }), /already holds/);
+  claims = apply(claims, C.release({ claims, holder: A, settled: 'merged in PR 12', now: at(2) }));
+  claims = apply(claims, C.take({ claims, names: ['F001-R2', 'migrations'], holder: A, branch: 'f001-b', pr: 13, now: at(2), cfg }));
+  const line = C.claimsLine([...claims.values()].filter((c) => c.state === 'held'));
+  assert.match(line, /migrations#2/);
+  const gate = (o) => C.gateFindings({ body: line, pr: 13, files: ['migrations/0005_items.sql'], rows: ['F001-R2'], claims, cfg, ...o });
+  assert.deepEqual(gate({}), []);
+  assert.ok(gate({ pr: 12 }).length, 'the claims of the second pull request do not serve the first');
+});
+
 test('NF-OPS13: a set is taken whole or not at all, and a held claim is refused', () => {
   const claims = start(['F001-R1']);
   refused(() => C.take({ claims, names: ['F001-R2', 'F001-R1'], holder: B, now: at(1), cfg }), /nothing was taken:\n- F001-R1#1 is held by marta\/build-a.*after 3 h more/);

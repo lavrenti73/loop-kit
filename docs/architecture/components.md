@@ -40,6 +40,9 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.checks/lessons.mjs | C1.GitHub | The lessons index check | `file:checks/lessons.mjs` |
 | C3.checks/handoffs.mjs | C1.GitHub | The handoff check: fixed form and word limit of each file in `docs/handoffs/` | `file:checks/handoffs.mjs` |
 | C3.checks/pr-gates.mjs | C1.GitHub | Report gate and diagram gate G7 | `file:checks/pr-gates.mjs` |
+| C3.checks/startup.mjs | C1.Threads | The start-up check: bundles the Worker and starts it in workerd | `file:checks/startup.mjs` |
+| C3.checks/write-protection.mjs | C1.Threads | Generated calls that show each write route refuses; an option, off by default | `file:checks/write-protection.mjs` |
+| C3.scripts/new-advisories.mjs | C1.GitHub | Compares two package audits: which advisories a pull request adds | `file:scripts/new-advisories.mjs` |
 | C3.scripts/init.mjs | C1.Threads | Fills the template's placeholders from `loop.config.json` | `file:scripts/init.mjs` |
 | C3.scripts/mutate.mjs | C1.Threads | Two-way mutation runs of a fix | `file:scripts/mutate.mjs` |
 | C3.checks/jitter.mjs | C1.Threads | Jitter preload and its runner | `file:checks/jitter.mjs` |
@@ -47,6 +50,7 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.scripts/claim.mjs | C1.Threads | Stores claims as Git refs; the `claim` command | `file:scripts/claim.mjs` |
 | C3.scripts/watch-issue.mjs | C1.GitHub | Opens or updates the daily and nightly issues | `file:scripts/watch-issue.mjs` |
 | C3.workflows/pr-gates.yml | C1.GitHub | Workflow "PR gates" | `file:.github/workflows/pr-gates.yml` |
+| C3.workflows/pr-security.yml | C1.GitHub | Workflow "PR security": static rules, new advisories, secrets in commits | `file:.github/workflows/pr-security.yml` |
 | C3.docs/templates/claims.yml | C1.GitHub | Workflow "Claims", installed and required on `main` in team mode | `file:docs/templates/claims.yml` |
 | C3.checks/reconcile.mjs | C1.GitHub | Decides what the Great Reconciler reports: claim pings, conflicts, the issue plan, the log | `file:checks/reconcile.mjs` |
 | C3.scripts/reconcile.mjs | C1.GitHub | The `reconcile` command: one run on GitHub issues, contradiction reports, the sync list of changes | `file:scripts/reconcile.mjs` |

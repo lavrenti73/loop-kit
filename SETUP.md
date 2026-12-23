@@ -10,7 +10,7 @@ Platform facts here were read in December 2026. Cloudflare and GitHub change the
 
 | Item | Why | Cost (December 2026, check before) |
 |---|---|---|
-| GitHub account | The repository, pull requests, issues, Actions | Free plan is enough; Actions minutes of a private repository: about 330 of 2,000 free minutes a month for the daily and nightly workflows |
+| GitHub account | The repository, pull requests, issues, Actions | Free plan is enough; Actions minutes of a private repository: about 330 of 2,000 free minutes a month for the daily and nightly workflows, plus about 3 minutes per push to a pull request that is not a draft (Claude's estimate, not measured) |
 | Cloudflare account on the Workers Paid plan | Workers, D1, R2, Workers Builds, Worker Previews, Access | Workers Paid, about $5 a month; Access free for up to 50 users |
 | Claude plan with projects and Claude Code on the web | The coordinator project and its threads | Your plan |
 | Anthropic Console account (only if the app calls Claude) | The app's model key and prepaid credits | Prepaid; turn automatic reload off |
@@ -93,7 +93,7 @@ Then:
 
 Attach Access to the Worker itself, not to host names. A wildcard on host names also matches version addresses of the live Worker, so the threads' token would open them. Source: Cloudflare docs, "Cloudflare Access" for Workers, read 2026-12-23.
 
-1. **Owner:** create the service token `<slug>-prelive-threads` (Zero Trust, Access, Service credentials). Only a person creates tokens. Copy its client id and secret once.
+1. **Owner:** create the service token `<slug>-prelive-threads` (Zero Trust, Access, Service credentials). Only a person creates tokens. Copy its client id and secret once. Its row in `docs/operations/credential-inventory.md` is CR-2; check the other rows there and delete those that the app does not have.
 2. **Owner:** live. In Workers and Pages, open the Worker, tab Access, "Protect this Worker behind Access", "All traffic" (destination type `worker`). Policy: allow the owner's email. No service token. It covers every address of the Worker.
 3. **Owner:** Previews. In Zero Trust, Access, Applications, add a second self-hosted application. Its destination is the same Worker, preview deployments only (destination type `preview_worker`). Two policies: allow the owner's email; service auth for the token of step 1.
 4. **Owner:** in the Claude environment that runs this project's threads, allow the host pattern `*.<subdomain>.workers.dev` and add a network secret that sends the headers `CF-Access-Client-Id` and `CF-Access-Client-Secret` to that pattern. The value never goes into the repository or a chat.
@@ -139,6 +139,10 @@ Then the daily count (rules s. 14; `docs/operations/progress/README.md`):
 
 **Check:** the next morning `daily.csv` has one row, its `open` equals the number of open issues on GitHub without pull requests, the page shows the same number, and the owner got one line.
 
+Option, off by default: the overnight stall check (`docs/operations/overnight-stall-check.md`). After the owner's word, set `options.overnightStallCheck` to `true` by pull request. Then ask the coordinator to create a scheduled task named "<app> stall check", twice in the night in the owner's time zone. Its prompt: "Run the stall check: docs/operations/overnight-stall-check.md section 3." In team mode, each person decides it for their own project.
+
+**Check:** the next morning line says how many threads were nudged, 0 included.
+
 ## 10. Choices for the first week
 
 The loop ships with defaults. Each is a card for the owner in the first week; until answered, the default holds.
@@ -146,13 +150,17 @@ The loop ships with defaults. Each is a card for the owner in the first week; un
 | Choice | Default | Where |
 |---|---|---|
 | Norms that apply and their levels (NL1) | Candidates in the register, all "To set" | `docs/requirements/norms.md` s. 3 |
-| Seed risks: confirm or close each, accept H and M | RSK-1 to RSK-18, `Proposed` | `docs/risk/risk-register.md` |
+| Seed risks: confirm or close each, accept H and M | RSK-1 to RSK-19, `Proposed` | `docs/risk/risk-register.md` |
 | Severity response times | 24 hours, 7, 14, 30 days | `docs/operations/run-process.md` s. 7 |
 | Limit on open Medium faults, above which features pause | 10 | `limits.openMediumFaults` in `loop.config.json`; rules s. 8 |
 | Reviewer and builder models | `models.review` reviews, `models.build` builds | `loop.config.json`; rules s. 8 |
 | Merge word to threads after a clean separate review | Not given: the owner merges | rules s. 3 |
 | Cost bands of the severity scale | $5, $50, $200, $1,000 | `docs/risk/risk-management.md` s. 5.1 |
 | Team mode | Off: one person at the gates | Section 12; rules s. 19 |
+| Rotation dates of all credentials | 15 January, April, July, October | rules s. 2; `docs/operations/credential-inventory.md` |
+| Outside review by a model of another maker | None until the owner names the maker | rules s. 8; `docs/reviews/external/README.md` |
+| Write protection per operation, for an app with more than one role | Off | `options.writeProtection`; rules s. 9; `checks/write-protection.mjs` |
+| Overnight stall check | Off: it uses tokens each night | `options.overnightStallCheck`; step 9 |
 | Quarterly review months | January, April, July, October | `docs/improvement/pdca.md` s. 4 |
 
 ## 11. What the loop does not set up

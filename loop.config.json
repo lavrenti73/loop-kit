@@ -41,6 +41,10 @@
   "limits": {
     "openMediumFaults": 10
   },
+  "options": {
+    "writeProtection": false,
+    "overnightStallCheck": false
+  },
   "team": {
     "enabled": false,
     "workingDays": [1, 2, 3, 4, 5],

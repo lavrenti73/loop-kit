@@ -75,7 +75,7 @@ You can say these things to your coordinator in plain words. The thread runs the
 
 A thread also fetches when it starts, after a wait, and before the pull request is marked ready.
 
-**One thread, one pull request.** A thread ends after its pull request merges, the deploy check passes and the docs are updated. Its last step is a handoff in `docs/handoffs/` (rules s. 20). A follow-up, yours or a colleague's, is a new thread that starts from that file. It is the only way your thread's reasons reach a colleague's project.
+**One thread, one feature slice.** A thread builds all pull requests of one approved specification, one after the other. After each merge it releases its claims and takes those of the next pull request. It ends after the last one is merged, the deploy check passes and the docs are updated. Its last step is a handoff in `docs/handoffs/` (rules s. 20). A follow-up, yours or a colleague's, is a new thread that starts from that file. It is the only way your thread's reasons reach a colleague's project.
 
 ## 3a. The Great Reconciler
 

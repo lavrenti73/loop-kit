@@ -73,13 +73,14 @@ The issue of one of the loop's own reviews is titled "Review findings: PR <n>", 
 
 - Examines: the diff, each touched function in full, and its callers.
 - Checks the invariants of the project docs (list them in rules s. 11 as the app grows): tunable values from one settings module, never from `env`; every paid call through one upstream module; SQL with bound values; additive migrations applied before the merge, destructive ones only after {{OWNER}} confirms; each specified rule held by a test.
-- How: read the diff; `npm run check` on the branch; add A5, A6 or A10 for the areas touched. On the fix commit of a finding: the two mutation runs. Round 1 also checks the stop point's four answers against the diff (rules s. 7). Round 1 also checks that the real counterpart and visible result tests of rules s. 9 exist and are named in the PR report; a missing one is a finding. The review comment names the model it ran on, and a clear one names the full commit id it cleared (rules s. 8, step 5). Before filing: counter-analysis, layer 1.
+- How: read the diff; `npm run check` on the branch; add A5, A6 or A10 for the areas touched. On the fix commit of a finding: the two mutation runs. Round 1 also checks the stop point's five answers against the diff (rules s. 7): the gate sees that the boundary card is filled, only Review sees that a "No boundary crossed" is true. Round 1 also checks that the real counterpart and visible result tests of rules s. 9 exist and are named in the PR report; a missing one is a finding. The review comment names the model it ran on, and a clear one names the full commit id it cleared (rules s. 8, step 5). Before filing: counter-analysis, layer 1.
 - After a clear review, any later commit gets another look, and the comment names the new id. For a merge of `main`, compare the pull request's own changes before and after (`git range-diff`, or the two diffs against their merge bases).
+- For a page change, the screen check by a Design thread is part of this activity (rules s. 8, "Screen check"). Its findings carry the label `activity: A1`.
 - When: once when the pull request is ready; on the fix commits in the review of the deployment.
 
 ### A2 Check run and triage
 
-- `npm run check`; then report-only Semgrep community rules (javascript, generic/secrets, yaml/github-actions, html). Each result: fix; suppress with the reason; or accept with the reason, as a numbered row in the run log issue.
+- `npm run check`; the result of the workflow "PR security" on the head, each red step explained; then report-only Semgrep community rules (javascript, generic/secrets, yaml/github-actions, html). Each result: fix; suppress with the reason; or accept with the reason, as a numbered row in the run log issue.
 - When: with A1 on the branch; monthly on `main`.
 
 ### A3 Rule from a finding
@@ -99,11 +100,12 @@ The issue of one of the loop's own reviews is titled "Review findings: PR <n>", 
 ### A6 Access and HTTP surface
 
 - The Access check in code; each route (method, input checks, paid or not); cross-site checks; cookie SameSite; response headers; framing.
+- With `options.writeProtection` on: a write that the generated tests cannot see, such as one behind a GET. With it off and more than one role in the app: propose the option.
 - When: when a route changes; quarterly; before a second user.
 
 ### A7 Secrets and configuration
 
-- Git history of all branches; `.gitignore`; where each secret can be sent; production variables (no test hooks); spending limits; the build token; rotation dates.
+- Git history of all branches; `.gitignore`; where each secret can be sent; production variables (no test hooks); spending limits; the build token; the credential inventory with its rotation dates (`docs/operations/credential-inventory.md`).
 - When: monthly; after a change to configuration.
 
 ### A8 Supply and build chain
@@ -162,6 +164,10 @@ The issue of one of the loop's own reviews is titled "Review findings: PR <n>", 
 - Result: a PR comment by the Review thread. A failed P check is a finding on the PR.
 - Prelive data may be reset without asking.
 
+### Outside review by a model of another maker
+
+- Instructions, form and triage: [reviews/external/README.md](../reviews/external/README.md). At {{OWNER}}'s word (rules s. 8).
+
 ### External pentest
 
 - A pentest by a person, outside the app, before a second user.
@@ -181,7 +187,7 @@ The issue of one of the loop's own reviews is titled "Review findings: PR <n>", 
 
 ## Tools
 
-In the repository: ESLint, Semgrep 1.188.0 (through `uv`), Node tests, GitHub Actions "Check", the mutation runner, the jitter runner. Used by Review threads: Semgrep community rules, zizmor, `npm audit`, wrangler dry-run builds, the Cloudflare connector, `node:sqlite`.
+In the repository: ESLint, Semgrep 1.188.0 (through `uv`), Node tests, the start-up check in workerd, GitHub Actions "Check", "PR gates" and "PR security" (gitleaks 8.30.1), the mutation runner, the jitter runner. Used by Review threads: Semgrep community rules, zizmor, `npm audit`, wrangler dry-run builds, the Cloudflare connector, `node:sqlite`.
 
 ## Sources
 

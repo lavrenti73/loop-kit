@@ -4,8 +4,8 @@ This repository runs "the loop": a coordinator project with typed threads, gates
 
 - Code reaches `main` only by pull request. Documents under `docs/` go straight to `main`, never mixed with code.
 - Never apply a change that deletes data without the owner's confirmation of that one change.
-- Never put a secret in the repository, a document or a chat.
+- Never put a secret in the repository, a document or a chat. Its name and purpose go in `docs/operations/credential-inventory.md`.
 - Cloud settings change through the Cloudflare connector, recorded and read back (rules s. 2).
-- One thread, one pull request. Your last step is a handoff in `docs/handoffs/` (rules s. 20). At about 60% of your context, or 200,000 tokens, checkpoint with the same template.
+- One thread, one feature slice: all pull requests of one approved specification, one after the other. Your last step is a handoff in `docs/handoffs/` (rules s. 20). At about 60% of your context, or 200,000 tokens, checkpoint with the same template.
 - `npm run check` must pass before a pull request is marked ready. `npm run trace` shows the trace gates.
 - Writing: mechanism first; sentences of at most 25 words; no metaphor; no em dashes; link every PR you name.
