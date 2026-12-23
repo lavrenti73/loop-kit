@@ -1,4 +1,4 @@
-# PR gates (NF-OPS7, NF-OPS8): the report gate of rules s. 7 (stop point and PR report headings; RSK-10 treatment)
+# PR gates (NF-OPS7, NF-OPS8, NF-OPS25): the report gate of rules s. 7 (stop point and PR report headings; RSK-10 treatment)
 # and the diagram gate G7 of rules s. 18. Runs when a pull request that is not a draft is opened, reopened, marked ready, gets commits, or has its body edited.
 # It reads only. A failure marks the pull request's checks red. It cannot block a merge or a deploy: Workers Builds
 # does not read GitHub checks, and the repository has no branch protection (principle P6).

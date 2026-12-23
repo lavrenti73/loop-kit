@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// npm run pr:gates: the report gate (NF-OPS7, RSK-10) and the diagram gate G7 (NF-OPS8) of one pull request.
+// npm run pr:gates: the report gate (NF-OPS7, NF-OPS25, RSK-10) and the diagram gate G7 (NF-OPS8) of one pull request.
 //
 //   npm run pr:gates -- --pr <number>                       reads the pull request with gh api; the trees from git
 //   npm run pr:gates -- --body-file <file> [--draft] [--base <ref>]   a body on disk; base defaults to origin/main

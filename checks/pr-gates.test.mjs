@@ -93,6 +93,8 @@ test('NF-OPS25: a pull request ready for review that changes the trace matrix fa
     assert.equal(r.length, 1, `${status}: ${r.join(' | ')}`);
     assert.match(r[0], /trace-matrix\.md, which only the daily count writes/);
   }
+  assert.equal(reportFindings({ body: FULL, draft: false, files: [{ status: 'M', path: MATRIX }] }).length, 1, 'the matrix alone');
+  assert.equal(reportFindings({ body: FULL, draft: false, files: [...at('docs/a.md'), ...at(MATRIX), ...at('docs/b.md')] }).length, 1, 'one among several');
   assert.deepEqual(reportFindings({ body: STOP, draft: true, files: at(MATRIX) }), []);
   for (const other of ['docs/verification/vv-method.md', 'checks/trace/matrix.mjs', `x/${MATRIX}`]) {
     assert.deepEqual(reportFindings({ body: FULL, draft: false, files: at(other) }), [], other);
