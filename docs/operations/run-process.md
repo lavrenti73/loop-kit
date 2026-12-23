@@ -155,7 +155,7 @@ The run thread compares the answers with the previous month's issue. A change {{
 
 - **Run log.** One issue per run, label `run log`, titled "Weekly run <yyyy>-W<nn>". Its body is one table: check ID, result, measure, issue link. Closed when every failed check has its own issue.
 - **Findings.** One issue per failed check, labels `finding`, one `severity: …`, `activity: run`, and `fix: code` or `fix: dashboard`. Title starts with the check ID. Body: the finding form of `docs/verification/code-checks.md`.
-- **Counter-analysis.** Before filing, the run thread measures a failed check once more. A failure that does not repeat is written in the run log as "did not repeat", with both measures. The run log gives the counts: failed checks, refuted, filed.
+- **Counter-analysis.** Before filing, the run thread measures a failed check once more. A failure that does not repeat is written in the run log as "did not repeat", with both measures, and measured again at the next run. The run log gives the counts: failed checks, refuted, filed.
 - **Repeat.** A finding still open at the next run gets a comment with the new measure.
 - **Settings fixes.** A `fix: dashboard` finding is fixed through the connector by the thread the coordinator names, and recorded. Only billing, sign-in, members, tokens, secret values or the Anthropic Console go to {{OWNER}}, with steps and a way to check.
 - **Trend.** The run log table carries the measures (spend, D1 size, counts). A later run reads the last four logs for the 4-week means.

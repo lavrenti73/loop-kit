@@ -30,6 +30,14 @@ Totals of the project's issues, one row per day. Rules: [rules.md](../../rules.m
 
 The page shows each High of kind `legal` or `release` apart from the limit: it must be closed before the first live release (rules s. 8).
 
+## The limit on open faults
+
+Rule: rules s. 8. The number is `limits.openMediumFaults` in `loop.config.json`.
+
+- **What counts:** open issues of kind `fault`. Critical counts as High. Every other kind does not count.
+- **Shown apart, not counted:** Highs of kind `legal` or `release`, because a fix batch cannot solve them. Each must be closed before the first live release. Faults with no rating yet (no `severity:` label) are also shown apart, and each is put to {{OWNER}} for rating.
+- **When the count is missing or old.** The newest row's `counted_at` may be more than 24 hours ago, or its `fault_*` cells empty. The coordinator then counts the open issues of kind `fault` on GitHub itself, and tells {{OWNER}} that the daily count did not run. A High filed or fixed since the row was written is taken into account as well.
+
 ## The count, each morning
 
 1. Bring `main` up to date. Read the open issues, without pull requests, and the open, close and label events since the last row.
