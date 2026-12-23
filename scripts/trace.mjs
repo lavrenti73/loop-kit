@@ -2,8 +2,8 @@
 // npm run trace (rules s. 13, vv-method s. 4 and 5).
 //
 //   npm run trace                 prints the trace matrix and the gate findings
-//   npm run trace -- --write      writes docs/verification/trace-matrix.md (the Build thread, after a merge, in the
-//                                 docs commit of that merge; the last one sets M4)
+//   npm run trace -- --write      writes docs/verification/trace-matrix.md (the daily count only, once a day in its
+//                                 own docs commit on main: rules s. 2 and 14)
 //   npm run trace -- --issues     also prints G6: each need and the `check` issues whose body starts "Validates:" with it
 //                                 (reads issues through `gh api`; nothing is written)
 //

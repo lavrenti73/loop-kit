@@ -7,6 +7,10 @@ Claims: <team mode only: the line that `npm run claim` printed, or "none" with a
 
 Open faults: <for a feature: date of the daily count that was read, or "counted on GitHub" with the time, fault_high, fault_medium (rules s. 8); otherwise delete this line>
 
+Merge word: <before the merge: the owner or the coordinator, date and time, a link to the message or "rules s. 3", for commit <id>>
+
+Prelive check: <before the merge: "run at <id>", or "skipped by <name>, because <reason>, tested after the merge by <what>">
+
 ## Stop point
 
 1. Truth table. <each input condition, each combination that matters, the expected result>

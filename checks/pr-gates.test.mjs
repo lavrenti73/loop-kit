@@ -85,6 +85,20 @@ test('NF-OPS7 row 6 and 7: a page change needs screenshots at 1440, 1024 and 390
   assert.ok(reportFindings({ body: FULL, draft: false, files: [{ status: 'A', path: 'web/public/x.css' }] }).length > 0);
 });
 
+test('NF-OPS25: a pull request ready for review that changes the trace matrix fails; a draft and any other file of its folder pass', () => {
+  const at = (path, status = 'M') => [...SRC, { status, path }];
+  const MATRIX = 'docs/verification/trace-matrix.md';
+  for (const status of ['M', 'A', 'D']) {
+    const r = reportFindings({ body: FULL, draft: false, files: at(MATRIX, status) });
+    assert.equal(r.length, 1, `${status}: ${r.join(' | ')}`);
+    assert.match(r[0], /trace-matrix\.md, which only the daily count writes/);
+  }
+  assert.deepEqual(reportFindings({ body: STOP, draft: true, files: at(MATRIX) }), []);
+  for (const other of ['docs/verification/vv-method.md', 'checks/trace/matrix.mjs', `x/${MATRIX}`]) {
+    assert.deepEqual(reportFindings({ body: FULL, draft: false, files: at(other) }), [], other);
+  }
+});
+
 test('NF-OPS7 row 7b: "No visible change:" with a reason stands for the screenshots; without a reason it fails', () => {
   const ok = FULL + '\n## Screenshots\nNo visible change: only a comment in pdf.tsx names the new path.\n';
   assert.deepEqual(reportFindings({ body: ok, draft: false, files: PAGE }), []);
