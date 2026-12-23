@@ -27,6 +27,10 @@ Open faults: <for a feature: date of the daily count that was read, or "counted 
 
 <commands run and their counts; the mutation block of each fix>
 
+Real counterpart: <for each new or changed call between two of our own parts, the test that runs the called part's real code; or "no such call">
+
+Visible result: <for each button on a changed screen, the browser test that proves its result is visible; or "no changed screen">
+
 ## Trace
 
 <the rows of `npm run trace` that this PR touches>

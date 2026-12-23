@@ -59,6 +59,7 @@ You can say these things to your coordinator in plain words. The thread runs the
 | You wait for a review or an approval | "We are waiting" | `npm run claim -- wait --holder marta/build-f003` |
 | You go on | "Resume the work" | `npm run claim -- resume --holder marta/build-f003` |
 | Just before the merge | "Verify the claims" | `npm run claim -- verify --pr 12` |
+| The merge | "Merge the reviewed commit" | `gh api -X PUT repos/{{GITHUB_REPO}}/pulls/12/merge -f sha=<cleared commit id>` |
 | After the merge | "Release the claims" | `npm run claim -- release --holder marta/build-f003` |
 
 - **Claim everything you need at once.** You get all of it or nothing. If you need more later, release and claim again.
@@ -158,4 +159,5 @@ Start with `npm run claim -- status`. It shows the holder, the last work and the
 - Never use another person's holder name.
 - Never renew a claim when no work was done.
 - Never close a reconciler issue by hand to make it go away. The next run reopens it, with its age; a contradiction is reopened by the next reading. Correct the text; the next run closes it.
+- Merge only the commit that the last clear review names. On the GitHub page, compare the two ids yourself; the page does not.
 - Never merge past a red "Claims" check. Only an administrator could, and it defeats the purpose.

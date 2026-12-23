@@ -73,7 +73,8 @@ The issue of one of the loop's own reviews is titled "Review findings: PR <n>", 
 
 - Examines: the diff, each touched function in full, and its callers.
 - Checks the invariants of the project docs (list them in rules s. 11 as the app grows): tunable values from one settings module, never from `env`; every paid call through one upstream module; SQL with bound values; additive migrations applied before the merge, destructive ones only after {{OWNER}} confirms; each specified rule held by a test.
-- How: read the diff; `npm run check` on the branch; add A5, A6 or A10 for the areas touched. On the fix commit of a finding: the two mutation runs. Round 1 also checks the stop point's four answers against the diff (rules s. 7). The review comment names the model it ran on. Before filing: counter-analysis, layer 1.
+- How: read the diff; `npm run check` on the branch; add A5, A6 or A10 for the areas touched. On the fix commit of a finding: the two mutation runs. Round 1 also checks the stop point's four answers against the diff (rules s. 7). Round 1 also checks that the real counterpart and visible result tests of rules s. 9 exist and are named in the PR report; a missing one is a finding. The review comment names the model it ran on, and a clear one names the full commit id it cleared (rules s. 8, step 5). Before filing: counter-analysis, layer 1.
+- After a clear review, any later commit gets another look, and the comment names the new id. For a merge of `main`, compare the pull request's own changes before and after (`git range-diff`, or the two diffs against their merge bases).
 - When: once when the pull request is ready; on the fix commits in the review of the deployment.
 
 ### A2 Check run and triage

@@ -85,7 +85,7 @@ One migration owner at a time, the Build thread of the PR (rules s. 4).
 | 2 | Applies the file to prelive: its statements plus `INSERT INTO d1_migrations (name)` | File, SHA-256, time, count after |
 | 3 | Asks the Review thread for A17 on the Preview | A17 comment |
 | 4 | Applies the same file to live under the rules of s. 7 | Same fields |
-| 5 | Merge, deploy check, A9 | As in rules s. 7 |
+| 5 | Merge of the cleared commit id, deploy check, A9 | As in rules s. 7 |
 
 - A deleting migration may be applied to prelive without asking. On live it needs {{OWNER}}'s word for that one change.
 - A PR closed unmerged leaves its migration in prelive. Its owner resets prelive before the next migration owner starts.
