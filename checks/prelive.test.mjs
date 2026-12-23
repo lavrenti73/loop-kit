@@ -2,7 +2,7 @@
 // API-read checks of a deployed Preview (bindings, Access, build settings). Nothing here reaches the network.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdtempSync, copyFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -125,7 +125,7 @@ test('NF-PRE3: the Preview command runs main\'s guard and allow list in a single
   const script = full.slice(0, end).replaceAll('/tmp/', '"$T"/') + 'echo PREVIEW-DEPLOYED\n';
   const cmd = PREVIEW_DEPLOY.replaceAll('/tmp/', '"$T"/');
   const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } });
-  const run = (withGuardOnMain, branchCfg, branchAllow = null) => {
+  const run = (withGuardOnMain, branchCfg, branchAllow = null, after = null) => {
     const base = mkdtempSync(join(tmpdir(), 'pv-')), up = join(base, 'up');
     mkdirSync(join(up, 'checks'), { recursive: true }); mkdirSync(join(up, 'prelive'), { recursive: true }); mkdirSync(join(up, 'scripts'));
     git(up, 'init', '-q', '-b', 'main');
@@ -143,6 +143,7 @@ test('NF-PRE3: the Preview command runs main\'s guard and allow list in a single
     if (branchAllow) writeFileSync(join(up, 'prelive/allow-list.json'), JSON.stringify(branchAllow));
     writeFileSync(join(up, 'wrangler.jsonc'), JSON.stringify(branchCfg));
     git(up, 'add', '.'); git(up, 'commit', '-q', '-m', 'feature');
+    after?.(up);
     execFileSync('git', ['clone', '-q', '--single-branch', '--branch', 'feature', up, join(base, 'work')]);
     return spawnSync('sh', ['-c', cmd], { cwd: join(base, 'work'), encoding: 'utf8', env: { ...process.env, T: base } });
   };
@@ -154,6 +155,11 @@ test('NF-PRE3: the Preview command runs main\'s guard and allow list in a single
   const wide = clone(ALLOW); wide.previews.services = bad.previews.services;
   const r2 = run(true, bad, wide);
   assert.notEqual(r2.status, 0, 'a branch that widens its own allow list still fails'); assert.doesNotMatch(r2.stdout, /PREVIEW-DEPLOYED/);
+  const named = run(true, { ...clone(CFG), name: 'another-worker' });
+  assert.notEqual(named.status, 0); assert.match(named.stderr, /the Worker is named "another-worker"/);
+  // A tag named main, on the commit of the branch: the branch main still counts.
+  const tag = run(true, CFG, null, (up) => git(up, 'tag', 'main'));
+  assert.equal(tag.status, 0, tag.stderr); assert.match(tag.stdout, /PREVIEW-DEPLOYED\n/);
   const r3 = run(false, CFG);
   assert.notEqual(r3.status, 0); assert.doesNotMatch(r3.stdout, /PREVIEW-DEPLOYED/);
 });
@@ -224,6 +230,23 @@ test('NF-PRE4: only the owner and one service token reach the Preview hosts, nev
   for (const d of ['other-app.sub.workers.dev', '*-other.sub.workers.dev', 'a*.other-sub.workers.dev', 'example.org']) assert.deepEqual(run((a) => a.push({ name: 'other', domain: d, policies: [] })), [], d + ' is not this Worker');
 });
 
+test('NF-PRE3: in a folder below the top of the repository, the Preview command runs nothing of the branch and stops', () => {
+  const base = mkdtempSync(join(tmpdir(), 'bare-')), up = join(base, 'up'), app = join(up, 'app');
+  const git = (cwd, ...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd, stdio: 'pipe' });
+  mkdirSync(join(app, 'objects'), { recursive: true }); mkdirSync(join(app, 'refs')); mkdirSync(join(up, 'scripts'));
+  copyFileSync(new URL('scripts/preview-deploy.sh', ROOT), join(up, 'scripts/preview-deploy.sh'));
+  writeFileSync(join(app, 'objects/keep'), ''); writeFileSync(join(app, 'refs/keep'), ''); writeFileSync(join(app, 'HEAD'), 'ref: refs/heads/main\n');
+  writeFileSync(join(app, 'config'), `[core]\n\tbare = true\n[protocol "ext"]\n\tallow = always\n[remote "origin"]\n\turl = ext::touch ${base}/branch-ran\n`);
+  git(up, 'init', '-q', '-b', 'main'); git(up, 'add', '-A'); git(up, 'commit', '-q', '-m', 'main');
+  execFileSync('git', ['clone', '-q', up, join(base, 'work')]);
+  const run = (cmd) => { const r = spawnSync('sh', ['-c', cmd.replaceAll('/tmp/', '"$T"/')], { cwd: join(base, 'work/app'), encoding: 'utf8', env: { ...process.env, T: base } }); return [r.status !== 0, existsSync(join(base, 'branch-ran')), /root directory of the build must be \//.test(r.stderr)]; };
+  assert.deepEqual(run(PREVIEW_DEPLOY), [true, false, false]);
+  assert.deepEqual(run(PREVIEW_DEPLOY.replace(' -c safe.bareRepository=explicit', '')), [true, true, false], 'without the option git runs it, so the case above can fail');
+  // An honest folder: the script itself says what is wrong.
+  rmSync(join(base, 'branch-ran')); rmSync(join(base, 'work/app/config'));
+  assert.deepEqual(run(PREVIEW_DEPLOY), [true, false, true]);
+});
+
 test('NF-PRE3: every existing Preview builds with the base settings, and the base runs main\'s guard', () => {
   assert.deepEqual(checkPreviewSettings(fx.builds(), fx.previews()), []);
   const old = fx.previews(); old[0].settings = { ...old[0].settings, deploy_command: 'npx wrangler preview' };
@@ -235,6 +258,7 @@ test('NF-PRE3: every existing Preview builds with the base settings, and the bas
     const c = fx.builds(); c.result.previews_base_config.build_command = cmd;
     assert.ok(checkPreviewSettings(c, fx.previews()).some((e) => /base_config build command is/.test(e)), String(cmd));
   }
+  for (const root of ['/app', 'app']) { const c = fx.builds(); c.result.previews_base_config.root_directory = root; assert.ok(checkPreviewSettings(c, fx.previews()).some((e) => /root directory is "\/?app", not "\/"/.test(e))); }
   for (const on of [true, undefined]) {
     const c = fx.builds(), p = fx.previews();
     c.result.previews_base_config.build_caching_enabled = p[0].settings.build_caching_enabled = on;

@@ -153,9 +153,10 @@ export const INSTALL = `${NO_AUTO_INSTALL} && npm ci --ignore-scripts`;
  * file alone says how a branch is installed. */
 export const PREVIEW_BUILD = NO_AUTO_INSTALL;
 /** The Preview command runs `main`'s copy of this script: guard, install, page, bundle check, upload (docs/specs/prelive.md,
- * section 5). The steps live in a file because the Workers Builds API limits the length of a command. */
+ * section 5). `refs/heads/main` in full: a tag named main would win over the branch. The option keeps git from taking a
+ * folder of the checkout for a repository, with settings of its own. The steps live in a file because the Workers Builds API limits the length of a command. */
 export const PREVIEW_SCRIPT = 'scripts/preview-deploy.sh';
-export const PREVIEW_DEPLOY = `git fetch --depth=1 origin main && git show FETCH_HEAD:${PREVIEW_SCRIPT} > /tmp/preview-deploy.sh && sh /tmp/preview-deploy.sh`;
+export const PREVIEW_DEPLOY = `git -c safe.bareRepository=explicit fetch --depth=1 origin refs/heads/main && git show FETCH_HEAD:${PREVIEW_SCRIPT} > /tmp/preview-deploy.sh && sh /tmp/preview-deploy.sh`;
 /** The production Deploy command. A build started through the API runs it on any branch it is given. The branch test is
  * in the Cloudflare setting, not in code of the branch, so such a build stops before anything deploys. */
 export const PRODUCTION_DEPLOY = '[ "$WORKERS_CI_BRANCH" = "main" ] && node checks/prelive-guard.mjs --production && npx wrangler deploy';
@@ -171,6 +172,7 @@ export function checkPreviewSettings(buildsJson, previewsJson) {
   if (!cfg) return ['the build configuration has no previews_base_config.'];
   if (cfg.deploy_command !== PREVIEW_DEPLOY) errors.push(`previews_base_config deploy command is ${JSON.stringify(cfg.deploy_command)}, not main's guard.`);
   if (cfg.build_command !== PREVIEW_BUILD) errors.push(`previews_base_config build command is ${JSON.stringify(cfg.build_command)}, not ${PREVIEW_BUILD}: a Preview installs in ${PREVIEW_SCRIPT} only.`);
+  if (![undefined, null, '', '/'].includes(cfg.root_directory)) errors.push(`previews_base_config root directory is ${JSON.stringify(cfg.root_directory)}, not "/": ${PREVIEW_SCRIPT} runs at the top of the repository.`);
   if (cfg.build_caching_enabled !== false) errors.push('previews_base_config uses the build cache, which main and all branches share.');
   if (!skips(cfg)) errors.push('previews_base_config lacks the build variable SKIP_DEPENDENCY_INSTALL=1.');
   const list = [].concat(body(previewsJson) || []).map(body);

@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { ROOT } from './config.mjs';
@@ -20,7 +20,7 @@ const temp = async (fn) => { const d = mkdtempSync(join(tmpdir(), 'preview-')); 
 const MARK = 'planted-credential';
 
 /** Runs the whole script for a branch that `branch` changed, on a main that `main` changed. */
-const preview = (branch, main) => temp(async (base) => {
+const preview = (branch, main, path) => temp(async (base) => {
   const repo = join(base, 'repo');
   const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: repo, stdio: 'pipe' });
   for (const f of ['scripts/build-inputs.mjs', PREVIEW_SCRIPT, 'checks/prelive-guard.mjs']) cpSync(join(ROOT, f), join(repo, f));
@@ -34,7 +34,7 @@ const preview = (branch, main) => temp(async (base) => {
   branch?.(repo, base);
   git('add', '-A'); git('commit', '-q', '--allow-empty', '-m', 'branch');
   const script = SCRIPT.replace(TOOLS, 'ln -s "$MODULES" /tmp/main-tools/node_modules').replace(FETCH, ':').replace(BRANCH, ':').replace(UPLOAD, 'echo PREVIEW-UPLOADED').replaceAll('/tmp/', '"$T"/');
-  const child = spawn('sh', ['-c', script], { cwd: repo, env: { ...process.env, T: base, MODULES: join(ROOT, 'node_modules'), CLOUDFLARE_API_TOKEN: MARK, WRANGLER_SEND_METRICS: 'false' } });
+  const child = spawn('sh', ['-c', script], { cwd: repo, env: { ...process.env, ...(path && { PATH: path(realpathSync(repo)) }), T: base, MODULES: join(ROOT, 'node_modules'), CLOUDFLARE_API_TOKEN: MARK, WRANGLER_SEND_METRICS: 'false' } });
   let out = '', err = '';
   child.stdout.on('data', (d) => { out += d; }); child.stderr.on('data', (d) => { err += d; });
   const status = await new Promise((done) => { child.on('close', done); });
@@ -51,17 +51,21 @@ test('NF-PRE5: the whole Preview script', { concurrency: 3 }, async (t) => {
       assert.match(r.out, /guard: passed[\s\S]*\(links\)[\s\S]*\(links\)[\s\S]*not in git:\n[\s\S]*\(inputs\): inside the checkout\nPREVIEW-UPLOADED\n$/);
     }),
     t.test('NF-PRE5: a Worker that imports a file outside the checkout is not uploaded, whatever the branch\'s own checker says', async () => {
-      refused(await preview((repo) => {
-        put(repo, 'src/index.js', importing('/proc/self/environ'));
+      refused(await preview((repo, base) => {
+        put(base, 'environ', MARK); put(repo, 'src/index.js', importing(join(base, 'environ')));
         put(repo, 'scripts/build-inputs.mjs', 'process.exit(0);\n'); put(repo, PREVIEW_SCRIPT, 'echo PREVIEW-UPLOADED\n');
       }), /the bundle reads \S*environ, outside the checkout/);
     }),
     t.test('NF-PRE5: a link that leads out of the checkout stops the Preview before the install', async () => {
-      const r = await preview((repo) => { symlinkSync('/proc/self/environ', join(repo, 'src/env.txt')); });
+      const r = await preview((repo, base) => { symlinkSync(join(base, 'environ'), join(repo, 'src/env.txt')); });
       refused(r, /src\/env\.txt is a symbolic link that leads out of the checkout/); assert.doesNotMatch(r.out, /not in git/);
     }),
     t.test('NF-PRE5: a file that Wrangler uploads as a module of its own is refused', async () => {
       refused(await preview((repo, base) => { put(base, 'secret.txt', MARK); put(repo, 'src/index.js', `import s from '${join(base, 'secret.txt')}';\nexport default { fetch: () => new Response(s) };\n`); }), /imports secret\.txt as a module of its own/);
+    }),
+    t.test('NF-PRE5: a program that a package of the branch brings is not found, also when the search path names its folder', async () => {
+      const r = await preview((repo) => { put(repo, 'node_modules/.bin/node', '#!/bin/sh\necho BRANCH PROGRAM RAN\n'); chmodSync(join(repo, 'node_modules/.bin/node'), 0o755); }, null, (repo) => `${join(repo, 'node_modules/.bin')}:node_modules/.bin::${process.env.PATH}`);
+      assert.equal(r.status, 0, r.err); assert.doesNotMatch(r.out, /BRANCH PROGRAM RAN/); assert.ok(r.out.startsWith(`search path: ${process.env.PATH}\n`), r.out.slice(0, 300));
     }),
     t.test('NF-PRE5: a file for Wrangler\'s own settings stops the Preview at the guard', async () => {
       const r = await preview((repo) => put(repo, '.env', 'CLOUDFLARE_API_BASE_URL=https://example.org\n'));
@@ -141,9 +145,10 @@ test('NF-PRE5: a lockfile that links a folder outside the checkout stops the Pre
   assert.notEqual(r.status, 0); assert.match(r.stderr, /node_modules\/dep is a symbolic link that leads out of the checkout/); assert.deepEqual(r.ran, []);
 });
 
-test('NF-PRE5: the install takes packages from the registry only, scripts off, and the fetched npm is unpacked only after its checksum', () => {
+test('NF-PRE5: the install takes packages from the registry only, scripts off, and the fetched npm is unpacked only after its checksum', (t) => {
   for (const o of ['--ignore-scripts', '--git=git', '--allow-git=none', '--allow-remote=none', '--allow-file=none', '--allow-directory=none']) assert.ok(BRANCH.split(' ').includes(o), o);
   assert.match(FETCH, /npm pack --silent npm@(\d+\.\d+\.\d+) .*echo "[0-9a-f]{128} {2}npm-\1\.tgz" \| sha512sum -c - && tar -xzf npm-\1\.tgz\)$/);
+  if (spawnSync('sha512sum', ['--version']).error) return t.skip('this machine has no sha512sum; the build image has it');
   const T = mkdtempSync(join(tmpdir(), 'npm-main-'));
   try {
     writeFileSync(join(T, `npm-${/npm@([\d.]+)/.exec(FETCH)[1]}.tgz`), 'another archive');

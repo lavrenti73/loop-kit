@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The prelive guard (docs/specs/prelive.md, sections 3 and 5). Node's standard library only.
 //
-//   node checks/prelive-guard.mjs [--production] [--build] [--allow prelive/allow-list.json] [path/to/wrangler.jsonc]
+//   node checks/prelive-guard.mjs [--production] [--build] [--allow prelive/allow-list.json] [--main-config <main's wrangler.jsonc>] [path/to/wrangler.jsonc]
 //
 // Without --production: fails unless wrangler.jsonc's `previews` block equals the allow list, field by field, and every
 // binding of the top level has its `previews` counterpart (ASSETS and crons excepted: Previews get their own assets,
@@ -12,7 +12,8 @@
 //
 // Every run refuses the keys `build` and `unsafe`, and a file beside wrangler.jsonc that Wrangler reads in its place.
 // Without --production it also refuses a top-level key outside PREVIEW_KEYS. In a build (--build, or on Workers Builds)
-// it refuses the environment files too; on a computer they are normal (`wrangler dev`).
+// it refuses the environment files too; on a computer they are normal (`wrangler dev`). With --main-config the Worker's
+// name must be the one on main: a branch could otherwise send its Preview to another Worker, outside this one's Access.
 //
 // A change of the allow list is a change of prelive/allow-list.json on main, reviewed under A1.
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
@@ -185,9 +186,17 @@ if (isMain()) {
   const production = args.includes('--production');
   const ai = args.indexOf('--allow');
   const allowFile = ai >= 0 ? args[ai + 1] : DEFAULT_ALLOW;
-  const file = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--allow') || 'wrangler.jsonc';
+  const mi = args.indexOf('--main-config');
+  const file = args.find((a, i) => !a.startsWith('--') && !['--allow', '--main-config'].includes(args[i - 1])) || 'wrangler.jsonc';
   let errors;
-  try { errors = check(parseJsonc(readFileSync(file, 'utf8')), { production, allow: loadAllow(allowFile) }); }
+  try {
+    const cfg = parseJsonc(readFileSync(file, 'utf8'));
+    errors = check(cfg, { production, allow: loadAllow(allowFile) });
+    if (mi >= 0) {
+      const { name } = parseJsonc(readFileSync(args[mi + 1], 'utf8'));
+      if (cfg.name !== name) errors.push(`the Worker is named ${JSON.stringify(cfg.name)}, and ${JSON.stringify(name)} on main: a new name goes to main first.`);
+    }
+  }
   catch (e) { errors = [`${file} or ${allowFile} could not be read: ${(e && e.message) || e}`]; }
   errors.push(...buildFileErrors(dirname(resolve(file)), { build: args.includes('--build') || process.env.WORKERS_CI === '1' }));
   if (production) errors.push(...productionBranchErrors());

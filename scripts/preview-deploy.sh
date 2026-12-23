@@ -3,11 +3,20 @@
 # Workers Builds runs it from main: the Preview command fetches main and runs main's copy of this file. So a branch can
 # change neither the guard, the allow list, the install nor the tool that deploys it. No step runs a file of the branch.
 set -eu
-TOP=$(git rev-parse --show-toplevel)
-cd "$TOP"
+TOP=$(pwd -P)
+[ -d .git ] || { echo "preview: the root directory of the build must be / (SETUP.md, section 4)" >&2; exit 1; }
+# Programs are found outside the checkout only: a package of the branch could bring its own `node` or `git`.
+found=""; rest="$PATH:"
+while [ -n "$rest" ]; do
+  d="${rest%%:*}"; rest="${rest#*:}"
+  case "$d" in "$TOP" | "$TOP"/*) ;; /*) found="$found${found:+:}$d" ;; esac
+done
+export PATH="$found"
+echo "search path: $PATH"
 git show FETCH_HEAD:checks/prelive-guard.mjs > /tmp/prelive-guard.mjs
 git show FETCH_HEAD:prelive/allow-list.json > /tmp/allow-list.json
-node /tmp/prelive-guard.mjs --build --allow /tmp/allow-list.json
+git show FETCH_HEAD:wrangler.jsonc > /tmp/main-wrangler.jsonc
+node /tmp/prelive-guard.mjs --build --allow /tmp/allow-list.json --main-config /tmp/main-wrangler.jsonc
 # The build reads files of the checkout only. No link may lead out of it, now or after the install.
 git show FETCH_HEAD:scripts/build-inputs.mjs > /tmp/build-inputs.mjs
 node /tmp/build-inputs.mjs links "$TOP"
