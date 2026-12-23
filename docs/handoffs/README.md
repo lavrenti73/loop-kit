@@ -9,3 +9,16 @@ One file per thread that ended: what a successor thread needs instead of the tra
 - **Committed** straight to `main` as a docs commit. A Build thread puts it in the docs commit that sets M4, after the last pull request of its feature slice (rules s. 7), so it costs no extra deploy. Any other handoff redeploys the same code once (lesson L008).
 - **A snapshot, not an authority.** A handoff is never rewritten. Where it disagrees with a decision record, a specification or the code, those win. The reconciler's reading does not compare handoffs.
 - **Read only the one you need.** A successor reads its predecessor's handoff, not the folder.
+- **Next.** In a checkpoint it names the next step, and which pull requests of the feature slice are merged and which are left.
+- **Pointers** name files, commits, issues and tests; they copy no text. "Options rejected" exists so that a successor does not argue them again.
+
+## Special cases
+
+- **A thread that ended without one.** A thread can stop, crash or lose its session before its last step. The successor writes the missing handoff from the branch, the pull request, the commits and the issues, and says so under "Open items".
+- **After an automatic summary of the conversation (compaction).** The handoff is weaker, because the summary has already dropped detail. It leans on the repository and says what it could not recover.
+- **A Design thread with a screen check** has reason `done`.
+- **The coordinator's own.** `Thread: Coordinator`, reason `checkpoint`, with the open threads and the queue under "Open items". The first step of the new project chat is to read it.
+- **Team mode.** A checkpoint moves the claims with `npm run claim -- handover --holder <person>/<thread> --to <person>/<new thread>`, so the successor keeps the branch. The claims get new numbers: the successor copies the new `Claims:` line into the pull request. The handoff on `main` is the only channel to a successor in another person's project.
+- **Check of the method.** The monthly Method round reads the month's handoffs beside the first messages of their successors ([improvement/pdca.md](../improvement/pdca.md) s. 8, RSK-18).
+
+Why threads end this way: [2026-12-19-thread-handoff.md](../decisions/2026-12-19-thread-handoff.md); its first decision is replaced by [2026-12-23-twelve-changes.md](../decisions/2026-12-23-twelve-changes.md).

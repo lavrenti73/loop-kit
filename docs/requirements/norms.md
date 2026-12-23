@@ -54,7 +54,7 @@ The way of working mimics these. The Method thread keeps this table. Each line n
 | OWASP SAMM 2 | Governance: Policy and Compliance; Design: Security Requirements | NL1 and NL2 |
 | ISO/IEC 25010:2023, product quality model | Nine characteristics: functional suitability, performance efficiency, compatibility, interaction capability, reliability, security, maintainability, flexibility, safety | NL2 sweep (section 5) |
 | ISO/IEC/IEEE 29148:2018, requirements engineering | Requirement attributes: verifiable, traceable, singular | `docs/verification/vv-method.md`; NL3 row form |
-| IEEE 1012, verification and validation | Independence of V&V: technical, managerial, financial | rules s. 8, review on another model |
+| IEEE 1012, verification and validation | Independence of V&V: technical, managerial, financial | rules s. 8, review on another model. Models favour their own output (Panickssery et al., 2024) |
 | ISO/IEC/IEEE 29119-4:2021, test techniques | Decision table testing | rules s. 7, stop point question 1 |
 | ISO 31000:2018, risk management; ISO 9001:2015, 6.1 | Clause 6: context and criteria, assessment, treatment, monitoring and review, recording and reporting; actions on risks in proportion | rules s. 17; `docs/risk/risk-management.md` |
 | ECSS-M-ST-80C (2008), space project risk management | Risk policy: scales, risk index, bands, acceptance by level; formal acceptance of residual risk | `docs/risk/risk-management.md` s. 5 |

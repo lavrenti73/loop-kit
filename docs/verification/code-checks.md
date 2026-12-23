@@ -27,7 +27,7 @@ Write here, once, the facts that make some activities matter more than others. E
 | Review by Claude | Logic errors, broken invariants across files, design-rule violations | Repeatability: recall varies between runs; false positives occur |
 | Tests | Regressions in the cases that exist | Paths without a test |
 
-Rule: a confirmed finding whose class can recur becomes a rule or a test (A3). The fix of a finding gets two mutation runs (rules s. 9): the fix removed, a test must fail; the fix narrowed to the triggering input, a test must fail. `npm run mutate` runs both.
+Rule: a confirmed finding whose class can recur becomes a rule or a test (A3). The fix of a finding gets two mutation runs (rules s. 9): the fix removed, a test must fail; the fix narrowed to the triggering input, a test must fail. `npm run mutate` runs both. The first shows that the test sees the fix, the second that the tests cover the class of input. Basis: mutation analysis (DeMillo, Lipton and Sayward, 1978); overfitting fixes (Smith et al., 2015).
 
 ## Findings
 
@@ -40,7 +40,7 @@ Rule: a confirmed finding whose class can recur becomes a rule or a test (A3). T
 
 ### Counter-analysis
 
-Every candidate finding is presumed false until this step fails to refute it. What happens to survivors and refuted candidates: rules s. 8, "One ticket per finding".
+Every candidate finding is presumed false until this step fails to refute it. Basis: Popper's test of a claim, which must name an observation that could refute it; IEEE 1012 and IEEE 1028 for the anomaly record. What happens to survivors and refuted candidates: "Tickets" below.
 
 - **Layer 1, the Review thread, before filing.** A separate pass after all candidates are listed. It starts from the claim and the file at the PR head SHA, not from the reasoning that produced the claim. For each candidate:
   1. Does the file at that SHA say what the claim says? Quote the lines.
@@ -63,7 +63,30 @@ Every candidate finding is presumed false until this step fails to refute it. Wh
 - Question: needs {{OWNER}}'s decision.
 - A rating of medium or above needs {{OWNER}}'s word. Until then the label shows the severity that Review proposes, and it counts (rules s. 8).
 
-Register: GitHub issues with the labels `finding`, one `severity: …`, one `activity: A1` to `activity: A17` (or `activity: run`), one `fix: code` or `fix: dashboard`. A finding closed by counter-analysis carries `refuted` or `unproven`. The fixing pull request closes them ("Fixes #n").
+### Tickets
+
+Rule: rules s. 8, "One ticket per finding".
+
+1. **Which ticket.**
+   - *Outside reviews:* one issue per finding, with the reviewer's id. Findings about the same fault share one issue, which names each id. An outside review is made by a reviewer outside the loop's threads; its file is in `docs/reviews/external/`.
+   - *The loop's own reviews* (pull request, design, deployment, and the other records of `docs/reviews/`): one issue per pull request, specification or record, with one numbered row per finding. A finding of Medium or higher that is still in the code gets its own issue.
+   - *Weekly run:* one issue per failed check. A failure that did not repeat stays in the run log, which is itself an issue.
+2. **The four ends.** Each end carries the reason, the evidence and who decided, with the date.
+
+   | End | State | The ticket says |
+   |---|---|---|
+   | Fixed | Closed | The pull request or commit, and the test |
+   | Planned | Open | Its batch, or what it waits for |
+   | Accepted as it is | Closed as not planned | Why the fault may stay, and what would reopen it |
+   | Dismissed | Closed as not planned, label `refuted` or `unproven` where it applies | The observation that refutes it, or why it does not apply |
+
+3. **Search before filing.** A review searches closed tickets too and cites them. A dismissed one reopens only on new evidence.
+4. **The numbers must match.** The daily count compares the findings in the review files with those that have a ticket. The difference must be 0.
+5. **Batch or reason.** The issue names its fix batch or its reason to wait, or the issue that lists the batch names its number.
+
+### Register
+
+GitHub issues with the labels `finding`, one `severity: …`, one `activity: A1` to `activity: A17` (or `activity: run`), one `fix: code` or `fix: dashboard`. A finding closed by counter-analysis carries `refuted` or `unproven`. The fixing pull request closes them ("Fixes #n").
 
 The issue of one of the loop's own reviews is titled "Review findings: PR <n>", or "Review findings: <specification or record>". Its body is one table: number, claim, evidence, "Refuted if", severity, end, reason, who decided and when. Its `severity:` label is the highest among its open rows. In a row, `refuted` or `unproven` is written in the cell "End". The issue closes when every row has an end other than Planned. "Still in the code" means present on `main`, or left in the pull request when it merges.
 
