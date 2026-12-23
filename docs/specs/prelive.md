@@ -59,8 +59,9 @@ The requirements are catalogue rows, kept in `docs/requirements/nfr.md`; the cop
 | Build command (Previews) | `[ "$SKIP_DEPENDENCY_INSTALL" = "1" ]` |
 | Build variable `SKIP_DEPENDENCY_INSTALL` | `1` |
 | Deploy command (production, `main`) | `[ "$WORKERS_CI_BRANCH" = "main" ] && node checks/prelive-guard.mjs --production && npx wrangler deploy` |
-| Preview command (other branches) | `git fetch --depth=1 origin main && git show FETCH_HEAD:scripts/preview-deploy.sh > /tmp/preview-deploy.sh && sh /tmp/preview-deploy.sh` |
+| Preview command (other branches) | `git -c safe.bareRepository=explicit fetch --depth=1 origin refs/heads/main && git show FETCH_HEAD:scripts/preview-deploy.sh > /tmp/preview-deploy.sh && sh /tmp/preview-deploy.sh` |
 | Build cache (Previews) | Off |
+| Root directory | `/` |
 | Non-production branch builds | On |
 
 The Preview command is the constant `PREVIEW_DEPLOY` of `checks/prelive-bindings.mjs`, and `checkPreviewSettings` compares every Preview's settings with it (weekly R13).
@@ -71,7 +72,7 @@ Workers Builds also installs packages by itself before the build command, with t
 
 A Preview build runs before any review, and the build holds a deploy credential. So `main`'s copy of `scripts/preview-deploy.sh` does every step, and no step runs a file of the branch (NF-PRE5):
 
-1. `main`'s guard compares `wrangler.jsonc` with `main`'s allow list. It refuses a key that runs a command or changes what the bundle reads, and files that Wrangler reads for its own settings.
+1. `main`'s guard compares `wrangler.jsonc` with `main`'s allow list, and the Worker's name with the one on `main`. It refuses a key that runs a command or changes what the bundle reads, and files that Wrangler reads for its own settings.
 2. No symbolic link may lead out of the checkout.
 3. `main`'s tools are installed from `main`'s lockfile, apart from the branch.
 4. The branch's packages are installed: from the npm registry only, scripts off, without the branch's `.npmrc`, by an npm of a fixed version and checksum. The links are checked again.
@@ -84,6 +85,8 @@ What follows for a branch:
 - A new version of Wrangler, or a changed step of the script, has effect on Previews after its merge.
 - A package from git, from a web address or from a folder does not install in a Preview.
 - The code cannot import a `.txt`, `.html`, `.sql`, `.bin` or `.wasm` file as a module: the list of step 6 does not name where such a file came from. JSON works.
+- A framework that writes `.wrangler/deploy/config.json`, such as the Cloudflare Vite plugin, does not deploy, to live either. That file replaces `wrangler.jsonc`, so the guard would check a file that is not used.
+- A new name for the Worker goes to `main` first.
 - A top-level key of `wrangler.jsonc` that the guard does not know is refused. Add it to `PREVIEW_KEYS` on `main` first.
 
 **A page that needs a build.** Live runs `npm run build`. A Preview must not, because that command is the branch's own. The app adds `scripts/build-page.mjs` on `main` first. It gets the checkout's folder as `PAGE_ROOT` and an empty environment. It builds the page from the branch's sources and runs none of them: no plugin, configuration or script file of the branch. It passes the list of files it read to `assertInside` of `scripts/build-inputs.mjs`. The result goes to the folder that `assets.directory` names. Let `npm run build` call the same file.
