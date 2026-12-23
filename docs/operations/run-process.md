@@ -30,7 +30,7 @@ The weekly run replaces no activity of `docs/verification/code-checks.md`. Week 
 | R1 | Builds | `gh api repos/{{GITHUB_REPO}}/commits/main/check-runs`, and the same for each merge since the last run. Per merged pull request: `gh api repos/{{GITHUB_REPO}}/pulls/<n> --jq .head.sha` against the id in its last clear review comment | "Workers Builds" is `success` on every merge commit, or a later successful build contains it: quick merges share one build. Every commit on `main` that touches a file outside `docs/` is a PR merge (`gh api repos/{{GITHUB_REPO}}/commits/<sha>/pulls`); any other is a critical finding (RSK-4 detection). Each merged head equals the cleared id; a difference is a finding (rules s. 8, step 5) | C2.Worker |
 | R2 | Live code is `main` | After a merge: A9 on the newest merge (dry-run bundle compared with the deployed code). Otherwise: the Worker's `modified_on` is not later than the last deploy | Bundle identical; no deploy that no merge explains. Every push to `main` redeploys, docs commits included: compare content before reporting an unknown deploy | C2.Worker |
 | R3 | Migrations | `SELECT count(*) FROM d1_migrations` against the files in `migrations/` | Counts and names equal | NF-DATA1, C2.D1 |
-| R4 | Stuck jobs | Query Q1 (below) | All counts 0 | The job components |
+| R4 | Stuck jobs | Query Q1 (below) | All counts 0, and each job left its line for every date it was due (section 4b) | The job components |
 | R5 | Failed jobs | Query Q1, `*_failed_7d` columns; each failed row read with its error | Each failure has a known cause or an issue | The job components |
 | R6 | Spending | Query Q2: spend per day and per kind for 7 days | No day above 80 % of the day cap; no unpriced row; no kind more than 2 times its 4-week mean | NF-COST1 |
 | R7 | Settings changes | `SELECT at, key, old_value, new_value FROM settings_changes WHERE at > ?` | Each change listed; {{OWNER}} made it or a thread recorded it | NF-OPS9, C2.D1 |
@@ -133,6 +133,22 @@ Two scheduled GitHub workflows on `main` (`.github/workflows/watch.yml`, `.githu
 
 - Both issues carry labels `finding`, `activity: run` and `unproven`. The coordinator starts counter-analysis and rating in the next free thread. A repeat failure comments on the open issue.
 - The weekly run reads the week's workflow runs: a day with no run is a finding.
+
+## 4b. Every scheduled job says OK or FAIL
+
+A job that stops cannot report that it stopped. So silence counts as a failure, and something other than the job looks for it.
+
+- **Each run leaves one line:** the job, the time, OK or FAIL, and its counts. A run with nothing to do says OK with 0. An app keeps the line in a table of its jobs, which Q1 reads.
+- **A second thing looks for the line.** It has its own schedule and names each job whose line is missing or late. For an app whose users depend on a job, a small Worker sends one message a day, OK or FAIL, on every date. {{OWNER}} then notices a day without a message.
+- **A new job** gets its line, its expected time and its watcher in the same pull request. Its specification names them.
+
+| Job of the loop | Its line | Who sees that it is missing |
+|---|---|---|
+| Daily count | The morning line to {{OWNER}}, and the row in `daily.csv` | {{OWNER}}; the coordinator, when the row is older than 24 hours (rules s. 8) |
+| D1, D2 | The workflow run, green or red | The weekly run: a day with no run is a finding |
+| Weekly run | The run log issue | The daily count: from Tuesday on it adds "weekly run missing" to the morning line |
+| Evening list | The list; on an evening with nothing to list, no message | The morning line gives the number of merges the coordinator decided the day before, 0 included |
+| Overnight stall check, reconciler, when on | The coordinator's morning line; the issue "Reconciler log" | {{OWNER}}'s coordinator |
 
 ## 5. Part L: {{OWNER}}'s account checks (monthly)
 

@@ -22,7 +22,7 @@ One folder per life cycle process of ISO/IEC/IEEE 12207:2017. A file goes to the
 | [reviews/](reviews/) | Project assessment; verification by review | Review records: architecture, screens, cost. Reviews by a model of another maker, and its instructions: [external/](reviews/external/README.md) |
 | [decisions/](decisions/) | Decision management | {{OWNER}}'s decisions, one file per record. Choices that run on a default until settled: [provisional-register.md](decisions/provisional-register.md) |
 | [handoffs/](handoffs/) | Information management; project assessment and control | One handoff per ended thread: what its successor needs instead of the transcript (rules s. 20) |
-| [operations/](operations/) | Operation | Weekly run: [run-process.md](operations/run-process.md). Daily count: [progress/](operations/progress/README.md). Credentials, without values: [credential-inventory.md](operations/credential-inventory.md). Option: [overnight-stall-check.md](operations/overnight-stall-check.md) |
+| [operations/](operations/) | Operation | Weekly run: [run-process.md](operations/run-process.md). Daily count: [progress/](operations/progress/README.md). Deletions that repeat by themselves: [recurring-deletions.md](operations/recurring-deletions.md). Credentials, without values: [credential-inventory.md](operations/credential-inventory.md). Option: [overnight-stall-check.md](operations/overnight-stall-check.md) |
 | [improvement/](improvement/) | Knowledge management; quality management | PDCA cycle: [pdca.md](improvement/pdca.md). Lessons: [lessons/](improvement/lessons/) |
 
 GitHub issues hold what changes daily: `check` ({{OWNER}}'s checks), `finding` (review findings, dismissed ones included), `run log` (weekly run), `ops change` (cloud settings).

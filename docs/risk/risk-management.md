@@ -7,7 +7,7 @@ This file is the method in full; `docs/rules.md` section 17 holds the short form
 - **What it does.** One process that finds, rates, treats and reviews every kind of risk to {{APP}}: product, security and privacy, cost, AI model, platform, process and project.
 - **What it copies.** The process of ISO 31000:2018, the risk clause of ISO 9001, and the policy, scales and acceptance rules of ECSS-M-ST-80C. The ratings come from FMEA (AIAG-VDA 2019): severity, occurrence, detection and Action Priority. Section 2 lists each source.
 - **What it does not do.** It replaces no gate, test or review. A risk row never blocks a deploy. A risk that a gate can close becomes a gate; its row closes.
-- **Default choices**, to confirm by {{OWNER}} in the first week: full FMEA rating (S, O, D) with the AIAG-VDA Action Priority; {{OWNER}} accepts High and Medium, threads accept Low.
+- **Default choices**, to confirm by {{OWNER}} in the first week: full FMEA rating (S, O, D) with the AIAG-VDA Action Priority; {{OWNER}} accepts High and Medium, threads accept Low, nobody accepts Critical.
 
 ## 2. Terms and sources
 
@@ -142,8 +142,15 @@ The table below reproduces the AIAG-VDA design FMEA table. It matches three publ
 | 2 to 3 | 1 to 7 | L | L | L | L |
 | 1 | any | L | L | L | L |
 
-What each priority asks (AIAG-VDA wording, adapted):
+What each priority asks (AIAG-VDA wording, adapted; C is this method's own addition):
 
+- **C, Critical:** S is 10 and the harm reaches people other than {{OWNER}}: their personal data shown to someone who must not see it, their money lost, or data they rely on gone beyond restore. The rating thread writes C whatever O and D are, over the table. Nobody accepts a C, the owner included. The part that carries the risk goes live, or stays live, only with all three:
+  1. a stop: a safe state, and a switch that reaches it without a deploy;
+  2. an alarm at once, not at the next daily or weekly run;
+  3. a runbook that names who does what in the first hour.
+  A treatment can end a C by changing what can happen, so that S falls. A low O never does.
+
+  An app whose only user is {{OWNER}} has no C from its own data. The seed rows RSK-8 and RSK-14 (S 10) are rated again before the app takes its first data of another person.
 - **H, High:** an action to lower O or improve D, or the accepting authority's written reason why the current controls are enough.
 - **M, Medium:** an action should be taken, or the authority accepts with a reason.
 - **L, Low:** an action may be taken.
@@ -153,6 +160,7 @@ What each priority asks (AIAG-VDA wording, adapted):
 
 | AP | May accept | How | Review at least |
 |---|---|---|---|
+| C | Nobody | The row stays `Treating`, with its stop, alarm and runbook linked | Every month |
 | H | {{OWNER}} | Card, or the quarterly review, with the treatment options | Every month |
 | M | {{OWNER}} | Card, or the quarterly review | Every 3 months |
 | L | The thread that rated it | Recorded in the row; listed in the next monthly digest | Every 6 months |
@@ -201,10 +209,10 @@ Each row carries one category, so a review can read one kind at a time.
 ## 8. Review and reporting
 
 - **Weekly (R-RSK).** Each row whose "Next review" has passed, each row whose trigger fired, and each `Proposed` row older than 14 days. Trigger sources: the week's merged PRs, R1 to R15 results, the Cloudflare changelog, and the Anthropic models and deprecations pages. One line per row in the run log.
-- **Intervals by AP.** H: 1 month. M: 3 months. L: 6 months. A row may set a shorter one.
+- **Intervals by AP.** C and H: 1 month. M: 3 months. L: 6 months. A row may set a shorter one.
 - **Quarterly.** The Method round of January, April, July and October reads the whole register. The one-page summary to {{OWNER}} (rules s. 16) gets a risk part: counts by AP and state, rows that changed AP, rows past their treatment date, and Medium or High rows waiting for acceptance.
 - **Effectiveness (ISO 9001 6.1.2 b).** A treatment has a check. The weekly run measures it once, after the action is done. A check that fails returns the row to `Treating` and a lesson is written.
-- **Communication (ISO 31000 6.2).** A row that moves to AP H goes to {{OWNER}} the same day through the coordinator. Other changes wait for the digest or the quarterly page.
+- **Communication (ISO 31000 6.2).** A row that moves to C or H goes to {{OWNER}} the same day through the coordinator. Other changes wait for the digest or the quarterly page.
 
 ## 9. How a row is kept
 

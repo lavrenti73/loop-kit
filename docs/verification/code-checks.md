@@ -139,6 +139,7 @@ The issue of one of the loop's own reviews is titled "Review findings: PR <n>", 
 ### A9 Deploy verification
 
 - Bundle the commit with the locked wrangler (`wrangler deploy --dry-run --outdir`); read the deployed code through the Cloudflare connector; compare. Compare `d1_migrations` with `migrations/`.
+- Read the lines "Merge word" and "Prelive check" of the pull request, and open the link. A missing line, or a merge that was {{OWNER}}'s to decide (rules s. 3), is a finding.
 - When: after each merge to `main`.
 
 ### A10 Data and state integrity

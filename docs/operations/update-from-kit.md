@@ -76,7 +76,7 @@ Then run:
 
 ```bash
 npm ci
-npm run trace -- --write
+npm run trace
 npm run check
 ```
 
