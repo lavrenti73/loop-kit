@@ -1,6 +1,6 @@
-// Which files a build may read: files of the checkout, nothing else on the machine (docs/specs/prelive.md, section 5).
+// Which files a build may read: files of the checkout, nothing else on the machine (packages/cloudflare/prelive.md, section 5).
 // A Preview bundles code that nobody has reviewed, in a build that holds a deploy credential. A bundler takes any file
-// that an import names, as text too. scripts/preview-deploy.sh runs main's copy of this file before the real bundle:
+// that an import names, as text too. packages/cloudflare/scripts/preview-deploy.sh runs main's copy of this file before the real bundle:
 //
 //   node build-inputs.mjs links <checkout>              fails on a symbolic link that leads out of the checkout or nowhere
 //   node build-inputs.mjs inputs <checkout> <metafile> [<wrangler's folder>]

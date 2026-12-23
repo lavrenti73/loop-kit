@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './trace/model.mjs';
 import { reportFindings, diagramFindings, registerPaths, facts, notAffected, REPORT, ANSWERS } from './pr-gates.mjs';
-import { parseJsonc } from './prelive-guard.mjs';
+import { parseJsonc } from '../packages/cloudflare/checks/prelive-guard.mjs';
 
 const STOP = `## Stop point (rules s. 7)
 ### 1. Truth table

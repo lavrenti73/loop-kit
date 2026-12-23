@@ -11,6 +11,10 @@
     "owner": "your-github-login",
     "repo": "myapp"
   },
+  "packages": {
+    "platform": "cloudflare",
+    "language": "javascript"
+  },
   "cloudflare": {
     "accountId": "",
     "workersSubdomain": "your-subdomain",

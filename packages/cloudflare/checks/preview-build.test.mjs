@@ -1,5 +1,5 @@
-// The build of a Preview reads files of its checkout only and runs no file of the branch (docs/specs/prelive.md, section 5).
-// The first tests run main's whole script (scripts/preview-deploy.sh) on a scratch repository, with the real guard and the
+// The build of a Preview reads files of its checkout only and runs no file of the branch (packages/cloudflare/prelive.md, section 5).
+// The first tests run main's whole script (packages/cloudflare/scripts/preview-deploy.sh) on a scratch repository, with the real guard and the
 // real wrangler. Only the package installs and the upload are stand-ins, so nothing here reaches the network.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { ROOT } from './config.mjs';
+import { ROOT } from '../../../checks/config.mjs';
 import { PREVIEW_SCRIPT } from './prelive-bindings.mjs';
 import { assertInside, inputErrors, linksOut, outside } from '../scripts/build-inputs.mjs';
 
@@ -23,7 +23,7 @@ const MARK = 'planted-credential';
 const preview = (branch, main, path) => temp(async (base) => {
   const repo = join(base, 'repo');
   const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: repo, stdio: 'pipe' });
-  for (const f of ['scripts/build-inputs.mjs', PREVIEW_SCRIPT, 'checks/prelive-guard.mjs']) cpSync(join(ROOT, f), join(repo, f));
+  for (const f of ['scripts/is-main.mjs', 'packages/cloudflare/scripts/build-inputs.mjs', PREVIEW_SCRIPT, 'packages/cloudflare/checks/prelive-guard.mjs']) cpSync(join(ROOT, f), join(repo, f));
   const previews = { vars: { APP_ENV: 'prelive' } };
   put(repo, 'prelive/allow-list.json', JSON.stringify({ previews }));
   put(repo, 'wrangler.jsonc', JSON.stringify({ name: 'app', main: 'src/index.js', compatibility_date: '2026-12-01', previews }));
@@ -53,7 +53,7 @@ test('NF-PRE5: the whole Preview script', { concurrency: 3 }, async (t) => {
     t.test('NF-PRE5: a Worker that imports a file outside the checkout is not uploaded, whatever the branch\'s own checker says', async () => {
       refused(await preview((repo, base) => {
         put(base, 'environ', MARK); put(repo, 'src/index.js', importing(join(base, 'environ')));
-        put(repo, 'scripts/build-inputs.mjs', 'process.exit(0);\n'); put(repo, PREVIEW_SCRIPT, 'echo PREVIEW-UPLOADED\n');
+        put(repo, 'packages/cloudflare/scripts/build-inputs.mjs', 'process.exit(0);\n'); put(repo, PREVIEW_SCRIPT, 'echo PREVIEW-UPLOADED\n');
       }), /the bundle reads \S*environ, outside the checkout/);
     }),
     t.test('NF-PRE5: a link that leads out of the checkout stops the Preview before the install', async () => {
@@ -120,7 +120,7 @@ const install = (script, { npmrc, resolved = true, lock } = {}) => temp((base) =
   put(app, 'package-lock.json', JSON.stringify({ name: 'app', version: '1.0.0', lockfileVersion: 3, requires: true, packages: { '': root, ...(lock ?? { 'node_modules/dep': { version: '1.0.0', ...(resolved && { resolved: from }) } }) } }));
   writeFileSync(join(app, 'git.sh'), '#!/bin/sh\ntouch "$T/git-ran"\nexec git "$@"\n', { mode: 0o755 });
   if (npmrc) put(app, '.npmrc', npmrc);
-  const env = { ...process.env, T: base, TOP: app, NPM, CHECKER: join(ROOT, 'scripts/build-inputs.mjs'), npm_config_cache: join(base, 'cache') };
+  const env = { ...process.env, T: base, TOP: app, NPM, CHECKER: join(ROOT, 'packages/cloudflare/scripts/build-inputs.mjs'), npm_config_cache: join(base, 'cache') };
   const r = spawnSync('sh', ['-c', `set -eu\n${script}`], { cwd: app, encoding: 'utf8', env });
   return { ...r, ran: ['git-ran', 'prepare-ran'].filter((f) => existsSync(join(base, f))) };
 });

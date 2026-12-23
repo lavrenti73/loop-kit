@@ -26,7 +26,7 @@ Platform facts here were read in December 2026. Cloudflare and GitHub change the
 
 1. **Owner** (or a thread with GitHub access): on GitHub, open the `loop-kit` repository, choose "Use this template", "Create a new repository". Make it private. Name it as the app's slug.
    With the GitHub CLI: `gh api repos/<owner>/loop-kit/generate -f owner=<owner> -f name=<slug> -F private=true`.
-2. In a Claude Code session on the new repository, edit `loop.config.json`: app name, slug, owner's name (as it should appear in the rules), time zone, GitHub owner and repository, Cloudflare names. Leave the database ids and the account id empty for now.
+2. In a Claude Code session on the new repository, edit `loop.config.json`: app name, slug, owner's name (as it should appear in the rules), time zone, GitHub owner and repository, the technology packages (`packages`; only Cloudflare and JavaScript exist), Cloudflare names. Leave the database ids and the account id empty for now.
 3. Run:
    ```
    npm ci
@@ -47,6 +47,8 @@ Platform facts here were read in December 2026. Cloudflare and GitHub change the
 5. Commit to `main`: "Start <app> from the loop kit". This first commit holds code and docs together; from now on they are separate (rules s. 2).
 
 **Check:** `npm run check` passes; `npm run init` prints only `liveDatabaseId` and `preliveDatabaseId` as open; the read back lists all 31 labels, among them `activity: A1` to `activity: A17`, and no label `activity:` or `A1`.
+
+Sections 3 to 5 belong to the platform package [cloudflare](packages/cloudflare/README.md).
 
 ## 3. Cloudflare resources (a thread through the connector, or wrangler)
 
@@ -76,18 +78,18 @@ Then:
    | Setting | Value |
    |---|---|
    | Build command, live | `[ "$SKIP_DEPENDENCY_INSTALL" = "1" ] && npm ci --ignore-scripts` (add `&& npm run build` when the app has a page) |
-   | Build command, Previews | `[ "$SKIP_DEPENDENCY_INSTALL" = "1" ]`: it installs and builds nothing. The Preview command installs after the guard. It builds a page only when `main` holds `scripts/build-page.mjs` ([prelive.md](docs/specs/prelive.md) s. 5) |
+   | Build command, Previews | `[ "$SKIP_DEPENDENCY_INSTALL" = "1" ]`: it installs and builds nothing. The Preview command installs after the guard. It builds a page only when `main` holds `scripts/build-page.mjs` ([prelive.md](packages/cloudflare/prelive.md) s. 5) |
    | Root directory | `/`, for live and Previews: the script runs at the top of the repository |
    | Build variable `SKIP_DEPENDENCY_INSTALL`, live and Previews | `1`: without it, Workers Builds installs first by itself, with install scripts. The build command then fails |
    | Build watch paths, exclude | `docs/operations/progress/*` and `docs/verification/trace-matrix.md`: the daily count then causes no deploy (lesson L008) |
-   | Deploy command | `[ "$WORKERS_CI_BRANCH" = "main" ] && node checks/prelive-guard.mjs --production && npx wrangler deploy` |
+   | Deploy command | `[ "$WORKERS_CI_BRANCH" = "main" ] && node packages/cloudflare/checks/prelive-guard.mjs --production && npx wrangler deploy` |
    | Non-production branch builds | On |
-   | Preview command | `/usr/bin/git -c safe.bareRepository=explicit fetch --depth=1 origin refs/heads/main && /usr/bin/git show FETCH_HEAD:scripts/preview-deploy.sh > /tmp/preview-deploy.sh && /bin/sh /tmp/preview-deploy.sh` |
+   | Preview command | `/usr/bin/git -c safe.bareRepository=explicit fetch --depth=1 origin refs/heads/main && /usr/bin/git show FETCH_HEAD:packages/cloudflare/scripts/preview-deploy.sh > /tmp/preview-deploy.sh && /bin/sh /tmp/preview-deploy.sh` |
    | Build cache, Previews | Off (`build_caching_enabled` false in `previews_base_config`): `main` and all branches share it |
 
    A deploy step that fails with no message was not a build of `main`: the first part of the command stopped it. Start a production build through the API with `"branch": "main"`, not with a commit hash alone.
 
-   For a project that already runs: merge `scripts/preview-deploy.sh` to `main` first, because the Preview command reads it there. Then change the settings, with `?patch_existing_previews=true` so that existing Previews get them too, and read them back with `checkPreviewSettings`. A branch that began before the merge brings `main` in and pushes again.
+   For a project that already runs: the settings of a kit before 2026-12-23 name other paths. Follow [update-from-kit.md](docs/operations/update-from-kit.md) s. 3a: the merge comes first, because both commands read `main`. Then change the settings, with `?patch_existing_previews=true` so that existing Previews get them too, and read them back with `checkPreviewSettings`. A branch that began before the merge brings `main` in and pushes again.
 
    Never start a branch build with `POST /builds/workers/{tag}/builds`. That endpoint runs the production command on any branch it is given. Build a Preview again with a push, or with `POST /builds/workers/{tag}/previews/{preview_id}/builds` and a commit hash.
 3. If the Worker existed before Previews: `POST /builds/workers/{tag}/migrate_to_previews` once.
@@ -104,7 +106,7 @@ Attach Access to the Worker itself, not to host names. A wildcard on host names 
 4. **Owner:** in the Claude environment that runs this project's threads, allow the host pattern `*.<subdomain>.workers.dev` and add a network secret that sends the headers `CF-Access-Client-Id` and `CF-Access-Client-Secret` to that pattern. The value never goes into the repository or a chat.
 5. No application on a host name may cover the Worker or its Previews: it would go before both.
 
-**Check:** `node checks/prelive-bindings.mjs` on the API reads of A17 P1 passes; a thread's `GET /api/health` on a Preview answers `prelive`; a browser without sign-in gets the Access page on the live address and on a version address of live. With the service token's two headers, the live address and the version address still refuse. `npx wrangler versions list` gives the version ids; a version address is `<first 8 characters of the id>-<worker>.<subdomain>.workers.dev`. No version address exists when version URLs are off, or when the Worker has a Durable Object; the check is then met. If one opens with the token, remove the token's policy and tell the owner. The loop then runs with the fallback of `docs/specs/prelive.md` s. 11 until the owner decides. The checks that need a thread or the connector run after steps 6 and 7.
+**Check:** `node packages/cloudflare/checks/prelive-bindings.mjs` on the API reads of A17 P1 passes; a thread's `GET /api/health` on a Preview answers `prelive`; a browser without sign-in gets the Access page on the live address and on a version address of live. With the service token's two headers, the live address and the version address still refuse. `npx wrangler versions list` gives the version ids; a version address is `<first 8 characters of the id>-<worker>.<subdomain>.workers.dev`. No version address exists when version URLs are off, or when the Worker has a Durable Object; the check is then met. If one opens with the token, remove the token's policy and tell the owner. The loop then runs with the fallback of `packages/cloudflare/prelive.md` s. 11 until the owner decides. The checks that need a thread or the connector run after steps 6 and 7.
 
 ## 6. Connectors for the Claude project
 

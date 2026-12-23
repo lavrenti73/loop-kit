@@ -1,6 +1,6 @@
 # Loop kit
 
-A template repository for building an app on Cloudflare with a Claude coordinator project and typed threads: "the loop". It holds the way of working and its checks, not an app. It was extracted from the first app built this way, with its features, prompts and data left out.
+A template repository for building an app with a Claude coordinator project and typed threads: "the loop". It holds the way of working and its checks, not an app. The core says what must be true; a technology package says how one platform or language makes it true. The first packages are Cloudflare and JavaScript. It was extracted from the first app built this way, with its features, prompts and data left out.
 
 ## What is in it
 
@@ -15,7 +15,9 @@ A template repository for building an app on Cloudflare with a Claude coordinato
 | Operations | `docs/operations/` | The weekly run: R1 to R15, registers, V1 to V6, monthly part L. Credential inventory with four rotation dates a year. Option: overnight stall check |
 | Outside reviews | `docs/reviews/external/README.md` | Instructions for a reviewer from another maker: five types, one file form, and how its findings are triaged |
 | Progress | `docs/operations/progress/` | Daily count of issues opened, closed and open; the limit on open faults reads it |
-| Prelive | `docs/specs/prelive.md`, `prelive/`, `checks/prelive-*.mjs` | Worker Previews bound to prelive D1 and R2 in the EU, guarded from `main` |
+| Technology packages | `packages/` | The contract of twelve requirements for a platform, and the packages Cloudflare and JavaScript, each with its answers and open gaps |
+| Standards | `docs/standards/` | The project's own rules for code, screens and architecture, and its exceptions |
+| Prelive (Cloudflare) | `packages/cloudflare/prelive.md`, `prelive/`, `packages/cloudflare/checks/prelive-*.mjs` | Worker Previews bound to prelive D1 and R2 in the EU, guarded from `main` |
 | Checks | `checks/`, `scripts/` | Trace gates G1 to G8, PR gates (report and G7 diagram gate), lessons index check, two-way mutation, jitter runner, Semgrep rules, start-up check in Cloudflare's runtime. Option: write protection per operation |
 | Workflows | `.github/workflows/` | Check (by hand), PR gates, PR security, daily advisory watch, nightly check |
 | Team mode (off by default) | `docs/team-guide.md`, `docs/team-work.md`, `scripts/claim.mjs`, `checks/claims.mjs`, `docs/templates/claims.yml` | One holder per requirement and per resource that Git cannot merge; stalled claims can be taken over; a holder that lost its claim cannot merge |

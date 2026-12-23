@@ -4,7 +4,7 @@ A non-functional requirement says how well, how safely or at what cost the app w
 
 Rows that a norm requires name it in the "Was" column (`NORM-GDPR Art. 30`), from the NFR loop of [norms.md](norms.md). Areas: NF-SEC (threat rows), NF-OPS (operations and the loop's tools), NF-PRE (prelive), NF-COST, NF-DATA, NF-SAFE, NF-UI, NF-A11Y, NF-PRIV, NF-AI, NF-LIC.
 
-The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS24 and NF-PRE1 to NF-PRE4 come with the kit: they hold the loop's own tools to account. Keep them.
+The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS29 and NF-PRE1 to NF-PRE5 come with the kit: they hold the loop's own tools to account. Keep them.
 
 ## Security: the threat model's rows
 
@@ -61,13 +61,14 @@ The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS24 and NF-PRE1 to NF-PRE4 come wi
 | NF-OPS26 | rules s. 14, scheduled jobs | A scheduled job that stopped is noticed on its next due date | Each due date of each job has its line, OK or FAIL; each missing line was named by something other than the job | C1.Threads | Inspection (weekly run R4 for the app's jobs; {{OWNER}}, for the lines of the loop's tasks) |
 | NF-OPS27 | rules s. 6, documents and records | An approved version outside git can be shown as it was approved | `npm run check` fails when a stored file is changed, missing or unlisted, or a folder and its row in `docs/records/register.md` do not match; `npm run init`, lint and Git leave stored bytes alone. A change of a file together with its checksum: weekly step R-REC | C3.checks/records.mjs, C3.scripts/init.mjs | Test |
 | NF-OPS28 | rules s. 8, closed tickets | No closed review ticket is left out of the second look | `npm run closed-tickets` leaves out a closed issue with label `finding` that no verdict since its last closing calls solved, or passes over a verdict it cannot read | C3.scripts/closed-tickets.mjs | Test |
+| NF-OPS29 | packages/README.md; rules s. 12 | The technology packages of the project are named, complete, and separate from the rules | `npm run check` fails on a package without a README, a contract row without mechanism, check or gap, a listed file that is missing, or an exception to an unknown standard; in the template, on a platform's name in `docs/rules.md` | C3.checks/packages.mjs | Test |
 
 ## Prelive
 
 | ID | Was | Requirement | Measure | Allocated to | Verified by |
 |---|---|---|---|---|---|
-| NF-PRE1 | specs/prelive.md | A Preview binds prelive resources only | The `previews` block equals `prelive/allow-list.json`; every top-level binding has a counterpart | C3.checks/prelive-guard.mjs, C2.Preview | Test |
-| NF-PRE2 | specs/prelive.md | Live never binds a prelive resource, live files stay in the EU, and only `main` deploys to live | `--production` fails on APP_ENV, a prelive database or bucket, a bucket outside the jurisdiction, or a build of another branch; the deploy command tests the branch first | C3.checks/prelive-guard.mjs, C2.R2 | Test |
-| NF-PRE3 | specs/prelive.md | A branch cannot weaken the check of its own Preview | The Preview command runs `main`'s script, guard and allow list, and fails when `main` has none; every Preview's build settings equal the base | C3.checks/prelive-bindings.mjs, C1.WorkersBuilds | Test |
-| NF-PRE4 | specs/prelive.md | A deployed Preview holds the allow-listed bindings and only the owner and the threads reach it | `checks/prelive-bindings.mjs` passes on the API reads (A17 P1, P2) | C3.checks/prelive-bindings.mjs, C1.Access | Test |
-| NF-PRE5 | specs/prelive.md | A Preview build runs no file of its branch and reads files of its checkout only | `scripts/preview-deploy.sh`, run whole on a scratch branch, stops before the upload for a link, an import or a module from outside the checkout, a file of Wrangler's own settings, and a package from git | C3.scripts/preview-deploy.sh, C3.scripts/build-inputs.mjs, C1.WorkersBuilds | Test |
+| NF-PRE1 | packages/cloudflare/prelive.md | A Preview binds prelive resources only | The `previews` block equals `prelive/allow-list.json`; every top-level binding has a counterpart | C3.checks/prelive-guard.mjs, C2.Preview | Test |
+| NF-PRE2 | packages/cloudflare/prelive.md | Live never binds a prelive resource, live files stay in the EU, and only `main` deploys to live | `--production` fails on APP_ENV, a prelive database or bucket, a bucket outside the jurisdiction, or a build of another branch; the deploy command tests the branch first | C3.checks/prelive-guard.mjs, C2.R2 | Test |
+| NF-PRE3 | packages/cloudflare/prelive.md | A branch cannot weaken the check of its own Preview | The Preview command runs `main`'s script, guard and allow list, and fails when `main` has none; every Preview's build settings equal the base | C3.checks/prelive-bindings.mjs, C1.WorkersBuilds | Test |
+| NF-PRE4 | packages/cloudflare/prelive.md | A deployed Preview holds the allow-listed bindings and only the owner and the threads reach it | `packages/cloudflare/checks/prelive-bindings.mjs` passes on the API reads (A17 P1, P2) | C3.checks/prelive-bindings.mjs, C1.Access | Test |
+| NF-PRE5 | packages/cloudflare/prelive.md | A Preview build runs no file of its branch and reads files of its checkout only | `packages/cloudflare/scripts/preview-deploy.sh`, run whole on a scratch branch, stops before the upload for a link, an import or a module from outside the checkout, a file of Wrangler's own settings, and a package from git | C3.scripts/preview-deploy.sh, C3.scripts/build-inputs.mjs, C1.WorkersBuilds | Test |

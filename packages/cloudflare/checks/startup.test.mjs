@@ -1,4 +1,4 @@
-// NF-OPS19: the Worker starts in the real runtime (checks/startup.mjs, rules s. 9).
+// NF-OPS19: the Worker starts in the real runtime (packages/cloudflare/checks/startup.mjs, rules s. 9).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';

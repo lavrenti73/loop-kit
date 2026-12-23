@@ -1,4 +1,4 @@
-// Tests of the prelive pattern (docs/specs/prelive.md): the guard, the Preview command that runs main's guard, and the
+// Tests of the prelive pattern (packages/cloudflare/prelive.md): the guard, the Preview command that runs main's guard, and the
 // API-read checks of a deployed Preview (bindings, Access, build settings). Nothing here reaches the network.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { check, parseJsonc, loadAllow, productionBranchErrors, buildFileErrors } from './prelive-guard.mjs';
 import { check as checkBindings, checkAccess, checkPreviewSettings, INSTALL, PREVIEW_BUILD, PREVIEW_DEPLOY, PRODUCTION_DEPLOY } from './prelive-bindings.mjs';
 
-const ROOT = new URL('../', import.meta.url);
+const ROOT = new URL('../../../', import.meta.url);
 const CFG = parseJsonc(readFileSync(new URL('wrangler.jsonc', ROOT), 'utf8'));
 const ALLOW = loadAllow();
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -86,7 +86,7 @@ test('NF-PRE5: the guard refuses the files that Wrangler reads for its own setti
   assert.match(buildFileErrors(join(dir, 'none')).join(), /cannot be listed/);
   // The command line: --build, and Workers Builds without it.
   rmSync(join(dir, '.wrangler'), { recursive: true });
-  for (const [from, to] of [['checks/prelive-guard.mjs', 'g.mjs'], ['prelive/allow-list.json', 'a.json'], ['wrangler.jsonc', 'wrangler.jsonc']]) copyFileSync(new URL(from, ROOT), join(dir, to));
+  for (const [from, to] of [['packages/cloudflare/checks/prelive-guard.mjs', 'g.mjs'], ['prelive/allow-list.json', 'a.json'], ['wrangler.jsonc', 'wrangler.jsonc']]) copyFileSync(new URL(from, ROOT), join(dir, to));
   writeFileSync(join(dir, '.env'), 'x');
   const run = (args, ci) => { const env = { ...process.env }; delete env.WORKERS_CI; if (ci) Object.assign(env, { WORKERS_CI: '1', WORKERS_CI_BRANCH: 'main' }); return spawnSync('node', ['g.mjs', '--allow', 'a.json', ...args], { cwd: dir, encoding: 'utf8', env }).status; };
   assert.deepEqual([run([]), run(['--build']), run([], true), run(['--production'], true), run(['--production'])], [0, 1, 1, 1, 0]);
@@ -108,7 +108,7 @@ test('NF-PRE2: --production fails when the top level holds APP_ENV, the prelive 
 
 test('NF-PRE1: the guard runs alone from a copy outside the repository, on wrangler.jsonc with its comments and trailing commas', () => {
   const dir = mkdtempSync(join(tmpdir(), 'guard-'));
-  copyFileSync(new URL('checks/prelive-guard.mjs', ROOT), join(dir, 'g.mjs'));
+  copyFileSync(new URL('packages/cloudflare/checks/prelive-guard.mjs', ROOT), join(dir, 'g.mjs'));
   copyFileSync(new URL('prelive/allow-list.json', ROOT), join(dir, 'a.json'));
   copyFileSync(new URL('wrangler.jsonc', ROOT), join(dir, 'wrangler.jsonc'));
   assert.match(execFileSync('node', [join(dir, 'g.mjs'), '--production', '--allow', 'a.json'], { cwd: dir, encoding: 'utf8' }), /passed/);
@@ -119,27 +119,27 @@ test('NF-PRE1: the guard runs alone from a copy outside the repository, on wrang
 });
 
 test('NF-PRE3: the Preview command runs main\'s guard and allow list in a single-branch clone, and fails closed when main has none', () => {
-  // main's script up to the guard; the steps after it are tested in checks/preview-build.test.mjs.
-  const full = readFileSync(new URL('scripts/preview-deploy.sh', ROOT), 'utf8'), end = full.indexOf('# The build reads files of the checkout only.');
+  // main's script up to the guard; the steps after it are tested in packages/cloudflare/checks/preview-build.test.mjs.
+  const full = readFileSync(new URL('packages/cloudflare/scripts/preview-deploy.sh', ROOT), 'utf8'), end = full.indexOf('# The build reads files of the checkout only.');
   assert.ok(end > full.indexOf('node /tmp/prelive-guard.mjs'), 'the script has no guard step');
   const script = full.slice(0, end).replaceAll('/tmp/', '"$T"/') + 'echo PREVIEW-DEPLOYED\n';
   const cmd = PREVIEW_DEPLOY.replaceAll('/tmp/', '"$T"/');
   const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } });
   const run = (withGuardOnMain, branchCfg, branchAllow = null, after = null, path = '') => {
     const base = mkdtempSync(join(tmpdir(), 'pv-')), up = join(base, 'up');
-    mkdirSync(join(up, 'checks'), { recursive: true }); mkdirSync(join(up, 'prelive'), { recursive: true }); mkdirSync(join(up, 'scripts'));
+    for (const d of ['checks', 'packages/cloudflare/checks', 'packages/cloudflare/scripts', 'prelive']) mkdirSync(join(up, d), { recursive: true });
     git(up, 'init', '-q', '-b', 'main');
     writeFileSync(join(up, 'wrangler.jsonc'), JSON.stringify(CFG));
-    writeFileSync(join(up, 'scripts/preview-deploy.sh'), script);
+    writeFileSync(join(up, 'packages/cloudflare/scripts/preview-deploy.sh'), script);
     if (withGuardOnMain) {
-      copyFileSync(new URL('checks/prelive-guard.mjs', ROOT), join(up, 'checks/prelive-guard.mjs'));
+      copyFileSync(new URL('packages/cloudflare/checks/prelive-guard.mjs', ROOT), join(up, 'packages/cloudflare/checks/prelive-guard.mjs'));
       copyFileSync(new URL('prelive/allow-list.json', ROOT), join(up, 'prelive/allow-list.json'));
     } else writeFileSync(join(up, 'checks/other.txt'), 'x');
     git(up, 'add', '.'); git(up, 'commit', '-q', '-m', 'main');
     git(up, 'checkout', '-q', '-b', 'feature');
-    writeFileSync(join(up, 'scripts/preview-deploy.sh'), 'echo PREVIEW-DEPLOYED by the branch\n');
+    writeFileSync(join(up, 'packages/cloudflare/scripts/preview-deploy.sh'), 'echo PREVIEW-DEPLOYED by the branch\n');
     // The branch ships a guard that lets everything through, and may widen the allow list: main's must be the ones that run.
-    writeFileSync(join(up, 'checks/prelive-guard.mjs'), 'console.log("weak guard");\n');
+    writeFileSync(join(up, 'packages/cloudflare/checks/prelive-guard.mjs'), 'console.log("weak guard");\n');
     if (branchAllow) writeFileSync(join(up, 'prelive/allow-list.json'), JSON.stringify(branchAllow));
     writeFileSync(join(up, 'wrangler.jsonc'), JSON.stringify(branchCfg));
     git(up, 'add', '.'); git(up, 'commit', '-q', '-m', 'feature');
@@ -238,8 +238,8 @@ test('NF-PRE4: only the owner and one service token reach the Preview hosts, nev
 test('NF-PRE3: in a folder below the top of the repository, the Preview command runs nothing of the branch and stops', () => {
   const base = mkdtempSync(join(tmpdir(), 'bare-')), up = join(base, 'up'), app = join(up, 'app');
   const git = (cwd, ...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd, stdio: 'pipe' });
-  mkdirSync(join(app, 'objects'), { recursive: true }); mkdirSync(join(app, 'refs')); mkdirSync(join(up, 'scripts'));
-  copyFileSync(new URL('scripts/preview-deploy.sh', ROOT), join(up, 'scripts/preview-deploy.sh'));
+  mkdirSync(join(app, 'objects'), { recursive: true }); mkdirSync(join(app, 'refs')); mkdirSync(join(up, 'packages/cloudflare/scripts'), { recursive: true });
+  copyFileSync(new URL('packages/cloudflare/scripts/preview-deploy.sh', ROOT), join(up, 'packages/cloudflare/scripts/preview-deploy.sh'));
   writeFileSync(join(app, 'objects/keep'), ''); writeFileSync(join(app, 'refs/keep'), ''); writeFileSync(join(app, 'HEAD'), 'ref: refs/heads/main\n');
   writeFileSync(join(app, 'config'), `[core]\n\tbare = true\n[protocol "ext"]\n\tallow = always\n[remote "origin"]\n\turl = ext::touch ${base}/branch-ran\n`);
   git(up, 'init', '-q', '-b', 'main'); git(up, 'add', '-A'); git(up, 'commit', '-q', '-m', 'main');
@@ -256,7 +256,7 @@ test('NF-PRE3: every existing Preview builds with the base settings, and the bas
   assert.deepEqual(checkPreviewSettings(fx.builds(), fx.previews()), []);
   const old = fx.previews(); old[0].settings = { ...old[0].settings, deploy_command: 'npx wrangler preview' };
   assert.ok(checkPreviewSettings(fx.builds(), old).some((e) => /Preview feature: deploy_command/.test(e)));
-  const b = fx.builds(); b.result.previews_base_config.deploy_command = 'node checks/prelive-guard.mjs && npx wrangler preview';
+  const b = fx.builds(); b.result.previews_base_config.deploy_command = 'node packages/cloudflare/checks/prelive-guard.mjs && npx wrangler preview';
   assert.ok(checkPreviewSettings(b, fx.previews()).some((e) => /not main's guard/.test(e)));
   // A Preview installs and builds in main's script only: any other build command runs before the guard.
   for (const cmd of ['npm ci', INSTALL, INSTALL + ' && npm run build', PREVIEW_BUILD + ' && npm run build', 'true', undefined]) {
@@ -300,7 +300,7 @@ test('NF-PRE2: a build of another branch does not deploy to live, stopped by the
   // The setting alone: a branch that removed the test from its own guard still does not deploy.
   assert.doesNotMatch(sh(PRODUCTION_DEPLOY.replace(/node \S+ --production/, 'true'), 'feature/x').stdout, /DEPLOYED/);
   // The guard alone: an old setting without the branch test.
-  const guard = sh('node checks/prelive-guard.mjs --production && npx wrangler deploy', 'feature/x');
+  const guard = sh('node packages/cloudflare/checks/prelive-guard.mjs --production && npx wrangler deploy', 'feature/x');
   assert.equal(guard.status, 1); assert.match(guard.stderr, /needs branch main, not "feature\/x"/);
   assert.equal(productionBranchErrors({ WORKERS_CI: '1', WORKERS_CI_BRANCH: 'main2' }).length, 1);
   assert.deepEqual(productionBranchErrors({}), [], 'on a computer the branch is not known');
@@ -308,5 +308,5 @@ test('NF-PRE2: a build of another branch does not deploy to live, stopped by the
 });
 
 test('NF-PRE2: SETUP.md and the prelive specification name the production, Preview and install commands of the code', () => {
-  for (const f of ['SETUP.md', 'docs/specs/prelive.md']) for (const c of [PRODUCTION_DEPLOY, INSTALL, PREVIEW_BUILD, PREVIEW_DEPLOY]) assert.ok(readFileSync(new URL(f, ROOT), 'utf8').includes(`\`${c}\``), `${f}: ${c}`);
+  for (const f of ['SETUP.md', 'packages/cloudflare/prelive.md']) for (const c of [PRODUCTION_DEPLOY, INSTALL, PREVIEW_BUILD, PREVIEW_DEPLOY]) assert.ok(readFileSync(new URL(f, ROOT), 'utf8').includes(`\`${c}\``), `${f}: ${c}`);
 });

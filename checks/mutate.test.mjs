@@ -166,7 +166,7 @@ test('NF-OPS3 a run stopped by a signal ends the tool with 130, says stopped, sk
 });
 
 test('NF-OPS3 source files under checks/ that are not tests count as the fix', () => {
-  for (const p of ['checks/prelive-guard.mjs', 'checks/trace/gates.mjs', 'checks/browser/run.mjs', 'checks/browser/map.mjs']) assert.ok(!isTestOrDoc(p), p);
+  for (const p of ['packages/cloudflare/checks/prelive-guard.mjs', 'checks/trace/gates.mjs', 'checks/browser/run.mjs', 'checks/browser/map.mjs']) assert.ok(!isTestOrDoc(p), p);
   for (const p of ['checks/fixtures/a.json', 'checks/browser/page_check_d3.py', 'checks/browser/setup_d3.py', 'README.md']) assert.ok(isTestOrDoc(p), p);
 });
 

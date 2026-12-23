@@ -1,5 +1,5 @@
 #!/bin/sh
-# The deploy step of a Worker Preview (docs/specs/prelive.md, section 5).
+# The deploy step of a Worker Preview (packages/cloudflare/prelive.md, section 5).
 # Workers Builds runs it from main: the Preview command fetches main and runs main's copy of this file. So a branch can
 # change neither the guard, the allow list, the install nor the tool that deploys it. No step runs a file of the branch.
 set -eu
@@ -15,18 +15,18 @@ while [ -n "$rest" ]; do
 done
 export PATH="$found"
 echo "left out of the search path:$left"
-git show FETCH_HEAD:checks/prelive-guard.mjs > /tmp/prelive-guard.mjs
+git show FETCH_HEAD:packages/cloudflare/checks/prelive-guard.mjs > /tmp/prelive-guard.mjs
 git show FETCH_HEAD:prelive/allow-list.json > /tmp/allow-list.json
 git show FETCH_HEAD:wrangler.jsonc > /tmp/main-wrangler.jsonc
 node /tmp/prelive-guard.mjs --build --allow /tmp/allow-list.json --main-config /tmp/main-wrangler.jsonc
 # The build reads files of the checkout only. No link may lead out of it, now or after the install.
-git show FETCH_HEAD:scripts/build-inputs.mjs > /tmp/build-inputs.mjs
+git show FETCH_HEAD:packages/cloudflare/scripts/build-inputs.mjs > /tmp/build-inputs.mjs
 node /tmp/build-inputs.mjs links "$TOP"
 # main's tools: wrangler and what builds the page. They come from main's lockfile, so the checksum of each package is
 # known. They stand apart from the branch, with a cache folder of their own.
 export npm_config_cache=/tmp/npm-cache
 mkdir /tmp/main-tools
-git archive -o /tmp/main-tools.tar FETCH_HEAD scripts package.json package-lock.json
+git archive -o /tmp/main-tools.tar FETCH_HEAD scripts packages package.json package-lock.json
 tar -xf /tmp/main-tools.tar -C /tmp/main-tools
 (cd /tmp/main-tools && npm ci --no-audit --no-fund --ignore-scripts > /dev/null)
 # The branch's packages are installed here and nowhere earlier. `--ignore-scripts` alone is not enough: npm starts the

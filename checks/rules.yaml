@@ -51,7 +51,7 @@ rules:
     severity: ERROR
     message: >-
       Only src/upstream.js sends a paid request (Claude, Workers AI). Call its functions, so that a Preview answers
-      from a mock and sends nothing (docs/specs/prelive.md).
+      from a mock and sends nothing (packages/cloudflare/prelive.md).
     paths:
       include: [src/]
       exclude: [src/upstream.js]

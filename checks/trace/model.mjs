@@ -86,7 +86,8 @@ export function tables(text) {
   }
   return out;
 }
-const col = (t, name) => t.headers.findIndex((h) => h.toLowerCase() === name.toLowerCase());
+/** The index of a column by its header, or -1. */
+export const col = (t, name) => t.headers.findIndex((h) => h.toLowerCase() === name.toLowerCase());
 
 /* ---------- sequence diagrams ---------- */
 /**
@@ -264,7 +265,8 @@ export function loadModel(root = ROOT) {
     }
   }
 
-  const checkFiles = [...list(root, 'checks', /\.test\.mjs$/), ...list(root, 'checks/browser', /\.py$/)];
+  const packages = list(root, 'packages', /^[a-z][a-z0-9-]*$/);   // the checks of each technology package (packages/README.md)
+  const checkFiles = [...list(root, 'checks', /\.test\.mjs$/), ...packages.flatMap((p) => list(root, `${p}/checks`, /\.test\.mjs$/)), ...list(root, 'checks/browser', /\.py$/)];
   for (const file of checkFiles) {
     const labels = labelsOf(read(root, file), file);
     if (!labels.length) continue;

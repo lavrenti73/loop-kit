@@ -13,7 +13,7 @@ import { legacy, LEGACY_SPECS, LEGACY_CHECKS } from './trace/legacy.mjs';
 import { matrix } from './trace/matrix.mjs';
 import { conformance, sqlOp, fetchOp } from './trace/recorder.mjs';
 import { opOf } from './trace/ops.mjs';
-import { parseJsonc } from './prelive-guard.mjs';
+import { parseJsonc } from '../packages/cloudflare/checks/prelive-guard.mjs';
 import { APP } from './config.mjs';
 
 const M = loadModel();

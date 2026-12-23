@@ -4,7 +4,7 @@ This file is the authority for component IDs (rules s. 13). A requirement names 
 
 Anchor forms, read by `checks/trace/gates.mjs`: `none`; `file:<path>`; `dir:<path>`; `binding:<name>`, `class:<name>`, `cron:<expr>` (`wrangler.jsonc`); `previews:<name>` (a binding or variable of the `previews` block); `host:<name>` (a host named in `src/`).
 
-The rows below are the kit's starting set: the platform of the loop, the example feature F001 and the loop's own tools. Add the app's rows as it grows; remove a row only with its code.
+The rows below are the kit's starting set: the platform of the loop, the example feature F001 and the loop's own tools. An ID keeps its first path when its file moves; the anchor names the present one. Add the app's rows as it grows; remove a row only with its code.
 
 ## C1: people and outside systems
 
@@ -34,17 +34,18 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | ID | Container | Duty | Anchor |
 |---|---|---|---|
 | C3.src/index.js | C2.Worker | Entry: routes requests; the health route of F001 | `file:src/index.js` |
-| C3.checks/prelive-guard.mjs | C1.WorkersBuilds | The prelive guard: the allow list before every Preview, `--production` before every deploy | `file:checks/prelive-guard.mjs` |
-| C3.checks/prelive-bindings.mjs | C1.Threads | API reads of a Preview: bindings, Access, build settings | `file:checks/prelive-bindings.mjs` |
-| C3.scripts/preview-deploy.sh | C1.WorkersBuilds | The steps of a Preview build, run from `main`: guard, install, page, bundle check, upload | `file:scripts/preview-deploy.sh` |
-| C3.scripts/build-inputs.mjs | C1.WorkersBuilds | Which files a Preview build may read: links and bundle inputs inside the checkout | `file:scripts/build-inputs.mjs` |
+| C3.checks/prelive-guard.mjs | C1.WorkersBuilds | The prelive guard: the allow list before every Preview, `--production` before every deploy | `file:packages/cloudflare/checks/prelive-guard.mjs` |
+| C3.checks/prelive-bindings.mjs | C1.Threads | API reads of a Preview: bindings, Access, build settings | `file:packages/cloudflare/checks/prelive-bindings.mjs` |
+| C3.scripts/preview-deploy.sh | C1.WorkersBuilds | The steps of a Preview build, run from `main`: guard, install, page, bundle check, upload | `file:packages/cloudflare/scripts/preview-deploy.sh` |
+| C3.scripts/build-inputs.mjs | C1.WorkersBuilds | Which files a Preview build may read: links and bundle inputs inside the checkout | `file:packages/cloudflare/scripts/build-inputs.mjs` |
 | C3.checks/trace | C1.GitHub | The trace model, gates and matrix | `dir:checks/trace` |
 | C3.checks/lessons.mjs | C1.GitHub | The lessons index check | `file:checks/lessons.mjs` |
 | C3.checks/handoffs.mjs | C1.GitHub | The handoff check: fixed form and word limit of each file in `docs/handoffs/` | `file:checks/handoffs.mjs` |
 | C3.checks/records.mjs | C1.GitHub | The records check: stored files against their checksums and the register | `file:checks/records.mjs` |
 | C3.scripts/closed-tickets.mjs | C1.Threads | Lists the closed review tickets that no outside review has confirmed | `file:scripts/closed-tickets.mjs` |
+| C3.checks/packages.mjs | C1.GitHub | The check of the technology packages: choice, contract answers, files, exceptions to standards | `file:checks/packages.mjs` |
 | C3.checks/pr-gates.mjs | C1.GitHub | Report gate and diagram gate G7 | `file:checks/pr-gates.mjs` |
-| C3.checks/startup.mjs | C1.Threads | The start-up check: bundles the Worker and starts it in workerd | `file:checks/startup.mjs` |
+| C3.checks/startup.mjs | C1.Threads | The start-up check: bundles the Worker and starts it in workerd | `file:packages/cloudflare/checks/startup.mjs` |
 | C3.checks/write-protection.mjs | C1.Threads | Generated calls that show each write route refuses; an option, off by default | `file:checks/write-protection.mjs` |
 | C3.scripts/new-advisories.mjs | C1.GitHub | Compares two package audits: which advisories a pull request adds | `file:scripts/new-advisories.mjs` |
 | C3.scripts/init.mjs | C1.Threads | Fills the template's placeholders from `loop.config.json` | `file:scripts/init.mjs` |
