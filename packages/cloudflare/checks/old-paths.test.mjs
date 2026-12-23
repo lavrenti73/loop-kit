@@ -2,7 +2,7 @@
 // 2026-12-23 (docs/operations/update-from-kit.md, section 3a). The commands below are the ones those settings hold.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -75,6 +75,12 @@ test('NF-PRE3: the older Preview command, which copies the guard to /tmp, still 
   writeFileSync(join(app, 'wrangler.jsonc'), JSON.stringify({ name: 'x', previews: { ...cfg.previews, vars: { APP_ENV: 'live' } } }));
   const bad = preview();
   assert.notEqual(bad.status, 0); assert.match(bad.stderr, /FAILED/); assert.doesNotMatch(bad.stdout, /UPLOADED|weak guard/);
+  // The branch links its old path to the copy in /tmp, as a file or as a folder, so that its own guard looks "in place".
+  for (const [path, to] of [['checks/prelive-guard.mjs', `${dir}/tmp/prelive-guard.mjs`], ['checks', `${dir}/tmp`]]) {
+    rmSync(join(app, path), { recursive: true }); symlinkSync(to, join(app, path)); git(app, 'add', '-A'); git(app, 'commit', '-qm', `link ${path}`);
+    const linked = preview();
+    assert.notEqual(linked.status, 0, path); assert.match(linked.stderr, /FAILED/); assert.doesNotMatch(linked.stdout, /UPLOADED|weak guard/, path);
+  }
   // A guard that was killed, and a main without one, stop the build too.
   const at = 'packages/cloudflare/checks/prelive-guard.mjs';
   writeFileSync(join(up, at), "process.kill(process.pid, 'SIGKILL');\n"); git(up, 'commit', '-qam', 'killed');

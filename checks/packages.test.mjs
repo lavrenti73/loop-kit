@@ -66,6 +66,7 @@ test('NF-OPS29: a contract row without its one answer, or an answer with an empt
     [(r) => change(r, at, 'Weekly R3 and R10 | None known |', 'Weekly R3 and R10 | |'), /PK9 has no "Open gap"/],
     [(r) => change(r, at, '| Weekly R15 |', '| |'), /PK10 has no "Check"/],
     [(r) => change(r, at, '| Weekly R15 |', '| TBD |'), /PK10 has no "Check"/],
+    [(r) => change(r, at, '| Weekly R15 |', '| \u2014 |'), /PK10 has no "Check"/],
     [(r) => { change(r, at, '| ID | Mechanism', '```\n| ID | Mechanism'); change(r, at, '\nA path in this table', '```\n\nA path in this table'); }, /PK1 of the contract has 0 answers/],
     [(r) => change(r, at, '- `prelive/`', '* `nope/`'), /nope\/ does not exist/],
     [(r) => change(r, at, '- `prelive/`', '- prelive'), /"prelive" does not start with a path/],

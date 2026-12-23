@@ -7,15 +7,15 @@
 // The Preview command of a kit before 2026-12-23 copies this file from main to /tmp and runs it there. The guard then
 // comes from main as well (FETCH_HEAD, which that command has just fetched), never from the checkout of the branch.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PATH = 'packages/cloudflare/checks/prelive-guard.mjs';
-const own = join(process.cwd(), 'checks/prelive-guard.mjs');
-// The guard beside this file counts only when this file is the project's own. A copy elsewhere never looks around it.
-const inPlace = existsSync(own) && realpathSync(own) === realpathSync(fileURLToPath(import.meta.url));
+// The guard of the checkout counts only when this file itself runs from checks/ of the checkout. The path in the checkout
+// is not resolved: a branch could make its checks/prelive-guard.mjs a link to the copy in /tmp and so pass as "in place".
+const inPlace = fileURLToPath(import.meta.url) === join(realpathSync(process.cwd()), 'checks/prelive-guard.mjs');
 let guard = join(process.cwd(), PATH), copy = null;
 if (!inPlace) {
   copy = mkdtempSync(join(tmpdir(), 'guard-'));

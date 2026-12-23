@@ -19,7 +19,7 @@ const unfenced = (md) => { let on = false; return md.split('\n').map((l) => { co
 const cellsOf = (md, first) => tables(unfenced(md)).filter((t) => col(t, first) === 0);
 const plain = (s) => String(s ?? '').replace(/[`*]/g, '').trim();
 /** A cell that holds no answer: empty, or a stand-in for one. */
-const blank = (s) => /^(?:|[-–?.…]+|tbd|todo|n\/a)$/i.test(plain(s));
+const blank = (s) => /^(?:[-\u2013\u2014?.\u2026\s]*|(?:tbd|tbc|todo|n\/a)\.?)$/i.test(plain(s));
 const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
 
 /** The folders of packages/, each with its README's kind. */
