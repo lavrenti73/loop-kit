@@ -243,7 +243,7 @@ test('NF-PRE3: in a folder below the top of the repository, the Preview command 
   assert.deepEqual(run(PREVIEW_DEPLOY), [true, false, false]);
   assert.deepEqual(run(PREVIEW_DEPLOY.replace(' -c safe.bareRepository=explicit', '')), [true, true, false], 'without the option git runs it, so the case above can fail');
   // An honest folder: the script itself says what is wrong.
-  rmSync(join(base, 'branch-ran')); rmSync(join(base, 'work/app/config'));
+  rmSync(join(base, 'branch-ran')); for (const f of ['config', 'HEAD']) rmSync(join(base, 'work/app', f));
   assert.deepEqual(run(PREVIEW_DEPLOY), [true, false, true]);
 });
 
