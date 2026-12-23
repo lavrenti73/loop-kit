@@ -45,11 +45,12 @@ The holder is `<person>/<thread>`, for example `marta/build-f003`. Two threads o
 | Work goes on | `npm run claim -- resume --holder marta/build-f003` | Takes the freed resources back with a new number, or changes nothing. Update the `Claims:` line |
 | Work that left no commit, such as a refutation | `npm run claim -- renew --holder marta/build-f003 --evidence "<link>"` | Renews the lease. A commit on the branch renews it without a command |
 | Last step before the merge | `npm run claim -- verify --pr 12` | Runs the gate against the claims of this moment |
+| The thread goes on with the next pull request of its feature slice (rules s. 20) | `release` as in the row below, then `take` with the set of the next pull request, on its new branch | Each pull request has its own claims. Between the two commands the claims are free for others |
 | After the merge and the deploy check | `npm run claim -- release --holder marta/build-f003 --settled "merged in PR 12"` | Ends every claim of the holder. `--settled` is needed only after `external` |
 | The thread checkpoints at about 60% of its context, or 200,000 tokens (rules s. 20) | `npm run claim -- handover --holder marta/build-f003 --to marta/build-f003b` | The successor thread holds the claims with new numbers, on the same branch. It copies the new `Claims:` line |
 | At any time | `npm run claim -- status` | Lists each claim, its last work and the time left |
 
-A holder takes its set once. To widen it, the holder releases everything and takes the larger set. It never holds one claim while it asks for another, so two holders cannot wait for each other.
+A holder takes its set once per pull request. To widen it, the holder releases everything and takes the larger set. It never holds one claim while it asks for another, so two holders cannot wait for each other.
 
 `resume` is the one command that asks while it holds. It cannot close a circle either. A holder keeps a resource only across its own `wait`, and it frees the other one at that moment. The next holder of the freed resource took it later. Around a circle, each holder would have taken its resource later than the one before, which is impossible.
 
@@ -120,6 +121,7 @@ Steps and checks: `SETUP.md`, section 12. {{OWNER}} decides it, because it makes
 - **The gate reads requirement rows, not meaning.** A change of code behind a requirement nobody named is for Review (A16).
 - **The branch `claims` can be damaged by hand.** A forced push or a deletion loses the numbers. SETUP.md step 12.5 forbids both.
 - **A wrong clock can shift an expiry.** It cannot make two holders valid, because validity comes from the number.
+- **A long feature slice does not reserve its later parts.** Its thread claims one pull request at a time, so someone else may take a requirement that it planned for later. The specification names the whole set; look there before you take one. A set held for the whole feature slice would block others for days and be reported as held for long.
 - The default hours are Claude's proposal, not measured. Compare them with the silences of your own pull requests after a month.
 
 ## 9. Sync: local copies and GitHub

@@ -1,7 +1,7 @@
 <!-- Open as a draft before the first code commit with the stop point filled (rules s. 7).
      Fill the report before marking it ready. The workflow "PR gates" checks the headings. -->
 
-Spec: <link to docs/specs/...>. Feature: F0xx. Fixes #<n> (for a finding).
+Spec: <link to docs/specs/...>. Feature: F0xx, pull request <n> of <m> of its feature slice. Fixes #<n> (for a finding).
 
 Claims: <team mode only: the line that `npm run claim` printed, or "none" with a reason; otherwise delete this line>
 
@@ -13,6 +13,11 @@ Open faults: <for a feature: date of the daily count that was read, or "counted 
 2. Who else calls this. <every caller of each changed function, and what it expects>
 3. Which two mutations should fail. <the remove mutation and the narrow mutation>
 4. What the comments promise. <each comment or doc line touched that states a behaviour>
+5. Boundary card. <a change across a component or a contract: fill the four facts; otherwise put one line here: No boundary crossed, a colon, and the reason>
+   - Owner of the rule: <the document and section, or the module, that states the rule this change touches>
+   - Expected impact: <what changes on the other side, and what stays the same>
+   - Proof: <the test or check on each side that shows it>
+   - Uncertainty: <what was not checked, or none>
 
 ## What changed
 
