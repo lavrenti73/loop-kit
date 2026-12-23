@@ -8,7 +8,7 @@ Plain words, then what is left out.
 
 Pull requests, in order: <one line each: what it delivers, and why it can go live alone>. One Build thread builds them all (rules s. 20).
 
-Approved mockup, for a page change: <link, and {{OWNER}}'s word with its time>. The screen check compares with it (rules s. 8).
+Approved mockup, for a page change: <the record in `docs/records/pages/<id>/`, the link, and {{OWNER}}'s word with its time>. The screen check compares with the stored files, not with the link (rules s. 8).
 
 ## 2. Facts this rests on
 

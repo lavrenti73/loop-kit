@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, chmodSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fill, values, set, run } from '../scripts/init.mjs';
 
@@ -51,6 +51,13 @@ test('NF-OPS12: a run leaves the files alone that hold placeholders on purpose, 
   for (const f of [...keep, 'checks/other.mjs']) writeFileSync(join(root, f), text);
   assert.deepEqual(run(root, config).changed, ['checks/other.mjs']);
   for (const f of keep) assert.equal(readFileSync(join(root, f), 'utf8'), text, f);
+});
+
+test('NF-OPS27: a run leaves the bytes of stored records alone, and fills their register', () => {
+  const root = mkdtempSync(join(tmpdir(), 'init-')), kept = ['docs/records/pages/a/x.js', 'docs/records/documents/b/c/x.md'];
+  for (const f of [...kept, 'docs/records/register.md', 'docs/pages/x.md']) { mkdirSync(dirname(join(root, f)), { recursive: true }); writeFileSync(join(root, f), '{{APP}}'); }
+  assert.deepEqual(run(root, config).changed.sort(), ['docs/pages/x.md', 'docs/records/register.md']);
+  for (const f of kept) assert.equal(readFileSync(join(root, f), 'utf8'), '{{APP}}', f);
 });
 
 test('NF-OPS12: the label step of SETUP.md creates the 31 labels with their whole names', () => {

@@ -10,7 +10,7 @@ TOP=$(pwd -P)
 found=""; left=""; rest="$PATH:"
 while [ -n "$rest" ]; do
   d="${rest%%:*}"; rest="${rest#*:}"
-  case "$d" in /*) real=$(cd "$d" 2> /dev/null && pwd -P) || real="$TOP" ;; *) real="$TOP" ;; esac
+  case "$d" in /*) real=$(cd -P "$d" 2> /dev/null && pwd -P) || real="$TOP" ;; *) real="$TOP" ;; esac
   case "$real/" in "$TOP"/*) left="$left $d" ;; *) found="$found${found:+:}$d" ;; esac
 done
 export PATH="$found"

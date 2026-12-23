@@ -3,3 +3,5 @@ node_modules/
 checks/
 package-lock.json
 dist/
+docs/records/pages/
+docs/records/documents/

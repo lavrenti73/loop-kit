@@ -41,6 +41,8 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.checks/trace | C1.GitHub | The trace model, gates and matrix | `dir:checks/trace` |
 | C3.checks/lessons.mjs | C1.GitHub | The lessons index check | `file:checks/lessons.mjs` |
 | C3.checks/handoffs.mjs | C1.GitHub | The handoff check: fixed form and word limit of each file in `docs/handoffs/` | `file:checks/handoffs.mjs` |
+| C3.checks/records.mjs | C1.GitHub | The records check: stored files against their checksums and the register | `file:checks/records.mjs` |
+| C3.scripts/closed-tickets.mjs | C1.Threads | Lists the closed review tickets that no outside review has confirmed | `file:scripts/closed-tickets.mjs` |
 | C3.checks/pr-gates.mjs | C1.GitHub | Report gate and diagram gate G7 | `file:checks/pr-gates.mjs` |
 | C3.checks/startup.mjs | C1.Threads | The start-up check: bundles the Worker and starts it in workerd | `file:checks/startup.mjs` |
 | C3.checks/write-protection.mjs | C1.Threads | Generated calls that show each write route refuses; an option, off by default | `file:checks/write-protection.mjs` |

@@ -11,10 +11,13 @@ Totals of the project's issues, one row per day. Rules: [rules.md](../../rules.m
 | `daily.csv` | Day | `date, counted_at, complete, opened, closed, open, open_critical, open_high, open_medium, open_low, open_unrated, fault_high, fault_medium, fault_low, fault_unrated, findings, findings_without_issue, note` |
 | `issue-kinds.csv` | Open issue | `issue, kind` |
 | `findings.csv` | Finding of an outside review | `finding, review, file, reviewer_rating, issue` |
+| `closed-tickets.csv` | Closed review ticket that waits for a second look | `issue, group, severity, activity, closed_at, closed_as, last_verdict, title` |
+| `verifications.csv` | Verdict on a closed ticket | `issue, checked_at, commit, verdict, evidence, our_result, decided` |
 
 - `date` is the day in {{OWNER}}'s time zone ({{TZ_LABEL}}); `counted_at` is the time of the count, in UTC. `complete` is `yes` when all events of that day were read and every open issue has a kind, else `no`.
 - `opened` and `closed` cover that day. `open` and the `open_*` columns are read at `counted_at`: all open issues without pull requests. The count runs the next morning, so `open` can differ from the day before plus `opened` minus `closed`. The `fault_*` columns cover open issues of kind `fault`; `fault_high` includes Critical.
 - `findings` is the number of rows of `findings.csv`. `findings_without_issue` is the number of those rows with an empty `issue`. Both are 0 while no outside review exists.
+- `closed-tickets.csv` is written by `npm run closed-tickets`, before an outside review starts. `verifications.csv` is written by the thread that triages that review ([external reviews](../../reviews/external/README.md) s. 6). The daily count changes neither.
 
 ## Kinds
 

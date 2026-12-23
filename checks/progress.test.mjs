@@ -8,7 +8,7 @@ const read = (f) => readFileSync(new URL(`../docs/operations/progress/${f}`, imp
 
 test('NF-OPS18: each file of the daily count has the columns that its README names', () => {
   const rows = [...read('README.md').matchAll(/^\| `([\w-]+\.csv)` \|[^|]*\| `([^`]+)` \|$/gm)];
-  assert.deepEqual(rows.map((m) => m[1]), ['daily.csv', 'issue-kinds.csv', 'findings.csv']);
+  assert.deepEqual(rows.map((m) => m[1]), ['daily.csv', 'issue-kinds.csv', 'findings.csv', 'closed-tickets.csv', 'verifications.csv']);
   for (const [, file, columns] of rows) assert.equal(read(file).split('\n')[0], columns.replaceAll(', ', ','), file);
 });
 
