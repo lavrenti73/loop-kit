@@ -31,7 +31,9 @@ export function startConfig(text, { root = ROOT, config = CONFIG } = {}) {
   return cfg;
 }
 
-/** Starts the Worker of a configuration and sends one GET. Returns { status, body }; throws when it does not start. */
+/** Starts the Worker of a configuration and sends one GET. Throws when the Worker does not start. Returns { status, body },
+ *  or { error } when it started and its handler threw: the local database has no tables, so a route that reads one throws
+ *  here and works once its migrations are applied. That is for the tests of the route, not for this check. */
 export async function start(cfg, path = '/') {
   // The folder of a wrangler configuration also receives its local state, so it is a new one outside the repository.
   const dir = mkdtempSync(join(tmpdir(), 'startup-')), file = join(dir, 'wrangler.json');
@@ -40,8 +42,10 @@ export async function start(cfg, path = '/') {
     writeFileSync(file, JSON.stringify(cfg));
     server = createTestHarness({ root: dir, workers: [{ configPath: file }] });
     await server.listen();
-    const res = await server.fetch(path);
-    return { status: res.status, body: await res.text() };
+    try {
+      const res = await server.fetch(path);
+      return { status: res.status, body: await res.text() };
+    } catch (e) { return { error: String(e?.message || e) }; }
   } finally {
     await server?.close().catch(() => {});
     rmSync(dir, { recursive: true, force: true });

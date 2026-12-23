@@ -1,7 +1,7 @@
 // NF-OPS20: the security checks of each pull request (.github/workflows/pr-security.yml, scripts/new-advisories.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { readFileSync, mkdtempSync, mkdirSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -41,6 +41,13 @@ test('NF-OPS20: the command reads two files and returns the code; an unreadable 
     writeFileSync(join(dir, 'a.json'), JSON.stringify(audit())); writeFileSync(join(dir, 'b.json'), JSON.stringify(audit(['b', 'G-2'])));
     const run = (...a) => spawnSync(process.execPath, [join(ROOT, 'scripts/new-advisories.mjs'), ...a], { cwd: dir, encoding: 'utf8' }).status;
     assert.deepEqual([run('a.json', 'a.json'), run('a.json', 'b.json'), run('a.json', 'none.json'), run('a.json')], [0, 1, 3, 2]);
+    // A folder name with a space: the script still runs, and does not pass in silence.
+    const odd = join(dir, 'sp ace');
+    mkdirSync(odd);
+    cpSync(join(ROOT, 'scripts'), join(odd, 'scripts'), { recursive: true });
+    cpSync(join(ROOT, 'checks'), join(odd, 'checks'), { recursive: true });
+    cpSync(join(ROOT, 'loop.config.json'), join(odd, 'loop.config.json'));
+    assert.equal(spawnSync(process.execPath, [join(odd, 'scripts/new-advisories.mjs'), 'a.json', 'b.json'], { cwd: dir }).status, 1);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -50,6 +57,7 @@ test('NF-OPS20: the workflow runs three checks on every pull request that is rea
   assert.equal(steps.length, 3);
   assert.match(steps[0], /run: npm run sast/);
   assert.match(steps[1], /new-advisories\.mjs/);
+  assert.match(steps[1], /git merge-base[\s\S]*git show "\$base:[\s\S]*git show "\$HEAD_SHA:/, 'both sides come from the commits of the branch, not from the merge with main');
   assert.match(steps[2], /sha256sum -c -[\s\S]*tar [\s\S]*git \. --log-opts="\$BASE_SHA\.\.\$HEAD_SHA" --redact/, 'the archive is checked before it is unpacked, and secrets are not printed');
   for (const s of steps.slice(1)) assert.match(s, /if: \$\{\{ !cancelled\(\) \}\}/);
   assert.match(w, /types: \[opened, synchronize, reopened, ready_for_review\]/);

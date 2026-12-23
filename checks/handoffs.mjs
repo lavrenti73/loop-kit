@@ -69,7 +69,7 @@ export function findings({ files, template }) {
     const filled = (f) => H.fields[f] && !PLACEHOLDER.test(H.fields[f]);
     const reason = H.fields.Reason, pr = H.fields['Pull request'], ended = H.fields.Ended;
     if (filled('Reason') && !REASONS.includes(reason)) out.push(`${name}: reason "${reason}" is not one of ${REASONS.join(', ')}`);
-    if (filled('Pull request') && pr !== 'none' && !pr.split(/,\s*/).every((x) => PR.test(x))) out.push(`${name}: "Pull request" is neither a link to a GitHub pull request, or several separated by commas, nor "none"`);
+    if (filled('Pull request') && pr !== 'none' && !pr.split(/,\s*(?=\[|https?:)/).every((x) => PR.test(x))) out.push(`${name}: "Pull request" is neither a link to a GitHub pull request, or several separated by commas, nor "none"`);
     if (reason === 'merged' && pr === 'none') out.push(`${name}: reason "merged" needs the link of each merged pull request`);
     if (filled('Ended')) {
       const e = ENDED.exec(ended);

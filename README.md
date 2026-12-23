@@ -9,7 +9,7 @@ A template repository for building an app on Cloudflare with a Claude coordinato
 | Rules | `docs/rules.md` | Thread types, gates, the review loop on another model, the stop point, docs to `main` and code by pull request |
 | Requirements and V&V | `docs/requirements/`, `docs/verification/` | Feature register, NF catalogue, needs and requirements with "Fails if", trace method and matrix, review activities A1 to A17 |
 | Architecture | `docs/architecture/` | Component catalogue, diagram register DG-1 to DG-10, starter diagrams, data-flow diagram |
-| Risk | `docs/risk/` | FMEA risk method (S, O, D, AIAG-VDA Action Priority), register with 16 seed risks, threat model by boundary |
+| Risk | `docs/risk/` | FMEA risk method (S, O, D, AIAG-VDA Action Priority), register with 19 seed risks, threat model by boundary |
 | Norms | `docs/requirements/norms.md` | Normative framework and the NFR loop NL1 to NL6 |
 | Improvement | `docs/improvement/` | PDCA cycle and lessons, with 11 inherited lessons |
 | Operations | `docs/operations/` | The weekly run: R1 to R15, registers, V1 to V6, monthly part L. Credential inventory with four rotation dates a year. Option: overnight stall check |

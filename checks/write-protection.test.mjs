@@ -28,8 +28,8 @@ const ROUTES = [
 const worker = (skip = {}) => async ({ method, path, body, permissions }) => {
   const r = ROUTES.find((x) => x.method === method && x.path === path), lacks = skip[path];
   if (lacks !== 'permission' && !(lacks === 'any role' ? permissions.length : permissions.includes(r.permission))) return { status: 403, wrote: false };
-  if (lacks !== 'fields' && Object.keys(body).some((f) => !r.fields.includes(f))) return { status: 400, wrote: lacks === 'late' };
-  return { status: lacks === 'broken' ? 500 : 200, wrote: lacks !== 'broken' };
+  if (lacks !== 'fields' && Object.keys(body).some((f) => !r.fields.includes(f))) return { status: lacks === 'ignored' ? 200 : 400, wrote: lacks === 'late' };
+  return { status: lacks === 'broken' ? 500 : 200, wrote: !['broken', 'no write'].includes(lacks) };
 };
 
 test('NF-OPS21: a Worker that guards every route passes', async () => {
@@ -38,7 +38,7 @@ test('NF-OPS21: a Worker that guards every route passes', async () => {
 });
 
 test('NF-OPS21: a route without its permission check, its field list or a working example is named, whichever route it is', async () => {
-  const rows = { permission: ['no permission', 'every other permission'], 'any role': ['every other permission'], fields: ['one undeclared field'], late: ['one undeclared field'], broken: ['its permission and its fields'] };
+  const rows = { permission: ['no permission', 'every other permission'], 'any role': ['every other permission'], fields: ['one undeclared field'], late: ['one undeclared field'], broken: ['its permission and its fields'], 'no write': ['its permission and its fields'], ignored: ['one undeclared field'] };
   for (const r of ROUTES) for (const [lacks, names] of Object.entries(rows)) {
     const f = await probe(ROUTES, worker({ [r.path]: lacks }));
     assert.deepEqual(f.map((x) => x.split(':')[0]), f.map((x) => x.split(':')[0]).filter((x) => x.startsWith(`${r.method} ${r.path}`)), lacks);
@@ -69,8 +69,9 @@ test('NF-OPS21: a list entry with a gap is a finding', () => {
 
 test('NF-OPS21: a write method handled outside the list is found in each form; reads and outgoing requests are not', () => {
   const hit = (text) => undeclared({ 'src/a.js': `\n${text}` });
-  for (const t of ["if (request.method === 'POST') {", "if ('DELETE' == m)", 'case "PUT":', "app.patch('/x', f)", "router.all('/x', f)", "if (m !== `POST`)"]) assert.deepEqual(hit(t), ['src/a.js:2: a write method is handled outside src/write-routes.js'], t);
-  for (const t of ["if (request.method === 'GET') {", "fetch(url, { method: 'POST' })", "map.delete('/x')", "cache.delete(key)"]) assert.deepEqual(hit(t), [], t);
+  for (const t of ["if (request.method === 'POST') {", "if ('DELETE' == m)", 'case "PUT":', "app.patch('/x', f)", "router.all('/x', f)", "if (m !== `POST`)",
+    "if (['POST', 'PUT'].includes(request.method)) {", "app.on('POST', '/x', f)", "app.on(['GET', 'PUT'], '/x', f)", "router.post(path, f)", "app.post("]) assert.deepEqual(hit(t), ['src/a.js:2: a write method is handled outside src/write-routes.js'], t);
+  for (const t of ["if (request.method === 'GET') {", "fetch(url, { method: 'POST' })", "map.delete('/x')", "cache.delete(key)", "if (request.method !== 'GET') return refuse(405);", "emitter.on('message', f)", "['a'].includes(x)"]) assert.deepEqual(hit(t), [], t);
   assert.deepEqual(undeclared({ [ROUTES_FILE]: "case 'POST':" }), []);
 });
 

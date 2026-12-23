@@ -4,7 +4,7 @@ Every key, token and secret the project uses, by name and purpose. **Never a val
 
 ## Rotation
 
-- **Four fixed dates a year: 15 January, 15 April, 15 July, 15 October.** Everything in the table with "Rotates: yes" gets a new value on each of them, whatever its age. A fixed date needs no calendar per credential.
+- **Four fixed dates a year: 15 January, 15 April, 15 July, 15 October.** Everything in the table with "Rotates: yes" gets a new value in the week from each of them, whatever its age. A fixed date needs no calendar per credential.
 - **At once,** outside these dates, when a value may have been seen: in a commit, a log, a chat or a review, on a lost computer, or by a person who leaves the project.
 - **Who.** Values are {{OWNER}}'s step (rules s. 2). The first weekly run on or after each date opens one `check` issue, L8, with one line per credential and its steps. {{OWNER}} ticks each line; the run thread writes the date here.
 - **Order for one credential:** make the new value; put it where it is used; run the check of its row; end the old value; read back that the old one is refused.
@@ -22,6 +22,7 @@ Every key, token and secret the project uses, by name and purpose. **Never a val
 
 - **Not listed:** passwords and two-factor devices of people. Part L of the weekly run looks at those (L2, L7).
 - **Add a row before first use**, in the same docs commit or pull request that brings the credential in. Give it the smallest scope and, where the provider offers one, an end date just after the next rotation date.
+- **"Last rotated" starts with the date the value was made**, entered with the row, or at SETUP for the rows above. An empty cell on a credential in use is a finding of R-PRV.
 - **Remove nothing.** A credential that ended keeps its row, with "ended" and the date in "Last rotated".
 - In team mode, each person's own connector is a row of its own, with that person as holder.
 - Weekly step R-PRV compares this table with what the connector can list: Worker secrets by name, Access service tokens, build tokens. A name without a row is a finding.

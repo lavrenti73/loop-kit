@@ -515,6 +515,9 @@ const FORMS = {
   'list items': (f) => `### 5. Boundary card\n${f.map(([k, v]) => `- ${k}: ${v}\n`).join('')}`,
   'indented items below a numbered item': (f) => `5. Boundary card.\n${f.map(([k, v]) => `   - ${k}: ${v}\n`).join('')}`,
   'bold leads': (f) => `**Boundary card.**\n${f.map(([k, v]) => `- **${k}:** ${v}\n`).join('')}`,
+  'a table': (f) => `### 5. Boundary card\n| Fact | Text |\n|---|---|\n${f.map(([k, v]) => `| ${k} | ${v} |\n`).join('')}`,
+  'lower-case names': (f) => `### 5. Boundary card\n${f.map(([k, v]) => `- ${k.toLowerCase()}: ${v}\n`).join('')}`,
+  'bold names without a colon': (f) => `### 5. Boundary card\n${f.map(([k, v]) => `- **${k}** ${v}\n`).join('')}`,
   'one paragraph': (f) => `5. *Boundary card.* ${f.map(([k, v]) => `${k}: ${v}`).join(' ')}\n`,
 };
 
@@ -538,9 +541,25 @@ test('NF-OPS7: "No boundary crossed:" needs three words; a fact named inside a s
   const card = (t) => reportFindings({ body: `${NO_CARD}5. Boundary card. ${t}\n`, draft: true, files: SRC });
   assert.deepEqual(card('No boundary crossed: one file'), ['"No boundary crossed:" needs a reason of at least three words']);
   assert.deepEqual(card('**No boundary crossed:** only one file'), []);
-  assert.equal(card('No boundary crossed:').length, 4);
+  for (const t of ['No boundary crossed:', 'No boundary crossed', 'No boundary crossed.\nDiagrams not affected: the table is a cache.']) assert.deepEqual(card(t), ['"No boundary crossed:" needs a reason of at least three words'], t);
+  for (const t of ['No boundary crossed. Only one file changes.', 'No boundary crossed:\n   only one file changes']) assert.deepEqual(card(t), [], t);
   assert.deepEqual(card('Owner of the rule: s. 8. Expected impact: none, as shown by proof. Proof: a test. Uncertainty: none.'), []);
   assert.deepEqual(card('Owner of the rule: s. 8. Expected impact: none.\n   - Proof:\n     - Tests: 12 of 12.\n   - Uncertainty: none.'), []);
+});
+
+test('NF-OPS7: the card ends where the report starts, so a report item fills no fact and gives no reason', () => {
+  const report = '- What changed: a rule.\n- Tests: 12 of 12.\n- Choices to confirm: No boundary crossed: only one file.\n';
+  const f = (body) => reportFindings({ body: NO_CARD + body, draft: true, files: SRC });
+  const facts = (l) => Object.entries({ ...FACTS, ...l }).map(([k, v]) => `- ${k}: ${v}\n`).join('');
+  assert.deepEqual(f(`### 5. Boundary card\n${facts({ Uncertainty: '' })}${report}`), ['"Uncertainty" of the boundary card is empty']);
+  assert.equal(f(`5. Boundary card.\n${report}`).length, 4, 'an empty card');
+  // A sub-item with the name of a report heading belongs to its fact.
+  assert.deepEqual(f(`### 5. Boundary card\n${facts({ Proof: '\n  - Tests: 12 of 12.' })}${report}`), []);
+  assert.deepEqual(f(`### 5. Boundary card\n${facts({ Uncertainty: '\n  - Tests: none on a phone.' })}${report}`), []);
+  // The card also ends at the next answer, at a bold lead and at a heading of its level, but not at a deeper heading.
+  const open = `5. Boundary card.\n${facts({ Uncertainty: '' })}`;
+  for (const next of ['6. Truth table. Two rows.\n', '**Notes.** Some text.\n', '## Notes\nSome text.\n']) assert.deepEqual(f(open + next), ['"Uncertainty" of the boundary card is empty'], next);
+  assert.deepEqual(f(`### 5. Boundary card\n#### Notes\nSome text.\n${facts({})}`), []);
 });
 
 test('NF-OPS7: in the unfilled pull request template all four facts of the boundary card are empty', () => {

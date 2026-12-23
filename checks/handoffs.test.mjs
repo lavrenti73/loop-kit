@@ -46,6 +46,7 @@ test('NF-OPS17: "merged" needs a pull request link, and the field takes only a l
   fails(field(GOOD, 'Pull request', 'none'), /reason "merged" needs the link/);
   const two = '[PR 12](https://github.com/example/app/pull/12), https://github.com/example/app/pull/13';
   assert.deepEqual(one(field(GOOD, 'Pull request', two)), [], 'the pull requests of one feature slice');
+  assert.deepEqual(one(field(GOOD, 'Pull request', two.replace(/\[[^\]]+\]/, '[PR 12, orders]'))), [], 'a comma inside a label');
   for (const bad of [`${two}, PR 14`, `PR 11, ${two}`, `${two}, none`, `${two},`]) fails(field(GOOD, 'Pull request', bad), /neither a link/);
   fails(field(GOOD, 'Pull request', 'PR 12'), /neither a link to a GitHub pull request, or several separated by commas, nor "none"/);
   assert.deepEqual(one(field(field(GOOD, 'Reason', 'checkpoint'), 'Pull request', 'none')), [], 'a checkpoint before any pull request');

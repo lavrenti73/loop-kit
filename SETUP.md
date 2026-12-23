@@ -93,7 +93,7 @@ Then:
 
 Attach Access to the Worker itself, not to host names. A wildcard on host names also matches version addresses of the live Worker, so the threads' token would open them. Source: Cloudflare docs, "Cloudflare Access" for Workers, read 2026-12-23.
 
-1. **Owner:** create the service token `<slug>-prelive-threads` (Zero Trust, Access, Service credentials). Only a person creates tokens. Copy its client id and secret once. Its row in `docs/operations/credential-inventory.md` is CR-2; check the other rows there and delete those that the app does not have.
+1. **Owner:** create the service token `<slug>-prelive-threads` (Zero Trust, Access, Service credentials). Only a person creates tokens. Copy its client id and secret once. Its row in `docs/operations/credential-inventory.md` is CR-2; check the other rows there and delete those that the app does not have. Enter the date each value was made under "Last rotated".
 2. **Owner:** live. In Workers and Pages, open the Worker, tab Access, "Protect this Worker behind Access", "All traffic" (destination type `worker`). Policy: allow the owner's email. No service token. It covers every address of the Worker.
 3. **Owner:** Previews. In Zero Trust, Access, Applications, add a second self-hosted application. Its destination is the same Worker, preview deployments only (destination type `preview_worker`). Two policies: allow the owner's email; service auth for the token of step 1.
 4. **Owner:** in the Claude environment that runs this project's threads, allow the host pattern `*.<subdomain>.workers.dev` and add a network secret that sends the headers `CF-Access-Client-Id` and `CF-Access-Client-Secret` to that pattern. The value never goes into the repository or a chat.

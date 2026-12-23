@@ -35,7 +35,7 @@ The scheduled task "{{APP}} stall check" wakes the coordinator twice in the nigh
 
 ## 5. Team mode
 
-Each person's coordinator runs its own check on its own threads. Nobody sees another person's threads. What the team sees of a silent holder is the claim that runs out, and the reconciler reports that.
+Each person's coordinator runs its own check on its own threads. Nobody sees another person's threads. What the team sees of a silent holder is the claim that runs out, and the reconciler reports that. The nudges of the night go to that person in one morning line of their own coordinator (rules s. 4).
 
 ## 6. Turning it on and off
 

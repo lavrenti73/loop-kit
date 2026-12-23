@@ -15,10 +15,16 @@ async function withSource(source, f) {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
-test('NF-OPS19: the Worker of this repository starts in workerd and answers a request', async () => {
-  // Any answer below 500 shows that the Worker loaded and ran. What it answers is for the tests of its routes.
-  const { status, body } = await start(workerConfig(), '/api/health');
-  assert.ok(status < 500, `${status} ${body}`);
+test('NF-OPS19: the Worker of this repository starts in workerd', async () => {
+  // start() throws when it does not. What the Worker answers is for the tests of its routes.
+  const r = await start(workerConfig(), '/api/health');
+  assert.ok(r.status || r.error, JSON.stringify(r));
+});
+
+test('NF-OPS19: a Worker that starts passes, whether its route answers or reads a table that the empty database lacks', async () => {
+  await withSource('export default { fetch() { return new Response("ok", { status: 201 }); } };', async (cfg) => assert.deepEqual(await start(cfg), { status: 201, body: 'ok' }));
+  await withSource('export default { async fetch(q, env) { return Response.json(await env.DB.prepare("SELECT value FROM settings").all()); } };',
+    async (cfg) => assert.match((await start(cfg)).error, /no such table: settings/));
 });
 
 test('NF-OPS19: code that Node accepts and workerd refuses fails the check, in two forms', async () => {

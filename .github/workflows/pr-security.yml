@@ -40,11 +40,17 @@ jobs:
       - name: Package advisories that the base does not have
         if: ${{ !cancelled() }}
         run: |
+          # The checkout is the branch merged with today's main. Both sides are read from the branch's own commits, so
+          # an advisory that main gained after the branch point does not count as the pull request's.
           base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
-          mkdir -p "$RUNNER_TEMP/base"
-          for f in package.json package-lock.json; do git show "$base:$f" > "$RUNNER_TEMP/base/$f"; done
-          npm audit --package-lock-only --json > "$RUNNER_TEMP/head.json" || true
-          npm audit --package-lock-only --json --prefix "$RUNNER_TEMP/base" > "$RUNNER_TEMP/base.json" || true
+          mkdir -p "$RUNNER_TEMP/base" "$RUNNER_TEMP/head"
+          for f in package.json package-lock.json; do
+            git show "$base:$f" > "$RUNNER_TEMP/base/$f"
+            git show "$HEAD_SHA:$f" > "$RUNNER_TEMP/head/$f"
+          done
+          for side in base head; do
+            npm audit --package-lock-only --json --prefix "$RUNNER_TEMP/$side" > "$RUNNER_TEMP/$side.json" || true
+          done
           node scripts/new-advisories.mjs "$RUNNER_TEMP/base.json" "$RUNNER_TEMP/head.json"
       - name: Secrets in the commits of the pull request (gitleaks)
         if: ${{ !cancelled() }}

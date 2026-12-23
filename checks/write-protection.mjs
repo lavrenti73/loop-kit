@@ -10,8 +10,10 @@
 //                              handler for a signed-in person with these permissions, on a stub or local database.
 //                              wrote is true when any write statement reached the database.
 //
-// Limit: undeclared() reads text. It sees a comparison with a method name, and a router call such as app.post('/x', f).
-// A write behind a GET, or a method name built from a variable, is for Review (A6).
+// Limit: undeclared() reads text, line by line. It sees a comparison with a write method, a list of methods that is
+// searched, app.on('POST', ...), and a call such as app.post(...) on an object named app, router, route, routes or api.
+// It does not see a write behind a GET, a branch "not GET" (that is also how a route refuses a write), a router with
+// another name whose path is not on the same line, or a method name built from a variable. Those are for Review (A6).
 
 export const WRITES = ['POST', 'PUT', 'PATCH', 'DELETE'];
 export const ROUTES_FILE = 'src/write-routes.js';
@@ -48,6 +50,9 @@ export function undeclared(src) {
     new RegExp(`(?:[!=]==?|\\bcase)\\s*${q}(?:${m})${q}`),          // method === 'POST', case 'POST'
     new RegExp(`${q}(?:${m})${q}\\s*[!=]==?`),                      // 'POST' === method
     new RegExp(`\\.(?:${m.toLowerCase()}|all)\\(\\s*${q}/[^'"\`]*${q}\\s*,`),   // app.post('/x', f), app.all('/x', f)
+    new RegExp(`\\b(?:app|router|routes?|api)\\.(?:${m.toLowerCase()}|all)\\(`, 'i'), // router.post(path, f), or the path on the next line
+    new RegExp(`\\.on\\(\\s*\\[?[^\\])]*${q}(?:${m})${q}`),            // app.on('POST', '/x', f), app.on(['PUT', 'POST'], ...)
+    new RegExp(`\\[[^\\]]*${q}(?:${m})${q}[^\\]]*\\]\\s*\\.(?:includes|indexOf|some)\\(`), // ['POST', 'PUT'].includes(method)
   ];
   return Object.entries(src).filter(([p]) => p !== ROUTES_FILE).flatMap(([p, text]) => text.split('\n')
     .flatMap((l, i) => (forms.some((re) => re.test(l)) ? [`${p}:${i + 1}: a write method is handled outside ${ROUTES_FILE}`] : [])));
