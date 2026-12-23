@@ -59,7 +59,8 @@ export function inputErrors(root, meta, cwd, tools = root) {
   return errors;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === real(process.argv[1])) {
+// The same test as scripts/is-main.mjs, written out because this file also runs alone, from a copy.
+if (process.argv[1] && real(fileURLToPath(import.meta.url)) === real(process.argv[1])) {
   const [mode, root, file, tools] = process.argv.slice(2);
   let errors;
   try {

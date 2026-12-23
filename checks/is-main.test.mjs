@@ -14,6 +14,7 @@ import { ROOT } from './config.mjs';
 const SCRIPTS = {
   'checks/prelive-bindings.mjs': [[], 2],
   'checks/prelive-guard.mjs': [['no-such-file.jsonc'], 1],
+  'scripts/build-inputs.mjs': [[], 2],
   'scripts/claim.mjs': [['--no-such-option'], 2],
   'scripts/init.mjs': [['--dry-run'], 0],
   'scripts/jitter.mjs': [['--no-such-option'], 2],
@@ -24,7 +25,7 @@ const SCRIPTS = {
   'scripts/watch-issue.mjs': [[], 2],
 };
 
-test('NF-OPS3 NF-OPS4 NF-OPS6 NF-OPS7 NF-OPS12 NF-OPS14 NF-OPS15 NF-OPS20 NF-PRE1 NF-PRE2: each script runs from a folder with a space and through a link', () => {
+test('NF-OPS3 NF-OPS4 NF-OPS6 NF-OPS7 NF-OPS12 NF-OPS14 NF-OPS15 NF-OPS20 NF-PRE1 NF-PRE2 NF-PRE5: each script runs from a folder with a space and through a link', () => {
   const dir = mkdtempSync(join(tmpdir(), 'is-main-')), odd = join(dir, 'sp ace');
   try {
     mkdirSync(odd);
