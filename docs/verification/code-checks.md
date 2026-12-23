@@ -179,7 +179,7 @@ The issue of one of the loop's own reviews is titled "Review findings: PR <n>", 
 ### A17 Prelive check
 
 - Spec: [specs/prelive.md](../specs/prelive.md). Run by a Review thread that did not build the slice, on the PR head, after the branch holds `main`, before the merge request. All steps are free: paid services are mocked in prelive.
-- P0 Build: the Preview build at the head is green; its log shows `main`'s guard passing, and one install only, with `--ignore-scripts`; every Preview's build settings equal the base (`checkPreviewSettings`).
+- P0 Build: the Preview build at the head is green; its log shows `main`'s guard passing, the three "build inputs" lines, and no unexplained file under "not in git:"; every Preview's build settings equal the base (`checkPreviewSettings`).
 - P1 Access, by API read: `node checks/prelive-bindings.mjs worker.json deployment.json live-settings.json apps.json` passes.
 - P2 Bindings: the same command; `GET /api/health` on the Preview answers `prelive`; prelive `d1_migrations` count equals the repository's at the head.
 - P3 Smoke: the app's main pages on the Preview, with the seeded data. List them in the spec when the app has pages.
