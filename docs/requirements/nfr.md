@@ -59,6 +59,8 @@ The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS24 and NF-PRE1 to NF-PRE4 come wi
 | NF-OPS24 | rules s. 8, merge of `main` | An unfinished merge is found before the pull request is ready | `npm run check` fails on a line that starts with a conflict marker, in any text file, documents included | C1.GitHub | Test |
 | NF-OPS25 | rules s. 2, one writer of the trace matrix | Pull requests do not conflict in a generated file | The workflow "PR gates" fails a pull request that is ready for review and changes `docs/verification/trace-matrix.md` | C3.checks/pr-gates.mjs, C1.GitHub | Test |
 | NF-OPS26 | rules s. 14, scheduled jobs | A scheduled job that stopped is noticed on its next due date | Each due date of each job has its line, OK or FAIL; each missing line was named by something other than the job | C1.Threads | Inspection (weekly run R4 for the app's jobs; {{OWNER}}, for the lines of the loop's tasks) |
+| NF-OPS27 | rules s. 6, documents and records | An approved version outside git can be shown as it was approved | `npm run check` fails when a stored file is changed, missing or unlisted, or a folder and its row in `docs/records/register.md` do not match; `npm run init`, lint and Git leave stored bytes alone. A change of a file together with its checksum: weekly step R-REC | C3.checks/records.mjs, C3.scripts/init.mjs | Test |
+| NF-OPS28 | rules s. 8, closed tickets | No closed review ticket is left out of the second look | `npm run closed-tickets` leaves out a closed issue with label `finding` that no verdict since its last closing calls solved, or passes over a verdict it cannot read | C3.scripts/closed-tickets.mjs | Test |
 
 ## Prelive
 

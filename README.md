@@ -47,6 +47,7 @@ Change the loop here first, by pull request. Apps made earlier do not follow on 
 
 | Command | Does |
 |---|---|
+| `npm run closed-tickets` | Lists the closed review tickets that wait for a second look by an outside review |
 | `npm run init` | Fills placeholders from `loop.config.json`; can run again |
 | `npm run check` | Lint, Semgrep rules and their tests, all Node tests |
 | `npm run trace -- --write` | Regenerates `docs/verification/trace-matrix.md`; the daily count only, and once at set-up |

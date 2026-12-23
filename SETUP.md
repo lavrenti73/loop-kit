@@ -167,6 +167,7 @@ The loop ships with defaults. Each is a card for the owner in the first week; un
 | Cost bands of the severity scale | $5, $50, $200, $1,000 | `docs/risk/risk-management.md` s. 5.1 |
 | Team mode | Off: one person at the gates | Section 12; rules s. 19 |
 | Rotation dates of all credentials | 15 January, April, July, October | rules s. 2; `docs/operations/credential-inventory.md` |
+| Archive of old records | None needed in the first year; the owner chooses the place before the first record is due | `docs/records/README.md` s. 5 |
 | Outside review by a model of another maker | None until the owner names the maker | rules s. 8; `docs/reviews/external/README.md` |
 | Write protection per operation, for an app with more than one role | Off | `options.writeProtection`; rules s. 9; `checks/write-protection.mjs` |
 | Overnight stall check | Off: it uses tokens each night | `options.overnightStallCheck`; step 9 |

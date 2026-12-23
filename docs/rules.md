@@ -32,6 +32,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 | Validation records | `docs/validation/<F number>.md` | Review, after the review of the deployment |
 | Threat model | `docs/risk/threat-model.md` | Review |
 | Risk method and register | `docs/risk/risk-management.md`; `docs/risk/risk-register.md`, `RSK-<n>` | Method keeps the method; any thread adds or rates a row |
+| Approved versions, kept as evidence; document types and who approves each | `docs/records/register.md`; `docs/records/README.md` | The thread that writes the approval down |
 | Review records (architecture, screens, cost) | `docs/reviews/` | The thread that ran the review |
 | Outside reviews: instructions, and each review unchanged | `docs/reviews/external/` | Method keeps the instructions; Review commits and triages |
 | Weekly run (Operate) | `docs/operations/run-process.md` | Method; Review runs it |
@@ -59,7 +60,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
   - Exception: a requirement, NF, component or control row that names code or a test not yet on `main` rides on that code's pull request, in its own commit. Otherwise G3 and G4 fail `main`.
   - **Before each push of documents:** take `main` in; `npm run trace` exits 0; `git diff origin/main` shows only the lines you meant to change. Never copy a whole file from an older branch.
   - **The trace matrix has one writer**, the daily count (section 13).
-- **Never delete live data** without {{OWNER}}'s confirmation of that one change. Prelive test data is exempt. A deletion that repeats needs a yes and a row in the [register](operations/recurring-deletions.md).
+- **Never delete live data** without {{OWNER}}'s confirmation of that one change. Prelive test data is exempt. A deletion that repeats needs two yeses and a row in the [register](operations/recurring-deletions.md).
 - **Never put a secret** in the repository, a document or a chat.
 - **Every credential is in the [inventory](operations/credential-inventory.md) before it is used**: name, purpose, holder, scope, never the value. Each one marked "Rotates: yes" rotates in the week from 15 January, 15 April, 15 July and 15 October. One that may have leaked rotates at once.
 - **Threads change the Cloudflare settings**, not {{OWNER}}, through the Cloudflare API connector or `wrangler`: Workers, D1, R2, Workers Builds, variables, cron triggers, Previews, AI Gateway.
@@ -160,6 +161,14 @@ A thread without a type in its brief is Ideation: no code. A request outside the
 - It holds {{OWNER}}'s words with times; the facts given before the questions, with source; the decisions, numbered, with what was not chosen; "Needs" for a feature; "Choices beyond the decisions, to confirm".
 - A record is not rewritten. A later decision gets its own file and names the record it replaces.
 
+### Documents and records
+
+Method and document types: [records/README.md](records/README.md).
+
+- **A document changes; a record does not.** An approval turns the approved version into a record.
+- **Same commit.** The thread that writes an approval down adds its row to the register. A file in git is named by its commit. A page that lives only on claude.ai is copied into the repository, unchanged, with checksums.
+- **Never edited or deleted.** Old ones are archived. Only a secret or personal data leaves one, on {{OWNER}}'s word.
+
 ## 7. Build loop
 
 - **The slice.** One pull request is one slice. The next one of the feature slice opens after the merge and deploy check of the one before. A part users would see half-built stays behind a setting (P1).
@@ -173,7 +182,7 @@ A thread without a type in its brief is Ideation: no code. A request outside the
   A fix of a finding answers the same five in a PR comment, shortly. Review checks the answers against the diff in round 1.
 - **Migration.** An additive migration is applied to prelive, then to the live database, before the merge of the code that uses it. A deleting one waits for {{OWNER}}'s confirmation. The migration owner reads `d1_migrations` first and puts each file's SHA-256 in the PR report, per database.
 - **PR report:** what changed, in the words of the page; the stop point; tests run and their counts; the real counterpart and visible result tests by name (section 9); the mutation block of each fix; for a page change, before and after screenshots at 1440, 1024 and 390 px; suites not run; migrations and whether they are applied; what is not in the slice; choices to confirm; what the tests did not cover; any red check, explained. Template: [.github/pull_request_template.md](../.github/pull_request_template.md).
-- **PR gates.** The workflow "PR gates" checks each pull request that is not a draft. It fails when the body lacks an answer of the stop point, a fact of the boundary card or a report heading. For a change under the page folder it also needs screenshots at the three widths, or "No visible change:" with a reason. It runs gate G7 too (section 18). A red mark blocks nothing (P6); Review reads it in round 1. By hand, also on a draft: `npm run pr:gates -- --pr <n>`. Edit the body before a push, so one run covers both.
+- **PR gates.** The workflow "PR gates" checks each pull request that is not a draft. It fails when the body lacks an answer of the stop point, a fact of the boundary card, a report heading or, for a page change, the screenshots. It runs gate G7 too (section 18). A red mark blocks nothing (P6); Review reads it in round 1. By hand, also on a draft: `npm run pr:gates -- --pr <n>`. Edit the body before a push, so one run covers both.
 - **At the merge** the Build thread:
   - runs the deploy check: build status of the merge commit, live code holds the change, applied migrations match the repository. For a page-only slice it fetches one changed asset from the live host, or writes "assets not verified";
   - opens one issue labelled `check` per check {{OWNER}} must do on a device (section 10);
@@ -242,7 +251,7 @@ The coordinator starts each step. {{OWNER}} is asked only for what section 3, "W
 
 For an app with a page (`pr.pageDir`), a Design thread that did not build the slice looks at the screens before the merge question.
 
-- It opens each changed state on the Preview, at each width of `pr.widths`, and compares its own screenshot with the approved mockup that the specification names. States include empty, loading, error and full, where the change reaches them.
+- It opens each changed state on the Preview, at each width of `pr.widths`, and compares its own screenshot with the approved record that the specification names. States include empty, loading, error and full, where the change reaches them.
 - The result is one PR comment: state, width, mockup, "same" or the difference, and the commit id. A difference is a finding with its ticket: it is fixed, or {{OWNER}} accepts it.
 - Without an approved mockup, the screenshots go to {{OWNER}} before the merge question, as a question of their own.
 - After a later commit that can change a screen, it looks again at the states that commit reaches, and the comment names the new id. Whether a result is visible after a press is tested in section 9, not here.
@@ -276,6 +285,10 @@ Forms, labels and the four ends: `docs/verification/code-checks.md`, "Tickets" a
 3. **Who decides.** The Review thread rates a Low, dismisses with evidence, and closes what is already fixed. {{OWNER}} rates Medium and above, and only {{OWNER}} accepts such a fault as it is. Until {{OWNER}} answers, the severity that Review proposes counts. The fix does not wait for the answer.
 4. **Batch or reason within two days.** Two days after it is filed, each open review issue has a fix batch or a written reason to wait. A fix batch is one correction slice that fixes several findings.
 
+### Closed tickets are checked again
+
+Every outside review checks whether closed review tickets are really solved ([method](reviews/external/README.md) s. 3a and 6). A Review thread that did not build the fix repeats the check. A ticket that is not solved is reopened under its own number, and counts as open.
+
 ### The limit on open faults
 
 The number is `limits.openMediumFaults` in `loop.config.json`. It starts at 10. What counts, and what to do when the count is missing: [operations/progress/README.md](operations/progress/README.md), "The limit on open faults".
@@ -294,15 +307,10 @@ The number is `limits.openMediumFaults` in `loop.config.json`. It starts at 10. 
 - **Real counterpart.** For each new or changed call between two of our own parts, at least one test runs the real code of the called part, and fails when the call breaks a rule of that part. Stand-ins may serve the other tests. Paid and outside services keep their mocks.
 - **Visible result**, for an app with a page. For every button on a changed screen, a browser test presses it and proves that a person can see the result: it lies inside the visible window and nothing covers it. Finding the text in the page is not proof. The test runs at each width the screen supports.
 - The two rules above hold for new changes; older code is covered when it is next changed. The PR report names these tests; Review checks them in round 1, and a missing one is a finding.
-- **Start-up check.** `npm run check` bundles the Worker and starts it in Cloudflare's runtime on this machine (`checks/startup.test.mjs`, NF-OPS19). It proves the start, not the bindings that exist only on Cloudflare; the Preview shows those.
-- **Write protection per operation**, an option for an app with more than one role (`options.writeProtection`, off). Each write route declares its permission and a closed list of fields in one list, which the Worker reads. Generated tests call each route directly: without the permission, with every other permission, and with an undeclared field. Each call must be refused and write nothing (`checks/write-protection.mjs`, NF-OPS21).
+- **Start-up check.** `npm run check` bundles the Worker and starts it in Cloudflare's runtime on this machine (`checks/startup.test.mjs`, NF-OPS19).
+- **Write protection per operation**, an option for an app with more than one role (`options.writeProtection`, off). Each write route declares its permission and a closed list of fields in one list, which the Worker reads. Generated tests show that each route refuses every other call and then writes nothing (`checks/write-protection.mjs`, NF-OPS21).
 - Server tests use mock servers for every paid or outside service. Browser checks run at 1440, 1024 and 390 px.
-- Inherited lessons (section 16):
-  - *Mocks answer badly too.* Each mock of a paid service also returns a refusal and an empty answer, in at least one test of the code that calls it.
-  - *Assert the stored result.* A check of a choice the user makes reads the stored row, setting or API answer after the click, not only the page.
-  - *Mutate values, not calls.* A mutation changes a return value or a condition. A deleted call fails the type check, not the test.
-  - *Async order under jitter.* A test that asserts the order of async calls passes 15 runs of `npm run check:jitter -- <file>` before review accepts it.
-- The PR report names the suites run and those not run, with each suite's result line.
+- Inherited lessons (section 16). A mock of a paid service also returns a refusal and an empty answer (L004). A check of a user's choice reads the stored result, not only the page (L006). A test of async order passes 15 runs of `npm run check:jitter -- <file>` (L010). A mutation changes a value or a condition: a deleted call fails the type check, not the test.
 
 ## 10. {{OWNER}}'s checks
 
@@ -345,7 +353,6 @@ Process in full: [operations/run-process.md](operations/run-process.md).
 
 - **Parts R and V, each week.** Part R checks the infrastructure (R1 to R15) and the registers; part V checks for vulnerabilities. **Part L** is {{OWNER}}'s monthly account check.
 - A scheduled task wakes the coordinator each week, and the coordinator starts a Review thread for the run. Every check is read-only. The run never fixes: a fix goes through the Build and Release loop.
-- A failed check is measured again once before its issue is filed.
 - **Response times:** critical contained within 24 hours, high fixed within 7 days, medium 14, low 30.
 - **Daily count.** Each morning a scheduled task writes the trace matrix, adds one row to `docs/operations/progress/daily.csv` and redraws {{OWNER}}'s page. Method: [operations/progress/README.md](operations/progress/README.md). In team mode it runs in {{OWNER}}'s project only.
 - **Every scheduled job says OK or FAIL each time it runs**, the app's and the loop's. Silence is a failure, and something other than the job looks for it. Method: [run-process.md](operations/run-process.md) s. 4b.
@@ -376,7 +383,7 @@ Method in full: [improvement/pdca.md](improvement/pdca.md). Lessons: [improvemen
 
 Method in full: [risk/risk-management.md](risk/risk-management.md). Register: [risk/risk-register.md](risk/risk-register.md).
 
-- **What a risk is.** An uncertain future event that would harm an objective, written as cause, event and effect. A defect that exists now is a finding; a cause in the way of working is a lesson; a missing clause is a norm gap.
+- **What a risk is.** An uncertain future event that would harm an objective, written as cause, event and effect.
 - **Who identifies.** Any thread that meets a risk of any kind adds a row the same day, state `Proposed`, in a docs-only commit. It rates severity, occurrence and detection from 1 to 10 and reads the Action Priority (AP) H, M or L from the table of the method. C, Critical, stands above it.
 - **Who treats.** Code: a Build slice. A change of what the app does: Ideation. An owner's step: {{OWNER}}, with steps. The coordinator routes each.
 - **Who accepts.** Nobody accepts C. {{OWNER}} accepts AP H and M. The rating thread may accept AP L and lists it in the next monthly digest. A move to C or H goes to {{OWNER}} the same day.
@@ -405,9 +412,9 @@ Applies when `team.enabled` is true in `loop.config.json`; then read [team-work.
 - **Before the merge** the merging thread runs `npm run claim -- verify --pr <n>`, then merges the cleared commit id only (section 8, step 5).
 - **{{OWNER}}'s word** counts in team mode when {{OWNER}} writes it on GitHub, from their own login. {{OWNER}} decides a claim held for more than four leases, and may move any claim by word.
 - **Nothing lives in a chat.** Each person has their own Claude project, and a chat reaches nobody else. A decision, design or finding that others need is in the repository or an issue, never only in project memory or project files.
-- **Sync** ([team-work.md](team-work.md) s. 9). Each person's coordinator syncs with GitHub: at the start of the day, when a thread starts, after a wait, before a pull request is marked ready and before the merge, and when a part a thread uses changes on `main`. It tells the threads concerned, and they read that part again. It also compares `Instructions version: N`, which the Method thread raises with each change of `PROJECT-INSTRUCTIONS.md`.
+- **Sync** ([team-work.md](team-work.md) s. 9). Each person's coordinator syncs with GitHub at the five moments listed there, and tells the threads concerned, which read the changed part again. The Method thread raises `Instructions version: N` with each change of `PROJECT-INSTRUCTIONS.md`.
 - **The Great Reconciler** ([team-work.md](team-work.md) s. 10) reports stalled claims and conflicts as issues labelled `reconcile`. It never decides, removes a claim or picks a text.
-- **Conflicts are solved by the people first.** The people named in the issue get 4 working hours to agree; the holder of the claim corrects the text. Neither side merges the disputed point meanwhile. Still open after that, {{OWNER}} decides in writing in the issue. Money, security, live data and contradictions of {{OWNER}}'s decisions go to {{OWNER}} at once.
+- **Conflicts are solved by the people first.** The people named in the issue get 4 working hours to agree, and nobody merges the disputed point meanwhile. After that {{OWNER}} decides in the issue. Money, security, live data and contradictions of {{OWNER}}'s decisions go to {{OWNER}} at once.
 
 ## 20. Thread life: one thread, one feature slice, a handoff
 
