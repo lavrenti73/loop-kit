@@ -11,6 +11,8 @@ import { isMain } from './is-main.mjs';
 
 const TEXT = new Set(['.md', '.mjs', '.js', '.json', '.jsonc', '.yml', '.yaml', '.sql', '.toml', '.txt', '']);
 const SKIP = new Set(['node_modules', '.git', '.wrangler', 'fixtures']);
+/** Stored records keep their bytes (docs/records/README.md). */
+const RECORDS = new Set(['docs/records/pages', 'docs/records/documents']);
 /** Files that hold placeholders on purpose: this script, its own test and the test of the start-up check. Filling them would break the tests. */
 const KEEP = new Set(['scripts/init.mjs', 'checks/init.test.mjs', 'checks/startup.test.mjs']);
 
@@ -49,9 +51,10 @@ export function set(obj, key, value) {
 function* files(dir, root) {
   for (const name of readdirSync(dir)) {
     if (SKIP.has(name)) continue;
-    const p = join(dir, name);
+    const p = join(dir, name), rel = relative(root, p).split('\\').join('/');
+    if (RECORDS.has(rel)) continue;
     if (statSync(p).isDirectory()) yield* files(p, root);
-    else if (TEXT.has(extname(name)) && !KEEP.has(relative(root, p).split('\\').join('/'))) yield p;
+    else if (TEXT.has(extname(name)) && !KEEP.has(rel)) yield p;
   }
 }
 

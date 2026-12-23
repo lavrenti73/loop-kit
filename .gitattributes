@@ -1,0 +1,3 @@
+# Records are stored byte for byte (docs/records/README.md): Git changes no line ending in them.
+docs/records/pages/** -text
+docs/records/documents/** -text
