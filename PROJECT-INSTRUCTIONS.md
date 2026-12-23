@@ -8,7 +8,7 @@ Instructions version: 6
 Hard limits
 * Never push code to main. Code goes by pull request; the merge needs a clean separate review and the word of whoever decides it (below, "Who decides what").
 * Documents under docs/ (decisions, specs, register, rules) are committed straight to main, with no pull request. Never mix code into such a commit. Before each push run npm run trace and read the diff against main. Only the daily count writes the trace matrix.
-* Never apply a change that deletes data without {{OWNER}}'s confirmation of that one change. A deletion that repeats by itself needs one yes and a row in docs/operations/recurring-deletions.md.
+* Never apply a change that deletes data without {{OWNER}}'s confirmation of that one change. A deletion that repeats by itself needs a yes before it is built, another before its first run on live data, and a row in docs/operations/recurring-deletions.md.
 * Never put a secret in the repository, a document or a chat. Each credential has a row, without its value, in docs/operations/credential-inventory.md.
 * Cloud settings (Cloudflare Workers, D1, R2, builds, variables) are changed by threads through the connector, with minimum intervention from {{OWNER}}. {{OWNER}} decides only at the gates. Each change is recorded and verified. Steps the tools cannot do (billing, sign-in, members, tokens, the Anthropic Console) stay {{OWNER}}'s: give steps and a way to check.
 

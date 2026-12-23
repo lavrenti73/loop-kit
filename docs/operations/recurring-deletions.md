@@ -1,6 +1,6 @@
 # {{APP}}: register of recurring deletions
 
-Rule: [rules.md](../rules.md) s. 2. A deletion of live data needs {{OWNER}}'s confirmation of that one change. A job that deletes on a schedule, a lifecycle rule and a time-to-live cannot ask each time. Each needs one yes from {{OWNER}} before it runs, and one row here. **What no row names is not covered.**
+Rule: [rules.md](../rules.md) s. 2. A deletion of live data needs {{OWNER}}'s confirmation of that one change. A job that deletes on a schedule, a lifecycle rule and a time-to-live cannot ask each time. Each needs a yes from {{OWNER}} before it is built, a second before its first run on live data, and one row here. **What no row names is not covered.**
 
 This file is the only place for these exceptions. Other documents link it and repeat no row, so that two copies cannot disagree.
 

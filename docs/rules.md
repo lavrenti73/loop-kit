@@ -59,7 +59,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
   - Exception: a requirement, NF, component or control row that names code or a test not yet on `main` rides on that code's pull request, in its own commit. Otherwise G3 and G4 fail `main`.
   - **Before each push of documents:** take `main` in; `npm run trace` exits 0; `git diff origin/main` shows only the lines you meant to change. Never copy a whole file from an older branch.
   - **The trace matrix has one writer**, the daily count (section 13).
-- **Never delete live data** without {{OWNER}}'s confirmation of that one change. Prelive test data is exempt. A deletion that repeats needs one yes and a row in the [register](operations/recurring-deletions.md).
+- **Never delete live data** without {{OWNER}}'s confirmation of that one change. Prelive test data is exempt. A deletion that repeats needs a yes and a row in the [register](operations/recurring-deletions.md).
 - **Never put a secret** in the repository, a document or a chat.
 - **Every credential is in the [inventory](operations/credential-inventory.md) before it is used**: name, purpose, holder, scope, never the value. Each one marked "Rotates: yes" rotates in the week from 15 January, 15 April, 15 July and 15 October. One that may have leaked rotates at once.
 - **Threads change the Cloudflare settings**, not {{OWNER}}, through the Cloudflare API connector or `wrangler`: Workers, D1, R2, Workers Builds, variables, cron triggers, Previews, AI Gateway.
@@ -197,7 +197,7 @@ A thread without a type in its brief is Ideation: no code. A request outside the
   - tables and migrations fit the live schema;
   - new threat rows, the cost estimate, the norm rows the feature touches;
   - the register diagrams it changes, drawn with catalogue IDs;
-  - the risks are rated, and each H or M row has a treatment or a request for acceptance;
+  - the risks are rated, and each H or M row has a treatment or a request for acceptance, each C row its three safeguards;
   - every "Not met if" and "Fails if" cell names an observation.
 - Findings pass counter-analysis layer 1, then go to the author as numbered rows of one issue per specification. The author refutes with evidence or fixes the specification in a docs commit. After one clean pass the coordinator asks {{OWNER}} for the approval word. M3 follows that word.
 
@@ -228,7 +228,7 @@ The coordinator starts each step. {{OWNER}} is asked only for what section 3, "W
 3. **Spec gap first.** When a finding shows that the approved specification is silent or wrong, the specification changes first. An Architecture thread changes the text in a docs commit, and {{OWNER}} approves it by word. The fix may be written meanwhile; it merges only after that word. The ticket links the commit and the word.
    The Build thread makes each finding fail in a new test on the unfixed code (layer 2), then fixes it on the same branch. A finding it cannot make fail gets a refutation with evidence on its ticket, not a fix.
 4. The Review thread reviews the fix commits: A1 with a mutation run per fix, in both directions (section 9). It rules on each refutation: the finding stands only with a reproduction; otherwise label `refuted` or `unproven`. New findings get their tickets and go back to step 3.
-5. The merge word is asked when a review finds nothing, A17 passes on the commit that review cleared (or was skipped, section 3) and, for a page change, the screen check is clear on it. The coordinator gives {{OWNER}} the PR link, the cleared commit id, the A17 comment, the screen check and the choices to confirm. Section 3 says which merges it decides itself.
+5. The merge word is asked when a review finds nothing, A17 passes on the commit that review cleared (or was skipped, section 3) and, for a page change, the screen check is clear on it. The coordinator gives {{OWNER}} the PR link, the cleared commit id, the A17 comment, the screen check and the choices to confirm. Section 3 says which merges it decides itself. The Build thread merges.
    - **Merge only what was reviewed.** Each clear review comment names the full commit id it cleared, and the merge takes exactly that commit. After any later commit, a merge of `main` included, the reviewer looks again and names the new id. For a merge of `main`, that look compares the pull request's own changes before and after. The merge call passes the cleared id, so GitHub refuses a head that moved: `gh api -X PUT repos/{{GITHUB_REPO}}/pulls/<n>/merge -f sha=<cleared id>`.
    - *Limit.* A merge pressed on the GitHub page does not pass the id. There, the person who merges compares the two ids first.
 6. After the merge, the Build thread runs the deploy check. The Review thread then reviews the deployment: A9 on the merge commit, A1 on the fix commits.
@@ -380,7 +380,7 @@ Method in full: [risk/risk-management.md](risk/risk-management.md). Register: [r
 - **Who identifies.** Any thread that meets a risk of any kind adds a row the same day, state `Proposed`, in a docs-only commit. It rates severity, occurrence and detection from 1 to 10 and reads the Action Priority (AP) H, M or L from the table of the method. C, Critical, stands above it.
 - **Who treats.** Code: a Build slice. A change of what the app does: Ideation. An owner's step: {{OWNER}}, with steps. The coordinator routes each.
 - **Who accepts.** Nobody accepts C. {{OWNER}} accepts AP H and M. The rating thread may accept AP L and lists it in the next monthly digest. A move to C or H goes to {{OWNER}} the same day.
-- Only a C row blocks a deploy (P6). A risk a gate can close becomes a gate, and its row closes.
+- A C risk keeps its part from going live. No other row does, and no check reads them (P6). A risk a gate can close becomes a gate, and its row closes.
 
 ## 18. Mandatory diagrams
 

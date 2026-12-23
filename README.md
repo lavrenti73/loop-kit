@@ -41,7 +41,7 @@ Every step, with its check, is in [SETUP.md](SETUP.md). The instructions to past
 
 ## Improving the loop
 
-Change the loop here first, by pull request. Apps made earlier do not follow on their own: each one takes the change by its own pull request.
+Change the loop here first, by pull request. Apps made earlier do not follow on their own: each one takes the change by its own pull request. The kit has no daily count, so a Method thread writes its trace matrix after a merge.
 
 ## Commands
 

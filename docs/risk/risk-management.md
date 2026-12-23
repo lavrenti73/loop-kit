@@ -154,7 +154,7 @@ What each priority asks (AIAG-VDA wording, adapted; C is this method's own addit
 
   **Not the same as a Critical finding.** A finding is a defect that exists now, with its own scale (code-checks.md). The class C belongs to a risk row.
 
-  An app whose only user is {{OWNER}} has no C from its own data. The seed rows RSK-8 and RSK-14 (S 10) are rated again before the app takes its first data of another person.
+  An app whose only user is {{OWNER}} has no C from its own data. Before the app takes its first data of another person, every row with S 8 or more is rated again. Of the seed rows these include RSK-3, RSK-4, RSK-5, RSK-8, RSK-14 and RSK-19.
 - **H, High:** an action to lower O or improve D, or the accepting authority's written reason why the current controls are enough.
 - **M, Medium:** an action should be taken, or the authority accepts with a reason.
 - **L, Low:** an action may be taken.
@@ -191,7 +191,7 @@ States: `Proposed` (rated, no decision yet), `Treating` (an action is open), `Ac
 
 - **Ideation.** The decision record lists the risks the feature adds or changes, beside its threat and norm rows (rules s. 5).
 - **Architecture.** The specification has a section "Risks": each new or changed row, with its treatment. Residual risks of a spec go into the register when the spec is approved.
-- **Design review.** It checks that the spec's risks are rated, and that each H or M row has a treatment or a request for acceptance (rules s. 8).
+- **Design review.** It checks that the spec's risks are rated, and that each H or M row has a treatment or a request for acceptance, and that each C row has its stop, alarm and runbook (rules s. 8).
 - **Review.** A finding that shows a wider exposure than its own fix adds a risk row. A finding that is the event of an existing row raises its O and asks why D missed it (section 3).
 - **Weekly run.** A failure that did not repeat, or a platform change, may raise a row's occurrence (R-RSK).
 - **Method round.** Process and project risks, and the lesson question of section 3.
