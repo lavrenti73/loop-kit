@@ -104,8 +104,17 @@ export function checkAccess(workerJson, deploymentJson, appsJson) {
   const name = worker.name || CONFIG.cloudflare?.worker || 'myapp', own = `${name}.${m[2]}.workers.dev`;
   const dests = (a) => (a.destinations && a.destinations.length ? a.destinations : (a.domain ? [{ type: 'public', uri: a.domain }] : []));
   const attached = (a, type) => dests(a).some((d) => d.type === type && d.worker_id === worker.id);
-  // The Worker's own workers.dev addresses: live, this Preview, and any glob that ends like them (Previews and versions).
-  const byHost = (a) => dests(a).filter((d) => d.uri && ([m[1], own, `some-branch-${own}`].some((h) => hostGlob(d.uri).test(h)) || d.uri.split('/')[0].toLowerCase().endsWith(`-${own}`)));
+  // Can this host match <worker> or <anything>-<worker> on workers.dev: live, a Preview, a version address? A wildcard can
+  // when the text after its last * fits the end of that name. Another Worker named <x>-<worker> fails too: the same host
+  // could be a Preview of a branch <x>.
+  const matchesWorker = (uri) => {
+    const host = uri.split('/')[0].toLowerCase(), zone = `.${m[2]}.workers.dev`.toLowerCase(), end = `-${name}`.toLowerCase();
+    if ([m[1], own].some((h) => hostGlob(host).test(h))) return true;
+    if (!host.endsWith(zone)) return false;
+    const label = host.slice(0, -zone.length), tail = label.slice(label.lastIndexOf('*') + 1);
+    return tail.endsWith(end) || (label.includes('*') && end.endsWith(tail));
+  };
+  const byHost = (a) => dests(a).filter((d) => d.uri && matchesWorker(d.uri));
   const workerApp = apps.find((a) => attached(a, 'worker'));
   if (!workerApp) errors.push('no Access app protects the Worker itself (destination type worker).');
   const owner = new Set();
@@ -131,7 +140,7 @@ export function checkAccess(workerJson, deploymentJson, appsJson) {
     for (const d of byHost(a)) errors.push(`${a.name}: ${d.uri} covers the Worker by host name. It goes before the apps on the Worker, and a wildcard also matches version addresses of live. Attach it to the Worker (worker or preview_worker).`);
   }
   if (tokens.size > 1) errors.push(`more than one service token is admitted to the Preview hosts (${tokens.size}).`);
-  if (workerApp && tokens.size && (workerApp.policies || []).some((p) => p.decision === 'non_identity')) errors.push('the Worker app admits a service token, so it would open live too.');
+  if (apps.some((a) => attached(a, 'worker') && (a.policies || []).some((p) => p.decision === 'non_identity'))) errors.push('the Worker app admits a service token, so it would open live too.');
   return errors;
 }
 

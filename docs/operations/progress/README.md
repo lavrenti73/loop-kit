@@ -34,10 +34,10 @@ The page shows each High of kind `legal` or `release` apart from the limit: it m
 
 1. Bring `main` up to date. Read the open issues, without pull requests, and the open, close and label events since the last row.
 2. Open each new issue without a kind and sort it into `issue-kinds.csv`. Remove the rows of closed issues. The sorting is Claude's, and the page says so.
-3. Compare the findings in the files of outside reviews (`docs/reviews/`) with `findings.csv`; add the missing rows.
+3. Compare the findings in the files of outside reviews (`docs/reviews/external/`) with `findings.csv`; add the missing rows.
 4. Add yesterday's row to `daily.csv`, and rows for days that are missing before it.
 5. Commit the three files straight to `main`, in one docs commit that holds nothing else. SETUP.md step 4 keeps such a commit from deploying.
-6. Redraw the page, a Claude Artifact, from `daily.csv` and publish it again under the same link: opened, closed and open per day; open by severity; the distance to the limit; the findings without a ticket.
+6. Redraw the page, a Claude Artifact, from `daily.csv` and publish it again under the same link: opened, closed and open per day; open by severity; the distance to the limit; the findings without a ticket. Beside them, list the open Highs of kind `legal` and `release` from step 1.
 7. The coordinator posts one line to {{OWNER}}: issues opened, closed and still open. It adds the pause, when the limit is passed.
 
 ## Rules for the count

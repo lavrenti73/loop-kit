@@ -83,7 +83,7 @@ Rules:
 7. Status on demand. When {{OWNER}} asks "status", the coordinator answers from threads, open pull requests, issues with label `check` and the feature register: live commit, in progress, waiting on {{OWNER}}, next steps.
 8. After a change of `docs/rules.md` or the instructions, the coordinator tells each open thread what changed and where. In team mode this covers every change on `main` to a part a thread claims or uses, and each coordinator syncs at the points of section 19.
 9. Every morning the coordinator posts one line to {{OWNER}}: issues opened, closed and still open. The numbers come from the daily count (section 14). In team mode, only {{OWNER}}'s coordinator does this.
-10. Before it starts a feature build, the coordinator reads the newest daily count and applies the limit on open faults (section 8). The build starts with the first commit of its branch. The pull request names the row that was read, on its line "Open faults".
+10. Before it starts a feature build, the coordinator reads the newest daily count and applies the limit on open faults (section 8). The build starts with the first commit of its branch. The pull request names the row that was read, or the coordinator's own count with its time, on its line "Open faults".
 
 ### Briefs
 
@@ -216,8 +216,8 @@ Basis: Popper's test of a claim (it must name an observation that could refute i
 ### One ticket per finding
 
 1. **Every finding of every review gets a ticket**, whatever its severity or verdict: refuted and already fixed ones too.
-   - *Outside reviews:* one issue per finding. Findings about the same fault share one issue, which names each finding's id. An outside review is made by a reviewer outside the loop's threads. Its file is committed unchanged under `docs/reviews/`, and its findings keep the reviewer's ids.
-   - *The loop's own reviews* (pull request, design, deployment, and the records of `docs/reviews/`): one issue per pull request, specification or record, with one numbered row per finding. A finding of Medium or higher that is still in the code gets its own issue.
+   - *Outside reviews:* one issue per finding. Findings about the same fault share one issue, which names each finding's id. An outside review is made by a reviewer outside the loop's threads. Its file is committed unchanged in `docs/reviews/external/`, and its findings keep the reviewer's ids.
+   - *The loop's own reviews* (pull request, design, deployment, and the other records of `docs/reviews/`): one issue per pull request, specification or record, with one numbered row per finding. A finding of Medium or higher that is still in the code gets its own issue.
    - *Weekly run:* one issue per failed check. A failure that did not repeat stays in the run log, which is itself an issue.
 2. **Then it is decided.** Each finding ends in one of four ways:
 
@@ -244,7 +244,7 @@ The number is a setting: `limits.openMediumFaults` in `loop.config.json`. It sta
 2. **What counts:** only faults in running code, meaning open issues of kind `fault` in the daily count. Missing tests, documents, logs and legal work do not count.
 3. **Shown apart, not counted:** Highs that are legal work or work for the first live release. A fix batch cannot solve them, but each must be closed before that release. Faults with no rating yet (no `severity:` label) are also shown apart, and each is put to {{OWNER}} for rating.
 4. **What pauses:** no feature build starts. A slice already in review may finish. Fixes, reviews, specifications and mockups continue.
-5. **When the count is missing or old.** The newest row may be older than one day, or its `fault_*` cells empty. The coordinator then counts the open issues of kind `fault` on GitHub itself, and tells {{OWNER}} that the daily count did not run. A High filed or fixed since the row was written is taken into account as well.
+5. **When the count is missing or old.** The newest row's `counted_at` may be more than 24 hours ago, or its `fault_*` cells empty. The coordinator then counts the open issues of kind `fault` on GitHub itself, and tells {{OWNER}} that the daily count did not run. A High filed or fixed since the row was written is taken into account as well.
 
 In team mode the limit holds for the whole repository: every coordinator reads the same count on `main`, and all feature builds pause together.
 

@@ -5,7 +5,7 @@ Spec: <link to docs/specs/...>. Feature: F0xx. Fixes #<n> (for a finding).
 
 Claims: <team mode only: the line that `npm run claim` printed, or "none" with a reason; otherwise delete this line>
 
-Open faults: <for a feature: date of the daily count that was read, fault_high, fault_medium (rules s. 8); otherwise delete this line>
+Open faults: <for a feature: date of the daily count that was read, or "counted on GitHub" with the time, fault_high, fault_medium (rules s. 8); otherwise delete this line>
 
 ## Stop point
 
