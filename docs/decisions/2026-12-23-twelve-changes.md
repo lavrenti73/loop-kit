@@ -41,7 +41,9 @@ NF-OPS19 to NF-OPS23 (new). NF-OPS7 and NF-OPS17 (wider). Threat rows 12 and 13 
 
 RSK-10 names "rules over 50 KB" as a trigger for an early review. `docs/rules.md` passed 50 KB before this change and is now about 60 KB. The details of these twelve are therefore in their own files. A shorter `rules.md` is a task of its own.
 
-## Choices beyond the decisions, to confirm
+## Choices beyond the decisions, confirmed
+
+The owner confirmed them on 2026-12-23, 11:32 CET, with the word "merge" for [PR 8](https://github.com/lavrenti73/loop-kit/pull/8). The request for that word named the four choices that change the daily work, and linked this record for the others.
 
 - **The term "feature slice".** "Slice" keeps its meaning, one pull request, because many rules depend on it.
 - **The handoff goes to `main` in the docs commit after the last merge.** The file of findings said "in the last pull request". The kit never mixes documents with code. The limit of 600 words stays; it is about 800 tokens.
