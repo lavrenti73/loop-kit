@@ -108,10 +108,10 @@ export function checkAccess(workerJson, deploymentJson, appsJson) {
   // when the text after its last * fits the end of that name. Another Worker named <x>-<worker> fails too: the same host
   // could be a Preview of a branch <x>.
   const matchesWorker = (uri) => {
-    const host = uri.split('/')[0].toLowerCase(), zone = `.${m[2]}.workers.dev`.toLowerCase(), end = `-${name}`.toLowerCase();
+    const host = uri.split('/')[0].toLowerCase(), end = `-${name}`.toLowerCase();
     if ([m[1], own].some((h) => hostGlob(host).test(h))) return true;
-    if (!host.endsWith(zone)) return false;
-    const label = host.slice(0, -zone.length), tail = label.slice(label.lastIndexOf('*') + 1);
+    const [label, ...zone] = host.split('.'), tail = label.slice(label.lastIndexOf('*') + 1);
+    if (!hostGlob(zone.join('.')).test(`${m[2]}.workers.dev`)) return false;
     return tail.endsWith(end) || (label.includes('*') && end.endsWith(tail));
   };
   const byHost = (a) => dests(a).filter((d) => d.uri && matchesWorker(d.uri));

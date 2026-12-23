@@ -164,6 +164,7 @@ test('NF-PRE4: only the owner and one service token reach the Preview hosts, nev
     ['an open app on the live host', (a) => a.push({ name: 'open', domain: 'myapp.sub.workers.dev/api', policies: [{ name: 'all', decision: 'bypass', include: [{ everyone: {} }] }] }), /open: myapp\.sub/],
     ['an app on some version addresses', (a) => a.push({ name: 'v', domain: 'v*-myapp.sub.workers.dev', policies: [] }), /v: v\*-myapp/],
     ...['a*', '1*', 'abc-my*', '*app', '*'].map((g) => [`the partial wildcard ${g}`, (a) => a.push({ name: 'part', domain: `${g}.sub.workers.dev`, policies: [] }), /part: .* covers the Worker by host name/]),
+    ...['v*-myapp.*', 'a*.*', 'a*.s*', 'x-myapp.su*'].map((g) => [`a wildcard in the subdomain, ${g}`, (a) => a.push({ name: 'part', domain: `${g}.workers.dev`, policies: [] }), /part: .* covers the Worker by host name/]),
     ['the token on a second app of the Worker', (a) => a.push({ ...wapp(a), policies: [{ name: 't', decision: 'non_identity', include: [{ service_token: { token_id: 't1' } }] }] }), /would open live too/],
     ['the Previews of another Worker', (a) => { prev(a).destinations[0].worker_id = 'w2'; }, /no Access app covers the Worker's Previews/],
     ['no Preview app', (a) => a.splice(a.indexOf(prev(a)), 1), /no Access app covers the Worker's Previews/]
