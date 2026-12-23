@@ -37,6 +37,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 | Improvement method (PDCA) and lessons | `docs/improvement/pdca.md`; `docs/improvement/lessons/L<nnn>-<slug>.md` | Method; the thread that met the trigger writes a lesson |
 | {{OWNER}}'s open checks | GitHub issues with label `check` | Build opens them at the merge; {{OWNER}} closes them |
 | Review findings | GitHub issues with labels `finding`, severity and activity | Review |
+| Daily count of issues, and the graphs' data | `docs/operations/progress/` | The scheduled count (section 14) |
 | Cloud changes outside a slice | GitHub issues with label `ops change` | The thread that made the change |
 | What a slice changed, tests run, choices | The pull request and its report | Build |
 | What a successor thread needs: goal, decisions and why, options rejected, open items | `docs/handoffs/<date>-<slug>.md`, one per ended thread (section 20) | The thread that ends |
@@ -44,7 +45,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 
 Rules:
 
-- No status file and no build log. The coordinator reads the state from threads, pull requests, issues and the feature register.
+- No status file and no build log. The daily count holds totals only, never the state of one item. The coordinator reads the state from threads, pull requests, issues and the feature register.
 - A stage is not stored. "In review", "Ready to merge" or "Live, checks open" follow from the pull request and its issues.
 - When memory and the repository disagree, the repository wins. The coordinator says so to {{OWNER}}.
 - A thread commits a change under `docs/` straight to `main`, with no pull request. Git keeps the history, so no header carries a change log.
@@ -64,7 +65,7 @@ Rules:
 ## 3. Decisions and questions
 
 - {{OWNER}} decides what the app does, priorities, build order and spending limits. The owner also decides merges (unless handed to the threads), deleted live data and who may sign in (the Access policy).
-- **The gates** are the only points where work waits for {{OWNER}}: the answers that make a decision record; the approval word of a specification; the merge word, where it has not been handed to the threads; the deletion of live data; a spending limit; the Access policy; the acceptance of a risk of Action Priority H or M (section 17); a change of "Applies" or "Level" of a norm (section 15); and the steps of section 2 that no tool reaches. Everything else runs without {{OWNER}}.
+- **The gates** are the only points where work waits for {{OWNER}}: the answers that make a decision record; the approval word of a specification; the merge word, where it has not been handed to the threads; the deletion of live data; a spending limit; the Access policy; the acceptance of a risk of Action Priority H or M (section 17); the acceptance of a fault rated Medium or above as it is (section 8); a change of "Applies" or "Level" of a norm (section 15); and the steps of section 2 that no tool reaches. Everything else runs without {{OWNER}}.
 - Ask only what is {{OWNER}}'s, plus anything that cannot be undone. Make every other choice and list it as "Choices beyond the decisions, to confirm".
 - Every question goes in a questionnaire (a decision card), recommended option first. Each option says in plain words what it changes for the app, the data, the cost and later work, and whether it can be undone. No jargon on a card.
 - Mechanism and risk stay in the document. The question carries only what is needed to choose.
@@ -81,6 +82,8 @@ Rules:
 6. Decision records, specifications and other changes under `docs/` are committed straight to `main`, never in the same commit as code.
 7. Status on demand. When {{OWNER}} asks "status", the coordinator answers from threads, open pull requests, issues with label `check` and the feature register: live commit, in progress, waiting on {{OWNER}}, next steps.
 8. After a change of `docs/rules.md` or the instructions, the coordinator tells each open thread what changed and where. In team mode this covers every change on `main` to a part a thread claims or uses, and each coordinator syncs at the points of section 19.
+9. Every morning the coordinator posts one line to {{OWNER}}: issues opened, closed and still open. The numbers come from the daily count (section 14). In team mode, only {{OWNER}}'s coordinator does this.
+10. Before it starts a feature build, the coordinator reads the newest daily count and applies the limit on open faults (section 8). The build starts with the first commit of its branch. The pull request names the row that was read, or the coordinator's own count with its time, on its line "Open faults".
 
 ### Briefs
 
@@ -117,7 +120,7 @@ Duties by type:
 - **Architecture.** Writes the M3 specification from the decision record: tables, settings with defaults, routes, placement, tests, cost estimate. A design review by another thread comes first (section 8). {{OWNER}} approves it by word in chat, before a build starts. The specification has a section "Requirements" (with "Fails if"), a sequence diagram per interaction across containers, new components in `docs/architecture/components.md`, the register diagrams it changes, and a section "Risks".
 - **Design.** Measures the page first, then states principles and placement rules. A design question that changes what the app does goes to {{OWNER}} and becomes a decision record. Writes measurable checks (contrast, line length, centring).
 - **Build.** Section 7.
-- **Review.** Runs the activities of section 8 as `docs/verification/code-checks.md` defines them. Each finding is a falsifiable claim: claim, evidence, "Refuted if", after counter-analysis (section 8). One issue per finding. A confirmed class of finding that can recur becomes a static rule or a test (A3). Keeps `code-checks.md` and the threat model. Writes lessons (section 16).
+- **Review.** Runs the activities of section 8 as `docs/verification/code-checks.md` defines them. Each finding is a falsifiable claim: claim, evidence, "Refuted if", after counter-analysis (section 8). Every finding gets a ticket (section 8, "One ticket per finding"). A confirmed class of finding that can recur becomes a static rule or a test (A3). Keeps `code-checks.md` and the threat model. Writes lessons (section 16).
 - **Method.** Changes this file and the process documents, committed straight to `main`, and drafts the project instructions for {{OWNER}} to paste. Runs the Act step of section 16. Keeps the risk method and the process rows of the register (section 17).
 
 ## 6. Features
@@ -146,7 +149,7 @@ Duties by type:
   4. *What the comments promise.* Each code comment and doc line the slice touches that states a behaviour; the slice keeps it true or changes it.
   A fix of a finding answers the same four in a PR comment, shortly. Review checks the answers against the diff in round 1.
 - **Migration.** An additive migration is applied to prelive, then to the live database before the merge of the code that uses it. A deleting one waits for {{OWNER}}'s confirmation of that change. The owner reads `d1_migrations` first and puts each file's SHA-256 in the PR report, per database.
-- **PR report:** what changed, in the words of the page; the stop point; tests run and their counts; the mutation block of each fix; for a page change, before and after screenshots at 1440, 1024 and 390 px, checked by a Design or Review thread in round 1; suites not run; migrations and whether they are applied; what is not in the slice; choices to confirm; what the tests did not cover; any red check, explained. Template: [.github/pull_request_template.md](../.github/pull_request_template.md).
+- **PR report:** what changed, in the words of the page; the stop point; tests run and their counts; the real counterpart and visible result tests by name (section 9); the mutation block of each fix; for a page change, before and after screenshots at 1440, 1024 and 390 px, checked by a Design or Review thread in round 1; suites not run; migrations and whether they are applied; what is not in the slice; choices to confirm; what the tests did not cover; any red check, explained. Template: [.github/pull_request_template.md](../.github/pull_request_template.md).
 - **PR gates.** The workflow "PR gates" checks each pull request that is not a draft. It fails when the body lacks the stop point or a PR report heading, or, for a change under the page folder, screenshots at the three widths or "No visible change:" with a reason. It also runs gate G7 (section 18). A red mark blocks nothing (P6); Review reads it in round 1. Run by hand, also on a draft: `npm run pr:gates -- --pr <n>`. Edit the body before a push, so one run covers both.
 - **At the merge:** the Build thread runs the deploy check (build status of the merge commit, live code holds the change, applied migrations match the repository). For a page-only slice, fetch one changed asset from the live host, or write "assets not verified". It opens one issue labelled `check` per check {{OWNER}} must do on a device, body starting `Validates:` and need IDs. It sets the feature to M4 in the register and does the docs update (section 8). The same commit, straight to `main`, holds the thread's handoff (section 20). Then the thread ends.
 - **Corrections** after {{OWNER}} uses the page: each batch is its own slice. A correction that changes a rule becomes a decision record.
@@ -163,7 +166,7 @@ Duties by type:
 
 - Between the specification and {{OWNER}}'s approval word. A Review thread, or an Architecture thread that did not write the specification, reviews it once.
 - It checks: every requirement has a need, a C2 component and a verification method (G1, G2 pass); each sequence diagram uses catalogue IDs and matches `docs/architecture/` and the code it touches; tables and migrations fit the live schema; new threat rows; the cost estimate; the norm rows the feature touches; the register diagrams it changes, drawn with catalogue IDs; the risks rated, each H or M row with a treatment or a request for acceptance; every "Not met if" and "Fails if" cell names an observation.
-- Findings go back to the author as a list in the thread, in the finding form, after counter-analysis layer 1. The author may refute one with evidence; otherwise fixes the specification in a docs commit. One clean pass, then the coordinator asks {{OWNER}} for the approval word. M3 follows that word.
+- Findings go back to the author in the finding form, after counter-analysis layer 1, as numbered rows of one issue per specification ("One ticket per finding" below). The author may refute one with evidence; otherwise fixes the specification in a docs commit. One clean pass, then the coordinator asks {{OWNER}} for the approval word. M3 follows that word.
 
 ### Docs update
 
@@ -178,7 +181,7 @@ Every pull request goes through prelive before the merge request. Pattern: [spec
 
 - **Deploy to prelive.** Each push to a non-`main` branch builds a Worker Preview. The Preview command runs `main`'s guard and `main`'s allow list first; a failed guard means no Preview. Previews bind the prelive D1 and bucket (EU jurisdiction) and answer paid services from a mock (no key, no paid call). Prelive data is test data: a thread may reset it without asking.
 - **Migration on prelive first**, by the one migration owner. The PR report lists, per database: file, SHA-256, time applied, `d1_migrations` count after.
-- **Prelive checks.** A17 (P0 to P4), run by the Review thread on the PR head after the branch holds `main`, before step 5. The result is a PR comment. A failed P check is a finding.
+- **Prelive checks.** A17 (P0 to P4), run by the Review thread on the PR head after the branch holds `main`, before step 5. The result is a PR comment that names the full commit id. A failed P check is a finding.
 - **Promote to live.** The merge promotes the same code. The production deploy command runs the guard with `--production` first.
 - Fallback when Previews fail for a platform reason: the loop runs without prelive, the PR comment says "prelive unavailable", and the coordinator tells {{OWNER}} the same day.
 
@@ -189,10 +192,12 @@ The loop runs on its own. The coordinator starts each step. {{OWNER}} is asked o
 - **Review on another model.** A Review thread runs on a different model from the Build thread whose work it reviews: design review, steps 2, 4 and 6, and the weekly run. Basis: independent verification (IEEE 1012, technical independence); models favour their own output (Panickssery et al., 2024). The pair is {{OWNER}}'s choice, recorded in a decision record: by default {{REVIEW_MODEL}} reviews and {{BUILD_MODEL}} builds. The coordinator attaches that choice to each Review brief. The review comment names the model it ran on. If that model is not available, the review runs, says so, and the coordinator tells {{OWNER}}. Limit: two models of one maker give partial independence.
 
 1. When a Build thread's pull request is ready, the coordinator sends it to a Review thread.
-2. The Review thread runs the first review: A1 with A2, A16, plus A5, A6 or A10 for the areas the diff touches, and A17 on the Preview. It runs counter-analysis layer 1. Survivors become issues; refuted candidates are listed in the review comment.
-3. The Build thread first makes each finding fail: its new test fails on the unfixed code (layer 2). Then it fixes it, on the same branch. A finding it cannot make fail gets a refutation with evidence on the issue, not a fix.
-4. The Review thread reviews the fix commits: A1 with a mutation run per fix, in both directions (section 9). It rules on each refutation: the finding stands only with a reproduction; otherwise label `refuted` or `unproven`. New findings go back to step 3.
-5. When a review finds nothing and A17 passes on the head, the coordinator asks {{OWNER}} for the merge word, with the PR link, the A17 comment and the choices to confirm. Where {{OWNER}} has handed the merge to the threads, the Build thread merges.
+2. The Review thread runs the first review: A1 with A2, A16, plus A5, A6 or A10 for the areas the diff touches, and A17 on the Preview. It runs counter-analysis layer 1. Every finding gets a ticket, a refuted one with its reason.
+3. The Build thread first makes each finding fail: its new test fails on the unfixed code (layer 2). Then it fixes it, on the same branch. A finding it cannot make fail gets a refutation with evidence on its ticket, not a fix.
+4. The Review thread reviews the fix commits: A1 with a mutation run per fix, in both directions (section 9). It rules on each refutation: the finding stands only with a reproduction; otherwise label `refuted` or `unproven`. New findings get their tickets and go back to step 3.
+5. When a review finds nothing and A17 passes on the commit that the review cleared, the coordinator asks {{OWNER}} for the merge word, with the PR link, the cleared commit id, the A17 comment and the choices to confirm. Where {{OWNER}} has handed the merge to the threads, the Build thread merges.
+   - **Merge only what was reviewed.** Each clear review comment names the full commit id it cleared. The merge takes exactly that commit. After any later commit, a merge of `main` included, the reviewer looks again and names the new id. For a merge of `main`, that look compares the pull request's own changes before and after. The merge call passes the cleared id as `sha`, so GitHub refuses a head that moved: `gh api -X PUT repos/{{GITHUB_REPO}}/pulls/<n>/merge -f sha=<cleared id>`.
+   - *Limit.* A merge pressed on the GitHub page does not pass the id. There, the person who merges compares the two ids first.
 6. After the merge, the Build thread runs the deploy check. The Review thread then reviews the deployment: A9 on the merge commit, A1 on the fix commits.
 7. A finding in step 6 opens a correction slice. That slice runs the same loop, from step 1.
 
@@ -205,10 +210,45 @@ A feature is done when the deploy check, the review of the deployment and its `c
 Basis: Popper's test of a claim (it must name an observation that could refute it); IEEE 1012 and IEEE 1028 for the anomaly record. Steps in full: `docs/verification/code-checks.md`, section "Findings".
 
 - Every review finding is presumed false until counter-analysis fails to refute it.
-- **Layer 1:** the Review thread, in a separate pass before filing, re-reads each claim in the file at the PR head and tries to reproduce it. Only survivors are filed.
+- **Layer 1:** the Review thread, in a separate pass before filing, re-reads each claim in the file at the PR head and tries to reproduce it. Survivors are filed open. A refuted candidate gets its ticket row, closed at once.
 - **Layer 2:** the Build thread makes each finding fail in running code before fixing it, or posts a refutation with evidence. The Review thread rules; an observation decides.
-- Refuted candidates are recorded in the review comment and counted on the run log, so the false-alarm rate is measured.
+- Refuted candidates are also counted on the run log, so the false-alarm rate is measured.
 - The rule covers every review: steps 2 and 6, the design review and the weekly run.
+
+### One ticket per finding
+
+1. **Every finding of every review gets a ticket**, whatever its severity or verdict: refuted and already fixed ones too.
+   - *Outside reviews:* one issue per finding. Findings about the same fault share one issue, which names each finding's id. An outside review is made by a reviewer outside the loop's threads. Its file is committed unchanged in `docs/reviews/external/`, and its findings keep the reviewer's ids.
+   - *The loop's own reviews* (pull request, design, deployment, and the other records of `docs/reviews/`): one issue per pull request, specification or record, with one numbered row per finding. A finding of Medium or higher that is still in the code gets its own issue.
+   - *Weekly run:* one issue per failed check. A failure that did not repeat stays in the run log, which is itself an issue.
+2. **Then it is decided.** Each finding ends in one of four ways:
+
+   | End | State | The ticket says |
+   |---|---|---|
+   | Fixed | Closed | The pull request or commit, and the test |
+   | Planned | Open | Its batch, or what it waits for |
+   | Accepted as it is | Closed as not planned | Why the fault may stay, and what would reopen it |
+   | Dismissed | Closed as not planned, label `refuted` or `unproven` where it applies | The observation that refutes it, or why it does not apply |
+
+3. **Each end carries three facts:** the reason, the evidence and who decided, with the date.
+4. **Who decides.** The Review thread rates a Low, dismisses with evidence, and closes what is already fixed. {{OWNER}} rates Medium and above, and only {{OWNER}} accepts such a fault as it is. Until {{OWNER}} answers, the issue carries the severity that Review proposes, and that severity counts for the limit below. The fix does not wait for the answer.
+5. **Search before filing.** A review searches closed tickets too and cites them. A dismissed one reopens only on new evidence.
+6. **The numbers must match.** The daily count compares the findings in the review files with those that have a ticket. The difference must be 0.
+7. **Batch or reason within two days.** Two days after it is filed, each open review issue has a fix batch, or a written reason to wait. The issue says so, or the issue that lists the batch names its number. A fix batch is one correction slice that fixes several findings.
+
+How a row is written, and which labels its issue carries: `docs/verification/code-checks.md`, "Register".
+
+### The limit on open faults
+
+The number is a setting: `limits.openMediumFaults` in `loop.config.json`. It starts at 10.
+
+1. **Features pause while a High fault, or more Medium faults than the limit, in running code are open.** Critical counts as High. They restart when no High is open and the Medium faults are at or below the limit.
+2. **What counts:** only faults in running code, meaning open issues of kind `fault` in the daily count. Missing tests, documents, logs and legal work do not count.
+3. **Shown apart, not counted:** Highs that are legal work or work for the first live release. A fix batch cannot solve them, but each must be closed before that release. Faults with no rating yet (no `severity:` label) are also shown apart, and each is put to {{OWNER}} for rating.
+4. **What pauses:** no feature build starts. A slice already in review may finish. Fixes, reviews, specifications and mockups continue.
+5. **When the count is missing or old.** The newest row's `counted_at` may be more than 24 hours ago, or its `fault_*` cells empty. The coordinator then counts the open issues of kind `fault` on GitHub itself, and tells {{OWNER}} that the daily count did not run. A High filed or fixed since the row was written is taken into account as well.
+
+In team mode the limit holds for the whole repository: every coordinator reads the same count on `main`, and all feature builds pause together.
 
 ## 9. Tests per slice
 
@@ -218,6 +258,9 @@ Basis: Popper's test of a claim (it must name an observation that could refute i
   - *Remove:* the fix's source change reverted; at least one test must fail. It shows the test sees the fix.
   - *Narrow:* the fix limited to the one input that triggered the finding; at least one test must fail. It shows the tests cover the class of input. A narrow mutation that survives is a finding: add a test on a second case of the class.
   - `npm run mutate` runs both and prints the block for the PR report (`scripts/mutate.mjs`). Basis: mutation analysis (DeMillo, Lipton and Sayward, 1978); overfitting fixes (Smith et al., 2015).
+- **Real counterpart.** For each new or changed call between two of our own parts, at least one test runs the real code of the called part. Stand-ins may serve the other tests. That test fails when the call breaks a rule of the called part. Paid and outside services keep their mocks.
+- **Visible result**, for an app with a page. For every button on a changed screen, a browser test presses it and proves that a person can see the result. Finding the text in the page is not proof: the result lies inside the visible window, and nothing covers it. The test runs at each width the screen supports.
+- The two rules above hold for new changes. Older code is covered when it is next changed. The PR report names these tests; Review checks them in round 1, and a missing one is a finding.
 - Server tests use mock servers for every paid or outside service. Browser checks run at 1440, 1024 and 390 px.
 - Inherited lessons (section 16, `docs/improvement/lessons/`):
   - *Mocks answer badly too.* Each mock of a paid service also returns a refusal and an empty answer, in at least one test of the code that calls it.
@@ -265,12 +308,13 @@ Method in full: [verification/vv-method.md](verification/vv-method.md).
 
 Process in full: [operations/run-process.md](operations/run-process.md).
 
-- **Part R** checks the infrastructure: builds, live code, migrations, stuck and failed jobs, spending, settings changes, storage, inventory, prelive, stored files against rows, and the cloud change log (R1 to R15), plus risks (R-RSK), norms (R-NRM), diagrams (R-DGM), lessons (R-LSN) and, in team mode, claims (R-CLM). **Part V** checks for vulnerabilities: `npm audit`, package age, static rules, secrets in the week's commits, workflow pins, Access and edge from outside. **Part L** is {{OWNER}}'s monthly account check, as a `check` issue with steps.
+- **Part R** checks the infrastructure: builds, live code, migrations, stuck and failed jobs, spending, settings changes, storage, inventory, prelive, stored files against rows, and the cloud change log (R1 to R15), plus risks (R-RSK), norms (R-NRM), diagrams (R-DGM), lessons (R-LSN), finding tickets (R-FND) and, in team mode, claims (R-CLM). **Part V** checks for vulnerabilities: `npm audit`, package age, static rules, secrets in the week's commits, workflow pins, Access and edge from outside. **Part L** is {{OWNER}}'s monthly account check, as a `check` issue with steps.
 - Every check is read-only and names the NF and component IDs it verifies.
 - A Review thread runs it; a scheduled task wakes the coordinator each week, and the coordinator starts it. Findings are issues with labels `finding`, severity, `activity: run` and `fix: code` or `fix: dashboard`; one `run log` issue per run.
 - Response times: critical contained within 24 hours, high fixed within 7 days, medium 14, low 30. Only passing a spending ceiling is high; close to it is medium.
 - A failed check is measured again once before its issue is filed. A failure that does not repeat is recorded as "did not repeat" and measured again at the next run.
 - A fix goes through the Build and Release loop. The run never fixes.
+- **Daily count.** Each morning a scheduled task counts the issues opened, closed and open, by severity and kind. It adds one row to `docs/operations/progress/daily.csv` and redraws the graphs on {{OWNER}}'s page from that file. It also shows the distance to the limit on open faults, and the findings without a ticket. Method: [operations/progress/README.md](operations/progress/README.md). In team mode it runs in {{OWNER}}'s project only.
 - **Daily and nightly.** Between weekly runs, two scheduled GitHub workflows run on `main` and only report: the daily advisory watch (`npm audit`) and the nightly test (`npm run check`). A failure opens or updates one issue labelled `finding`, `activity: run` and `unproven`. The coordinator starts counter-analysis and rating the same day. Basis: ISO/IEC 27001 A.8.8; NIST SSDF RV.1.1.
 
 ## 15. Norms and the NFR loop
@@ -331,7 +375,7 @@ Applies when `team.enabled` is true in `loop.config.json`. Guide for each person
 - **Stalled claims.** Work renews a claim: a commit on its branch, or recorded evidence. A thread that commits documents straight to `main` runs `renew` with the commit link. After 4 working hours without work (a thread) or 12 (a person) the next person may take it with `--reclaim`. Nobody removes a claim that nobody wants.
 - **Outside changes hold a stalled claim.** It is taken only after the next person has read that state and said so with `--settled`.
 - **The gate.** The check "Claims" fails a pull request whose claim was taken over. It also fails one that changes a requirement row or an exclusive resource without a claim. `main` requires it: the one exception to P6.
-- **Before the merge** the merging thread runs `npm run claim -- verify --pr <n>`. After the deploy check it runs `release`.
+- **Before the merge** the merging thread runs `npm run claim -- verify --pr <n>`, then merges the cleared commit id only (section 8, step 5). After the deploy check it runs `release`.
 - **{{OWNER}}'s word** counts in team mode when {{OWNER}} writes it on GitHub, from their own login. Each person has their own Claude project, and a chat reaches nobody else.
 - **Nothing lives in a chat.** A decision, design or finding that others need is in the repository or an issue, never only in project memory or project files. A thread's handoff is on `main` (section 20).
 - **{{OWNER}}** decides a claim held for more than four leases, and may move any claim by word (`--owner-word`).

@@ -139,10 +139,10 @@ Picture: [team-loop.svg](architecture/diagrams/team-loop.svg). Each engineer wor
 
 **When.**
 
-1. **Start of the day.** The coordinator fetches `main`. It compares the line `Instructions version` of its own instructions with `PROJECT-INSTRUCTIONS.md`, reads `npm run claim -- status`, the open issues with label `reconcile` that name its person, and the last entry of the issue "Reconciler log".
+1. **Start of the day.** The coordinator fetches `main`. It compares the line `Instructions version` of its own instructions with `PROJECT-INSTRUCTIONS.md`, reads `npm run claim -- status`, the open issues with label `reconcile` that name its person, the newest row of `docs/operations/progress/daily.csv` (the limit on open faults, rules s. 8), and the last entry of the issue "Reconciler log".
 2. **Start of a thread.** The thread fetches before it reads the specification or takes a claim.
 3. **After a wait** for a review or for {{OWNER}}'s word. The thread fetches again, because others kept working.
-4. **Before the pull request is marked ready, and before the merge.** The thread brings `main` into its branch, runs `npm run check` again and runs `npm run claim -- verify`.
+4. **Before the pull request is marked ready, and before the merge.** The thread brings `main` into its branch, runs `npm run check` again and runs `npm run claim -- verify`. After a clear review, it brings `main` in again only when a part it uses changed there. That moves the head, so the reviewer looks again and names the new commit id before the merge (rules s. 8, step 5).
 5. **When a part it uses changes.** The coordinator runs `npm run reconcile -- changes --since <last synced commit>`. The output groups the changes by who must be told, with the requirement IDs whose rows changed. The coordinator tells only the threads that claim or use those IDs; each one reads the part again.
 
 Point 5 matters most. Fetching files is not enough: a thread that has read the old text keeps it in its context.

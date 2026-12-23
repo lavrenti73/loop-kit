@@ -38,6 +38,9 @@
   "trace": {
     "promptsFile": "src/prompts.js"
   },
+  "limits": {
+    "openMediumFaults": 10
+  },
   "team": {
     "enabled": false,
     "workingDays": [1, 2, 3, 4, 5],

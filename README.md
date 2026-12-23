@@ -13,6 +13,7 @@ A template repository for building an app on Cloudflare with a Claude coordinato
 | Norms | `docs/requirements/norms.md` | Normative framework and the NFR loop NL1 to NL6 |
 | Improvement | `docs/improvement/` | PDCA cycle and lessons, with 11 inherited lessons |
 | Operations | `docs/operations/run-process.md` | The weekly run: R1 to R15, registers, V1 to V6, monthly part L |
+| Progress | `docs/operations/progress/` | Daily count of issues opened, closed and open; the limit on open faults reads it |
 | Prelive | `docs/specs/prelive.md`, `prelive/`, `checks/prelive-*.mjs` | Worker Previews bound to prelive D1 and R2 in the EU, guarded from `main` |
 | Checks | `checks/`, `scripts/` | Trace gates G1 to G8, PR gates (report and G7 diagram gate), lessons index check, two-way mutation, jitter runner, Semgrep rules |
 | Workflows | `.github/workflows/` | Check (by hand), PR gates, daily advisory watch, nightly check |

@@ -5,6 +5,8 @@ Spec: <link to docs/specs/...>. Feature: F0xx. Fixes #<n> (for a finding).
 
 Claims: <team mode only: the line that `npm run claim` printed, or "none" with a reason; otherwise delete this line>
 
+Open faults: <for a feature: date of the daily count that was read, or "counted on GitHub" with the time, fault_high, fault_medium (rules s. 8); otherwise delete this line>
+
 ## Stop point
 
 1. Truth table. <each input condition, each combination that matters, the expected result>
@@ -19,6 +21,10 @@ Claims: <team mode only: the line that `npm run claim` printed, or "none" with a
 ## Tests
 
 <commands run and their counts; the mutation block of each fix>
+
+Real counterpart: <for each new or changed call between two of our own parts, the test that runs the called part's real code; or "no such call">
+
+Visible result: <for each button on a changed screen, the browser test that proves its result is visible; or "no changed screen">
 
 ## Trace
 

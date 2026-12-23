@@ -25,7 +25,7 @@ flowchart LR
       d1p["D1 {{preliveDatabase}}"]
       r2p["R2 {{preliveBucket}}<br/>jurisdiction eu"]
     end
-    access["Access apps:<br/>live, and *-{{slug}} Previews"]
+    access["Access apps:<br/>worker (live), preview_worker (Previews)"]
   end
   main --> builds
   branch --> builds

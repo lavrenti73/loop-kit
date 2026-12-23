@@ -20,4 +20,4 @@ The specification assumed a thread can open the Preview URL. The thread's networ
 
 ## Step that avoids it
 
-Before a spec relies on a host, prove a thread can reach it. For prelive: a service token, a self-hosted Access application on the Preview wildcard, and the environment's allowed hosts and network secret (SETUP.md, step 5; `docs/specs/prelive.md`, section 6).
+Before a spec relies on a host, prove a thread can reach it. For prelive: a service token, an Access application attached to the Worker's Previews, and the environment's allowed hosts and network secret (SETUP.md, step 5; `docs/specs/prelive.md`, section 6).

@@ -4,7 +4,7 @@ Catalogue of review activities A1 to A17, the finding form, and the rhythm. Rule
 
 ## Working method
 
-- **Review finds and tracks; Build fixes.** Each finding becomes a GitHub issue. A Review thread never fixes a finding. It changes only the check set-up: workflow, lint configuration, static rules and their tests.
+- **Review finds and tracks; Build fixes.** Each finding gets a ticket: an issue, or a numbered row in one (rules s. 8, "One ticket per finding"). A Review thread never fixes a finding. It changes only the check set-up: workflow, lint configuration, static rules and their tests.
 - **Handover label.** Each open finding carries `fix: code` (Build fixes it by pull request) or `fix: dashboard` (a thread changes a cloud setting through the connector).
 - **Two reviews per slice.** (1) When the pull request is ready: A1, with A2, and A5, A6, A10 for the areas it touches. (2) After the merge and the deploy check: A9 on the merge commit and A1 on the fix commits made after the first review. A finding in (2) opens a new correction slice.
 - **Result of a run.** The comment on the pull request, the issues, and one comment on the run log issue (label `activity: run`).
@@ -33,14 +33,14 @@ Rule: a confirmed finding whose class can recur becomes a rule or a test (A3). T
 
 - Every finding states a failure scenario: the input or state, then the wrong result. A concern without one is reported as a question.
 - Each finding names the file and line, the mechanism and a fix.
-- Each finding is a falsifiable claim. The issue body opens with three lines:
+- Each finding is a falsifiable claim. Its ticket opens with three lines (a row of a review issue carries the same three facts):
   - **Claim.** One sentence that a single observation could contradict.
   - **Evidence.** File and line at a named commit SHA, or a reproduction: the command, test or query and its output. Level R (reproduced by running) or F (read in the file, not run).
   - **Refuted if.** The observation that would show the claim false.
 
 ### Counter-analysis
 
-Every candidate finding is presumed false until this step fails to refute it. Only survivors are filed.
+Every candidate finding is presumed false until this step fails to refute it. What happens to survivors and refuted candidates: rules s. 8, "One ticket per finding".
 
 - **Layer 1, the Review thread, before filing.** A separate pass after all candidates are listed. It starts from the claim and the file at the PR head SHA, not from the reasoning that produced the claim. For each candidate:
   1. Does the file at that SHA say what the claim says? Quote the lines.
@@ -49,8 +49,8 @@ Every candidate finding is presumed false until this step fails to refute it. On
   4. Is the behaviour intended? A decision record or specification that asks for it makes the candidate a question.
   5. Can it be reproduced? The smallest failing test, command or query, locally or on prelive.
   6. Does the "Refuted if" observation occur? If yes, the candidate is refuted.
-- **Refuted candidates are recorded.** The review comment ends with "Refuted candidates": each claim in one line and the observation that refuted it. The run log comment gives three counts: candidates, refuted, filed.
-- **Layer 2, the Build thread, before fixing.** Build makes the finding fail in running code first: its new test fails on the unfixed code, and the PR report quotes the failing line. If it cannot, Build posts a refutation on the issue and does not fix.
+- **Refuted candidates get their row**, closed at once: the claim in one line and the observation that refuted it. The review comment links the issue. The run log comment gives three counts: candidates, refuted, filed.
+- **Layer 2, the Build thread, before fixing.** Build makes the finding fail in running code first: its new test fails on the unfixed code, and the PR report quotes the failing line. If it cannot, Build posts a refutation on the ticket and does not fix.
 - **Ruling.** Review rules on a refutation in the next fix round. The finding stands only if Review shows a reproduction. Otherwise: refuted, closed as not planned, label `refuted`; not reproduced by either side, label `unproven`, closed; if it would rate high or critical when true, it becomes a question for {{OWNER}}.
 - **Independence.** Build tests Review's claims; Review judges Build's refutations. No thread reviews its own work.
 
@@ -61,9 +61,11 @@ Every candidate finding is presumed false until this step fails to refute it. On
 - Medium: harm needs a second condition, such as spending close to a ceiling without passing it; a background job stops and stays stopped; data goes to a third party without need.
 - Low: a hardening gap with no current path to harm; a rule without a test; maintainability.
 - Question: needs {{OWNER}}'s decision.
-- A rating of medium or high needs {{OWNER}}'s word.
+- A rating of medium or above needs {{OWNER}}'s word. Until then the label shows the severity that Review proposes, and it counts (rules s. 8).
 
 Register: GitHub issues with the labels `finding`, one `severity: …`, one `activity: A1` to `activity: A17` (or `activity: run`), one `fix: code` or `fix: dashboard`. A finding closed by counter-analysis carries `refuted` or `unproven`. The fixing pull request closes them ("Fixes #n").
+
+The issue of one of the loop's own reviews is titled "Review findings: PR <n>", or "Review findings: <specification or record>". Its body is one table: number, claim, evidence, "Refuted if", severity, end, reason, who decided and when. Its `severity:` label is the highest among its open rows. In a row, `refuted` or `unproven` is written in the cell "End". The issue closes when every row has an end other than Planned. "Still in the code" means present on `main`, or left in the pull request when it merges.
 
 ## Activities
 
@@ -71,12 +73,13 @@ Register: GitHub issues with the labels `finding`, one `severity: …`, one `act
 
 - Examines: the diff, each touched function in full, and its callers.
 - Checks the invariants of the project docs (list them in rules s. 11 as the app grows): tunable values from one settings module, never from `env`; every paid call through one upstream module; SQL with bound values; additive migrations applied before the merge, destructive ones only after {{OWNER}} confirms; each specified rule held by a test.
-- How: read the diff; `npm run check` on the branch; add A5, A6 or A10 for the areas touched. On the fix commit of a finding: the two mutation runs. Round 1 also checks the stop point's four answers against the diff (rules s. 7). The review comment names the model it ran on. Before filing: counter-analysis, layer 1.
+- How: read the diff; `npm run check` on the branch; add A5, A6 or A10 for the areas touched. On the fix commit of a finding: the two mutation runs. Round 1 also checks the stop point's four answers against the diff (rules s. 7). Round 1 also checks that the real counterpart and visible result tests of rules s. 9 exist and are named in the PR report; a missing one is a finding. The review comment names the model it ran on, and a clear one names the full commit id it cleared (rules s. 8, step 5). Before filing: counter-analysis, layer 1.
+- After a clear review, any later commit gets another look, and the comment names the new id. For a merge of `main`, compare the pull request's own changes before and after (`git range-diff`, or the two diffs against their merge bases).
 - When: once when the pull request is ready; on the fix commits in the review of the deployment.
 
 ### A2 Check run and triage
 
-- `npm run check`; then report-only Semgrep community rules (javascript, generic/secrets, yaml/github-actions, html). Each result: fix; suppress with the reason; or accept with the reason in the run log.
+- `npm run check`; then report-only Semgrep community rules (javascript, generic/secrets, yaml/github-actions, html). Each result: fix; suppress with the reason; or accept with the reason, as a numbered row in the run log issue.
 - When: with A1 on the branch; monthly on `main`.
 
 ### A3 Rule from a finding
@@ -151,12 +154,12 @@ Register: GitHub issues with the labels `finding`, one `severity: …`, one `act
 ### A17 Prelive check
 
 - Spec: [specs/prelive.md](../specs/prelive.md). Run by a Review thread that did not build the slice, on the PR head, after the branch holds `main`, before the merge request. All steps are free: paid services are mocked in prelive.
-- P0 Build: the Preview build at the head is green; its log shows `main`'s guard passing; every Preview's build settings equal the base (`checkPreviewSettings`).
-- P1 Access, by API read: `node checks/prelive-bindings.mjs worker.json deployment.json live-settings.json apps.json scripts.json` passes.
+- P0 Build: the Preview build at the head is green; its log shows `main`'s guard passing, and one install only, with `--ignore-scripts`; every Preview's build settings equal the base (`checkPreviewSettings`).
+- P1 Access, by API read: `node checks/prelive-bindings.mjs worker.json deployment.json live-settings.json apps.json` passes.
 - P2 Bindings: the same command; `GET /api/health` on the Preview answers `prelive`; prelive `d1_migrations` count equals the repository's at the head.
 - P3 Smoke: the app's main pages on the Preview, with the seeded data. List them in the spec when the app has pages.
 - P4 Mocked paid flow: one run of each paid flow against the mock; prelive holds its rows; live holds none.
-- Result: a PR comment by the Review thread. A failed P check is a finding on the PR.
+- Result: a PR comment by the Review thread, with the full commit id it checked. After a later commit A17 runs again, because its id must equal the cleared one (rules s. 8, step 5). A failed P check is a finding on the PR.
 - Prelive data may be reset without asking.
 
 ### External pentest
@@ -167,7 +170,7 @@ Register: GitHub issues with the labels `finding`, one `severity: …`, one `act
 
 | When | Activities |
 |---|---|
-| Pull request ready (first review, once) | A1 with A2 on the branch; A16; A17; A5 if prompts or tools change; A6 if routes change; A10 if a migration or a Durable Object changes |
+| Pull request ready (first review, once) | A1 with A2 on the branch; A16; A17, again after each later commit; A5 if prompts or tools change; A6 if routes change; A10 if a migration or a Durable Object changes |
 | After the merge (review of the deployment) | A9 on the merge commit; A1 on the fix commits made after the first review |
 | After a confirmed finding | A3 (specified in the issue) |
 | Daily and nightly (scheduled workflows, run-process s. 4a) | D1 advisory watch; D2 `npm run check` on `main`; report-only issues |
