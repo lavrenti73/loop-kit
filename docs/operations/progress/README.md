@@ -1,0 +1,48 @@
+# {{APP}}: daily count
+
+Totals of the project's issues, one row per day. Rules: [rules.md](../../rules.md) s. 8 (tickets, limit on open faults) and s. 14. The files hold numbers only; the state of each issue is on GitHub.
+
+{{OWNER}}'s page with the graphs: link to add at set-up (SETUP.md, step 9).
+
+## Files
+
+| File | One row per | Columns |
+|---|---|---|
+| `daily.csv` | Day | `date, counted_at, complete, opened, closed, open, open_critical, open_high, open_medium, open_low, open_unrated, fault_high, fault_medium, fault_low, fault_unrated, findings, findings_without_issue, note` |
+| `issue-kinds.csv` | Open issue | `issue, kind` |
+| `findings.csv` | Finding of an outside review | `finding, review, file, reviewer_rating, issue` |
+
+- `date` is the day in {{OWNER}}'s time zone ({{TZ_LABEL}}); `counted_at` is the time of the count, in UTC. `complete` is `yes` when the whole day is counted, else `no`.
+- `opened` and `closed` cover that day. `open` and the `open_*` columns are read at `counted_at`: all open issues without pull requests. The `fault_*` columns cover open issues of kind `fault`; `fault_high` includes Critical.
+- `findings` is the number of rows of `findings.csv`. `findings_without_issue` is the number of those rows with an empty `issue`.
+
+## Kinds
+
+| Kind | Holds | Counts for the limit |
+|---|---|---|
+| `fault` | A fault in running code, on `main` | Yes |
+| `tests` | A missing or weak test; an open `check` issue | No |
+| `legal` | Legal work | No |
+| `documents` | Documents and specifications; `reconcile` issues | No |
+| `logs` | Run logs, `ops change` issues, the table issue of a review | No |
+| `probably_fixed` | A fault whose fix is on `main`, not yet confirmed | No |
+
+A High that is work for the first live release stays out of the `fault_*` columns. The note of the day names it, and the page shows it apart from the limit (rules s. 8).
+
+## The count, each morning
+
+1. Bring `main` up to date. Read the open issues, without pull requests, and the open, close and label events since the last row.
+2. Open each new issue without a kind and sort it into `issue-kinds.csv`. Remove the rows of closed issues. The sorting is Claude's, and the page says so.
+3. Compare the findings in the files of outside reviews with `findings.csv`; add the missing rows.
+4. Add yesterday's row to `daily.csv`, and rows for days that are missing before it.
+5. Commit the three files straight to `main`, in one docs commit that holds nothing else. SETUP.md step 4 keeps such a commit from deploying.
+6. Redraw the page from `daily.csv`: opened, closed and open per day; open by severity; the distance to the limit; the findings without a ticket.
+7. The coordinator posts one line to {{OWNER}}: issues opened, closed and still open. It adds the pause, when the limit is passed.
+
+## Rules for the count
+
+- An empty cell means "not counted", never 0.
+- A past day is rebuilt only from GitHub's open, close and label events. What cannot be known is left empty, not estimated.
+- A jump that is not a new fault gets a note on that day, such as old findings that receive their tickets.
+- A cell that holds a comma is quoted.
+- In team mode the count runs in {{OWNER}}'s project only. The other coordinators read `daily.csv` on `main`.

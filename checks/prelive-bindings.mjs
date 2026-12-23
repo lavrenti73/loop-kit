@@ -5,7 +5,6 @@
 //   deployment.json  GET .../workers/{id}/previews/{preview id}/deployments/{deployment id}   (env)
 //   live.json        GET /accounts/{a}/workers/scripts/{worker}/settings      (bindings of live)
 //   apps.json        GET /accounts/{a}/access/apps                             (Access apps; optional)
-//   scripts.json     GET /accounts/{a}/workers/scripts                         (Worker names; with apps.json)
 //   builds.json      GET /accounts/{a}/builds/workers/{id}                     (previews_base_config; optional)
 //   previews.json    a list of GET /accounts/{a}/builds/workers/{id}/previews/{preview id} results (with builds.json)
 // Used in A17 step P1 and P2 and in the weekly run (R11, R13). It calls nothing itself.
@@ -89,28 +88,29 @@ export function check(workerJson, deploymentJson, liveJson, allow = loadAllow())
 const hostGlob = (g) => new RegExp('^' + String(g).split('/')[0].replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^.]*') + '$', 'i');
 
 /**
- * P1 as an API read. Every Access app that covers the Preview hosts (`<slug>-<worker>.<subdomain>.workers.dev`)
- * or the Worker itself admits only the owner's emails (those of the Worker-attached app) and one service token; none
- * bypasses or admits everyone. The Preview wildcard must not cover live's workers.dev host, and no other Worker of
- * the account may be named `*-<worker>`, since the wildcard (and so the threads' token) would cover it too.
+ * P1 as an API read. Access is attached to the Worker itself, not to host names. One app has the destination `worker`:
+ * it covers live on every host, and version addresses. One has `preview_worker`: it covers the Previews. Both admit only
+ * the owner's emails (those of the Worker app); the Preview app also admits one service token; none bypasses or admits
+ * everyone. An app on a host name goes before both, and a wildcard such as `*-<worker>` also matches version addresses
+ * of live, so an app on a host name that covers a Preview host fails.
  */
-export function checkAccess(workerJson, deploymentJson, appsJson, scriptsJson) {
+export function checkAccess(workerJson, deploymentJson, appsJson) {
   const errors = [];
   const worker = body(workerJson) || {}, dep = body(deploymentJson) || {};
-  const apps = [].concat(body(appsJson) || []), scripts = [].concat(body(scriptsJson) || []);
+  const apps = [].concat(body(appsJson) || []);
   const url = (dep.urls || [])[0] || '';
-  const m = /^https:\/\/[^.]+\.([^.]+)\.workers\.dev/.exec(url);
+  const m = /^https:\/\/([^.]+\.([^.]+)\.workers\.dev)/.exec(url);
   if (!m) return [`the deployment has no workers.dev URL to derive the subdomain from (${url || 'none'}).`];
-  const sub = m[1], name = worker.name || CONFIG.cloudflare?.worker || 'myapp';
-  const liveHost = `${name}.${sub}.workers.dev`, sample = `some-branch-${name}.${sub}.workers.dev`;
+  const name = worker.name || CONFIG.cloudflare?.worker || 'myapp', sample = `some-branch-${name}.${m[2]}.workers.dev`;
   const dests = (a) => (a.destinations && a.destinations.length ? a.destinations : (a.domain ? [{ type: 'public', uri: a.domain }] : []));
-  const workerApp = apps.find((a) => dests(a).some((d) => d.type === 'worker' && d.worker_id === worker.id));
+  const attached = (a, type) => dests(a).some((d) => d.type === type && d.worker_id === worker.id);
+  const byHost = (a) => dests(a).filter((d) => d.uri && [m[1], sample].some((h) => hostGlob(d.uri).test(h)));
+  const workerApp = apps.find((a) => attached(a, 'worker'));
   if (!workerApp) errors.push('no Access app protects the Worker itself (destination type worker).');
   const owner = new Set();
   for (const p of (workerApp && workerApp.policies) || []) for (const r of p.include || []) if (r.email) owner.add(r.email.email);
-  const covering = apps.filter((a) => dests(a).some((d) => (d.type === 'worker' && d.worker_id === worker.id) || (d.uri && hostGlob(d.uri).test(sample))));
-  const previewApp = covering.find((a) => dests(a).some((d) => d.uri && hostGlob(d.uri).test(sample)));
-  if (!previewApp) errors.push(`no Access app covers the Preview hosts (*-${name}.${sub}.workers.dev).`);
+  const covering = apps.filter((a) => attached(a, 'worker') || attached(a, 'preview_worker') || byHost(a).length);
+  if (!apps.some((a) => attached(a, 'preview_worker'))) errors.push("no Access app covers the Worker's Previews (destination type preview_worker).");
   const tokens = new Set();
   for (const a of covering) {
     for (const p of a.policies || []) {
@@ -127,17 +127,16 @@ export function checkAccess(workerJson, deploymentJson, appsJson, scriptsJson) {
       } else if (p.decision !== 'deny') errors.push(`${a.name}: policy ${p.name} has decision ${p.decision}.`);
       for (const r of p.include || []) if (r.everyone) errors.push(`${a.name}: policy ${p.name} includes everyone.`);
     }
-    for (const d of dests(a)) if (d.uri && hostGlob(d.uri).test(liveHost) && a !== workerApp) errors.push(`${a.name}: ${d.uri} also covers live's host ${liveHost}.`);
+    for (const d of byHost(a)) errors.push(`${a.name}: ${d.uri} covers Previews by host name, which can also match version addresses of live. Attach the app to the Worker (preview_worker).`);
   }
   if (tokens.size > 1) errors.push(`more than one service token is admitted to the Preview hosts (${tokens.size}).`);
   if (workerApp && tokens.size && (workerApp.policies || []).some((p) => p.decision === 'non_identity')) errors.push('the Worker app admits a service token, so it would open live too.');
-  for (const sc of scripts) {
-    const n = sc.id || sc.name;
-    if (n !== name && hostGlob(`*-${name}`).test(n)) errors.push(`the Worker ${n} has a name the Preview wildcard covers.`);
-  }
   return errors;
 }
 
+/** The start of every build command: packages install without their install scripts, which would run before any review.
+ * Workers Builds also installs by itself, with scripts, unless the build variable SKIP_DEPENDENCY_INSTALL is 1. */
+export const INSTALL = 'npm ci --ignore-scripts';
 /** The Preview command must run `main`'s guard with `main`'s allow list (docs/specs/prelive.md, section 5). */
 export const PREVIEW_DEPLOY = 'git fetch --depth=1 origin main && git show FETCH_HEAD:checks/prelive-guard.mjs > /tmp/prelive-guard.mjs && git show FETCH_HEAD:prelive/allow-list.json > /tmp/allow-list.json && node /tmp/prelive-guard.mjs --allow /tmp/allow-list.json && npx wrangler preview';
 /** The production Deploy command. A build started through the API runs it on any branch it is given. The branch test is
@@ -154,6 +153,7 @@ export function checkPreviewSettings(buildsJson, previewsJson) {
   const cfg = (body(buildsJson) || {}).previews_base_config;
   if (!cfg) return ['the build configuration has no previews_base_config.'];
   if (cfg.deploy_command !== PREVIEW_DEPLOY) errors.push(`previews_base_config deploy command is ${JSON.stringify(cfg.deploy_command)}, not main's guard.`);
+  if (!new RegExp(`^${INSTALL}( && |$)`).test(cfg.build_command || '')) errors.push(`previews_base_config build command is ${JSON.stringify(cfg.build_command)}; it must start with ${INSTALL}.`);
   const list = [].concat(body(previewsJson) || []).map(body);
   if (!list.length) errors.push('no Preview settings were given.');
   for (const p of list) {
@@ -167,16 +167,16 @@ export function checkPreviewSettings(buildsJson, previewsJson) {
 
 const isMain = process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url;
 if (isMain) {
-  const [w, d, l, a, sc, bj, pj] = process.argv.slice(2);
-  if (!w || !d || !l || (a && !sc) || (bj && !pj)) {
-    console.error('Usage: node checks/prelive-bindings.mjs <worker.json> <deployment.json> <live-settings.json> [<apps.json> <scripts.json> [<builds.json> <previews.json>]]');
+  const [w, d, l, a, bj, pj] = process.argv.slice(2);
+  if (!w || !d || !l || (bj && !pj)) {
+    console.error('Usage: node checks/prelive-bindings.mjs <worker.json> <deployment.json> <live-settings.json> [<apps.json> [<builds.json> <previews.json>]]');
     process.exit(2);
   }
   let errors;
   try {
     const [wj, dj, lj] = [w, d, l].map((f) => JSON.parse(readFileSync(f, 'utf8')));
     errors = check(wj, dj, lj);
-    if (a) errors.push(...checkAccess(wj, dj, ...[a, sc].map((f) => JSON.parse(readFileSync(f, 'utf8')))));
+    if (a) errors.push(...checkAccess(wj, dj, JSON.parse(readFileSync(a, 'utf8'))));
     if (bj) errors.push(...checkPreviewSettings(...[bj, pj].map((f) => JSON.parse(readFileSync(f, 'utf8')))));
   }
   catch (e) { errors = [`could not read the files: ${(e && e.message) || e}`]; }

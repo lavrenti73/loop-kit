@@ -22,9 +22,9 @@ One folder per life cycle process of ISO/IEC/IEEE 12207:2017. A file goes to the
 | [reviews/](reviews/) | Project assessment; verification by review | Review records: architecture, screens, cost |
 | [decisions/](decisions/) | Decision management | {{OWNER}}'s decisions, one file per record |
 | [handoffs/](handoffs/) | Information management; project assessment and control | One handoff per ended thread: what its successor needs instead of the transcript (rules s. 20) |
-| [operations/](operations/) | Operation | Weekly run: [run-process.md](operations/run-process.md) |
+| [operations/](operations/) | Operation | Weekly run: [run-process.md](operations/run-process.md). Daily count: [progress/](operations/progress/README.md) |
 | [improvement/](improvement/) | Knowledge management; quality management | PDCA cycle: [pdca.md](improvement/pdca.md). Lessons: [lessons/](improvement/lessons/) |
 
-GitHub issues hold what changes daily: `check` ({{OWNER}}'s checks), `finding` (review findings), `run log` (weekly run), `ops change` (cloud settings).
+GitHub issues hold what changes daily: `check` ({{OWNER}}'s checks), `finding` (review findings, dismissed ones included), `run log` (weekly run), `ops change` (cloud settings).
 
 Templates for new files: [templates/](templates/) (decision record, specification, diagram, lesson, validation record, handoff, and the claim workflow of team mode).

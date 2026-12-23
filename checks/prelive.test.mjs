@@ -7,7 +7,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { check, parseJsonc, loadAllow, productionBranchErrors } from './prelive-guard.mjs';
-import { check as checkBindings, checkAccess, checkPreviewSettings, PREVIEW_DEPLOY, PRODUCTION_DEPLOY } from './prelive-bindings.mjs';
+import { check as checkBindings, checkAccess, checkPreviewSettings, INSTALL, PREVIEW_DEPLOY, PRODUCTION_DEPLOY } from './prelive-bindings.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const CFG = parseJsonc(readFileSync(new URL('wrangler.jsonc', ROOT), 'utf8'));
@@ -119,12 +119,11 @@ const fx = {
   live: () => ({ success: true, result: { bindings: [{ type: 'd1', name: 'DB', id: LIVE_DB.database_id }, { type: 'r2_bucket', name: 'FILES', bucket_name: LIVE_BUCKET.bucket_name }] } }),
   apps: () => ({ success: true, result: [
     { name: 'myapp - Cloudflare Workers', destinations: [{ type: 'worker', worker_id: WORKER_ID }], policies: [{ name: 'owner', decision: 'allow', include: [{ email: { email: 'owner@example.org' } }] }] },
-    { name: 'myapp prelive (previews)', destinations: [{ type: 'public', uri: '*-myapp.sub.workers.dev' }], policies: [
+    { name: 'myapp prelive (previews)', destinations: [{ type: 'preview_worker', worker_id: WORKER_ID }], policies: [
       { name: 'owner', decision: 'allow', include: [{ email: { email: 'owner@example.org' } }] },
       { name: 'threads', decision: 'non_identity', include: [{ service_token: { token_id: 't1' } }] }] }] }),
-  scripts: () => ({ success: true, result: [{ id: 'myapp' }, { id: 'other-app' }] }),
-  builds: () => ({ success: true, result: { previews_base_config: { build_command: 'npm ci', deploy_command: PREVIEW_DEPLOY, root_directory: '/', path_includes: ['*'], path_excludes: [] } } }),
-  previews: () => [{ preview_id: 'p1', branch: 'feature', settings: { build_command: 'npm ci', deploy_command: PREVIEW_DEPLOY, root_directory: '/', path_includes: ['*'], path_excludes: [] } }]
+  builds: () => ({ success: true, result: { previews_base_config: { build_command: INSTALL, deploy_command: PREVIEW_DEPLOY, root_directory: '/', path_includes: ['*'], path_excludes: [] } } }),
+  previews: () => [{ preview_id: 'p1', branch: 'feature', settings: { build_command: INSTALL, deploy_command: PREVIEW_DEPLOY, root_directory: '/', path_includes: ['*'], path_excludes: [] } }]
 };
 
 test('NF-PRE4: the deployed Preview and the Previews Base are checked against the allow list', () => {
@@ -149,21 +148,24 @@ test('NF-PRE4: the deployed Preview and the Previews Base are checked against th
 });
 
 test('NF-PRE4: only the owner and one service token reach the Preview hosts, never live', () => {
-  const run = (ma, ms) => { const a = fx.apps(), sc = fx.scripts(); if (ma) ma(a.result); if (ms) ms(sc.result); return checkAccess(fx.worker(), fx.deployment(), a, sc); };
+  const run = (ma) => { const a = fx.apps(); if (ma) ma(a.result); return checkAccess(fx.worker(), fx.deployment(), a); };
   assert.deepEqual(run(), []);
   const prev = (apps) => apps.find((x) => x.name === 'myapp prelive (previews)');
   const wapp = (apps) => apps.find((x) => x.name === 'myapp - Cloudflare Workers');
   const cases = [
-    ['a bypass', (a) => prev(a).policies.push({ name: 'open', decision: 'bypass', include: [{ everyone: {} }] }), null, /decision bypass/],
-    ['everyone admitted', (a) => { prev(a).policies[0].include = [{ everyone: {} }]; }, null, /includes everyone/],
-    ['another email', (a) => { prev(a).policies[0].include.push({ email: { email: 'someone@example.org' } }); }, null, /an email the Worker app does not/],
-    ['a second service token', (a) => prev(a).policies[1].include.push({ service_token: { token_id: 'other' } }), null, /more than one service token/],
-    ['the token on the Worker app', (a) => wapp(a).policies.push({ name: 't', decision: 'non_identity', include: [{ service_token: { token_id: 't1' } }] }), null, /would open live too/],
-    ['a wildcard that covers live', (a) => { prev(a).destinations = [{ type: 'public', uri: '*myapp.sub.workers.dev' }]; }, null, /covers live's host/],
-    ['no Preview app', (a) => a.splice(a.indexOf(prev(a)), 1), null, /no Access app covers the Preview hosts/],
-    ['a Worker named *-myapp', null, (sc) => sc.push({ id: 'tools-myapp' }), /tools-myapp has a name the Preview wildcard covers/]
+    ['a bypass', (a) => prev(a).policies.push({ name: 'open', decision: 'bypass', include: [{ everyone: {} }] }), /decision bypass/],
+    ['everyone admitted', (a) => { prev(a).policies[0].include = [{ everyone: {} }]; }, /includes everyone/],
+    ['another email', (a) => { prev(a).policies[0].include.push({ email: { email: 'someone@example.org' } }); }, /an email the Worker app does not/],
+    ['a second service token', (a) => prev(a).policies[1].include.push({ service_token: { token_id: 'other' } }), /more than one service token/],
+    ['the token on the Worker app', (a) => wapp(a).policies.push({ name: 't', decision: 'non_identity', include: [{ service_token: { token_id: 't1' } }] }), /would open live too/],
+    ['a wildcard on host names', (a) => { prev(a).destinations = [{ type: 'public', uri: '*-myapp.sub.workers.dev' }]; }, /also match version addresses of live/],
+    ['a wildcard beside the attached app', (a) => prev(a).destinations.push({ type: 'public', uri: '*.sub.workers.dev/api' }), /also match version addresses of live/],
+    ['an app on the one Preview host', (a) => a.push({ name: 'one', domain: 'feature-myapp.sub.workers.dev', policies: [] }), /one: feature-myapp/],
+    ['the Previews of another Worker', (a) => { prev(a).destinations[0].worker_id = 'w2'; }, /no Access app covers the Worker's Previews/],
+    ['no Preview app', (a) => a.splice(a.indexOf(prev(a)), 1), /no Access app covers the Worker's Previews/]
   ];
-  for (const [what, ma, ms, re] of cases) assert.ok(run(ma, ms).some((e) => re.test(e)), what + ': ' + JSON.stringify(run(ma, ms)));
+  for (const [what, ma, re] of cases) assert.ok(run(ma).some((e) => re.test(e)), what + ': ' + JSON.stringify(run(ma)));
+  assert.deepEqual(run((a) => a.push({ name: 'other', domain: 'other-app.sub.workers.dev', policies: [] })), [], 'an app of another Worker is not read');
 });
 
 test('NF-PRE3: every existing Preview builds with the base settings, and the base runs main\'s guard', () => {
@@ -172,6 +174,13 @@ test('NF-PRE3: every existing Preview builds with the base settings, and the bas
   assert.ok(checkPreviewSettings(fx.builds(), old).some((e) => /Preview feature: deploy_command/.test(e)));
   const b = fx.builds(); b.result.previews_base_config.deploy_command = 'node checks/prelive-guard.mjs && npx wrangler preview';
   assert.ok(checkPreviewSettings(b, fx.previews()).some((e) => /not main's guard/.test(e)));
+  for (const cmd of ['npm ci', 'npm ci && npm run build', 'npm ci --ignore-scripts=false', undefined]) {
+    const c = fx.builds(); c.result.previews_base_config.build_command = cmd;
+    assert.ok(checkPreviewSettings(c, fx.previews()).some((e) => /must start with npm ci --ignore-scripts/.test(e)), String(cmd));
+  }
+  const page = fx.builds(), pv = fx.previews();
+  page.result.previews_base_config.build_command = pv[0].settings.build_command = INSTALL + ' && npm run build';
+  assert.deepEqual(checkPreviewSettings(page, pv), []);
   assert.ok(checkPreviewSettings(fx.builds(), []).some((e) => /no Preview settings/.test(e)));
 });
 
@@ -194,6 +203,6 @@ test('NF-PRE2: a build of another branch does not deploy to live, stopped by the
   assert.match(productionBranchErrors({ WORKERS_CI: '1' })[0], /not null/);
 });
 
-test('NF-PRE2: SETUP.md and the prelive specification name the production command of the code', () => {
-  for (const f of ['SETUP.md', 'docs/specs/prelive.md']) assert.ok(readFileSync(new URL(f, ROOT), 'utf8').includes(`\`${PRODUCTION_DEPLOY}\``), f);
+test('NF-PRE2: SETUP.md and the prelive specification name the production and install commands of the code', () => {
+  for (const f of ['SETUP.md', 'docs/specs/prelive.md']) for (const c of [PRODUCTION_DEPLOY, INSTALL]) assert.ok(readFileSync(new URL(f, ROOT), 'utf8').includes(`\`${c}\``), `${f}: ${c}`);
 });

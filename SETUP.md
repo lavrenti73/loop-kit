@@ -75,7 +75,9 @@ Then:
 
    | Setting | Value |
    |---|---|
-   | Build command | `npm ci` |
+   | Build command, live and Previews | `npm ci --ignore-scripts` |
+   | Build variable `SKIP_DEPENDENCY_INSTALL`, live and Previews | `1`: without it, Workers Builds installs once more by itself, with install scripts |
+   | Build watch paths, exclude | `docs/operations/progress/*`: the daily count then causes no deploy (lesson L008) |
    | Deploy command | `[ "$WORKERS_CI_BRANCH" = "main" ] && node checks/prelive-guard.mjs --production && npx wrangler deploy` |
    | Non-production branch builds | On |
    | Preview command | the constant `PREVIEW_DEPLOY` of `checks/prelive-bindings.mjs` |
@@ -85,17 +87,19 @@ Then:
    Never start a branch build with `POST /builds/workers/{tag}/builds`. That endpoint runs the production command on any branch it is given. Build a Preview again with a push, or with `POST /builds/workers/{tag}/previews/{preview_id}/builds` and a commit hash.
 3. If the Worker existed before Previews: `POST /builds/workers/{tag}/migrate_to_previews` once.
 
-**Check:** a push to `main` gives a green "Workers Builds" check on the commit; a push to a test branch builds a Preview whose log shows "prelive guard: pass". Then start one build of the test branch, with no unreviewed change on it, through `POST /builds/workers/{tag}/builds`: it must fail, and live must keep its version.
+**Check:** a push to `main` gives a green "Workers Builds" check on the commit; a push to a test branch builds a Preview whose log shows "prelive guard: pass" and one install only, with `--ignore-scripts`. Then start one build of the test branch, with no unreviewed change on it, through `POST /builds/workers/{tag}/builds`: it must fail, and live must keep its version.
 
 ## 5. Access
 
-1. Live: in Zero Trust, Access, Applications, add a self-hosted application for the Worker's host (workers.dev or the custom domain). Policy: allow the owner's email. No service token.
-2. Previews: add a second self-hosted application on `*-<worker>.<subdomain>.workers.dev`, with two policies: allow the owner's email; service auth for one service token.
+Attach Access to the Worker itself, not to host names. A wildcard on host names also matches version addresses of the live Worker, so the threads' token would open them. Source: Cloudflare docs, "Cloudflare Access" for Workers, read 2026-12-23.
+
+1. **Owner:** live. In Workers and Pages, open the Worker, tab Access, "Protect this Worker behind Access", "All traffic" (destination type `worker`). Policy: allow the owner's email. No service token. It covers every address of the Worker.
+2. **Owner:** Previews. Add a second self-hosted application with the destination type `preview_worker` and the same Worker. Two policies: allow the owner's email; service auth for the service token of step 3. Where the dashboard does not offer a second one, create it with the API: `POST /accounts/{a}/access/apps`.
 3. **Owner:** create the service token `<slug>-prelive-threads` (Zero Trust, Access, Service credentials). Only a person creates tokens. Copy its client id and secret once.
 4. **Owner:** in the Claude environment that runs this project's threads, allow the host pattern `*.<subdomain>.workers.dev` and add a network secret that sends the headers `CF-Access-Client-Id` and `CF-Access-Client-Secret` to that pattern. The value never goes into the repository or a chat.
-5. No other Worker of the account may have a name that the wildcard covers.
+5. No application on a host name may cover the Worker or its Previews: it would go before both.
 
-**Check:** `node checks/prelive-bindings.mjs` on the API reads of A17 P1 passes; a thread's `GET /api/health` on a Preview answers `prelive`; a browser without sign-in gets the Access page.
+**Check:** `node checks/prelive-bindings.mjs` on the API reads of A17 P1 passes; a thread's `GET /api/health` on a Preview answers `prelive`; a browser without sign-in gets the Access page on the live address and on a version address of live. With the service token's two headers, the live address and the version address still refuse. If a version address opens with the token, stop, remove the token's policy and tell the owner.
 
 ## 6. Connectors for the Claude project
 
@@ -122,11 +126,18 @@ Then:
 
 **Check:** `GET /api/health` on live answers; prelive has no key (A17 P2).
 
-## 9. The weekly run
+## 9. The weekly run and the daily count
 
 Ask the coordinator to create a scheduled task named "<app> weekly run", every Monday morning in the owner's time zone. Its prompt: "Start a Review thread for the weekly run. Brief: docs/operations/run-process.md; previous run log; open findings." The coordinator starts the thread; the thread opens the run log issue.
 
 **Check:** the first Monday, an issue "Weekly run <yyyy>-W<nn>" appears with label `run log`.
+
+Then the daily count (rules s. 14; `docs/operations/progress/README.md`):
+
+1. Ask the coordinator to create a scheduled task named "<app> daily count", every morning in the owner's time zone. Its prompt: "Run the daily count: docs/operations/progress/README.md. Then post the morning line to the owner." In team mode, only in the owner's project.
+2. Ask it to make the owner's page: a private page with the graphs, drawn from `daily.csv`. The page's link goes in `docs/operations/progress/README.md`.
+
+**Check:** the next morning `daily.csv` has one row, its `open` equals the number of open issues on GitHub without pull requests, the page shows the same number, and the owner got one line.
 
 ## 10. Choices for the first week
 
@@ -137,6 +148,7 @@ The loop ships with defaults. Each is a card for the owner in the first week; un
 | Norms that apply and their levels (NL1) | Candidates in the register, all "To set" | `docs/requirements/norms.md` s. 3 |
 | Seed risks: confirm or close each, accept H and M | RSK-1 to RSK-18, `Proposed` | `docs/risk/risk-register.md` |
 | Severity response times | 24 hours, 7, 14, 30 days | `docs/operations/run-process.md` s. 7 |
+| Limit on open Medium faults, above which features pause | 10 | `limits.openMediumFaults` in `loop.config.json`; rules s. 8 |
 | Reviewer and builder models | `models.review` reviews, `models.build` builds | `loop.config.json`; rules s. 8 |
 | Merge word to threads after a clean separate review | Not given: the owner merges | rules s. 3 |
 | Cost bands of the severity scale | $5, $50, $200, $1,000 | `docs/risk/risk-management.md` s. 5.1 |

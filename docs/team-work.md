@@ -139,7 +139,7 @@ Picture: [team-loop.svg](architecture/diagrams/team-loop.svg). Each engineer wor
 
 **When.**
 
-1. **Start of the day.** The coordinator fetches `main`. It compares the line `Instructions version` of its own instructions with `PROJECT-INSTRUCTIONS.md`, reads `npm run claim -- status`, the open issues with label `reconcile` that name its person, and the last entry of the issue "Reconciler log".
+1. **Start of the day.** The coordinator fetches `main`. It compares the line `Instructions version` of its own instructions with `PROJECT-INSTRUCTIONS.md`, reads `npm run claim -- status`, the open issues with label `reconcile` that name its person, the newest row of `docs/operations/progress/daily.csv` (the limit on open faults, rules s. 8), and the last entry of the issue "Reconciler log".
 2. **Start of a thread.** The thread fetches before it reads the specification or takes a claim.
 3. **After a wait** for a review or for {{OWNER}}'s word. The thread fetches again, because others kept working.
 4. **Before the pull request is marked ready, and before the merge.** The thread brings `main` into its branch, runs `npm run check` again and runs `npm run claim -- verify`.

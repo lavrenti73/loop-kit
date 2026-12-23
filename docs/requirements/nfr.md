@@ -4,7 +4,7 @@ A non-functional requirement says how well, how safely or at what cost the app w
 
 Rows that a norm requires name it in the "Was" column (`NORM-GDPR Art. 30`), from the NFR loop of [norms.md](norms.md). Areas: NF-SEC (threat rows), NF-OPS (operations and the loop's tools), NF-PRE (prelive), NF-COST, NF-DATA, NF-SAFE, NF-UI, NF-A11Y, NF-PRIV, NF-AI, NF-LIC.
 
-The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS17 and NF-PRE1 to NF-PRE4 come with the kit: they hold the loop's own tools to account. Keep them.
+The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS18 and NF-PRE1 to NF-PRE4 come with the kit: they hold the loop's own tools to account. Keep them.
 
 ## Security: the threat model's rows
 
@@ -50,6 +50,7 @@ The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS17 and NF-PRE1 to NF-PRE4 come wi
 | NF-OPS15 | rules s. 19, Great Reconciler | In team mode a stalled claim and a conflict on `main` reach the people concerned within one run, and {{OWNER}} when they stay open | A claim near expiry, expired or held for long, an ID with two rows, a register that disagrees, two pull requests on one row and a branch behind a changed row each open one issue; the issue closes when its cause is gone and goes to the owner after the grace time or at once when serious; each run writes a log entry | C3.scripts/reconcile.mjs, C3.checks/reconcile.mjs, C3.docs/templates/reconciler.yml | Test |
 | NF-OPS16 | rules s. 19, sync | In team mode each coordinator can tell which parts changed on `main` since its last sync, and whether its instructions are current | `changes` lists every changed file grouped by who must be told, with changed requirement IDs, and warns when the instructions changed without a new version | C3.scripts/reconcile.mjs, C3.checks/reconcile.mjs | Test |
 | NF-OPS17 | rules s. 20, handoff | A successor thread can start from its predecessor's handoff, without the transcript | `npm run check` fails on a file in `docs/handoffs/` that breaks the form. The form: six filled fields, a known reason, a link when merged. Then seven sections in order, no template text, a path under "Pointers", at most 600 words | C3.checks/handoffs.mjs | Test |
+| NF-OPS18 | rules s. 8 and 14, tickets, limit, daily count | Every finding can be traced to a ticket with its end, and open faults in running code stay within the limit | The weekly run finds equal numbers of findings and tickets, no open review issue older than two days without a batch or a reason, no day missing in `daily.csv`, and no feature build started above the limit | C1.Threads, C1.GitHub | Inspection (weekly run R-FND) |
 
 ## Prelive
 

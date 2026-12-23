@@ -54,21 +54,26 @@ The requirements are catalogue rows, kept in `docs/requirements/nfr.md`; the cop
 
 | Setting | Value |
 |---|---|
-| Build command | `npm ci` (add `&& npm run build` when the app has a page) |
+| Build command (live and Previews) | `npm ci --ignore-scripts` (add `&& npm run build` when the app has a page) |
+| Build variable `SKIP_DEPENDENCY_INSTALL` | `1` |
 | Deploy command (production, `main`) | `[ "$WORKERS_CI_BRANCH" = "main" ] && node checks/prelive-guard.mjs --production && npx wrangler deploy` |
 | Preview command (other branches) | `git fetch --depth=1 origin main && git show FETCH_HEAD:checks/prelive-guard.mjs > /tmp/prelive-guard.mjs && git show FETCH_HEAD:prelive/allow-list.json > /tmp/allow-list.json && node /tmp/prelive-guard.mjs --allow /tmp/allow-list.json && npx wrangler preview` |
 | Non-production branch builds | On |
 
 The Preview command is the constant `PREVIEW_DEPLOY` of `checks/prelive-bindings.mjs`, and `checkPreviewSettings` compares every Preview's settings with it (weekly R13).
 
+A Preview build runs before any review, so a package's install script would run unreviewed code. `--ignore-scripts` stops that. Workers Builds also installs packages by itself before the build command, with their scripts; the variable turns that off (Cloudflare docs, "Build image", read 2026-12-23). Wrangler needs no install script: its bundler and runtime ship as ready packages.
+
 Changing the allow list: a change of `prelive/allow-list.json` on `main`, by pull request, reviewed under A1. The guard itself changes the same way.
 
 ## 6. Access on Previews
 
-- A self-hosted Access application on `*-<worker>.<subdomain>.workers.dev`, with two policies: allow {{OWNER}}'s email; service auth for one service token, `<slug>-prelive-threads`.
+- Access is attached to the Worker itself, never to a host name. A wildcard such as `*-<worker>.<subdomain>.workers.dev` also matches the version addresses of the live Worker, and an application on a host name goes before one on the Worker (Cloudflare docs, "Cloudflare Access", read 2026-12-23).
+- One self-hosted application has the destination `preview_worker` with the Worker's id, and two policies: allow {{OWNER}}'s email; service auth for one service token, `<slug>-prelive-threads`.
 - The cloud environment of the Claude project allows the host pattern and adds the service token's two headers to requests there (an environment network secret), so threads reach every Preview with no per-PR step.
-- The Worker-attached application of live admits no service token. `checkAccess` of `checks/prelive-bindings.mjs` fails otherwise.
-- No other Worker of the account may have a name that the wildcard covers.
+- The application of live has the destination `worker`: it covers every address of the Worker. It admits no service token. `checkAccess` of `checks/prelive-bindings.mjs` fails otherwise.
+- Cloudflare's page does not say which of the two applications covers a version address, nor how `worker` and `preview_worker` rank. The checks of SETUP.md step 5 show both.
+- Access on a Worker refuses WebSocket connections. An app that needs them asks for a decision first, because an application on a host name brings the wildcard back.
 
 ## 7. Migrations on two databases
 
@@ -96,8 +101,8 @@ One migration owner at a time, the Build thread of the PR (rules s. 4).
 
 Run by a Review thread that did not build the slice, on the PR head, after the branch holds `main`, before the merge request. All steps are free.
 
-- P0 Build: the Preview build at the head is green; its log shows `main`'s guard passing; every Preview's build settings equal the base.
-- P1 Access, by API read: `node checks/prelive-bindings.mjs worker.json deployment.json live.json apps.json scripts.json` passes.
+- P0 Build: the Preview build at the head is green; its log shows `main`'s guard passing, and one install only, with `--ignore-scripts`; every Preview's build settings equal the base.
+- P1 Access, by API read: `node checks/prelive-bindings.mjs worker.json deployment.json live.json apps.json` passes.
 - P2 Bindings: the same command; `GET /api/health` on the Preview says prelive; prelive `d1_migrations` count equals the repository's at the head.
 - P3 Smoke: the app's main pages and routes on the Preview, with the seed.
 - P4 Mocked run: one paid flow end to end on the mock; prelive's ledger holds its rows at cost 0; live holds none.
