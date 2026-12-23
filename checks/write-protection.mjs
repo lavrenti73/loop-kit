@@ -13,8 +13,12 @@
 // Limit: undeclared() reads text, line by line. It sees a comparison with a write method, a list of methods that is
 // searched, app.on('POST', ...), and a call such as app.post(...) on an object named app or router.
 // It does not see a write behind a GET, a branch "not GET" (that is also how a route refuses a write), a router with
-// another name whose path is not on the same line, or a method name built from a variable. Those are for Review (A6).
+// another name whose path is not on the same line, or whose method is an argument (api.on('POST', ...)), a list searched
+// in another way (['POST'].some(...)), or a method name built from a variable. Those are for Review (A6).
 // A line that only calls out, such as ['GET', 'POST'].includes(init.method), is reported too: write it another way.
+// put and delete are also what a bucket, a cache and a key-value store offer. They are left out on env.<name>, on caches
+// and on an object whose name ends in cache, bucket, storage or kv. On an object with another name, a key that starts
+// with "/" reads as a path and is reported: name the object after what it is.
 
 export const WRITES = ['POST', 'PUT', 'PATCH', 'DELETE'];
 export const ROUTES_FILE = 'src/write-routes.js';
@@ -47,16 +51,19 @@ export function declarationFindings(routes) {
 /** Places in the source that handle a write method outside the list. src: { path: text }. */
 export function undeclared(src) {
   const m = WRITES.join('|'), q = '[\'"`]';
+  // The text before ".put(" or ".delete(" when the object is a store, not a router.
+  const store = /(?:\benv(?:\??\.[\w$]+|\[[^\]]*\])|\bcaches\.default|\bcaches\.open\([^()]*\)\)?|(?:cache|bucket|storage|kv))\??$/i;
+  const direct = new RegExp(`\\.(${m.toLowerCase()}|all)\\(\\s*${q}/[^'"\`]*${q}\\s*,`, 'g');   // app.post('/x', f), app.all('/x', f)
+  const routes = (l) => [...l.matchAll(direct)].some((x) => !(['put', 'delete'].includes(x[1]) && store.test(l.slice(0, x.index))));
   const forms = [
     new RegExp(`(?:[!=]==?|\\bcase)\\s*${q}(?:${m})${q}`),          // method === 'POST', case 'POST'
     new RegExp(`${q}(?:${m})${q}\\s*[!=]==?`),                      // 'POST' === method
-    new RegExp(`\\.(?:${m.toLowerCase()}|all)\\(\\s*${q}/[^'"\`]*${q}\\s*,`),   // app.post('/x', f), app.all('/x', f)
     new RegExp(`\\b(?:app|router)\\.(?:${m.toLowerCase()}|all)\\(`), // router.post(path, f), or the path on the next line
     new RegExp(`\\b(?:app|router)\\.on\\(\\s*\\[?[^\\])]*${q}(?:${m})${q}`),            // app.on('POST', '/x', f), app.on(['PUT', 'POST'], ...)
     new RegExp(`\\[[^\\]]*${q}(?:${m})${q}[^\\]]*\\]\\s*\\.(?:includes|indexOf)\\(`), // ['POST', 'PUT'].includes(method)
   ];
   return Object.entries(src).filter(([p]) => p !== ROUTES_FILE).flatMap(([p, text]) => text.split('\n')
-    .flatMap((l, i) => (forms.some((re) => re.test(l)) ? [`${p}:${i + 1}: a write method is handled outside ${ROUTES_FILE}`] : [])));
+    .flatMap((l, i) => (routes(l) || forms.some((re) => re.test(l)) ? [`${p}:${i + 1}: a write method is handled outside ${ROUTES_FILE}`] : [])));
 }
 
 /** The calls that show one route's protection: { name, permissions, body, ok }. ok: the call must succeed and write. */
