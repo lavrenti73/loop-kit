@@ -49,7 +49,7 @@ Change the loop here first, by pull request. Apps made earlier do not follow on 
 |---|---|
 | `npm run init` | Fills placeholders from `loop.config.json`; can run again |
 | `npm run check` | Lint, Semgrep rules and their tests, all Node tests |
-| `npm run trace -- --write` | Regenerates `docs/verification/trace-matrix.md`; the daily count only |
+| `npm run trace -- --write` | Regenerates `docs/verification/trace-matrix.md`; the daily count only, and once at set-up |
 | `npm run pr:gates -- --pr <n>` | Runs the PR gates on one pull request |
 | `npm run claim -- status` | Team mode: lists who holds what; `take`, `wait`, `release` and the others are in `docs/team-work.md` section 4 |
 | `npm run reconcile -- changes --since <commit>` | Team mode: what changed on `main` since a sync, grouped by who must be told; `run`, `report` and the others are in `docs/team-work.md` section 10 |

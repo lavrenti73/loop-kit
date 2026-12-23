@@ -6,7 +6,7 @@ This file is the method in full; `docs/rules.md` section 17 holds the short form
 
 - **What it does.** One process that finds, rates, treats and reviews every kind of risk to {{APP}}: product, security and privacy, cost, AI model, platform, process and project.
 - **What it copies.** The process of ISO 31000:2018, the risk clause of ISO 9001, and the policy, scales and acceptance rules of ECSS-M-ST-80C. The ratings come from FMEA (AIAG-VDA 2019): severity, occurrence, detection and Action Priority. Section 2 lists each source.
-- **What it does not do.** It replaces no gate, test or review. A risk row never blocks a deploy. A risk that a gate can close becomes a gate; its row closes.
+- **What it does not do.** It replaces no gate, test or review. A risk row never blocks a deploy, except a Critical one (section 5.4). A risk that a gate can close becomes a gate; its row closes.
 - **Default choices**, to confirm by {{OWNER}} in the first week: full FMEA rating (S, O, D) with the AIAG-VDA Action Priority; {{OWNER}} accepts High and Medium, threads accept Low, nobody accepts Critical.
 
 ## 2. Terms and sources
@@ -74,8 +74,8 @@ Full FMEA rating: severity, occurrence and detection, each on 1 to 10, with the 
 
 | S | O1 Correct, O2 Safe data | O3 Cost | O5, O6, O7 |
 |---|---|---|---|
-| 10 | Data lost beyond restore; a legal duty breached towards another person | | |
-| 9 | Data seen by someone else; a secret leaked | Over $1,000 | |
+| 10 | Data lost beyond restore; a legal duty breached towards another person; personal data of another person shown to someone who must not see it; another person's money lost | | |
+| 9 | {{OWNER}}'s data seen by someone else; a secret leaked | Over $1,000 | |
 | 8 | A wrong output leaves the app (a public page, an export, a feed); a norm breached | $200 to $1,000 | |
 | 7 | Data lost but restorable (D1 Time Travel, 30 days) | | App down over 3 days |
 | 6 | A wrong output shown unmarked to {{OWNER}} | $50 to $200 | App down 1 to 3 days; a week of rework |
@@ -144,11 +144,15 @@ The table below reproduces the AIAG-VDA design FMEA table. It matches three publ
 
 What each priority asks (AIAG-VDA wording, adapted; C is this method's own addition):
 
-- **C, Critical:** S is 10 and the harm reaches people other than {{OWNER}}: their personal data shown to someone who must not see it, their money lost, or data they rely on gone beyond restore. The rating thread writes C whatever O and D are, over the table. Nobody accepts a C, the owner included. The part that carries the risk goes live, or stays live, only with all three:
+- **C, Critical:** S is 10 and the harm reaches people other than {{OWNER}}. Three harms count: their personal data shown to someone who must not see it, their money lost, data they rely on gone beyond restore. The rating thread writes C whatever O and D are, over the table. Nobody accepts a C, the owner included. The part that carries the risk goes live, or stays live, only with all three:
   1. a stop: a safe state, and a switch that reaches it without a deploy;
   2. an alarm at once, not at the next daily or weekly run;
   3. a runbook that names who does what in the first hour.
   A treatment can end a C by changing what can happen, so that S falls. A low O never does.
+
+  **Who checks the three.** The design review checks that the specification has them. Review checks in A1 that they are built, and gives no clear comment without them. The weekly step R-RSK checks a part that is already live.
+
+  **Not the same as a Critical finding.** A finding is a defect that exists now, with its own scale (code-checks.md). The class C belongs to a risk row.
 
   An app whose only user is {{OWNER}} has no C from its own data. The seed rows RSK-8 and RSK-14 (S 10) are rated again before the app takes its first data of another person.
 - **H, High:** an action to lower O or improve D, or the accepting authority's written reason why the current controls are enough.

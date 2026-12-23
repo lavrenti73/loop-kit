@@ -140,7 +140,7 @@ Listed with clicks in SETUP.md, step 5: create the prelive database and bucket (
 
 ## 11. Fallback
 
-When Previews fail for a platform reason, the loop runs as before prelive: the PR comment says "prelive unavailable", and the coordinator tells {{OWNER}} the same day.
+When Previews fail for a platform reason, the loop runs as before prelive: the coordinator may skip the check (rules s. 3). The line "Prelive check" of the pull request says "skipped", by whom and why, and the evening list names it. The same code is tested on the live app right after the merge. A check that ran and failed is not this case.
 
 ## 12. Cost
 

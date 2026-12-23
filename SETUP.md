@@ -104,7 +104,7 @@ Attach Access to the Worker itself, not to host names. A wildcard on host names 
 4. **Owner:** in the Claude environment that runs this project's threads, allow the host pattern `*.<subdomain>.workers.dev` and add a network secret that sends the headers `CF-Access-Client-Id` and `CF-Access-Client-Secret` to that pattern. The value never goes into the repository or a chat.
 5. No application on a host name may cover the Worker or its Previews: it would go before both.
 
-**Check:** `node checks/prelive-bindings.mjs` on the API reads of A17 P1 passes; a thread's `GET /api/health` on a Preview answers `prelive`; a browser without sign-in gets the Access page on the live address and on a version address of live. With the service token's two headers, the live address and the version address still refuse. `npx wrangler versions list` gives the version ids; a version address is `<first 8 characters of the id>-<worker>.<subdomain>.workers.dev`. No version address exists when version URLs are off, or when the Worker has a Durable Object; the check is then met. If one opens with the token, remove the token's policy and tell the owner. The loop then runs with the fallback "prelive unavailable" (rules s. 8) until the owner decides. The checks that need a thread or the connector run after steps 6 and 7.
+**Check:** `node checks/prelive-bindings.mjs` on the API reads of A17 P1 passes; a thread's `GET /api/health` on a Preview answers `prelive`; a browser without sign-in gets the Access page on the live address and on a version address of live. With the service token's two headers, the live address and the version address still refuse. `npx wrangler versions list` gives the version ids; a version address is `<first 8 characters of the id>-<worker>.<subdomain>.workers.dev`. No version address exists when version URLs are off, or when the Worker has a Durable Object; the check is then met. If one opens with the token, remove the token's policy and tell the owner. The loop then runs with the fallback of `docs/specs/prelive.md` s. 11 until the owner decides. The checks that need a thread or the connector run after steps 6 and 7.
 
 ## 6. Connectors for the Claude project
 
@@ -144,9 +144,9 @@ Then the daily count (rules s. 14; `docs/operations/progress/README.md`):
 
 **Check:** the next morning `daily.csv` has one row, its `open` equals the number of open issues on GitHub without pull requests, the page shows the same number, and the owner got one line.
 
-Then the evening list (rules s. 3 and 4): ask the coordinator to create a scheduled task named "<app> evening list", every evening in the owner's time zone. Its prompt: "List for the owner what you merged, skipped or decided today under 'Who decides what' of docs/rules.md section 3, one line each with its link. Nothing to list: send nothing."
+Then the evening list (rules s. 3). Ask the coordinator to create a scheduled task named "<app> evening list", every evening in the owner's time zone. In team mode, only in the owner's project. Its prompt: "Send the owner the evening list: docs/operations/run-process.md, 'The evening list'. Nothing decided: say '0 decided'."
 
-**Check:** after the first merge that the coordinator decided, that evening's list names it, and the pull request holds the comment with who decided and why.
+**Check:** after the first merge that the coordinator decided, that evening's list names it. The line "Merge word" of the pull request says who decided and why.
 
 Option, off by default: the overnight stall check (`docs/operations/overnight-stall-check.md`). After the owner's word, set `options.overnightStallCheck` to `true` by pull request. Then ask the coordinator to create a scheduled task named "<app> stall check", twice in the night in the owner's time zone. Its prompt: "Run the stall check: docs/operations/overnight-stall-check.md section 3." In team mode, each person decides it for their own project.
 
@@ -163,7 +163,7 @@ The loop ships with defaults. Each is a card for the owner in the first week; un
 | Severity response times | 24 hours, 7, 14, 30 days | `docs/operations/run-process.md` s. 7 |
 | Limit on open Medium faults, above which features pause | 10 | `limits.openMediumFaults` in `loop.config.json`; rules s. 8 |
 | Reviewer and builder models | `models.review` reviews, `models.build` builds | `loop.config.json`; rules s. 8 |
-| Who decides what | The owner decides screens, money, permissions, deletion, spending, security settings and accepted risks. The coordinator decides the other merges after a clean separate review, and lists them the same evening | rules s. 3 |
+| Who decides what | The owner decides screens, money, permissions, deletion, spending, access settings and accepted risks. The coordinator decides the other merges after a clean separate review, and lists them the same evening | rules s. 3 |
 | Cost bands of the severity scale | $5, $50, $200, $1,000 | `docs/risk/risk-management.md` s. 5.1 |
 | Team mode | Off: one person at the gates | Section 12; rules s. 19 |
 | Rotation dates of all credentials | 15 January, April, July, October | rules s. 2; `docs/operations/credential-inventory.md` |

@@ -42,7 +42,9 @@ It proves that you can read the repository, that the checks pass on your machine
 
 **{{OWNER}}'s approval.** Your Claude cannot hear {{OWNER}}. An approval counts when {{OWNER}} writes it on GitHub, in the pull request or an issue, from their own login. "{{OWNER}} told me it is fine" is not an approval.
 
-The weekly run and the daily count belong to one project only: {{OWNER}}'s. Do not create a second one. A second daily count would write each day twice.
+**Your coordinator's own decisions.** It may give the merge word for a pull request that is not {{OWNER}}'s to decide (rules s. 3). It writes the line "Merge word" in the pull request, because {{OWNER}} sees only GitHub. In doubt it asks {{OWNER}} there.
+
+The evening list, the weekly run and the daily count belong to one project only: {{OWNER}}'s. Do not create a second one. A second daily count would write each day twice.
 
 **Open faults pause features for everyone.** Your coordinator reads the newest daily count on `main` before it starts a feature build (rules s. 8). Above the limit nobody starts one; fixes, reviews and specifications go on.
 
