@@ -520,6 +520,9 @@ const FORMS = {
   'lower-case names in a table': (f) => `### 5. Boundary card\n${f.map(([k, v]) => `| ${k.toLowerCase()} | ${v} |\n`).join('')}`,
   'lower-case names': (f) => `### 5. Boundary card\n${f.map(([k, v]) => `- ${k.toLowerCase()}: ${v}\n`).join('')}`,
   'bold names without a colon': (f) => `### 5. Boundary card\n${f.map(([k, v]) => `- **${k}** ${v}\n`).join('')}`,
+  'bold lines, the colon after the bold part': (f) => `### 5. Boundary card\n\n${f.map(([k, v]) => `**${k}**: ${v}\n`).join('')}`,
+  'bold lines, the colon in the bold part': (f) => `### 5. Boundary card\n\n${f.map(([k, v]) => `**${k}:** ${v}\n`).join('')}`,
+  'plain lines': (f) => `### 5. Boundary card\n\n${f.map(([k, v]) => `${k}: ${v}\n`).join('')}`,
   'one paragraph': (f) => `5. *Boundary card.* ${f.map(([k, v]) => `${k}: ${v}`).join(' ')}\n`,
 };
 

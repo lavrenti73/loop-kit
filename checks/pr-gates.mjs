@@ -117,8 +117,10 @@ function cardFindings(s, body) {
   const names = [...text.matchAll(new RegExp(`(?:(\\*\\*|__)(${CARD.join('|')})\\1|${MARK}\\b(${CARD.join('|')})["\u201d]?${MARK}(?:[.:]|([ \\t]*\\|)|[ \\t]*$)${MARK})`, 'gim'))]
     .map((m) => {
       const before = text.slice(text.lastIndexOf('\n', m.index - 1) + 1, m.index), quoted = /["\u201c]$/.test(before) || /["\u201d]/.test(m[0]);
-      return { name: m[2] || m[3], bold: !!m[2], cell: !!m[4], at: m.index, end: m.index + m[0].length, cited: quoted && !m[0].includes(':'),
-        item: /^\s*(?:[-*+]|\d+[.)]|\|)\s*["\u201c]?$/.test(before), lead: (m[0].includes(':') ? /^\s*(?:(?:[-*+]|\d+[.)]|\||#{1,6})\s*)?["\u201c]?$/ : /^\s*(?:[-*+]|\d+[.)]|\||#{1,6})\s*["\u201c]?$/).test(before) };
+      const colon = m[0].includes(':') || text[m.index + m[0].length] === ':'; // the second for **Proof**:
+      return { name: m[2] || m[3], bold: !!m[2], cell: !!m[4], at: m.index, end: m.index + m[0].length, cited: quoted && !colon,
+        item: /^\s*(?:[-*+]|\d+[.)]|\|)\s*["\u201c]?$/.test(before),
+        lead: /^\s*(?:[-*+]|\d+[.)]|\||#{1,6})\s*["\u201c]?$/.test(before) || (colon && /^\s*["\u201c]?$/.test(before)) };
     })
     .filter((m) => m.bold || m.item || (CARD.includes(m.name) && !m.cell && (m.lead || !m.cited)))
     .filter((m, _, all) => m.lead || !all.some((x) => x.lead && x.name.toLowerCase() === m.name.toLowerCase()));
