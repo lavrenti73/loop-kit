@@ -16,7 +16,7 @@ Thread: Method, "Shorten The Loop's rule texts". Status: asked for on 2026-12-23
 
 ## What was done
 
-- `docs/rules.md` went from 61 KB to about 47 KB (61,195 to under 48,000 bytes). The next longest text, `docs/team-work.md`, has 21 KB and is left as it is.
+- `docs/rules.md` went from 61 KB to about 48 KB (61,195 to 47995 bytes). The next longest text, `docs/team-work.md`, has 21 KB and is left as it is.
 - **One home per rule.** Sections 13 to 19 repeated their method files. They now hold what every thread must obey, and link the method for the rest.
 - **Section numbers, headings and the steps of the review loop are unchanged**, so every reference such as "rules s. 8, step 5" still points at its rule. The items of "One ticket per finding" have new numbers; no document refers to them by number.
 - Details that stood only in `docs/rules.md` moved:
@@ -26,6 +26,7 @@ Thread: Method, "Shorten The Loop's rule texts". Status: asked for on 2026-12-23
 | Which ticket a finding gets, the four ends, search before filing, equal numbers | `docs/verification/code-checks.md`, "Tickets" |
 | What counts for the limit on open faults; a missing or old count | `docs/operations/progress/README.md`, "The limit on open faults" |
 | Special cases of a handoff: a thread that ended without one, compaction, the coordinator's own, team mode | `docs/handoffs/README.md`, "Special cases" |
+| A run failure that did not repeat is measured again at the next run | `docs/operations/run-process.md` s. 6 |
 | Sources of the mutation runs, of counter-analysis and of the review on another model | `docs/verification/code-checks.md`; `docs/requirements/norms.md` s. 4 |
 
 ## Choices beyond the decision, to confirm

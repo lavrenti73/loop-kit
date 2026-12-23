@@ -76,7 +76,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
   - a change of "Applies" or "Level" of a norm (section 15);
   - the steps of section 2 that no tool reaches.
 - Ask only what is {{OWNER}}'s, and anything that cannot be undone. Make every other choice and list it as "Choices beyond the decisions, to confirm".
-- Every question goes on a decision card, recommended option first. Each option says in plain words what it changes for the app, the data, the cost and later work, and whether it can be undone. No jargon. Mechanism and risk stay in the document.
+- Every question goes in a questionnaire (a decision card), recommended option first. Each option says in plain words what it changes for the app, the data, the cost and later work, and whether it can be undone. No jargon. Mechanism and risk stay in the document; the card carries only what is needed to choose.
 - **Work does not wait for every answer.** A question may run on a safe default that can be undone and is none of the gates. The thread adds a row to the [provisional register](decisions/provisional-register.md): the default, who settles it, by which date, how to change it. The question is still asked.
 - {{OWNER}}'s word in chat is the decision (in team mode: section 19). Merging a pull request accepts the Claude choices it lists. {{OWNER}} may correct any choice at any time.
 - A thread that needs {{OWNER}}'s word stops and reports to the coordinator, which asks.
@@ -88,7 +88,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 3. It runs the review loop of section 8 without waiting for {{OWNER}} between steps. No thread reviews its own work.
 4. One migration owner at a time: only the Build thread that owns a pull request applies its migration. In team mode the claim on `migrations` names that owner (section 19).
 5. At most 3 threads run at once. Specification and design may run ahead of the build. Two Build threads never touch the same tables. Further work waits in a queue in project memory. In team mode the cap counts per person, and claims replace the memory for who works on what (section 19).
-6. It commits changes under `docs/` straight to `main`, never together with code.
+6. Decision records, specifications and other changes under `docs/` go straight to `main`, never in a commit with code (section 2).
 7. On "status" it answers from threads, open pull requests, `check` issues and the feature register: live commit, in progress, waiting on {{OWNER}}, next steps.
 8. After a change of `docs/rules.md` or the instructions, it tells each open thread what changed and where. In team mode this covers every change on `main` to a part a thread claims or uses, and each coordinator syncs at the points of section 19.
 9. Every morning it posts one line to {{OWNER}}: issues opened, closed and still open, from the daily count (section 14). In team mode only {{OWNER}}'s coordinator does this. Where the overnight stall check is on, each other person's coordinator posts the night's nudges to that person.
@@ -265,6 +265,7 @@ The number is `limits.openMediumFaults` in `loop.config.json`. It starts at 10. 
 
 - **Features pause** while a High or Critical fault, or more Medium faults than the limit, are open in running code. They restart when no High or Critical is open and the Medium faults are at or below the limit.
 - **What pauses:** no feature build starts. A slice already in review may finish. Fixes, reviews, specifications and mockups continue.
+- Highs that are legal work or work for the first live release do not count, but each must be closed before that release.
 - In team mode the limit holds for the whole repository: all feature builds pause together.
 
 ## 9. Tests per slice
@@ -313,10 +314,11 @@ P8 to P11 apply when the app calls a language model. Otherwise `docs/requirement
 Method in full, with IDs and gates: [verification/vv-method.md](verification/vv-method.md).
 
 - **Verification** asks: does each phase's output meet the phase above? **Validation** asks: does the live app meet {{OWNER}}'s needs?
+- **IDs** for needs, requirements, interactions, NF rows and components are given once and never reused. Forms: vv-method s. 3.
 - **Falsifiable.** Each need has "Not met if", each requirement "Fails if". Both name an observation that a named check, measure or person can make.
 - **Links point up and live beside the artefact.** A requirement names its needs, its C2 components (and C3 where it is code) and its verification method. A test label starts with the IDs it verifies. The body of a `check` issue starts with `Validates:` and need IDs.
 - **Matrix.** The Build thread runs `npm run trace -- --write` after each merge, in that merge's docs commit.
-- **Gates.** G1 to G5 and G8 run in `npm run check` and fail on a missing or broken link. G6 is a report: `npm run trace -- --issues`. G7 is the diagram gate of section 18.
+- **Gates.** G1 to G5 and G8 run in `npm run check` (`checks/trace.test.mjs`). They fail on a missing or broken link, on calls that differ from a sequence diagram, and on an empty "Fails if". With `options.writeProtection` on, the write protection gate of section 9 runs there too. G6 is a report: `npm run trace -- --issues`. G7 is the diagram gate of section 18.
 - **Review.** A16, in round 1 of each PR, asks: would the named checks fail if the requirement broke? After the review of the deployment, Review writes `docs/validation/<F>.md`: each need, its evidence, Met, Partly met or Not met. Partly or Not met opens a correction slice or a new F number, {{OWNER}}'s choice.
 - **{{OWNER}}** approves the requirement table with the specification, closes `check` issues and reads the validation verdict.
 
@@ -324,7 +326,7 @@ Method in full, with IDs and gates: [verification/vv-method.md](verification/vv-
 
 Process in full: [operations/run-process.md](operations/run-process.md).
 
-- **Three parts.** Part R checks the infrastructure and the registers, part V checks for vulnerabilities, part L is {{OWNER}}'s monthly account check.
+- **Parts R and V, each week.** Part R checks the infrastructure (R1 to R15) and the registers; part V checks for vulnerabilities. **Part L** is {{OWNER}}'s monthly account check.
 - A scheduled task wakes the coordinator each week, and the coordinator starts a Review thread for the run. Every check is read-only. The run never fixes: a fix goes through the Build and Release loop.
 - A failed check is measured again once before its issue is filed.
 - **Response times:** critical contained within 24 hours, high fixed within 7 days, medium 14, low 30.
@@ -350,6 +352,7 @@ Method in full: [improvement/pdca.md](improvement/pdca.md). Lessons: [improvemen
 - **Triggers.** T1, a finding whose root cause is a process, tool or knowledge gap. T2, every escaped defect. T3, a step that failed or misled for a reason outside the code. T4, a recurrence.
 - **Who and how.** The thread that met the trigger writes the lesson the same day, status `Open`: one file and its index row, in one docs commit. The cause is a mechanism, never a thread or a person.
 - **Act.** One Method round a month acts on all `Open` lessons, records its decisions and sends {{OWNER}} a digest. Each quarter it adds a one-page management review, which {{OWNER}} confirms or redirects.
+- **Check.** `checks/lessons.test.mjs` (NF-OPS2) keeps the index and the files in line.
 
 ## 17. Risk management
 
