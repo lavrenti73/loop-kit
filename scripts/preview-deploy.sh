@@ -5,14 +5,16 @@
 set -eu
 TOP=$(pwd -P)
 [ -d .git ] || { echo "preview: the root directory of the build must be / (SETUP.md, section 4)" >&2; exit 1; }
-# Programs are found outside the checkout only: a package of the branch could bring its own `node` or `git`.
-found=""; rest="$PATH:"
+# Programs are found outside the checkout only: a package of the branch could bring its own `node` or `git`. A folder
+# counts by its real path. One that does not exist yet is left out too: the install could make it.
+found=""; left=""; rest="$PATH:"
 while [ -n "$rest" ]; do
   d="${rest%%:*}"; rest="${rest#*:}"
-  case "$d" in "$TOP" | "$TOP"/*) ;; /*) found="$found${found:+:}$d" ;; esac
+  case "$d" in /*) real=$(cd "$d" 2> /dev/null && pwd -P) || real="$TOP" ;; *) real="$TOP" ;; esac
+  case "$real/" in "$TOP"/*) left="$left $d" ;; *) found="$found${found:+:}$d" ;; esac
 done
 export PATH="$found"
-echo "search path: $PATH"
+echo "left out of the search path:$left"
 git show FETCH_HEAD:checks/prelive-guard.mjs > /tmp/prelive-guard.mjs
 git show FETCH_HEAD:prelive/allow-list.json > /tmp/allow-list.json
 git show FETCH_HEAD:wrangler.jsonc > /tmp/main-wrangler.jsonc
@@ -45,6 +47,8 @@ git status --porcelain --ignored
 # with an empty environment. A failure stops the deploy.
 if [ -f /tmp/main-tools/scripts/build-page.mjs ]; then
   env -i PATH="$PATH" PAGE_ROOT="$TOP" node /tmp/main-tools/scripts/build-page.mjs
+  # The builder may have written a file that Wrangler reads in place of wrangler.jsonc.
+  node /tmp/prelive-guard.mjs --build --allow /tmp/allow-list.json --main-config /tmp/main-wrangler.jsonc
 fi
 # A trial bundle with the same tool, files and environment lists its inputs. It stays in /tmp and is never uploaded.
 /tmp/main-tools/node_modules/.bin/wrangler deploy --dry-run --outdir /tmp/trial --metafile /tmp/trial/meta.json > /dev/null

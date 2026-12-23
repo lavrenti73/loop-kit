@@ -154,9 +154,10 @@ export const INSTALL = `${NO_AUTO_INSTALL} && npm ci --ignore-scripts`;
 export const PREVIEW_BUILD = NO_AUTO_INSTALL;
 /** The Preview command runs `main`'s copy of this script: guard, install, page, bundle check, upload (docs/specs/prelive.md,
  * section 5). `refs/heads/main` in full: a tag named main would win over the branch. The option keeps git from taking a
- * folder of the checkout for a repository, with settings of its own. The steps live in a file because the Workers Builds API limits the length of a command. */
+ * folder of the checkout for a repository, with settings of its own. Programs are named in full, because the search path
+ * may name a folder of the checkout; the build image has git from apt (Cloudflare docs, "Build image"). The steps live in a file because the Workers Builds API limits the length of a command. */
 export const PREVIEW_SCRIPT = 'scripts/preview-deploy.sh';
-export const PREVIEW_DEPLOY = `git -c safe.bareRepository=explicit fetch --depth=1 origin refs/heads/main && git show FETCH_HEAD:${PREVIEW_SCRIPT} > /tmp/preview-deploy.sh && sh /tmp/preview-deploy.sh`;
+export const PREVIEW_DEPLOY = `/usr/bin/git -c safe.bareRepository=explicit fetch --depth=1 origin refs/heads/main && /usr/bin/git show FETCH_HEAD:${PREVIEW_SCRIPT} > /tmp/preview-deploy.sh && /bin/sh /tmp/preview-deploy.sh`;
 /** The production Deploy command. A build started through the API runs it on any branch it is given. The branch test is
  * in the Cloudflare setting, not in code of the branch, so such a build stops before anything deploys. */
 export const PRODUCTION_DEPLOY = '[ "$WORKERS_CI_BRANCH" = "main" ] && node checks/prelive-guard.mjs --production && npx wrangler deploy';

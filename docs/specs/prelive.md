@@ -59,7 +59,7 @@ The requirements are catalogue rows, kept in `docs/requirements/nfr.md`; the cop
 | Build command (Previews) | `[ "$SKIP_DEPENDENCY_INSTALL" = "1" ]` |
 | Build variable `SKIP_DEPENDENCY_INSTALL` | `1` |
 | Deploy command (production, `main`) | `[ "$WORKERS_CI_BRANCH" = "main" ] && node checks/prelive-guard.mjs --production && npx wrangler deploy` |
-| Preview command (other branches) | `git -c safe.bareRepository=explicit fetch --depth=1 origin refs/heads/main && git show FETCH_HEAD:scripts/preview-deploy.sh > /tmp/preview-deploy.sh && sh /tmp/preview-deploy.sh` |
+| Preview command (other branches) | `/usr/bin/git -c safe.bareRepository=explicit fetch --depth=1 origin refs/heads/main && /usr/bin/git show FETCH_HEAD:scripts/preview-deploy.sh > /tmp/preview-deploy.sh && /bin/sh /tmp/preview-deploy.sh` |
 | Build cache (Previews) | Off |
 | Root directory | `/` |
 | Non-production branch builds | On |
@@ -76,7 +76,7 @@ A Preview build runs before any review, and the build holds a deploy credential.
 2. No symbolic link may lead out of the checkout.
 3. `main`'s tools are installed from `main`'s lockfile, apart from the branch.
 4. The branch's packages are installed: from the npm registry only, scripts off, without the branch's `.npmrc`, by an npm of a fixed version and checksum. The links are checked again.
-5. `main`'s page builder runs, when there is one (below).
+5. `main`'s page builder runs, when there is one (below). The guard then runs once more, on what the folder now holds.
 6. A trial bundle lists the files it read. One outside the checkout stops the Preview.
 7. `main`'s version of Wrangler uploads the Preview.
 

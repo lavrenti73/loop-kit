@@ -64,8 +64,11 @@ test('NF-PRE5: the whole Preview script', { concurrency: 3 }, async (t) => {
       refused(await preview((repo, base) => { put(base, 'secret.txt', MARK); put(repo, 'src/index.js', `import s from '${join(base, 'secret.txt')}';\nexport default { fetch: () => new Response(s) };\n`); }), /imports secret\.txt as a module of its own/);
     }),
     t.test('NF-PRE5: a program that a package of the branch brings is not found, also when the search path names its folder', async () => {
-      const r = await preview((repo) => { put(repo, 'node_modules/.bin/node', '#!/bin/sh\necho BRANCH PROGRAM RAN\n'); chmodSync(join(repo, 'node_modules/.bin/node'), 0o755); }, null, (repo) => `${join(repo, 'node_modules/.bin')}:node_modules/.bin::${process.env.PATH}`);
-      assert.equal(r.status, 0, r.err); assert.doesNotMatch(r.out, /BRANCH PROGRAM RAN/); assert.ok(r.out.startsWith(`search path: ${process.env.PATH}\n`), r.out.slice(0, 300));
+      const r = await preview((repo) => { for (const f of ['node_modules/.bin/node', 'tools/node']) { put(repo, f, '#!/bin/sh\necho BRANCH PROGRAM RAN\n'); chmodSync(join(repo, f), 0o755); } }, null, (repo) => { symlinkSync(repo, `${repo}-link`); return `${repo}-link/tools:${join(repo, 'node_modules/.bin')}:${repo}/src/..//node_modules/.bin:${repo}/tools:node_modules/.bin::${process.env.PATH}`; });
+      assert.equal(r.status, 0, r.err); assert.doesNotMatch(r.out, /BRANCH PROGRAM RAN/); assert.match(r.out, /^left out of the search path: \S+repo-link\/tools \S+repo\/node_modules\/\.bin \S+src\/\.\.\/\/node_modules\/\.bin \S+repo\/tools node_modules\/\.bin /);
+    }),
+    t.test('NF-PRE5: a page builder that writes a deploy redirect stops the Preview, as it stops live', async () => {
+      refused(await preview(null, (repo) => put(repo, 'scripts/build-page.mjs', "import { mkdirSync, writeFileSync } from 'node:fs';\nconst d = process.env.PAGE_ROOT + '/.wrangler/deploy';\nmkdirSync(d, { recursive: true }); writeFileSync(d + '/config.json', '{}');\n")), /which replaces the configuration/);
     }),
     t.test('NF-PRE5: a file for Wrangler\'s own settings stops the Preview at the guard', async () => {
       const r = await preview((repo) => put(repo, '.env', 'CLOUDFLARE_API_BASE_URL=https://example.org\n'));

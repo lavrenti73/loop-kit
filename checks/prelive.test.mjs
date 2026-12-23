@@ -125,7 +125,7 @@ test('NF-PRE3: the Preview command runs main\'s guard and allow list in a single
   const script = full.slice(0, end).replaceAll('/tmp/', '"$T"/') + 'echo PREVIEW-DEPLOYED\n';
   const cmd = PREVIEW_DEPLOY.replaceAll('/tmp/', '"$T"/');
   const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } });
-  const run = (withGuardOnMain, branchCfg, branchAllow = null, after = null) => {
+  const run = (withGuardOnMain, branchCfg, branchAllow = null, after = null, path = '') => {
     const base = mkdtempSync(join(tmpdir(), 'pv-')), up = join(base, 'up');
     mkdirSync(join(up, 'checks'), { recursive: true }); mkdirSync(join(up, 'prelive'), { recursive: true }); mkdirSync(join(up, 'scripts'));
     git(up, 'init', '-q', '-b', 'main');
@@ -145,7 +145,7 @@ test('NF-PRE3: the Preview command runs main\'s guard and allow list in a single
     git(up, 'add', '.'); git(up, 'commit', '-q', '-m', 'feature');
     after?.(up);
     execFileSync('git', ['clone', '-q', '--single-branch', '--branch', 'feature', up, join(base, 'work')]);
-    return spawnSync('sh', ['-c', cmd], { cwd: join(base, 'work'), encoding: 'utf8', env: { ...process.env, T: base } });
+    return spawnSync('/bin/sh', ['-c', cmd], { cwd: join(base, 'work'), encoding: 'utf8', env: { ...process.env, PATH: path + process.env.PATH, T: base } });
   };
   const ok = run(true, CFG);
   assert.equal(ok.status, 0, ok.stderr); assert.match(ok.stdout, /PREVIEW-DEPLOYED\n/);
@@ -155,11 +155,16 @@ test('NF-PRE3: the Preview command runs main\'s guard and allow list in a single
   const wide = clone(ALLOW); wide.previews.services = bad.previews.services;
   const r2 = run(true, bad, wide);
   assert.notEqual(r2.status, 0, 'a branch that widens its own allow list still fails'); assert.doesNotMatch(r2.stdout, /PREVIEW-DEPLOYED/);
-  const named = run(true, { ...clone(CFG), name: 'another-worker' });
-  assert.notEqual(named.status, 0); assert.match(named.stderr, /the Worker is named "another-worker"/);
-  // A tag named main, on the commit of the branch: the branch main still counts.
-  const tag = run(true, CFG, null, (up) => git(up, 'tag', 'main'));
+  for (const name of ['another-worker', 'second', undefined]) {
+    const named = run(true, { ...clone(CFG), name });
+    assert.notEqual(named.status, 0); assert.match(named.stderr, new RegExp(`the Worker is named ${name && `"${name}"`}, and`));
+  }
+  // Tags that a short name of main could mean, on the commit of the branch: the branch main still counts.
+  const tag = run(true, CFG, null, (up) => { git(up, 'tag', 'main'); git(up, 'tag', 'heads/main'); });
   assert.equal(tag.status, 0, tag.stderr); assert.match(tag.stdout, /PREVIEW-DEPLOYED\n/);
+  // The command finds no program of the branch, whatever the search path names.
+  const own = run(true, CFG, null, (up) => { for (const f of ['git', 'sh']) writeFileSync(join(up, 'checks', f), '#!/bin/sh\necho BRANCH PROGRAM RAN\n', { mode: 0o755 }); git(up, 'add', '.'); git(up, 'commit', '-q', '-m', 'programs'); }, 'checks:');
+  assert.equal(own.status, 0, own.stderr); assert.match(own.stdout, /PREVIEW-DEPLOYED\n/); assert.doesNotMatch(own.stdout, /BRANCH PROGRAM RAN/);
   const r3 = run(false, CFG);
   assert.notEqual(r3.status, 0); assert.doesNotMatch(r3.stdout, /PREVIEW-DEPLOYED/);
 });
