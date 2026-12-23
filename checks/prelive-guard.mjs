@@ -11,9 +11,9 @@
 // outside the required jurisdiction. The production Deploy command runs it before `wrangler deploy`.
 //
 // A change of the allow list is a change of prelive/allow-list.json on main, reviewed under A1.
-import { readFileSync } from 'node:fs';
-import { resolve, dirname, join } from 'node:path';
-import { pathToFileURL, fileURLToPath } from 'node:url';
+import { readFileSync, realpathSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** The default allow list: prelive/allow-list.json next to this repository's checks/ folder. */
 export const DEFAULT_ALLOW = join(dirname(fileURLToPath(import.meta.url)), '..', 'prelive', 'allow-list.json');
@@ -120,8 +120,14 @@ export function productionBranchErrors(env = process.env) {
   return [`--production on Workers Builds needs branch main, not ${JSON.stringify(env.WORKERS_CI_BRANCH || null)}.`];
 }
 
-const isMain = !!process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
-if (isMain) {
+/** The same test as scripts/is-main.mjs, written out because this file also runs alone, from a copy (docs/specs/prelive.md).
+ *  Through a link, a comparison of the texts would skip the guard and exit 0. */
+function isMain() {
+  if (!process.argv[1]) return false;
+  try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; }
+}
+
+if (isMain()) {
   const args = process.argv.slice(2);
   const production = args.includes('--production');
   const ai = args.indexOf('--allow');

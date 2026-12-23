@@ -26,8 +26,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import * as C from '../checks/claims.mjs';
+import { isMain } from './is-main.mjs';
 
 const REMOTE = 'origin', BRANCH = 'refs/heads/claims', STATE = 'refs/claim-state', DIR = 'claims/';
 /** How often a change is decided again after someone else wrote first. */
@@ -237,4 +237,4 @@ export function main(argv, deps = {}) {
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = main(process.argv.slice(2));
+if (isMain(import.meta.url)) process.exitCode = main(process.argv.slice(2));

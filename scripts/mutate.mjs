@@ -18,6 +18,7 @@ import { spawnSync, execFileSync } from 'node:child_process';
 import { existsSync, unlinkSync, readFileSync, openSync, closeSync, mkdtempSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import { isMain } from './is-main.mjs';
 
 const USAGE = 'usage: npm run mutate -- --fix <commit> --test "<command>" [--narrow <patch>] [--timeout <seconds>]';
 
@@ -155,7 +156,7 @@ export function main(argv, cwd = process.cwd()) {
   return { code, text };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   // Ctrl-C reaches the test command too. Ignoring it here keeps this process alive until the mutated files are
   // restored; main() then sees the stopped run, skips the rest and returns 130.
   for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => {});

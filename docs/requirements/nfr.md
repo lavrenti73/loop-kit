@@ -4,7 +4,7 @@ A non-functional requirement says how well, how safely or at what cost the app w
 
 Rows that a norm requires name it in the "Was" column (`NORM-GDPR Art. 30`), from the NFR loop of [norms.md](norms.md). Areas: NF-SEC (threat rows), NF-OPS (operations and the loop's tools), NF-PRE (prelive), NF-COST, NF-DATA, NF-SAFE, NF-UI, NF-A11Y, NF-PRIV, NF-AI, NF-LIC.
 
-The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS23 and NF-PRE1 to NF-PRE4 come with the kit: they hold the loop's own tools to account. Keep them.
+The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS24 and NF-PRE1 to NF-PRE4 come with the kit: they hold the loop's own tools to account. Keep them.
 
 ## Security: the threat model's rows
 
@@ -56,6 +56,7 @@ The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS23 and NF-PRE1 to NF-PRE4 come wi
 | NF-OPS21 | rules s. 9, write protection | With `options.writeProtection` on, each write route refuses a call without its permission or with an undeclared field, and then writes nothing | `npm run check` fails on a route that accepts such a call, on a gap in the list, and on a write method handled outside it | C3.checks/write-protection.mjs | Test |
 | NF-OPS22 | rules s. 2 and 3, registers | Every provisional choice and every credential has a holder and a date, and none passes its date unseen | The weekly run finds no open row of the provisional register past its date, no credential without a row, and no rotation missed | C1.Threads | Inspection (weekly run R-PRV, L8) |
 | NF-OPS23 | rules s. 14, overnight stall check | With `options.overnightStallCheck` on, a thread that stopped after announcing a next step is nudged the same night, at most twice | The morning line names each thread nudged, moving again and still silent; no thread got more than two nudges in a night | C1.Threads | Inspection (coordinator, each morning) |
+| NF-OPS24 | rules s. 8, merge of `main` | An unfinished merge is found before the pull request is ready | `npm run check` fails on a line that starts with a conflict marker, in any text file, documents included | C1.GitHub | Test |
 
 ## Prelive
 

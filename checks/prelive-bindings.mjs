@@ -9,10 +9,9 @@
 //   previews.json    a list of GET /accounts/{a}/builds/workers/{id}/previews/{preview id} results (with builds.json)
 // Used in A17 step P1 and P2 and in the weekly run (R11, R13). It calls nothing itself.
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { loadAllow } from './prelive-guard.mjs';
 import { CONFIG } from './config.mjs';
+import { isMain } from '../scripts/is-main.mjs';
 
 /** The Previews Base holds exactly these (docs/specs/prelive.md, owner's steps). An Access AUD tag is an app id, not a
  * credential: it rides in every Access token, so plain text is accepted too. */
@@ -176,8 +175,7 @@ export function checkPreviewSettings(buildsJson, previewsJson) {
   return errors;
 }
 
-const isMain = process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url;
-if (isMain) {
+if (isMain(import.meta.url)) {
   const [w, d, l, a, bj, pj] = process.argv.slice(2);
   if (!w || !d || !l || (bj && !pj)) {
     console.error('Usage: node checks/prelive-bindings.mjs <worker.json> <deployment.json> <live-settings.json> [<apps.json> [<builds.json> <previews.json>]]');

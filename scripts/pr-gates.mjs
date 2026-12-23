@@ -11,6 +11,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { reportFindings, diagramFindings, registerPaths, factsOf } from '../checks/pr-gates.mjs';
+import { isMain } from './is-main.mjs';
 
 const USAGE = 'usage: npm run pr:gates -- --pr <number> | --body-file <file> [--draft] [--base <ref>] | --event';
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -90,4 +91,4 @@ function run() {
   return report.length || g7.length ? 1 : 0;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) process.exitCode = main();
+if (isMain(import.meta.url)) process.exitCode = main();

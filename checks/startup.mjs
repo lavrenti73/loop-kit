@@ -31,6 +31,10 @@ export function startConfig(text, { root = ROOT, config = CONFIG } = {}) {
   return cfg;
 }
 
+/** The error of a Worker that started without a fetch handler: a plain object, or a class. The words are wrangler's, so a
+ *  test holds them: with a new wording this check would pass such a Worker in silence. */
+export const NO_FETCH = /does not (?:export|define) a fetch\b/;
+
 /** Starts the Worker of a configuration and sends one GET. Throws when the Worker does not start. Returns { status, body },
  *  or { error } when it started and its handler threw: the local database has no tables, so a route that reads one throws
  *  here and works once its migrations are applied. That is for the tests of the route, not for this check. */

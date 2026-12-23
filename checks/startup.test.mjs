@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { start, startConfig, workerConfig } from './startup.mjs';
+import { start, startConfig, workerConfig, NO_FETCH } from './startup.mjs';
 
 /** Runs f with the configuration of a Worker whose source is given. */
 async function withSource(source, f) {
@@ -19,13 +19,19 @@ test('NF-OPS19: the Worker of this repository starts in workerd', async () => {
   // start() throws when it does not. What the Worker answers is for the tests of its routes.
   const r = await start(workerConfig(), '/api/health');
   assert.ok(r.status || r.error, JSON.stringify(r));
-  assert.doesNotMatch(r.error || '', /does not export a fetch/, 'the Worker has no fetch handler');
+  assert.doesNotMatch(r.error || '', NO_FETCH, 'the Worker has no fetch handler');
 });
 
 test('NF-OPS19: a Worker that starts passes, whether its route answers or reads a table that the empty database lacks', async () => {
   await withSource('export default { fetch() { return new Response("ok", { status: 201 }); } };', async (cfg) => assert.deepEqual(await start(cfg), { status: 201, body: 'ok' }));
   await withSource('export default { async fetch(q, env) { return Response.json(await env.DB.prepare("SELECT value FROM settings").all()); } };',
     async (cfg) => assert.match((await start(cfg)).error, /no such table: settings/));
+});
+
+test('NF-OPS19: a Worker without a fetch handler is told apart, as an object and as a class', async () => {
+  for (const source of ['export default { scheduled() {} };', 'import { WorkerEntrypoint } from "cloudflare:workers";\nexport default class extends WorkerEntrypoint {}']) {
+    await withSource(source, async (cfg) => assert.match((await start(cfg)).error, NO_FETCH, source));
+  }
 });
 
 test('NF-OPS19: code that Node accepts and workerd refuses fails the check, in two forms', async () => {

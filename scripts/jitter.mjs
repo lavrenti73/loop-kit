@@ -6,9 +6,10 @@
 //   --runs N  runs N times instead of 15 (for the tests of this script; the rule asks for 15).
 // Exit code: 0 when every run passed, 1 when one failed, 2 for a usage error (nothing runs).
 import { spawnSync } from 'node:child_process';
-import { existsSync, realpathSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { isMain } from './is-main.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 export const PRELOAD = join(ROOT, 'checks', 'jitter.mjs');
@@ -63,8 +64,7 @@ export function main(args, io) {
   return failed.length ? 1 : 0;
 }
 
-const isMain = process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url));
-if (isMain) {
+if (isMain(import.meta.url)) {
   process.exit(main(process.argv.slice(2), {
     run: (argv) => {
       // NODE_TEST_CONTEXT is set when this script runs inside `node --test`; a child that inherits it reports to that
