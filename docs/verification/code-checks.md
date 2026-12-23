@@ -161,7 +161,7 @@ The issue of one of the loop's own reviews is titled "Review findings: PR <n>", 
 - P2 Bindings: the same command; `GET /api/health` on the Preview answers `prelive`; prelive `d1_migrations` count equals the repository's at the head.
 - P3 Smoke: the app's main pages on the Preview, with the seeded data. List them in the spec when the app has pages.
 - P4 Mocked paid flow: one run of each paid flow against the mock; prelive holds its rows; live holds none.
-- Result: a PR comment by the Review thread. A failed P check is a finding on the PR.
+- Result: a PR comment by the Review thread, with the full commit id it checked. After a later commit A17 runs again, because its id must equal the cleared one (rules s. 8, step 5). A failed P check is a finding on the PR.
 - Prelive data may be reset without asking.
 
 ### Outside review by a model of another maker
@@ -176,7 +176,7 @@ The issue of one of the loop's own reviews is titled "Review findings: PR <n>", 
 
 | When | Activities |
 |---|---|
-| Pull request ready (first review, once) | A1 with A2 on the branch; A16; A17; A5 if prompts or tools change; A6 if routes change; A10 if a migration or a Durable Object changes |
+| Pull request ready (first review, once) | A1 with A2 on the branch; A16; A17, again after each later commit; A5 if prompts or tools change; A6 if routes change; A10 if a migration or a Durable Object changes |
 | After the merge (review of the deployment) | A9 on the merge commit; A1 on the fix commits made after the first review |
 | After a confirmed finding | A3 (specified in the issue) |
 | Daily and nightly (scheduled workflows, run-process s. 4a) | D1 advisory watch; D2 `npm run check` on `main`; report-only issues |

@@ -187,8 +187,12 @@ Every pull request goes through prelive before the merge request. Pattern: [spec
 
 - **Deploy to prelive.** Each push to a non-`main` branch builds a Worker Preview. The Preview command runs `main`'s guard and `main`'s allow list first; a failed guard means no Preview. Previews bind the prelive D1 and bucket (EU jurisdiction) and answer paid services from a mock (no key, no paid call). Prelive data is test data: a thread may reset it without asking.
 - **Migration on prelive first**, by the one migration owner. The PR report lists, per database: file, SHA-256, time applied, `d1_migrations` count after.
+<<<<<<< HEAD
 - **Unreviewed code is untrusted.** Code on any branch but `main` may be hostile, whoever pushed it, and a Preview runs it before any review. A Preview therefore gets only what such code may misuse within a stated bound; the table in [specs/prelive.md](specs/prelive.md) s. 13 names each thing and its bound. When a Preview must reach a paid service, it goes through a broker: a Worker deployed from `main` that holds the key and enforces the cap. {{OWNER}} decides that cap first. Until then the mock answers.
 - **Prelive checks.** A17 (P0 to P4), run by the Review thread on the PR head after the branch holds `main`, before step 5. The result is a PR comment. A failed P check is a finding.
+=======
+- **Prelive checks.** A17 (P0 to P4), run by the Review thread on the PR head after the branch holds `main`, before step 5. The result is a PR comment that names the full commit id. A failed P check is a finding.
+>>>>>>> origin/main
 - **Promote to live.** The merge promotes the same code. The production deploy command runs the guard with `--production` first.
 - Fallback when Previews fail for a platform reason: the loop runs without prelive, the PR comment says "prelive unavailable", and the coordinator tells {{OWNER}} the same day.
 
@@ -203,7 +207,11 @@ The loop runs on its own. The coordinator starts each step. {{OWNER}} is asked o
 3. **Spec gap first.** When a finding shows that the approved specification is silent or wrong, the specification changes first. An Architecture thread changes the text in a docs commit, and {{OWNER}} approves it by word. The fix may be written meanwhile; it merges only after that word. The ticket links the commit and the word.
    The Build thread first makes each finding fail: its new test fails on the unfixed code (layer 2). Then it fixes it, on the same branch. A finding it cannot make fail gets a refutation with evidence on its ticket, not a fix.
 4. The Review thread reviews the fix commits: A1 with a mutation run per fix, in both directions (section 9). It rules on each refutation: the finding stands only with a reproduction; otherwise label `refuted` or `unproven`. New findings get their tickets and go back to step 3.
+<<<<<<< HEAD
 5. When a review finds nothing, A17 passes on the head and, for a page change, the screen check is clear, the coordinator asks {{OWNER}} for the merge word, with the PR link, the cleared commit id, the A17 comment, the screen check and the choices to confirm. Where {{OWNER}} has handed the merge to the threads, the Build thread merges.
+=======
+5. When a review finds nothing and A17 passes on the commit that the review cleared, the coordinator asks {{OWNER}} for the merge word, with the PR link, the cleared commit id, the A17 comment and the choices to confirm. Where {{OWNER}} has handed the merge to the threads, the Build thread merges.
+>>>>>>> origin/main
    - **Merge only what was reviewed.** Each clear review comment names the full commit id it cleared. The merge takes exactly that commit. After any later commit, a merge of `main` included, the reviewer looks again and names the new id. For a merge of `main`, that look compares the pull request's own changes before and after. The merge call passes the cleared id as `sha`, so GitHub refuses a head that moved: `gh api -X PUT repos/{{GITHUB_REPO}}/pulls/<n>/merge -f sha=<cleared id>`.
    - *Limit.* A merge pressed on the GitHub page does not pass the id. There, the person who merges compares the two ids first.
 6. After the merge, the Build thread runs the deploy check. The Review thread then reviews the deployment: A9 on the merge commit, A1 on the fix commits.
