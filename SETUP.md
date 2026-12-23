@@ -160,7 +160,7 @@ The loop ships with defaults. Each is a card for the owner in the first week; un
 - A page (front end). Add one with its own spec; set `pr.pageDir` and `pr.widths` in `loop.config.json` so the PR gates ask for screenshots.
 - Gates G9 and G10 (design to code). Port them when the app has its first design diagrams (`docs/verification/vv-method.md` s. 11).
 - A copy of the data outside Cloudflare (RSK-8). Shape it as the first feature that stores data worth keeping.
-- Browser test suites. Add them with the first page.
+- Browser test suites. Add them with the first page, with the visible result tests of rules s. 9.
 
 ## 12. Team mode: more than one person
 
