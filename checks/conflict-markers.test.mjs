@@ -1,7 +1,8 @@
 // NF-OPS24: no file holds the markers of an unfinished merge. A document with markers breaks no other check.
 //
 // The lines "<<<<<<< ", "||||||| " and ">>>>>>> " at the start of a line are findings. A line of seven "=" is not: under a
-// line of text it is a heading in Markdown. So a block whose other markers were removed by hand is not seen.
+// line of text it is a heading in Markdown. So a block whose other markers were removed by hand is not seen. A document
+// that shows a conflict as an example indents it, because a code fence does not hide it here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -10,13 +11,19 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { ROOT } from './config.mjs';
 
-/** The lines with a marker, "file:line:text", in every text file under root that .gitignore does not name. It works in
- *  a copy without Git history too. */
+// Without the GIT_ variables that a hook sets, so that each call reads the folder it is given.
+const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+const git = (args, cwd) => spawnSync('git', args, { cwd, env, encoding: 'utf8' });
+
+/** The lines with a marker, "file:line:text", in every text file under root, except those that .gitignore names and Git
+ *  does not track. The first search works in a copy without Git history too, unless a repository around it ignores it. */
 function markers(root) {
-  const r = spawnSync('git', ['grep', '--no-index', '--exclude-standard', '-nIE', '^(<{7}|>{7}|[|]{7})([[:space:]]|$)'], { cwd: root, encoding: 'utf8' });
+  const search = ['-nIE', '^(<{7}|>{7}|[|]{7})([[:space:]]|$)'];
+  const r = git(['grep', '--no-index', '--exclude-standard', ...search], root), tracked = git(['grep', ...search], root);
   // git grep exits 1 when it finds nothing, and with a higher number when it did not search.
   assert.ok(r.status === 0 || r.status === 1, `git grep did not run: ${r.stderr || r.error}`);
-  return r.stdout.split('\n').filter(Boolean);
+  // The second search fails where there is no repository. Then no file is tracked.
+  return [...new Set(`${r.stdout}\n${tracked.status === 0 ? tracked.stdout : ''}`.split('\n').filter(Boolean))];
 }
 
 test('NF-OPS24: no file of the repository holds a merge conflict marker', () => assert.deepEqual(markers(ROOT), []));
@@ -33,5 +40,11 @@ test('NF-OPS24: each marker is found in any text file; a heading, a quoted marke
     writeFileSync(join(dir, 'docs/deep/a.md'), block.join('\n'));
     writeFileSync(join(dir, 'src/b.jsonc'), `${m('>')}\r\n`);
     assert.deepEqual(markers(dir).map((l) => l.split(':').slice(0, 2).join(':')), ['docs/deep/a.md:1', 'docs/deep/a.md:3', 'docs/deep/a.md:7', 'src/b.jsonc:1']);
+    // A file that Git tracks is read although .gitignore names it.
+    writeFileSync(join(dir, '.gitignore'), 'node_modules\n.env*\n');
+    writeFileSync(join(dir, '.env.example'), block.join('\n'));
+    assert.equal(markers(dir).length, 4);
+    for (const a of [['init', '-q'], ['add', '-f', '.env.example']]) assert.equal(git(a, dir).status, 0);
+    assert.deepEqual(markers(dir).filter((l) => l.startsWith('.env')).map((l) => l.split(':')[1]), ['1', '3', '7']);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

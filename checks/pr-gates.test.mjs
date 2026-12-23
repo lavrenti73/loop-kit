@@ -574,6 +574,10 @@ test('NF-OPS7: the card ends where the report starts, so a report item fills no 
   }
   assert.deepEqual(f('### 5. Boundary card\n- Owner of the rule: s. 8.\n- Expected impact: see "Proof". It is new.\n- Uncertainty: none.\n'), ['the boundary card has no "Proof" (rules s. 7)']);
   assert.deepEqual(f('5. Boundary card. "Owner of the rule": s. 8. "Expected impact": none. "Proof": a test. "Uncertainty": none.\n'), []);
+  // A citation that a line break puts at the start of a line does not stand in for the fact, in a paragraph or a quoted block.
+  assert.deepEqual(f('5. Boundary card. Owner of the rule: s. 7. Expected impact: none; see\nProof. Proof: Uncertainty: none.\n'), ['"Proof" of the boundary card is empty']);
+  assert.deepEqual(f('5. Boundary card. Owner of the rule: s. 7. Expected impact: none. Proof: a test. Uncertainty: none; see\nProof.\n'), []);
+  assert.deepEqual(f('5. Boundary card.\n> Owner of the rule: s. 7.\n> Expected impact: none.\n> Proof: a test.\n> Uncertainty: none; see\nProof.\n'), []);
   // A sub-item with the name of a report heading belongs to its fact.
   assert.deepEqual(f(`### 5. Boundary card\n${facts({ Proof: '\n  - Tests: 12 of 12.' })}${report}`), []);
   assert.deepEqual(f(`### 5. Boundary card\n${facts({ Uncertainty: '\n  - Tests: none on a phone.' })}${report}`), []);

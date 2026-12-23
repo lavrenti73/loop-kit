@@ -112,12 +112,13 @@ function cardFindings(s, body) {
   // Inside a sentence only the name with its capital counts, so that "shown by proof." is no fact. At the start of an
   // item, a bold part or a table row it counts in any case. In a table only the first cell of a row is a name.
   // A name in quotes inside a sentence is a citation ('see "Proof".'), unless a colon follows it. And where a fact
-  // starts a line, the same name inside a sentence is a citation too, with or without quotes.
+  // starts an item, a heading or a table row, or a line with a colon after it, the same name inside a sentence is a
+  // citation too, with or without quotes. A line break alone can put a citation at the start of a line.
   const names = [...text.matchAll(new RegExp(`(?:(\\*\\*|__)(${CARD.join('|')})\\1|${MARK}\\b(${CARD.join('|')})["\u201d]?${MARK}(?:[.:]|([ \\t]*\\|)|[ \\t]*$)${MARK})`, 'gim'))]
     .map((m) => {
       const before = text.slice(text.lastIndexOf('\n', m.index - 1) + 1, m.index), quoted = /["\u201c]$/.test(before) || /["\u201d]/.test(m[0]);
       return { name: m[2] || m[3], bold: !!m[2], cell: !!m[4], at: m.index, end: m.index + m[0].length, cited: quoted && !m[0].includes(':'),
-        item: /^\s*(?:[-*+]|\d+[.)]|\|)\s*["\u201c]?$/.test(before), lead: /^\s*(?:(?:[-*+]|\d+[.)]|\||#{1,6})\s*)?["\u201c]?$/.test(before) };
+        item: /^\s*(?:[-*+]|\d+[.)]|\|)\s*["\u201c]?$/.test(before), lead: (m[0].includes(':') ? /^\s*(?:(?:[-*+]|\d+[.)]|\||#{1,6})\s*)?["\u201c]?$/ : /^\s*(?:[-*+]|\d+[.)]|\||#{1,6})\s*["\u201c]?$/).test(before) };
     })
     .filter((m) => m.bold || m.item || (CARD.includes(m.name) && !m.cell && (m.lead || !m.cited)))
     .filter((m, _, all) => m.lead || !all.some((x) => x.lead && x.name.toLowerCase() === m.name.toLowerCase()));

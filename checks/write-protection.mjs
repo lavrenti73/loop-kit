@@ -14,7 +14,8 @@
 // searched, app.on('POST', ...), and a call such as app.post(...) on an object named app or router.
 // It does not see a write behind a GET, a branch "not GET" (that is also how a route refuses a write), a router with
 // another name whose path is not on the same line, or whose method is an argument (api.on('POST', ...)), a list searched
-// in another way (['POST'].some(...)), or a method name built from a variable. Those are for Review (A6).
+// in another way (['POST'].some(...)), a method name built from a variable, or put and delete on a router that is named
+// like a store (next lines). Those are for Review (A6).
 // A line that only calls out, such as ['GET', 'POST'].includes(init.method), is reported too: write it another way.
 // put and delete are also what a bucket, a cache and a key-value store offer. They are left out on env.<name>, on caches
 // and on an object whose name ends in cache, bucket, storage or kv. On an object with another name, a key that starts
