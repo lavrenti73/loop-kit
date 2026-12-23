@@ -2,12 +2,12 @@
 // API-read checks of a deployed Preview (bindings, Access, build settings). Nothing here reaches the network.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdtempSync, copyFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, copyFileSync, mkdirSync, rmSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { check, parseJsonc, loadAllow, productionBranchErrors } from './prelive-guard.mjs';
-import { check as checkBindings, checkAccess, checkPreviewSettings, INSTALL, PREVIEW_DEPLOY, PRODUCTION_DEPLOY } from './prelive-bindings.mjs';
+import { check, parseJsonc, loadAllow, productionBranchErrors, buildFileErrors } from './prelive-guard.mjs';
+import { check as checkBindings, checkAccess, checkPreviewSettings, INSTALL, PREVIEW_BUILD, PREVIEW_DEPLOY, PRODUCTION_DEPLOY } from './prelive-bindings.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const CFG = parseJsonc(readFileSync(new URL('wrangler.jsonc', ROOT), 'utf8'));
@@ -47,6 +47,51 @@ test('NF-PRE1: a top-level binding without its previews counterpart fails; crons
   assert.deepEqual(check(d, { allow: ALLOW }), []);
 });
 
+test('NF-PRE5: the guard refuses a setting that runs a command, passes unknown bindings, or changes what the bundle reads', () => {
+  const errs = (change, production = false) => { const c = clone(CFG); change(c); return check(c, { allow: ALLOW, production }).join('\n'); };
+  for (const k of ['build', 'unsafe']) for (const production of [false, true]) {
+    assert.match(errs((c) => { c[k] = {}; }, production), new RegExp(`sets ${k}: `));
+    assert.match(errs((c) => { c.previews[k] = {}; }, production), new RegExp(`sets previews\\.${k}: `));
+    assert.match(errs((c) => { c.env = { other: { [k]: {} } }; }, production), new RegExp(`sets env\\.other\\.${k}: `));
+  }
+  for (const k of ['rules', 'find_additional_modules', 'base_dir', 'site', 'text_blobs', 'data_blobs', 'wasm_modules', 'no_bundle', 'alias', 'define', 'tsconfig', 'containers', 'account_id', 'a_new_key']) {
+    assert.match(errs((c) => { c[k] = 1; }), new RegExp(`the top level sets ${k}, which no Preview may use`));
+    assert.equal(errs((c) => { c[k] = 1; }, true), '', `${k} is for the reviewed code of main to decide`);
+  }
+  assert.match(errs((c) => { c.secrets_store_secrets = [{ binding: 'KEY', store_id: 's', secret_name: 'k' }]; }), /KEY .*no previews counterpart/);
+  assert.match(errs((c) => { c.ratelimits = [{ name: 'LIMIT', namespace_id: '1' }]; }), /LIMIT .*no previews counterpart/);
+});
+
+test('NF-PRE5: the assets folder of a Preview is a folder below the build folder', () => {
+  const errs = (assets) => { const c = clone(CFG); c.assets = assets; return check(c, { allow: ALLOW }); };
+  for (const directory of ['dist', './dist/client/', 'a/.gitkeep-like']) assert.deepEqual(errs({ directory, binding: 'ASSETS' }), [], directory);
+  assert.deepEqual(errs({ binding: 'ASSETS' }), []);
+  for (const directory of ['.', './', '', '..', 'dist/../..', '/tmp', '\\tmp', 'C:\\x', '.git', './.git/', 'x/.git', 3, null]) assert.match(errs({ directory }).join(), /assets\.directory is/, String(directory));
+  assert.match(errs('dist').join(), /assets\.directory is/);
+});
+
+test('NF-PRE5: the guard refuses the files that Wrangler reads for its own settings, environment files in a build only', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'files-'));
+  for (const f of ['g.mjs', 'a.json', 'wrangler.jsonc', '.env.example', '.dev.vars.example', 'my.env', 'wrangler.json.md']) writeFileSync(join(dir, f), 'x');
+  assert.deepEqual(buildFileErrors(dir, { build: true }), []);
+  for (const f of ['.env', '.env.local', '.dev.vars', '.dev.vars.prelive', '.env.example.local']) {
+    writeFileSync(join(dir, f), 'x');
+    assert.deepEqual(buildFileErrors(dir), [], `${f} is normal on a computer`);
+    assert.match(buildFileErrors(dir, { build: true }).join(), new RegExp(`holds ${f.replaceAll('.', '\\.')},`));
+    rmSync(join(dir, f));
+  }
+  for (const f of ['wrangler.json', 'wrangler.toml']) { writeFileSync(join(dir, f), 'x'); assert.equal(buildFileErrors(dir).length, 1, f); rmSync(join(dir, f)); }
+  mkdirSync(join(dir, '.wrangler/deploy'), { recursive: true }); assert.deepEqual(buildFileErrors(dir), []);
+  writeFileSync(join(dir, '.wrangler/deploy/config.json'), '{}'); assert.match(buildFileErrors(dir).join(), /replaces the configuration/);
+  assert.match(buildFileErrors(join(dir, 'none')).join(), /cannot be listed/);
+  // The command line: --build, and Workers Builds without it.
+  rmSync(join(dir, '.wrangler'), { recursive: true });
+  for (const [from, to] of [['checks/prelive-guard.mjs', 'g.mjs'], ['prelive/allow-list.json', 'a.json'], ['wrangler.jsonc', 'wrangler.jsonc']]) copyFileSync(new URL(from, ROOT), join(dir, to));
+  writeFileSync(join(dir, '.env'), 'x');
+  const run = (args, ci) => { const env = { ...process.env }; delete env.WORKERS_CI; if (ci) Object.assign(env, { WORKERS_CI: '1', WORKERS_CI_BRANCH: 'main' }); return spawnSync('node', ['g.mjs', '--allow', 'a.json', ...args], { cwd: dir, encoding: 'utf8', env }).status; };
+  assert.deepEqual([run([]), run(['--build']), run([], true), run(['--production'], true), run(['--production'])], [0, 1, 1, 1, 0]);
+});
+
 test('NF-PRE2: --production fails when the top level holds APP_ENV, the prelive database or bucket, or a bucket outside the jurisdiction', () => {
   const env = clone(CFG); env.vars = { APP_ENV: 'prelive' };
   assert.ok(check(env, { production: true, allow: ALLOW }).some((e) => /APP_ENV/.test(e)));
@@ -74,19 +119,25 @@ test('NF-PRE1: the guard runs alone from a copy outside the repository, on wrang
 });
 
 test('NF-PRE3: the Preview command runs main\'s guard and allow list in a single-branch clone, and fails closed when main has none', () => {
-  const cmd = PREVIEW_DEPLOY.replaceAll('/tmp/prelive-guard.mjs', '"$T/g.mjs"').replaceAll('/tmp/allow-list.json', '"$T/a.json"').replace('npx wrangler preview', 'echo PREVIEW-DEPLOYED');
+  // main's script up to the guard; the steps after it are tested in checks/preview-build.test.mjs.
+  const full = readFileSync(new URL('scripts/preview-deploy.sh', ROOT), 'utf8'), end = full.indexOf('# The build reads files of the checkout only.');
+  assert.ok(end > full.indexOf('node /tmp/prelive-guard.mjs'), 'the script has no guard step');
+  const script = full.slice(0, end).replaceAll('/tmp/', '"$T"/') + 'echo PREVIEW-DEPLOYED\n';
+  const cmd = PREVIEW_DEPLOY.replaceAll('/tmp/', '"$T"/');
   const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } });
   const run = (withGuardOnMain, branchCfg, branchAllow = null) => {
     const base = mkdtempSync(join(tmpdir(), 'pv-')), up = join(base, 'up');
-    mkdirSync(join(up, 'checks'), { recursive: true }); mkdirSync(join(up, 'prelive'), { recursive: true });
+    mkdirSync(join(up, 'checks'), { recursive: true }); mkdirSync(join(up, 'prelive'), { recursive: true }); mkdirSync(join(up, 'scripts'));
     git(up, 'init', '-q', '-b', 'main');
     writeFileSync(join(up, 'wrangler.jsonc'), JSON.stringify(CFG));
+    writeFileSync(join(up, 'scripts/preview-deploy.sh'), script);
     if (withGuardOnMain) {
       copyFileSync(new URL('checks/prelive-guard.mjs', ROOT), join(up, 'checks/prelive-guard.mjs'));
       copyFileSync(new URL('prelive/allow-list.json', ROOT), join(up, 'prelive/allow-list.json'));
     } else writeFileSync(join(up, 'checks/other.txt'), 'x');
     git(up, 'add', '.'); git(up, 'commit', '-q', '-m', 'main');
     git(up, 'checkout', '-q', '-b', 'feature');
+    writeFileSync(join(up, 'scripts/preview-deploy.sh'), 'echo PREVIEW-DEPLOYED by the branch\n');
     // The branch ships a guard that lets everything through, and may widen the allow list: main's must be the ones that run.
     writeFileSync(join(up, 'checks/prelive-guard.mjs'), 'console.log("weak guard");\n');
     if (branchAllow) writeFileSync(join(up, 'prelive/allow-list.json'), JSON.stringify(branchAllow));
@@ -96,7 +147,7 @@ test('NF-PRE3: the Preview command runs main\'s guard and allow list in a single
     return spawnSync('sh', ['-c', cmd], { cwd: join(base, 'work'), encoding: 'utf8', env: { ...process.env, T: base } });
   };
   const ok = run(true, CFG);
-  assert.equal(ok.status, 0, ok.stderr); assert.match(ok.stdout, /PREVIEW-DEPLOYED/);
+  assert.equal(ok.status, 0, ok.stderr); assert.match(ok.stdout, /PREVIEW-DEPLOYED\n/);
   const bad = clone(CFG); bad.previews.services = [{ binding: 'X', service: 'live-worker' }];
   const r1 = run(true, bad);
   assert.notEqual(r1.status, 0); assert.doesNotMatch(r1.stdout, /PREVIEW-DEPLOYED/); assert.match(r1.stderr, /previews\.services/);
@@ -122,8 +173,8 @@ const fx = {
     { name: 'myapp prelive (previews)', destinations: [{ type: 'preview_worker', worker_id: WORKER_ID }], policies: [
       { name: 'owner', decision: 'allow', include: [{ email: { email: 'owner@example.org' } }] },
       { name: 'threads', decision: 'non_identity', include: [{ service_token: { token_id: 't1' } }] }] }] }),
-  builds: () => ({ success: true, result: { previews_base_config: { build_command: INSTALL, deploy_command: PREVIEW_DEPLOY, root_directory: '/', path_includes: ['*'], path_excludes: [] } } }),
-  previews: () => [{ preview_id: 'p1', branch: 'feature', settings: { build_command: INSTALL, deploy_command: PREVIEW_DEPLOY, root_directory: '/', path_includes: ['*'], path_excludes: [] } }]
+  builds: () => ({ success: true, result: { previews_base_config: { build_command: PREVIEW_BUILD, deploy_command: PREVIEW_DEPLOY, root_directory: '/', path_includes: ['*'], path_excludes: [], build_caching_enabled: false, environment_variables: { SKIP_DEPENDENCY_INSTALL: { value: '1', is_secret: false } } } } }),
+  previews: () => [{ preview_id: 'p1', branch: 'feature', settings: { build_command: PREVIEW_BUILD, deploy_command: PREVIEW_DEPLOY, root_directory: '/', path_includes: ['*'], path_excludes: [], build_caching_enabled: false, environment_variables: { SKIP_DEPENDENCY_INSTALL: { value: '1', is_secret: false } } } }]
 };
 
 test('NF-PRE4: the deployed Preview and the Previews Base are checked against the allow list', () => {
@@ -179,19 +230,32 @@ test('NF-PRE3: every existing Preview builds with the base settings, and the bas
   assert.ok(checkPreviewSettings(fx.builds(), old).some((e) => /Preview feature: deploy_command/.test(e)));
   const b = fx.builds(); b.result.previews_base_config.deploy_command = 'node checks/prelive-guard.mjs && npx wrangler preview';
   assert.ok(checkPreviewSettings(b, fx.previews()).some((e) => /not main's guard/.test(e)));
-  for (const cmd of ['npm ci', 'npm ci --ignore-scripts', INSTALL + ' && npm ci', INSTALL + '=false', undefined]) {
+  // A Preview installs and builds in main's script only: any other build command runs before the guard.
+  for (const cmd of ['npm ci', INSTALL, INSTALL + ' && npm run build', PREVIEW_BUILD + ' && npm run build', 'true', undefined]) {
     const c = fx.builds(); c.result.previews_base_config.build_command = cmd;
-    assert.ok(checkPreviewSettings(c, fx.previews()).some((e) => /build command is/.test(e)), String(cmd));
+    assert.ok(checkPreviewSettings(c, fx.previews()).some((e) => /base_config build command is/.test(e)), String(cmd));
   }
-  const page = fx.builds(), pv = fx.previews();
-  page.result.previews_base_config.build_command = pv[0].settings.build_command = INSTALL + ' && npm run build';
-  assert.deepEqual(checkPreviewSettings(page, pv), []);
+  for (const on of [true, undefined]) {
+    const c = fx.builds(), p = fx.previews();
+    c.result.previews_base_config.build_caching_enabled = p[0].settings.build_caching_enabled = on;
+    assert.deepEqual(checkPreviewSettings(c, p).map((e) => /uses the build cache/.test(e)), [true], String(on));
+    assert.ok(checkPreviewSettings(fx.builds(), p).some((e) => /Preview feature: build_caching_enabled/.test(e)), 'one Preview keeps the cache');
+  }
+  for (const vars of [undefined, {}, { SKIP_DEPENDENCY_INSTALL: { value: '0' } }]) {
+    const c = fx.builds(), p = fx.previews();
+    c.result.previews_base_config.environment_variables = vars;
+    assert.ok(checkPreviewSettings(c, p).some((e) => /base_config lacks the build variable/.test(e)));
+    p[0].settings.environment_variables = vars;
+    assert.ok(checkPreviewSettings(fx.builds(), p).some((e) => /Preview feature lacks the build variable/.test(e)));
+  }
   assert.ok(checkPreviewSettings(fx.builds(), []).some((e) => /no Preview settings/.test(e)));
 });
 
 test('NF-PRE3: a build whose automatic install was left on fails before it installs anything more', () => {
   const sh = (skip) => { const env = { ...process.env }; delete env.SKIP_DEPENDENCY_INSTALL; if (skip) env.SKIP_DEPENDENCY_INSTALL = skip; return spawnSync('sh', ['-c', INSTALL.replace('npm ci', 'echo INSTALLED')], { encoding: 'utf8', env }); };
   assert.match(sh('1').stdout, /INSTALLED --ignore-scripts/);
+  const preview = (skip) => spawnSync('sh', ['-c', PREVIEW_BUILD], { env: { PATH: process.env.PATH, ...(skip && { SKIP_DEPENDENCY_INSTALL: skip }) } }).status;
+  assert.equal(preview('1'), 0); assert.notEqual(preview('0'), 0); assert.notEqual(preview(), 0);
   for (const v of [undefined, '0']) { const r = sh(v); assert.notEqual(r.status, 0); assert.doesNotMatch(r.stdout, /INSTALLED/); }
 });
 
@@ -214,6 +278,6 @@ test('NF-PRE2: a build of another branch does not deploy to live, stopped by the
   assert.match(productionBranchErrors({ WORKERS_CI: '1' })[0], /not null/);
 });
 
-test('NF-PRE2: SETUP.md and the prelive specification name the production and install commands of the code', () => {
-  for (const f of ['SETUP.md', 'docs/specs/prelive.md']) for (const c of [PRODUCTION_DEPLOY, INSTALL]) assert.ok(readFileSync(new URL(f, ROOT), 'utf8').includes(`\`${c}\``), `${f}: ${c}`);
+test('NF-PRE2: SETUP.md and the prelive specification name the production, Preview and install commands of the code', () => {
+  for (const f of ['SETUP.md', 'docs/specs/prelive.md']) for (const c of [PRODUCTION_DEPLOY, INSTALL, PREVIEW_BUILD, PREVIEW_DEPLOY]) assert.ok(readFileSync(new URL(f, ROOT), 'utf8').includes(`\`${c}\``), `${f}: ${c}`);
 });

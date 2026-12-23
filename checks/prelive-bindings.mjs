@@ -143,16 +143,23 @@ export function checkAccess(workerJson, deploymentJson, appsJson) {
   return errors;
 }
 
-/** The build command, alone or followed by the page's build: packages install without their install scripts, which would
- * run before any review. Workers Builds also installs by itself, with scripts, unless the build variable
- * SKIP_DEPENDENCY_INSTALL is 1; the test at the start fails a build without it. */
-export const INSTALL = '[ "$SKIP_DEPENDENCY_INSTALL" = "1" ] && npm ci --ignore-scripts';
-/** The Preview command must run `main`'s guard with `main`'s allow list (docs/specs/prelive.md, section 5). */
-export const PREVIEW_DEPLOY = 'git fetch --depth=1 origin main && git show FETCH_HEAD:checks/prelive-guard.mjs > /tmp/prelive-guard.mjs && git show FETCH_HEAD:prelive/allow-list.json > /tmp/allow-list.json && node /tmp/prelive-guard.mjs --allow /tmp/allow-list.json && npx wrangler preview';
+/** Workers Builds installs packages by itself, with their install scripts, unless this build variable is 1. The build
+ * commands below start with a test of it, so a build without it fails. */
+const NO_AUTO_INSTALL = '[ "$SKIP_DEPENDENCY_INSTALL" = "1" ]';
+const skips = (settings) => ((settings.environment_variables || {}).SKIP_DEPENDENCY_INSTALL || {}).value === '1';
+/** The build command of live, alone or followed by the page's build: packages install without their install scripts. */
+export const INSTALL = `${NO_AUTO_INSTALL} && npm ci --ignore-scripts`;
+/** The build command of every Preview installs and builds nothing. PREVIEW_SCRIPT does both, after the guard, so that main's
+ * file alone says how a branch is installed. */
+export const PREVIEW_BUILD = NO_AUTO_INSTALL;
+/** The Preview command runs `main`'s copy of this script: guard, install, page, bundle check, upload (docs/specs/prelive.md,
+ * section 5). The steps live in a file because the Workers Builds API limits the length of a command. */
+export const PREVIEW_SCRIPT = 'scripts/preview-deploy.sh';
+export const PREVIEW_DEPLOY = `git fetch --depth=1 origin main && git show FETCH_HEAD:${PREVIEW_SCRIPT} > /tmp/preview-deploy.sh && sh /tmp/preview-deploy.sh`;
 /** The production Deploy command. A build started through the API runs it on any branch it is given. The branch test is
  * in the Cloudflare setting, not in code of the branch, so such a build stops before anything deploys. */
 export const PRODUCTION_DEPLOY = '[ "$WORKERS_CI_BRANCH" = "main" ] && node checks/prelive-guard.mjs --production && npx wrangler deploy';
-const SETTING_KEYS = ['build_command', 'deploy_command', 'root_directory', 'path_includes', 'path_excludes'];
+const SETTING_KEYS = ['build_command', 'deploy_command', 'root_directory', 'path_includes', 'path_excludes', 'build_caching_enabled'];
 
 /**
  * Every Preview keeps its own build settings, copied when it was made, so a change of the base does not reach
@@ -163,11 +170,14 @@ export function checkPreviewSettings(buildsJson, previewsJson) {
   const cfg = (body(buildsJson) || {}).previews_base_config;
   if (!cfg) return ['the build configuration has no previews_base_config.'];
   if (cfg.deploy_command !== PREVIEW_DEPLOY) errors.push(`previews_base_config deploy command is ${JSON.stringify(cfg.deploy_command)}, not main's guard.`);
-  if (![INSTALL, `${INSTALL} && npm run build`].includes(cfg.build_command)) errors.push(`previews_base_config build command is ${JSON.stringify(cfg.build_command)}, not ${INSTALL}, alone or with "&& npm run build".`);
+  if (cfg.build_command !== PREVIEW_BUILD) errors.push(`previews_base_config build command is ${JSON.stringify(cfg.build_command)}, not ${PREVIEW_BUILD}: a Preview installs in ${PREVIEW_SCRIPT} only.`);
+  if (cfg.build_caching_enabled !== false) errors.push('previews_base_config uses the build cache, which main and all branches share.');
+  if (!skips(cfg)) errors.push('previews_base_config lacks the build variable SKIP_DEPENDENCY_INSTALL=1.');
   const list = [].concat(body(previewsJson) || []).map(body);
   if (!list.length) errors.push('no Preview settings were given.');
   for (const p of list) {
     const st = p.settings || {};
+    if (!skips(st)) errors.push(`Preview ${p.branch || p.preview_id} lacks the build variable SKIP_DEPENDENCY_INSTALL=1.`);
     for (const k of SETTING_KEYS) {
       if (JSON.stringify(st[k]) !== JSON.stringify(cfg[k])) errors.push(`Preview ${p.branch || p.preview_id}: ${k} is ${JSON.stringify(st[k])}, not the base's.`);
     }
