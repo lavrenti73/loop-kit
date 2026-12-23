@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { ESLint } from 'eslint';
 import { findings, KINDS, rows } from './records.mjs';
 import { ROOT } from './config.mjs';
@@ -72,4 +72,12 @@ test('NF-OPS27: lint and Semgrep leave stored files alone, and Git keeps their l
     assert.ok(ignore.includes(`docs/records/${kind}/`));
     assert.ok(readFileSync(join(ROOT, '.gitattributes'), 'utf8').includes(`docs/records/${kind}/** -text\n`));
   }
+});
+
+test('NF-OPS27: nothing that runs, builds or deploys reads a stored record, because no check scans those files', () => {
+  const walk = (p) => (!existsSync(p) ? [] : statSync(p).isDirectory() ? readdirSync(p).flatMap((n) => walk(join(p, n))) : [p]);
+  const live = ['src', 'prelive', 'scripts', 'migrations', '.github', 'wrangler.jsonc', 'package.json'].flatMap((p) => walk(join(ROOT, p)));
+  assert.ok(live.length > 10);
+  // init.mjs names the folders to skip them.
+  assert.deepEqual(live.filter((p) => readFileSync(p, 'utf8').includes('docs/records')).map((p) => relative(ROOT, p)), ['scripts/init.mjs']);
 });

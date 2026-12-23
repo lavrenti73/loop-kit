@@ -116,8 +116,9 @@ Open no issue or pull request, push nothing, send nothing to anyone else, and ma
    | Verified fixed, Justifiably closed | The ticket stays closed |
    | Partially fixed, Not fixed | The same ticket is reopened, with its number and rating, and gets a batch within two days. A ticket whose reason for acceptance fails goes back to {{OWNER}} |
    | Regressed | As above, with a test that would have caught the return, and a lesson (rules s. 16) |
-   | Inconclusive | The Review thread gets the missing proof within two days: a cloud read, a log, a check by {{OWNER}}. Without it the ticket is reopened |
-   | Refuted by us | The ticket stays closed; a comment holds the observation that refutes the verdict |
+   | Inconclusive | The Review thread gets the missing proof within two days: a cloud read, a log, a check by {{OWNER}}. Without it, or when it shows a fault, the ticket is reopened. When it shows the ticket solved, `our_result` is `refuted`, with the proof in `evidence` |
+   | A verdict "not solved" that we refuted | The ticket stays closed; a comment holds the observation that refutes the verdict |
+   | A verdict "solved" that we refuted | The ticket is reopened, like `Not fixed`; a comment holds the observation |
 
    A reopened ticket gets no second issue and no new row in `findings.csv`.
 8. **Report** to the coordinator: findings, refuted, filed, closed tickets checked and reopened, and questions for {{OWNER}}. A confirmed finding that the loop's own review let through is a lesson (rules s. 16, T2 or T1).
