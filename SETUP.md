@@ -75,19 +75,24 @@ Then:
 
    | Setting | Value |
    |---|---|
-   | Build command, live and Previews | `[ "$SKIP_DEPENDENCY_INSTALL" = "1" ] && npm ci --ignore-scripts` |
+   | Build command, live | `[ "$SKIP_DEPENDENCY_INSTALL" = "1" ] && npm ci --ignore-scripts` (add `&& npm run build` when the app has a page) |
+   | Build command, Previews | `[ "$SKIP_DEPENDENCY_INSTALL" = "1" ]`: it installs and builds nothing. The Preview command installs after the guard. It builds a page only when `main` holds `scripts/build-page.mjs` ([prelive.md](docs/specs/prelive.md) s. 5) |
+   | Root directory | `/`, for live and Previews: the script runs at the top of the repository |
    | Build variable `SKIP_DEPENDENCY_INSTALL`, live and Previews | `1`: without it, Workers Builds installs first by itself, with install scripts. The build command then fails |
    | Build watch paths, exclude | `docs/operations/progress/*`: the daily count then causes no deploy (lesson L008) |
    | Deploy command | `[ "$WORKERS_CI_BRANCH" = "main" ] && node checks/prelive-guard.mjs --production && npx wrangler deploy` |
    | Non-production branch builds | On |
-   | Preview command | the constant `PREVIEW_DEPLOY` of `checks/prelive-bindings.mjs` |
+   | Preview command | `/usr/bin/git -c safe.bareRepository=explicit fetch --depth=1 origin refs/heads/main && /usr/bin/git show FETCH_HEAD:scripts/preview-deploy.sh > /tmp/preview-deploy.sh && /bin/sh /tmp/preview-deploy.sh` |
+   | Build cache, Previews | Off (`build_caching_enabled` false in `previews_base_config`): `main` and all branches share it |
 
    A deploy step that fails with no message was not a build of `main`: the first part of the command stopped it. Start a production build through the API with `"branch": "main"`, not with a commit hash alone.
+
+   For a project that already runs: merge `scripts/preview-deploy.sh` to `main` first, because the Preview command reads it there. Then change the settings, with `?patch_existing_previews=true` so that existing Previews get them too, and read them back with `checkPreviewSettings`. A branch that began before the merge brings `main` in and pushes again.
 
    Never start a branch build with `POST /builds/workers/{tag}/builds`. That endpoint runs the production command on any branch it is given. Build a Preview again with a push, or with `POST /builds/workers/{tag}/previews/{preview_id}/builds` and a commit hash.
 3. If the Worker existed before Previews: `POST /builds/workers/{tag}/migrate_to_previews` once.
 
-**Check:** a push to `main` gives a green "Workers Builds" check on the commit; a push to a test branch builds a Preview whose log shows "prelive guard: pass" and one install only, with `--ignore-scripts`. Then start one build of the test branch, with no unreviewed change on it, through `POST /builds/workers/{tag}/builds`: it must fail, and live must keep its version.
+**Check:** a push to `main` gives a green "Workers Builds" check on the commit; a push to a test branch builds a Preview whose log shows "prelive guard: passed", then "build inputs (links)" twice, "build inputs (inputs)" and the upload. The line "left out of the search path:" shows what the script removed; it is usually empty. Under "not in git:" stands `node_modules/` and nothing you cannot explain. Then start one build of the test branch, with no unreviewed change on it, through `POST /builds/workers/{tag}/builds`: it must fail, and live must keep its version.
 
 ## 5. Access
 

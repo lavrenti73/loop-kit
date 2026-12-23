@@ -36,6 +36,8 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.src/index.js | C2.Worker | Entry: routes requests; the health route of F001 | `file:src/index.js` |
 | C3.checks/prelive-guard.mjs | C1.WorkersBuilds | The prelive guard: the allow list before every Preview, `--production` before every deploy | `file:checks/prelive-guard.mjs` |
 | C3.checks/prelive-bindings.mjs | C1.Threads | API reads of a Preview: bindings, Access, build settings | `file:checks/prelive-bindings.mjs` |
+| C3.scripts/preview-deploy.sh | C1.WorkersBuilds | The steps of a Preview build, run from `main`: guard, install, page, bundle check, upload | `file:scripts/preview-deploy.sh` |
+| C3.scripts/build-inputs.mjs | C1.WorkersBuilds | Which files a Preview build may read: links and bundle inputs inside the checkout | `file:scripts/build-inputs.mjs` |
 | C3.checks/trace | C1.GitHub | The trace model, gates and matrix | `dir:checks/trace` |
 | C3.checks/lessons.mjs | C1.GitHub | The lessons index check | `file:checks/lessons.mjs` |
 | C3.checks/handoffs.mjs | C1.GitHub | The handoff check: fixed form and word limit of each file in `docs/handoffs/` | `file:checks/handoffs.mjs` |

@@ -30,7 +30,7 @@ jobs:
           node-version: 24
           cache: npm
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       # A step limit below the job limit fails the step, so the issue step still runs on a hang.
       - name: npm run check
         id: check
