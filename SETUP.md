@@ -26,7 +26,7 @@ Platform facts here were read in December 2026. Cloudflare and GitHub change the
 
 1. **Owner** (or a thread with GitHub access): on GitHub, open the `loop-kit` repository, choose "Use this template", "Create a new repository". Make it private. Name it as the app's slug.
    With the GitHub CLI: `gh api repos/<owner>/loop-kit/generate -f owner=<owner> -f name=<slug> -F private=true`.
-2. In a Claude Code session on the new repository, edit `loop.config.json`: app name, slug, owner's name (as it should appear in the rules), time zone, GitHub owner and repository, the technology packages (`packages`; only Cloudflare and JavaScript exist), Cloudflare names. Leave the database ids and the account id empty for now.
+2. In a Claude Code session on the new repository, edit `loop.config.json`: app name, slug, owner's name (as it should appear in the rules), time zone, GitHub owner and repository, the technology packages (`packages`; only Cloudflare and JavaScript exist, and while a README under `packages/` says "Status: Draft", ask the owner whether to use it), Cloudflare names. Leave the database ids and the account id empty for now.
 3. Run:
    ```
    npm ci

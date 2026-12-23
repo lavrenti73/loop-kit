@@ -29,8 +29,8 @@ test('NF-OPS29: the rules of the template name no platform', () => {
   const rules = readFileSync(join(ROOT, 'docs/rules.md'), 'utf8');
   // A project fills {{OWNER}} at set-up; from then on its rules may hold its own facts.
   if (rules.includes('{{OWNER}}')) assert.deepEqual(platformLines(rules), []);
-  for (const l of ['Threads change the Cloudflare settings', 'It binds D1 only', 'a Worker starts', 'on the Preview', 'reads `d1_migrations` first', 'deploys to AWS']) assert.equal(platformLines(l).length, 1, l);
-  for (const l of ['The coworker works', 'See [prelive.md](../packages/cloudflare/prelive.md)', 'a prelive copy']) assert.deepEqual(platformLines(l), [], l);
+  for (const l of ['Threads change the Cloudflare settings', 'It binds a D1 database only', 'a Worker starts', 'on the Preview', 'reads `d1_migrations` first', 'deploys to AWS']) assert.equal(platformLines(l).length, 1, l);
+  for (const l of ['The coworker works', 'See [prelive.md](../packages/cloudflare/prelive.md)', 'a prelive copy', 'the weekly run R2', 'the daily watch D1', 'F001-R2']) assert.deepEqual(platformLines(l), [], l);
 });
 
 test('NF-OPS29: a missing, unknown or misplaced choice is a finding, and set-up stops on it before it writes', () => {
@@ -63,14 +63,21 @@ test('NF-OPS29: a contract row without its one answer, or an answer with an empt
     [(r) => change(r, at, '| PK8 |', '| PK88 |'), /PK8 of the contract has 0 answers[\s\S]*PK88 is not in the contract/],
     [(r) => change(r, at, '| PK3 |', '| PK2 |'), /PK2 of the contract has 2 answers/],
     [(r) => change(r, 'packages/README.md', '| PK12 |', '| PK12 | Something |\n| PK13 |'), /PK13 of the contract has 0 answers/],
-    [(r) => change(r, at, 'weekly R1 and R2 | None known |', 'weekly R1 and R2 | |'), /PK2 has no "Open gap"/],
+    [(r) => change(r, at, 'Weekly R3 and R10 | None known |', 'Weekly R3 and R10 | |'), /PK9 has no "Open gap"/],
     [(r) => change(r, at, '| Weekly R15 |', '| |'), /PK10 has no "Check"/],
+    [(r) => change(r, at, '| Weekly R15 |', '| TBD |'), /PK10 has no "Check"/],
+    [(r) => { change(r, at, '| ID | Mechanism', '```\n| ID | Mechanism'); change(r, at, '\nA path in this table', '```\n\nA path in this table'); }, /PK1 of the contract has 0 answers/],
+    [(r) => change(r, at, '- `prelive/`', '* `nope/`'), /nope\/ does not exist/],
+    [(r) => change(r, at, '- `prelive/`', '- prelive'), /"prelive" does not start with a path/],
+    [(r) => change(r, at, '## Files outside this folder', '## Files elsewhere'), /no section "Files outside this folder"/],
     [(r) => change(r, at, 'Kind: platform', 'Kind: cloud'), /no line "Kind: platform"/],
     [(r) => change(r, at, 'Status: Draft', 'Status: Good'), /no line "Status: Draft"/],
     [(r) => rmSync(join(r, 'wrangler.jsonc')), /wrangler\.jsonc does not exist/],
     [(r) => rmSync(join(r, 'eslint.config.js')), /packages\/javascript\/README\.md: eslint\.config\.js does not exist/],
     [(r) => mkdirSync(join(r, 'packages/aws')), /packages\/aws\/README\.md does not exist/],
   ];
+  // An example inside a code fence is no row of the contract.
+  assert.deepEqual(copy((r) => change(r, 'packages/README.md', '## 3. Status', '```\n| ID | What must be true |\n|---|---|\n| PK99 | An example |\n```\n\n## 3. Status'), packageFindings), []);
   for (const [edit, finding] of cases) assert.match(copy(edit, packageFindings).join('\n'), finding);
 });
 
@@ -89,6 +96,7 @@ test('NF-OPS29: an exception names a rule that exists, where, why, who allowed i
   assert.match(find('| STD-C1 | src/a.js | | {{OWNER}} | 2027-03-31 |\n').join(), /no "Reason"/);
   assert.match(find('| STD-C1 | src/a.js | Speed | | 2027-03-31 |\n').join(), /no "Allowed by"/);
   assert.match(find('| STD-C1 | src/a.js | Speed | {{OWNER}} | later |\n').join(), /no date under "Review on"/);
+  assert.match(find('| STD-C1 | src/a.js | Speed | {{OWNER}} | 2027-02-30 |\n').join(), /no date under "Review on"/);
   assert.equal(copy(with_(''), (root) => ruleIds(root, NAMES).size), 3);
 });
 

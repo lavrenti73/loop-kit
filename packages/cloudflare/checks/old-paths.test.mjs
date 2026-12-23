@@ -47,12 +47,16 @@ test('NF-PRE3: the old Preview command runs the script of main at its new path, 
   git(up, 'init', '-qb', 'main'); git(up, 'add', '-A'); git(up, 'commit', '-qm', 'main');
   const app = join(dir, 'app'); git(dir, 'clone', '-q', up, app); git(app, 'checkout', '-qb', 'work');
   for (const f of ['scripts/preview-deploy.sh', 'packages/cloudflare/scripts/preview-deploy.sh']) writeFileSync(join(app, f), 'echo SCRIPT OF THE BRANCH\n');
+  git(app, 'commit', '-qam', 'the branch changes both scripts');
   // Files of their own instead of /tmp, so that tests that run at the same time do not share them.
   const local = (s) => s.replaceAll('/tmp/', `${dir}/`);
   writeFileSync(join(up, 'scripts/preview-deploy.sh'), local(readFileSync(join(ROOT, OLD, 'preview-deploy.sh'), 'utf8')));
   git(up, 'commit', '-qam', 'local paths');
   const r = run(app, local(OLD_PREVIEW), 'work');
   assert.equal(r.status, 0, r.stderr); assert.equal(r.stdout, 'SCRIPT OF MAIN\n');
+  // Without the script on main the command fails; an empty file would read as a pass.
+  git(up, 'rm', '-q', 'packages/cloudflare/scripts/preview-deploy.sh'); git(up, 'commit', '-qm', 'no script');
+  assert.notEqual(run(app, local(OLD_PREVIEW), 'work').status, 0);
 }));
 
 test('NF-PRE3: the older Preview command, which copies the guard to /tmp, still runs the guard of main', () => project(({ dir, up, git }) => {
@@ -60,7 +64,10 @@ test('NF-PRE3: the older Preview command, which copies the guard to /tmp, still 
   const app = join(dir, 'app'); git(dir, 'clone', '-q', up, app); git(app, 'checkout', '-qb', 'work');
   // The branch weakens every guard it can reach.
   for (const f of ['checks/prelive-guard.mjs', 'packages/cloudflare/checks/prelive-guard.mjs']) writeFileSync(join(app, f), 'console.log("weak guard");\n');
+  git(app, 'commit', '-qam', 'the branch weakens both guards');
   mkdirSync(join(dir, 'tmp'));
+  // A guard that somebody left where the copy would find it by its own place.
+  mkdirSync(join(dir, 'packages/cloudflare/checks'), { recursive: true }); writeFileSync(join(dir, 'packages/cloudflare/checks/prelive-guard.mjs'), 'console.log("weak guard");\n');
   const preview = () => run(app, OLDER_PREVIEW.replaceAll('/tmp/', `${dir}/tmp/`).replace('npx wrangler preview', 'echo UPLOADED'), 'work');
   const good = preview();
   assert.equal(good.status, 0, good.stderr); assert.match(good.stdout, /prelive guard: passed[\s\S]*UPLOADED/); assert.doesNotMatch(good.stdout, /weak guard/);
@@ -68,6 +75,12 @@ test('NF-PRE3: the older Preview command, which copies the guard to /tmp, still 
   writeFileSync(join(app, 'wrangler.jsonc'), JSON.stringify({ name: 'x', previews: { ...cfg.previews, vars: { APP_ENV: 'live' } } }));
   const bad = preview();
   assert.notEqual(bad.status, 0); assert.match(bad.stderr, /FAILED/); assert.doesNotMatch(bad.stdout, /UPLOADED|weak guard/);
+  // A guard that was killed, and a main without one, stop the build too.
+  const at = 'packages/cloudflare/checks/prelive-guard.mjs';
+  writeFileSync(join(up, at), "process.kill(process.pid, 'SIGKILL');\n"); git(up, 'commit', '-qam', 'killed');
+  const killed = preview(); assert.notEqual(killed.status, 0); assert.doesNotMatch(killed.stdout, /UPLOADED/);
+  git(up, 'rm', '-q', at); git(up, 'commit', '-qm', 'no guard');
+  const none = preview(); assert.notEqual(none.status, 0); assert.doesNotMatch(none.stdout, /UPLOADED|weak guard/);
 }));
 
 test('NF-PRE1: a file that still imports the guard from its old path fails, and does not pass in silence', () => project(({ up }) => {

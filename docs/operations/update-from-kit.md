@@ -77,22 +77,22 @@ echo "In conflict:"; git diff --name-only --diff-filter=U
 
 On 2026-12-23 the Cloudflare files moved to `packages/cloudflare/`. The build settings in Cloudflare name two of them by path, and no pull request can change those settings. Two small files at the old paths keep every build working until the settings are changed. The order:
 
-1. **In the update's pull request.** This holds when a build setting still names an old path. Put the two files in place:
+1. **In the update's pull request.** First read the project's build settings through the connector (`docs/operations/run-process.md` R13). If a Deploy command or a Preview command names an old path, put the two files in place:
    ```bash
    cp packages/cloudflare/old-paths/prelive-guard.mjs checks/prelive-guard.mjs
    cp packages/cloudflare/old-paths/preview-deploy.sh scripts/preview-deploy.sh
    ```
-   Then find the project's own files that name an old path, and correct each one. Leave the two copies and closed records as they are:
+   If the settings cannot be read, put them in place too. Then, in every project, find the project's own files that name an old path, and correct each one:
    ```bash
-   git grep -nE "(prelive-guard|prelive-bindings|preview-build\.test|startup)\.mjs|preview-deploy\.sh|build-inputs\.mjs|specs/prelive\.md" -- . ':!packages' ':!docs/decisions' ':!docs/handoffs' | grep -v packages/cloudflare/
+   git grep -nE "(prelive-guard|prelive-bindings|preview-build\.test|startup|startup\.test)\.mjs|checks/prelive\.test|preview-deploy\.sh|build-inputs\.mjs|specs/prelive\.md" -- . ':!packages' ':!docs/decisions' ':!docs/handoffs' ':!checks/prelive-guard.mjs' ':!scripts/preview-deploy.sh' ':!checks/reconcile.test.mjs' ':!docs/verification/trace-matrix.md' ':!docs/operations/update-from-kit.md' | grep -v packages/cloudflare/
    ```
-   A component ID such as `C3.checks/prelive-guard.mjs` stays; its anchor names the new path. A page builder `scripts/build-page.mjs` imports `../packages/cloudflare/scripts/build-inputs.mjs`.
+   The files left out are the two copies, closed records and texts of the kit. A component ID such as `C3.checks/prelive-guard.mjs` stays; its anchor names the new path. A page builder `scripts/build-page.mjs` imports `../packages/cloudflare/scripts/build-inputs.mjs`.
 2. **Merge.** Live and Previews go on building through the two files.
 3. **After the merge, a thread changes the build settings** through the connector, for live and for Previews. All settings of `SETUP.md` s. 4 then hold, with `?patch_existing_previews=true`; the Deploy command and the Preview command name `packages/cloudflare/`. It records the values before and after in an `ops change` issue and reads them back with `checkPreviewSettings`. Do it the same day: a Preview command older than `preview-deploy.sh` still lets a branch take part in its own build (RSK-3).
 4. **Check:** one push to a test branch builds a Preview, and the next build of `main` deploys. If either fails, put the old values back; the two files still serve them.
 5. **A second, small pull request removes the two files.** Only after step 4 has passed. The update is not finished while they stand.
 
-A project whose settings already name `packages/cloudflare/` skips this section.
+A project whose settings name no old path needs only the search of step 1.
 
 Then run:
 
