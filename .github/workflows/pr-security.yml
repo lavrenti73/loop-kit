@@ -1,0 +1,58 @@
+# Security checks of each pull request (NF-OPS20, rules s. 8): static rules, new package advisories, and secrets in its
+# commits. The daily watch and the weekly run read main, so they report after the merge; this one reports before it.
+# Runs when a pull request that is not a draft is opened, reopened, marked ready or gets commits.
+# It reads only. A failure marks the pull request red and blocks nothing (principle P6); Review reads it in round 1 (A2).
+# Limit: the workflow and its rules come from the branch, so a branch can weaken them. Review reads each change of
+# .github/, checks/rules.yaml, .semgrepignore, .gitleaks.toml and .gitleaksignore (A8).
+name: PR security
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-security-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # No package is installed: the static rules run through uv, and the audit reads the lockfile only.
+      - name: Static rules (checks/rules.yaml)
+        run: npm run sast
+      - name: Package advisories that the base does not have
+        if: ${{ !cancelled() }}
+        run: |
+          base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+          mkdir -p "$RUNNER_TEMP/base"
+          for f in package.json package-lock.json; do git show "$base:$f" > "$RUNNER_TEMP/base/$f"; done
+          npm audit --package-lock-only --json > "$RUNNER_TEMP/head.json" || true
+          npm audit --package-lock-only --json --prefix "$RUNNER_TEMP/base" > "$RUNNER_TEMP/base.json" || true
+          node scripts/new-advisories.mjs "$RUNNER_TEMP/base.json" "$RUNNER_TEMP/head.json"
+      - name: Secrets in the commits of the pull request (gitleaks)
+        if: ${{ !cancelled() }}
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tgz" "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "$SHA256  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git . --log-opts="$BASE_SHA..$HEAD_SHA" --redact --verbose --no-banner

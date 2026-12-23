@@ -5,7 +5,7 @@ import { join, dirname, normalize } from 'node:path';
 
 export const FIELDS = ['Thread', 'Holder', 'Ended', 'Reason', 'Pull request', 'Next'];
 export const SECTIONS = ['Goal', 'What changed', 'Decisions and why', 'Options rejected', 'Open items', 'Risks', 'Pointers'];
-// merged: the pull request is merged. done: the deliverable is on main without a merge (a record, a specification,
+// merged: every pull request of the thread is merged. done: the deliverable is on main without a merge (a record, a specification,
 // a review). checkpoint: the context budget was reached first. stopped: the owner stopped the thread, or it ended
 // without a handoff and its successor wrote this one.
 export const REASONS = ['merged', 'done', 'checkpoint', 'stopped'];
@@ -13,6 +13,7 @@ export const REASONS = ['merged', 'done', 'checkpoint', 'stopped'];
 export const MAX_WORDS = 600;
 export const TEMPLATE = 'docs/templates/handoff.md';
 const NAME = /^(\d{4}-\d{2}-\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
+// One pull request, or each one of a feature slice, separated by commas (rules s. 20).
 const PR = /^\[[^\]]+\]\(https:\/\/github\.com\/[^/\s]+\/[^/\s]+\/pull\/\d+\)$|^https:\/\/github\.com\/[^/\s]+\/[^/\s]+\/pull\/\d+$/;
 const ENDED = /^(\d{4})-(\d{2})-(\d{2}) ([01]\d|2[0-3]):[0-5]\d \S.*$/;
 const PLACEHOLDER = /<[^>]+>/;
@@ -68,8 +69,8 @@ export function findings({ files, template }) {
     const filled = (f) => H.fields[f] && !PLACEHOLDER.test(H.fields[f]);
     const reason = H.fields.Reason, pr = H.fields['Pull request'], ended = H.fields.Ended;
     if (filled('Reason') && !REASONS.includes(reason)) out.push(`${name}: reason "${reason}" is not one of ${REASONS.join(', ')}`);
-    if (filled('Pull request') && pr !== 'none' && !PR.test(pr)) out.push(`${name}: "Pull request" is neither a link to a GitHub pull request nor "none"`);
-    if (reason === 'merged' && pr === 'none') out.push(`${name}: reason "merged" needs the link of the merged pull request`);
+    if (filled('Pull request') && pr !== 'none' && !pr.split(/,\s*/).every((x) => PR.test(x))) out.push(`${name}: "Pull request" is neither a link to a GitHub pull request, or several separated by commas, nor "none"`);
+    if (reason === 'merged' && pr === 'none') out.push(`${name}: reason "merged" needs the link of each merged pull request`);
     if (filled('Ended')) {
       const e = ENDED.exec(ended);
       if (!e || !realDate(e[1], e[2], e[3])) out.push(`${name}: "Ended" is not a real date and time, yyyy-mm-dd hh:mm and a zone (${ended})`);

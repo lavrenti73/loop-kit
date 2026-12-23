@@ -2,7 +2,9 @@
 //
 // Report gate (RSK-10 treatment, rules s. 7). The body of every pull request holds the stop point: a heading "Stop point"
 // and four answers (truth table; who else calls this; which two mutations should fail; what the comments promise), each
-// a heading or a lead line followed by text. A pull request ready for review (not a draft) also holds the PR report
+// a heading or a lead line followed by text. Its fifth item is the boundary card: four facts (CARD below), each after
+// its name and "." or ":", or the line "No boundary crossed:" with a reason of at least three words. The gate sees that
+// the card is filled, not whether a boundary was crossed; Review checks that against the diff. A pull request ready for review (not a draft) also holds the PR report
 // headings of rules s. 7 (REPORT below); one that changes page code (web/) also holds "Screenshots" naming 1440, 1024
 // and 390 px (any section whose heading names screenshots may hold them), or the line "No visible change:" with a reason of at least three words (for example, only a comment
 // changed); Review checks that claim. A heading is a Markdown heading (#), a lead line (a line or list item that starts with bold or
@@ -38,6 +40,10 @@ export const ANSWERS = [
   h('Which two mutations should fail', /mutations? should fail/i),
   h('What the comments promise', /comments? promise/i),
 ];
+/** The facts of the boundary card, item 5 of the stop point (rules s. 7), for a change across a unit or a contract. */
+export const CARD = ['Owner of the rule', 'Expected impact', 'Proof', 'Uncertainty'];
+const BOUNDARY = /^boundary card\b/i;
+const NO_BOUNDARY = /No boundary crossed:(?:\*\*|__|\*|_)?[ \t]*(.*)/i;
 const STOP = /^stop point\b/i;
 const SHOTS = /\bscreenshots?\b/i;
 const WIDTHS = CONFIG.pr?.widths || ['1440', '1024', '390'];
@@ -71,7 +77,7 @@ export function sections(body) {
   return out.map((s, k) => {
     const next = out.slice(k + 1).find((x) => ends(s, x));
     const text = [s.rest, ...lines.slice(s.at + 1, next ? next.at : lines.length)].join('\n');
-    return { title: s.title, text };
+    return { title: s.title, text, kind: s.kind, level: s.level, at: s.at, rest: s.rest };
   });
 }
 const clean = (t) => t.replace(/^\d+[.)]\s*/, '').replace(/[.:]\s*$/, '').trim();
@@ -84,6 +90,27 @@ function shotFindings(x) {
   return WIDTHS.filter((w) => !x.text.includes(w)).map((w) => `the "Screenshots" section names no ${w} px width (rules s. 7)`);
 }
 
+/** Findings of the boundary card. s: sections() of the body. The card may be one heading with its facts as list items,
+ *  lead lines, headings or sentences below it, so it is read as text up to the next section that is not one of its facts. */
+function cardFindings(s, body) {
+  const k = s.findIndex((x) => BOUNDARY.test(x.title));
+  if (k < 0) return ['the stop point has no item "Boundary card" (rules s. 7)'];
+  const card = s[k], isFact = (t) => CARD.some((c) => t.toLowerCase().startsWith(c.toLowerCase()));
+  const end = s.slice(k + 1).find((x) => !isFact(x.title)
+    && ((x.kind === '#' && (card.kind !== '#' || x.level <= card.level)) || (x.kind === '*' && card.kind !== '#') || ANSWERS.some((a) => a.re.test(x.title))));
+  const lines = String(body).replace(/\r\n?/g, '\n').split('\n');
+  const text = [card.rest, ...lines.slice(card.at + 1, end ? end.at : lines.length)].join('\n').replace(/<!--[\s\S]*?-->/g, '').replace(/<[^<>\n]*>/g, '');
+  const none = text.match(NO_BOUNDARY);
+  if (none && hasText(none[1])) return words(none[1]) < 3 ? ['"No boundary crossed:" needs a reason of at least three words'] : [];
+  // A fact starts at its name, with its capital, so that "proof" in a sentence is no fact. It is followed by "." or ":" or, as a heading, by the end of the line.
+  const names = [...text.matchAll(new RegExp(`(?:\\*\\*|__|\\*|_)?\\b(${CARD.join('|')})(?:\\*\\*|__|\\*|_)?(?:[.:]|[ \\t]*$)(?:\\*\\*|__|\\*|_)?`, 'gm'))];
+  return CARD.flatMap((c) => {
+    const i = names.findIndex((m) => m[1] === c);
+    if (i < 0) return [`the boundary card has no "${c}" (rules s. 7)`];
+    return hasText(text.slice(names[i].index + names[i][0].length, names[i + 1]?.index)) ? [] : [`"${c}" of the boundary card is empty`];
+  });
+}
+
 /** Findings of the report gate, as sentences. files: [{status, path}] of the pull request. */
 export function reportFindings({ body, draft, files = [] }) {
   const s = sections(body), out = [];
@@ -94,6 +121,7 @@ export function reportFindings({ body, draft, files = [] }) {
     if (!x) out.push(`the stop point has no answer "${a.name}" (rules s. 7)`);
     else if (!hasText(x.text)) out.push(`the stop point answer "${a.name}" is empty`);
   }
+  out.push(...cardFindings(s, body));
   if (draft) return out;
   for (const r of REPORT) if (!find(r.re)) out.push(`the PR report has no heading "${r.name}" (rules s. 7)`);
   if (files.some((f) => PAGE.test(f.path))) {
