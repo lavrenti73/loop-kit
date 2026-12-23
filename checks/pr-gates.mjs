@@ -111,9 +111,16 @@ function cardFindings(s, body) {
   // A fact starts at its name and is followed by ".", ":", "|" or the end of the line; a bold name needs none of them.
   // Inside a sentence only the name with its capital counts, so that "shown by proof." is no fact. At the start of an
   // item, a bold part or a table row it counts in any case. In a table only the first cell of a row is a name.
+  // A name in quotes inside a sentence is a citation ('see "Proof".'), unless a colon follows it. And where a fact
+  // starts a line, the same name inside a sentence is a citation too, with or without quotes.
   const names = [...text.matchAll(new RegExp(`(?:(\\*\\*|__)(${CARD.join('|')})\\1|${MARK}\\b(${CARD.join('|')})["\u201d]?${MARK}(?:[.:]|([ \\t]*\\|)|[ \\t]*$)${MARK})`, 'gim'))]
-    .map((m) => ({ name: m[2] || m[3], bold: !!m[2], cell: !!m[4], at: m.index, end: m.index + m[0].length }))
-    .filter((m) => m.bold || (CARD.includes(m.name) && !m.cell) || /^\s*(?:[-*+]|\d+[.)]|\|)\s*["\u201c]?$/.test(text.slice(text.lastIndexOf('\n', m.at - 1) + 1, m.at)));
+    .map((m) => {
+      const before = text.slice(text.lastIndexOf('\n', m.index - 1) + 1, m.index), quoted = /["\u201c]$/.test(before) || /["\u201d]/.test(m[0]);
+      return { name: m[2] || m[3], bold: !!m[2], cell: !!m[4], at: m.index, end: m.index + m[0].length, cited: quoted && !m[0].includes(':'),
+        item: /^\s*(?:[-*+]|\d+[.)]|\|)\s*["\u201c]?$/.test(before), lead: /^\s*(?:(?:[-*+]|\d+[.)]|\||#{1,6})\s*)?["\u201c]?$/.test(before) };
+    })
+    .filter((m) => m.bold || m.item || (CARD.includes(m.name) && !m.cell && (m.lead || !m.cited)))
+    .filter((m, _, all) => m.lead || !all.some((x) => x.lead && x.name.toLowerCase() === m.name.toLowerCase()));
   const none = text.match(NO_BOUNDARY);
   if (none && words(none[1]) >= 3) return [];
   if (none && !names.length) return ['"No boundary crossed:" needs a reason of at least three words on the same line'];

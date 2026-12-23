@@ -563,6 +563,17 @@ test('NF-OPS7: the card ends where the report starts, so a report item fills no 
   assert.deepEqual(f(`### 5. Boundary card\nNo boundary crossed:\n${facts({ Uncertainty: '' })}`), ['"Uncertainty" of the boundary card is empty']);
   // A fact named at the end of a table cell is text.
   assert.deepEqual(f('### 5. Boundary card\n| Owner of the rule | s. 8 |\n| Expected impact | none; see Proof |\n| Proof | a test |\n| Uncertainty | none |\n'), []);
+  // A fact cited inside an earlier one is text, in quotes or not, and does not hide that the fact itself is missing.
+  for (const cite of ['none; see "Proof".', 'none; see \u201cProof.\u201d', 'none; see Proof. It names both sides.', 'none; see **Proof**.', 'none.\n  It is in "Uncertainty". See "Proof".']) {
+    for (const [name, form] of Object.entries(FORMS)) {
+      if (name === 'one paragraph' && !/["\u201c]/.test(cite)) continue; // there, only quotes tell a citation from a fact
+      const g = (l) => reportFindings({ body: carded(form, { ...FACTS, 'Expected impact': cite, ...l }), draft: true, files: SRC });
+      assert.deepEqual(g({}), [], `${name}: ${cite}`);
+      assert.deepEqual(g({ Proof: '' }), ['"Proof" of the boundary card is empty'], `${name}, empty: ${cite}`);
+    }
+  }
+  assert.deepEqual(f('### 5. Boundary card\n- Owner of the rule: s. 8.\n- Expected impact: see "Proof". It is new.\n- Uncertainty: none.\n'), ['the boundary card has no "Proof" (rules s. 7)']);
+  assert.deepEqual(f('5. Boundary card. "Owner of the rule": s. 8. "Expected impact": none. "Proof": a test. "Uncertainty": none.\n'), []);
   // A sub-item with the name of a report heading belongs to its fact.
   assert.deepEqual(f(`### 5. Boundary card\n${facts({ Proof: '\n  - Tests: 12 of 12.' })}${report}`), []);
   assert.deepEqual(f(`### 5. Boundary card\n${facts({ Uncertainty: '\n  - Tests: none on a phone.' })}${report}`), []);
