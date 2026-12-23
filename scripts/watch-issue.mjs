@@ -10,6 +10,7 @@
 // Exit 0: audit clean, nothing written. Exit 1: an issue was opened or commented (the run shows red). Exit 3: the
 // audit itself did not run (no registry answer); no issue, the run shows red.
 import { readFileSync, existsSync } from 'node:fs';
+import { isMain } from './is-main.mjs';
 
 export const LABELS = ['finding', 'activity: run', 'unproven'];
 const MAX = 60000;
@@ -98,7 +99,7 @@ export async function run(title, kind, { fetch = globalThis.fetch, env = process
   return 1;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const [title, kind] = process.argv.slice(2);
   if (!title || !['audit', 'check'].includes(kind)) { console.error('usage: watch-issue.mjs "<title>" audit|check'); process.exit(2); }
   run(title, kind).then((code) => process.exit(code), (e) => { console.error(e.message); process.exit(1); });

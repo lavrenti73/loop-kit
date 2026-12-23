@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isMain } from './is-main.mjs';
 
 const TEXT = new Set(['.md', '.mjs', '.js', '.json', '.jsonc', '.yml', '.yaml', '.sql', '.toml', '.txt', '']);
 const SKIP = new Set(['node_modules', '.git', '.wrangler', 'fixtures']);
@@ -78,7 +79,7 @@ export function run(root, config, { dryRun = false } = {}) {
   return { changed, left };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMain(import.meta.url)) {
   const root = fileURLToPath(new URL('../', import.meta.url));
   const cfgPath = join(root, 'loop.config.json');
   const config = JSON.parse(readFileSync(cfgPath, 'utf8'));

@@ -15,10 +15,10 @@
 //
 // Exit 0: done. 1: refused. 2: usage, Git or GitHub error.
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import * as C from '../checks/claims.mjs';
 import * as R from '../checks/reconcile.mjs';
 import { Store } from './claim.mjs';
+import { isMain } from './is-main.mjs';
 
 const REMOTE = 'origin', MAIN = 'refs/reconcile/main';
 const OPTIONS = ['a', 'b', 'quote-a', 'quote-b', 'people', 'proposal', 'serious', 'evidence', 'sha', 'note', 'since', 'to'];
@@ -254,4 +254,4 @@ export function main(argv, deps = {}) {
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = main(process.argv.slice(2));
+if (isMain(import.meta.url)) process.exitCode = main(process.argv.slice(2));
