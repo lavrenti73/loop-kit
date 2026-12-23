@@ -9,7 +9,7 @@ A template repository for building an app on Cloudflare with a Claude coordinato
 | Rules | `docs/rules.md` | Thread types, gates, the review loop on another model, the stop point, docs to `main` and code by pull request |
 | Requirements and V&V | `docs/requirements/`, `docs/verification/` | Feature register, NF catalogue, needs and requirements with "Fails if", trace method and matrix, review activities A1 to A17 |
 | Architecture | `docs/architecture/` | Component catalogue, diagram register DG-1 to DG-10, starter diagrams, data-flow diagram |
-| Risk | `docs/risk/` | FMEA risk method (S, O, D, AIAG-VDA Action Priority), register with 19 seed risks, threat model by boundary |
+| Risk | `docs/risk/` | FMEA risk method (S, O, D, AIAG-VDA Action Priority), register with 20 seed risks, threat model by boundary |
 | Norms | `docs/requirements/norms.md` | Normative framework and the NFR loop NL1 to NL6 |
 | Improvement | `docs/improvement/` | PDCA cycle and lessons, with 11 inherited lessons |
 | Operations | `docs/operations/` | The weekly run: R1 to R15, registers, V1 to V6, monthly part L. Credential inventory with four rotation dates a year. Option: overnight stall check |
@@ -41,7 +41,7 @@ Every step, with its check, is in [SETUP.md](SETUP.md). The instructions to past
 
 ## Improving the loop
 
-Change the loop here first, by pull request. Apps made earlier do not follow on their own: each one takes the change by its own pull request.
+Change the loop here first, by pull request. Apps made earlier do not follow on their own: each one takes the change by its own pull request. The kit has no daily count, so a Method thread writes its trace matrix after a merge.
 
 ## Commands
 
@@ -49,7 +49,7 @@ Change the loop here first, by pull request. Apps made earlier do not follow on 
 |---|---|
 | `npm run init` | Fills placeholders from `loop.config.json`; can run again |
 | `npm run check` | Lint, Semgrep rules and their tests, all Node tests |
-| `npm run trace -- --write` | Regenerates `docs/verification/trace-matrix.md` |
+| `npm run trace -- --write` | Regenerates `docs/verification/trace-matrix.md`; the daily count only, and once at set-up |
 | `npm run pr:gates -- --pr <n>` | Runs the PR gates on one pull request |
 | `npm run claim -- status` | Team mode: lists who holds what; `take`, `wait`, `release` and the others are in `docs/team-work.md` section 4 |
 | `npm run reconcile -- changes --since <commit>` | Team mode: what changed on `main` since a sync, grouped by who must be told; `run`, `report` and the others are in `docs/team-work.md` section 10 |

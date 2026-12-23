@@ -12,6 +12,8 @@
 // "." or ":" ("1. Truth table. ...", "- Suites not run: ..."). A "#" heading's text runs to the next "#" heading of
 // the same or a higher level. A word in a sentence is not a heading; neither is a line inside a code fence.
 //
+// A pull request ready for review does not change the trace matrix (NF-OPS25).
+//
 // Diagram gate G7 (rules s. 18, docs/architecture/diagrams.md section 5). A change between the base and the head of a
 // binding, a Durable Object class or a cron of wrangler.jsonc, an added migration, an outside host or a route family of
 // src/ needs a change of a matching register file (MATCH below), or a body line "Diagrams not affected:" with a reason
@@ -49,6 +51,8 @@ const NO_BOUNDARY = new RegExp(`No boundary crossed${MARK}(?:[.:]${MARK}|(?=[ \\
 const STOP = /^stop point\b/i;
 const SHOTS = /\bscreenshots?\b/i;
 const WIDTHS = CONFIG.pr?.widths || ['1440', '1024', '390'];
+/** The generated trace matrix; the daily count is its only writer (rules s. 2). */
+const MATRIX = 'docs/verification/trace-matrix.md';
 const PAGE_DIR = CONFIG.pr?.pageDir || 'web/';
 const PAGE = new RegExp('^' + PAGE_DIR.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 const NO_CHANGE = /No visible change:[ \t]*(.*)/i;
@@ -147,6 +151,7 @@ export function reportFindings({ body, draft, files = [] }) {
   out.push(...cardFindings(s, body));
   if (draft) return out;
   for (const r of REPORT) if (!find(r.re)) out.push(`the PR report has no heading "${r.name}" (rules s. 7)`);
+  if (files.some((f) => f.path === MATRIX)) out.push(`the pull request changes ${MATRIX}, which only the daily count writes on main (rules s. 2): take main's copy back`);
   if (files.some((f) => PAGE.test(f.path))) {
     //: every section whose heading names screenshots is read; one that holds the widths or "No visible change:"
     // with a reason is enough. Otherwise the findings of the section closest to that are reported.

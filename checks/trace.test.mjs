@@ -56,7 +56,7 @@ test('NF-OPS1: docs/verification/trace-matrix.md, when present, is the output of
   const fresh = matrix(M, LG);
   assert.ok(fresh.startsWith(`# ${APP}: trace matrix`));
   if (!existsSync(p)) { t.diagnostic('report: docs/verification/trace-matrix.md is not on main yet'); return; }
-  if (readFileSync(p, 'utf8') !== fresh) t.diagnostic('report: matrix stale; the Build thread runs npm run trace -- --write after the merge');
+  if (readFileSync(p, 'utf8') !== fresh) t.diagnostic('report: matrix stale; the daily count writes it on main once a day');
 });
 
 /* ---------- each gate fails when its link breaks ---------- */

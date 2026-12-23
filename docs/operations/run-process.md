@@ -30,7 +30,7 @@ The weekly run replaces no activity of `docs/verification/code-checks.md`. Week 
 | R1 | Builds | `gh api repos/{{GITHUB_REPO}}/commits/main/check-runs`, and the same for each merge since the last run. Per merged pull request: `gh api repos/{{GITHUB_REPO}}/pulls/<n> --jq .head.sha` against the id in its last clear review comment | "Workers Builds" is `success` on every merge commit, or a later successful build contains it: quick merges share one build. Every commit on `main` that touches a file outside `docs/` is a PR merge (`gh api repos/{{GITHUB_REPO}}/commits/<sha>/pulls`); any other is a critical finding (RSK-4 detection). Each merged head equals the cleared id; a difference is a finding (rules s. 8, step 5) | C2.Worker |
 | R2 | Live code is `main` | After a merge: A9 on the newest merge (dry-run bundle compared with the deployed code). Otherwise: the Worker's `modified_on` is not later than the last deploy | Bundle identical; no deploy that no merge explains. Every push to `main` redeploys, docs commits included: compare content before reporting an unknown deploy | C2.Worker |
 | R3 | Migrations | `SELECT count(*) FROM d1_migrations` against the files in `migrations/` | Counts and names equal | NF-DATA1, C2.D1 |
-| R4 | Stuck jobs | Query Q1 (below) | All counts 0 | The job components |
+| R4 | Stuck jobs | Query Q1 (below) | All counts 0, and each job left its line for every date it was due (section 4b) | The job components |
 | R5 | Failed jobs | Query Q1, `*_failed_7d` columns; each failed row read with its error | Each failure has a known cause or an issue | The job components |
 | R6 | Spending | Query Q2: spend per day and per kind for 7 days | No day above 80 % of the day cap; no unpriced row; no kind more than 2 times its 4-week mean | NF-COST1 |
 | R7 | Settings changes | `SELECT at, key, old_value, new_value FROM settings_changes WHERE at > ?` | Each change listed; {{OWNER}} made it or a thread recorded it | NF-OPS9, C2.D1 |
@@ -42,12 +42,13 @@ The weekly run replaces no activity of `docs/verification/code-checks.md`. Week 
 | R13 | Preview count and settings | Previews of the Worker through the API; `checkPreviewSettings` of `checks/prelive-bindings.mjs` on the base and each Preview's build settings. The production deploy command is read and compared with `PRODUCTION_DEPLOY` | Under 400 of the cap of 500; every Preview's settings equal the base; the production command is equal | C2.Preview |
 | R14 | Stored files against rows | List every object of the live bucket (header `cf-r2-jurisdiction: eu`, following `cursor`). Read the keys the rows name (query Q3, written when the app first stores files). Compare both ways. Read only | 0 objects that no row names; 0 rows whose key is not in the bucket. A file with no row is a finding (its deletion needs {{OWNER}}'s word) | NF-DATA1, C2.R2, C2.D1 |
 | R15 | Cloud change log | Read the Cloudflare audit log since the last run; sort every non-read entry into four classes; match each thread change to a record. Section 3a | Every thread change has a record; every live deployment has a build of a commit on `main`; no entry from an unknown actor | RSK-14, C2.D1, C2.R2, C2.Worker |
-| R-RSK | Risk register (rules s. 17) | Each row whose "Next review" has passed, whose trigger fired, or that is `Proposed` and older than 14 days. Trigger sources: merged PRs; R1 to R15; the Cloudflare changelog; the Anthropic models and deprecations pages. Measure each done treatment's check once | One line per row: "RSK-n: unchanged" or what changed. A move to High goes to {{OWNER}} the same day. Docs-only commit for dates and ratings; never "Accepted by" | The rows' IDs |
+| R-RSK | Risk register (rules s. 17) | Each row whose "Next review" has passed, whose trigger fired, or that is `Proposed` and older than 14 days. Trigger sources: merged PRs; R1 to R15; the Cloudflare changelog; the Anthropic models and deprecations pages. Measure each done treatment's check once. For each C row: its stop, alarm and runbook exist | One line per row: "RSK-n: unchanged" or what changed. A move to Critical or High goes to {{OWNER}} the same day. A live part with a C row that lacks one of the three is a Critical finding. Docs-only commit for dates and ratings; never "Accepted by" | The rows' IDs |
 | R-NRM | Norms (rules s. 15) | Rows of `docs/requirements/norms.md` past "Next review" or with a fired trigger; `Gap` lines past their deadline | One line per row; a change of "Applies" or "Level" is a question to {{OWNER}}; each overdue gap is a finding | The rows' NF areas |
 | R-DGM | Diagrams (rules s. 18) | For each diagram in `docs/architecture/diagrams.md`: `git log <checked commit>..main` for a change matching its "Redraw when" trigger | One line per diagram. Out of date for more than 14 days: a low finding | RSK-13 |
 | R-LSN | Lessons (rules s. 16) | Each `Open` lesson with its age; each newly `Adopted` lesson's effect check measured | In the first run of a month the list goes to the coordinator, which starts the monthly Method round. A failed effect check is a T4 lesson | Process |
 | R-FND | Finding tickets and the daily count (rules s. 8 and 14) | One finished review of the week: its findings against its tickets and rows. Three dismissed tickets, read. Open issues with label `finding` older than two days. `docs/operations/progress/daily.csv`: the week's rows, and the newest row against GitHub's number of open issues. Each feature pull request of the week: the first commit of its branch against the row, or the count on GitHub, that its line "Open faults" names | Both numbers of the review are equal; each dismissed ticket gives reason, evidence and who decided; each old issue has a batch or a reason; no day is missing; `open` was right at `counted_at`; `findings_without_issue` is 0; no feature build started above the limit | NF-OPS18 |
 | R-PRV | Provisional choices and credentials (rules s. 2 and 3) | Open rows of `docs/decisions/provisional-register.md` past "By when". `docs/operations/credential-inventory.md` against what the connector lists by name: Worker secrets, Access service tokens, build tokens. "Last rotated" against the last rotation date | One line per overdue row, to the coordinator, which asks again that day. A credential with no row, or one not rotated within 14 days of the date, or one in use with an empty "Last rotated", is a finding. A value made after the last rotation date is in order | NF-OPS22 |
+| R-DEL | Deletions that repeat (rules s. 2) | Each row of `docs/operations/recurring-deletions.md` against its job's lines of the week, or against the platform rule read back through the connector. Lifecycle rules and jobs that delete, listed from the code and the connector, against the rows | Every deletion has a row, and does what the row says. A deletion without a row is a High finding | NF-DATA1 |
 | R-CLM | Claims and the reconciler (rules s. 19), in team mode only | `npm run claim -- status`; `gh api repos/{{GITHUB_REPO}}/branches/main/protection/required_status_checks`; the comments of the issue "Reconciler log" this week; the closed issues that still carry the label `reconcile` (closed by hand: the tool swaps it for `reconcile done`) | `main` requires the check "Claims"; each claim held for long, or with a change outside Git and no work for a week, is listed to the coordinator; one script entry per scheduled run and one reading per script run (a missing one is a low finding); each issue the reconciler had to reopen, and each run that could not read a pull request, is listed | NF-OPS13 to NF-OPS16, RSK-16, RSK-17 |
 
 Q1, stuck and failed jobs. Write it when the app has its first background job. Form (one scalar subquery per job table; thresholds are the job's longest normal run plus slack):
@@ -133,6 +134,31 @@ Two scheduled GitHub workflows on `main` (`.github/workflows/watch.yml`, `.githu
 
 - Both issues carry labels `finding`, `activity: run` and `unproven`. The coordinator starts counter-analysis and rating in the next free thread. A repeat failure comments on the open issue.
 - The weekly run reads the week's workflow runs: a day with no run is a finding.
+
+## 4b. Every scheduled job says OK or FAIL
+
+A job that stops cannot report that it stopped. So silence counts as a failure, and something other than the job looks for it.
+
+- **Each run leaves one line:** the job, the time, OK or FAIL, and its counts. A run with nothing to do says OK with 0. An app keeps the line in a table of its jobs, which Q1 reads.
+- **A second thing looks for the line.** It has its own schedule and names each job whose line is missing or late. For an app whose users depend on a job, a small Worker sends one message a day, OK or FAIL, on every date. {{OWNER}} then notices a day without a message.
+- **A new job** gets its line, its expected time and its watcher in the same pull request. Its specification names them.
+
+| Job of the loop | Its line | Who sees that it is missing |
+|---|---|---|
+| Daily count | The morning line to {{OWNER}}, and the row in `daily.csv` | {{OWNER}}; each coordinator, when the row is older than 24 hours (rules s. 8) |
+| D1, D2 | The workflow run, green or red | The weekly run: a day with no run is a finding |
+| Weekly run | The run log issue | The daily count: from Tuesday on it adds "weekly run missing" to the morning line |
+| Evening list | The list to {{OWNER}}, every evening, "0 decided" included | {{OWNER}} |
+| Overnight stall check, when on | The number of nudges in the morning line, 0 included | The person who gets that line |
+| Reconciler, in team mode | An entry in the issue "Reconciler log" | Each coordinator, daily; the weekly run, R-CLM |
+
+### The evening list
+
+{{OWNER}} sees here what was decided without a card (rules s. 3).
+
+- **Source: GitHub, not a chat.** First, the pull requests merged since the last list whose line "Merge word" names a coordinator, or whose line "Prelive check" says "skipped". Second, the changes of the rules and the method files on `main`. In team mode this shows the decisions of every person's coordinator. Only {{OWNER}}'s coordinator writes the list.
+- **One line each:** what changed, in plain words; the link; whether the prelive check was skipped, and why; the pull request's "Choices to confirm". {{OWNER}} may turn back any of them.
+- A pull request merged since the last list without the line "Merge word" is named as such.
 
 ## 5. Part L: {{OWNER}}'s account checks (monthly)
 

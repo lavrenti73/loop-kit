@@ -57,6 +57,8 @@ The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS24 and NF-PRE1 to NF-PRE4 come wi
 | NF-OPS22 | rules s. 2 and 3, registers | Every provisional choice and every credential has a holder and a date, and none passes its date unseen | The weekly run finds no open row of the provisional register past its date, no credential without a row, and no rotation missed | C1.Threads | Inspection (weekly run R-PRV, L8) |
 | NF-OPS23 | rules s. 14, overnight stall check | With `options.overnightStallCheck` on, a thread that stopped after announcing a next step is nudged the same night, at most twice | The morning line names each thread nudged, moving again and still silent; no thread got more than two nudges in a night | C1.Threads | Inspection (coordinator, each morning) |
 | NF-OPS24 | rules s. 8, merge of `main` | An unfinished merge is found before the pull request is ready | `npm run check` fails on a line that starts with a conflict marker, in any text file, documents included | C1.GitHub | Test |
+| NF-OPS25 | rules s. 2, one writer of the trace matrix | Pull requests do not conflict in a generated file | The workflow "PR gates" fails a pull request that is ready for review and changes `docs/verification/trace-matrix.md` | C3.checks/pr-gates.mjs, C1.GitHub | Test |
+| NF-OPS26 | rules s. 14, scheduled jobs | A scheduled job that stopped is noticed on its next due date | Each due date of each job has its line, OK or FAIL; each missing line was named by something other than the job | C1.Threads | Inspection (weekly run R4 for the app's jobs; {{OWNER}}, for the lines of the loop's tasks) |
 
 ## Prelive
 

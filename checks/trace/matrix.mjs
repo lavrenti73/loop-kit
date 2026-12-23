@@ -1,5 +1,5 @@
 // The trace matrix (rules s. 13): docs/verification/trace-matrix.md is this function's output on main, written by
-// `npm run trace -- --write` and never edited by hand. It holds only what the links say, so the same documents and
+// the daily count with `npm run trace -- --write` and never edited by hand. It holds only what the links say, so the same documents and
 // checks always give the same file. G6 (needs to check issues) reads GitHub and is printed, never stored.
 import { RE, idsIn } from './model.mjs';
 import { g1, g2, g3, g4, g5, g8, split } from './gates.mjs';

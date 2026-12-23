@@ -28,13 +28,14 @@ The repository is the authority. Project memory holds habits and style only. Fol
 | Norms and clause maps | `docs/requirements/norms.md`, `docs/requirements/norms/<NORM ID>.md` | Architecture; only {{OWNER}} changes "Applies" or "Level" |
 | Review activities A1 to A17 | `docs/verification/code-checks.md` | Review |
 | V&V method | `docs/verification/vv-method.md` | Method |
-| Trace matrix | `docs/verification/trace-matrix.md`, generated, never edited by hand | Build, after each merge |
+| Trace matrix | `docs/verification/trace-matrix.md`, generated, never edited by hand | The daily count only (section 14) |
 | Validation records | `docs/validation/<F number>.md` | Review, after the review of the deployment |
 | Threat model | `docs/risk/threat-model.md` | Review |
 | Risk method and register | `docs/risk/risk-management.md`; `docs/risk/risk-register.md`, `RSK-<n>` | Method keeps the method; any thread adds or rates a row |
 | Review records (architecture, screens, cost) | `docs/reviews/` | The thread that ran the review |
 | Outside reviews: instructions, and each review unchanged | `docs/reviews/external/` | Method keeps the instructions; Review commits and triages |
 | Weekly run (Operate) | `docs/operations/run-process.md` | Method; Review runs it |
+| Recurring deletions that {{OWNER}} allowed | `docs/operations/recurring-deletions.md` | The thread that builds one, after {{OWNER}}'s yes |
 | Credentials: names, purposes, rotation, never values | `docs/operations/credential-inventory.md` | The thread that needs a new one; Review checks it |
 | Improvement method (PDCA) and lessons | `docs/improvement/pdca.md`; `docs/improvement/lessons/L<nnn>-<slug>.md` | Method; the thread that met the trigger writes a lesson |
 | {{OWNER}}'s open checks | GitHub issues, label `check` | Build opens them at the merge; {{OWNER}} closes them |
@@ -55,8 +56,10 @@ The repository is the authority. Project memory holds habits and style only. Fol
 
 - **Code reaches `main` only by pull request.** A merge to `main` deploys production.
 - **Changes under `docs/` go straight to `main`**, with no pull request, in commits that hold no file outside `docs/`.
-  - Exception: a requirement or NF row verified by Test rides on the pull request with its test, as a separate commit. Gate G4 would otherwise fail `main`.
-- **Never delete live data** without {{OWNER}}'s confirmation of that one change. Prelive test data is exempt.
+  - Exception: a requirement, NF, component or control row that names code or a test not yet on `main` rides on that code's pull request, in its own commit. Otherwise G3 and G4 fail `main`.
+  - **Before each push of documents:** take `main` in; `npm run trace` exits 0; `git diff origin/main` shows only the lines you meant to change. Never copy a whole file from an older branch.
+  - **The trace matrix has one writer**, the daily count (section 13).
+- **Never delete live data** without {{OWNER}}'s confirmation of that one change. Prelive test data is exempt. A deletion that repeats needs a yes and a row in the [register](operations/recurring-deletions.md).
 - **Never put a secret** in the repository, a document or a chat.
 - **Every credential is in the [inventory](operations/credential-inventory.md) before it is used**: name, purpose, holder, scope, never the value. Each one marked "Rotates: yes" rotates in the week from 15 January, 15 April, 15 July and 15 October. One that may have leaked rotates at once.
 - **Threads change the Cloudflare settings**, not {{OWNER}}, through the Cloudflare API connector or `wrangler`: Workers, D1, R2, Workers Builds, variables, cron triggers, Previews, AI Gateway.
@@ -65,12 +68,12 @@ The repository is the authority. Project memory holds habits and style only. Fol
 
 ## 3. Decisions and questions
 
-- {{OWNER}} decides what the app does, priorities, build order, spending limits, merges (unless handed to the threads), the deletion of live data and who may sign in (the Access policy).
+- {{OWNER}} decides what the app does, priorities, build order, spending limits, the deletion of live data and who may sign in (the Access policy). Merges: "Who decides what" below.
 - **The gates** are the only points where work waits for {{OWNER}}:
   - the answers that make a decision record;
   - the approval word of a specification, and of a later change to it (section 8, step 3);
   - which maker's model may read the repository for an outside review (section 8);
-  - the merge word, unless handed to the threads;
+  - the merge word, for a pull request on {{OWNER}}'s side of "Who decides what";
   - the deletion of live data, a spending limit, the Access policy;
   - the acceptance of a risk of Action Priority H or M (section 17), or of a fault rated Medium or above as it is (section 8);
   - a change of "Applies" or "Level" of a norm (section 15);
@@ -78,8 +81,22 @@ The repository is the authority. Project memory holds habits and style only. Fol
 - Ask only what is {{OWNER}}'s, and anything that cannot be undone. Make every other choice and list it as "Choices beyond the decisions, to confirm".
 - Every question goes in a questionnaire (a decision card), recommended option first. Each option says in plain words what it changes for the app, the data, the cost and later work, and whether it can be undone. No jargon. Mechanism and risk stay in the document; the card carries only what is needed to choose.
 - **Work does not wait for every answer.** A question may run on a safe default that can be undone and is none of the gates. The thread adds a row to the [provisional register](decisions/provisional-register.md): the default, who settles it, by which date, how to change it. The question is still asked.
-- {{OWNER}}'s word in chat is the decision (in team mode: section 19). Merging a pull request accepts the Claude choices it lists. {{OWNER}} may correct any choice at any time.
+- {{OWNER}}'s word in chat is the decision (in team mode: section 19). A merge on {{OWNER}}'s word accepts the Claude choices it lists. {{OWNER}} may correct any choice at any time.
 - A thread that needs {{OWNER}}'s word stops and reports to the coordinator, which asks.
+
+### Who decides what
+
+A yes given out of habit checks nothing. So {{OWNER}} gets few cards, one at a time.
+
+| {{OWNER}} decides | The coordinator decides, and lists it the same evening |
+|---|---|
+| What users see: screens and texts | The merge of a pull request that a separate review cleared and that touches nothing on the left |
+| Rules on money and permissions | Skipping a prelive check that cannot run ([prelive.md](specs/prelive.md) s. 11) |
+| Deleting data, spending, settings of who can sign in, read or deploy, accepting a risk or a missed check | Working rules that change no gate and no hard limit |
+
+- A check that ran and failed counts as missed. In doubt, {{OWNER}} decides. Section 2 and the gates above stand.
+- Before the merge, the coordinator fills the lines "Merge word" and "Prelive check" of the pull request: who decided, why.
+- {{OWNER}} may move any of it in one sentence, kept as a decision record.
 
 ## 4. Coordinator
 
@@ -91,7 +108,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 6. Decision records, specifications and other changes under `docs/` go straight to `main`, never in a commit with code (section 2).
 7. On "status" it answers from threads, open pull requests, `check` issues and the feature register: live commit, in progress, waiting on {{OWNER}}, next steps.
 8. After a change of `docs/rules.md` or the instructions, it tells each open thread what changed and where. In team mode this covers every change on `main` to a part a thread claims or uses, and each coordinator syncs at the points of section 19.
-9. Every morning it posts one line to {{OWNER}}: issues opened, closed and still open, from the daily count (section 14). In team mode only {{OWNER}}'s coordinator does this. Where the overnight stall check is on, each other person's coordinator posts the night's nudges to that person.
+9. Every morning it posts one line to {{OWNER}}: issues opened, closed and still open, from the daily count (section 14). Every evening it posts what coordinators decided under section 3 ([list](operations/run-process.md)). In team mode only {{OWNER}}'s coordinator does both. Where the overnight stall check is on, each other person's coordinator posts the night's nudges to that person.
 10. Before it starts a feature build, it reads the newest daily count and applies the limit on open faults (section 8). The build starts with the first commit of its branch. The line "Open faults" of the pull request names the row that was read, or the coordinator's own count with its time.
 
 ### Briefs
@@ -168,7 +185,7 @@ A thread without a type in its brief is Ideation: no code. A request outside the
 ### Phases: Build, Release, Operate
 
 - **Build**, from the approved specification to the merge word: section 7, then steps 1 to 5 below. Verified by gates G1 to G8 in `npm run check`, A16 in round 1 and mutation runs on fixes.
-- **Release**, from the merge to done: the merge, the deploy check, the matrix refresh, `check` issues, steps 6 and 7, the validation record (section 13).
+- **Release**, from the merge to done: the merge, the deploy check, `check` issues, steps 6 and 7, the validation record (section 13).
 - **Operate** checks the live app between releases: section 14.
 
 ### Design review
@@ -180,13 +197,13 @@ A thread without a type in its brief is Ideation: no code. A request outside the
   - tables and migrations fit the live schema;
   - new threat rows, the cost estimate, the norm rows the feature touches;
   - the register diagrams it changes, drawn with catalogue IDs;
-  - the risks are rated, and each H or M row has a treatment or a request for acceptance;
+  - the risks are rated, and each H or M row has a treatment or a request for acceptance, each C row its three safeguards;
   - every "Not met if" and "Fails if" cell names an observation.
 - Findings pass counter-analysis layer 1, then go to the author as numbered rows of one issue per specification. The author refutes with evidence or fixes the specification in a docs commit. After one clean pass the coordinator asks {{OWNER}} for the approval word. M3 follows that word.
 
 ### Docs update
 
-- After the deploy check, the Build thread brings the documents in line with what went live, in one docs commit per merge: `docs/architecture/`, `components.md`, the regenerated trace matrix, and each register diagram whose trigger the slice met (section 18), with its "Last checked against code" line.
+- After the deploy check, the Build thread brings the documents in line with what went live, in one docs commit per merge: `docs/architecture/`, `components.md`, and each register diagram whose trigger the slice met (section 18), with its "Last checked against code" line.
 - The review of the deployment checks this. A gap is a finding.
 
 ### Prelive
@@ -198,11 +215,11 @@ Every pull request goes through prelive before the merge request. Method in full
 - **Unreviewed code is untrusted**, whoever pushed it. A Preview gets only what hostile code may misuse within a stated bound ([specs/prelive.md](specs/prelive.md) s. 13). It reaches a paid service only through a broker deployed from `main`, with a cap that {{OWNER}} decided.
 - **Prelive checks.** The Review thread runs A17 on the PR head after the branch holds `main`, before step 5. A failed check is a finding.
 - **Promote to live.** The merge promotes the same code; the production deploy command runs the guard with `--production` first.
-- **Fallback** when Previews fail for a platform reason: the loop runs without prelive, the PR comment says "prelive unavailable", and the coordinator tells {{OWNER}} the same day.
+- **Fallback** when Previews fail for a platform reason: the loop runs without prelive, and each skipped check is recorded (section 3; [prelive.md](specs/prelive.md) s. 11).
 
 ### The loop
 
-The coordinator starts each step. {{OWNER}} is asked only for the merge word (unless handed over) and for questions that are the owner's.
+The coordinator starts each step. {{OWNER}} is asked only for what section 3, "Who decides what", puts on the owner's side.
 
 - **Review on another model.** A Review thread runs on a different model from the Build thread whose work it reviews: design review, steps 2, 4 and 6, and the weekly run (IEEE 1012, technical independence). {{OWNER}} chooses the pair in a decision record; by default {{REVIEW_MODEL}} reviews and {{BUILD_MODEL}} builds. The coordinator attaches that choice to each Review brief, and the review comment names the model it ran on. If that model is not available, the review runs, says so, and the coordinator tells {{OWNER}}. Limit: two models of one maker give partial independence.
 
@@ -211,7 +228,7 @@ The coordinator starts each step. {{OWNER}} is asked only for the merge word (un
 3. **Spec gap first.** When a finding shows that the approved specification is silent or wrong, the specification changes first. An Architecture thread changes the text in a docs commit, and {{OWNER}} approves it by word. The fix may be written meanwhile; it merges only after that word. The ticket links the commit and the word.
    The Build thread makes each finding fail in a new test on the unfixed code (layer 2), then fixes it on the same branch. A finding it cannot make fail gets a refutation with evidence on its ticket, not a fix.
 4. The Review thread reviews the fix commits: A1 with a mutation run per fix, in both directions (section 9). It rules on each refutation: the finding stands only with a reproduction; otherwise label `refuted` or `unproven`. New findings get their tickets and go back to step 3.
-5. The merge word is asked when a review finds nothing, A17 passes on the commit that review cleared and, for a page change, the screen check is clear on it. The coordinator gives {{OWNER}} the PR link, the cleared commit id, the A17 comment, the screen check and the choices to confirm. Where {{OWNER}} has handed the merge to the threads, the Build thread merges.
+5. The merge word is asked when a review finds nothing, A17 passes on the commit that review cleared (or was skipped, section 3) and, for a page change, the screen check is clear on it. The coordinator gives {{OWNER}} the PR link, the cleared commit id, the A17 comment, the screen check and the choices to confirm. Section 3 says which merges it decides itself. The Build thread merges.
    - **Merge only what was reviewed.** Each clear review comment names the full commit id it cleared, and the merge takes exactly that commit. After any later commit, a merge of `main` included, the reviewer looks again and names the new id. For a merge of `main`, that look compares the pull request's own changes before and after. The merge call passes the cleared id, so GitHub refuses a head that moved: `gh api -X PUT repos/{{GITHUB_REPO}}/pulls/<n>/merge -f sha=<cleared id>`.
    - *Limit.* A merge pressed on the GitHub page does not pass the id. There, the person who merges compares the two ids first.
 6. After the merge, the Build thread runs the deploy check. The Review thread then reviews the deployment: A9 on the merge commit, A1 on the fix commits.
@@ -295,7 +312,7 @@ The number is `limits.openMediumFaults` in `loop.config.json`. It starts at 10. 
 
 ## 11. Standing principles
 
-P1 a setting for every value {{OWNER}} may change without a deploy. P2 each run records its settings. P3 flexible where the owner may change their mind. P4 history kept: a new run adds a record. P5 an estimate before every paid action; every paid call recorded. P6 no check blocks a deploy; checks run when started or on a schedule. One exception, in team mode only: the check "Claims" blocks a merge (section 19). P7 code computes what a rule can. P8 code checks every model output. P9 outside text enters a prompt only as marked data. P10 provenance shown to the reader. P11 a model per step with its price; prompts visible and read-only.
+P1 a setting for every value {{OWNER}} may change without a deploy. P2 each run records its settings. P3 flexible where the owner may change their mind. P4 history kept: a new run adds a record. P5 an estimate before every paid action; every paid call recorded. P6 no check blocks a deploy; checks run when started or on a schedule. One exception, in team mode: the check "Claims" blocks a merge (section 19). P7 code computes what a rule can. P8 code checks every model output. P9 outside text enters a prompt only as marked data. P10 provenance shown to the reader. P11 a model per step with its price; prompts visible and read-only.
 
 P8 to P11 apply when the app calls a language model. Otherwise `docs/requirements/nfr.md` marks them "not applicable".
 
@@ -317,7 +334,7 @@ Method in full, with IDs and gates: [verification/vv-method.md](verification/vv-
 - **IDs** for needs, requirements, interactions, NF rows and components are given once and never reused. Forms: vv-method s. 3.
 - **Falsifiable.** Each need has "Not met if", each requirement "Fails if". Both name an observation that a named check, measure or person can make.
 - **Links point up and live beside the artefact.** A requirement names its needs, its C2 components (and C3 where it is code) and its verification method. A test label starts with the IDs it verifies. The body of a `check` issue starts with `Validates:` and need IDs.
-- **Matrix.** The Build thread runs `npm run trace -- --write` after each merge, in that merge's docs commit.
+- **Matrix.** The daily count runs `npm run trace -- --write` once a day. It may lag: the gates read the sources. "PR gates" fails a pull request that changes it.
 - **Gates.** G1 to G5 and G8 run in `npm run check` (`checks/trace.test.mjs`). They fail on a missing or broken link, on calls that differ from a sequence diagram, and on an empty "Fails if". With `options.writeProtection` on, the write protection gate of section 9 runs there too. G6 is a report: `npm run trace -- --issues`. G7 is the diagram gate of section 18.
 - **Review.** A16, in round 1 of each PR, asks: would the named checks fail if the requirement broke? After the review of the deployment, Review writes `docs/validation/<F>.md`: each need, its evidence, Met, Partly met or Not met. Partly or Not met opens a correction slice or a new F number, {{OWNER}}'s choice.
 - **{{OWNER}}** approves the requirement table with the specification, closes `check` issues and reads the validation verdict.
@@ -330,7 +347,8 @@ Process in full: [operations/run-process.md](operations/run-process.md).
 - A scheduled task wakes the coordinator each week, and the coordinator starts a Review thread for the run. Every check is read-only. The run never fixes: a fix goes through the Build and Release loop.
 - A failed check is measured again once before its issue is filed.
 - **Response times:** critical contained within 24 hours, high fixed within 7 days, medium 14, low 30.
-- **Daily count.** Each morning a scheduled task adds one row to `docs/operations/progress/daily.csv` and redraws {{OWNER}}'s page. Method: [operations/progress/README.md](operations/progress/README.md). In team mode it runs in {{OWNER}}'s project only.
+- **Daily count.** Each morning a scheduled task writes the trace matrix, adds one row to `docs/operations/progress/daily.csv` and redraws {{OWNER}}'s page. Method: [operations/progress/README.md](operations/progress/README.md). In team mode it runs in {{OWNER}}'s project only.
+- **Every scheduled job says OK or FAIL each time it runs**, the app's and the loop's. Silence is a failure, and something other than the job looks for it. Method: [run-process.md](operations/run-process.md) s. 4b.
 - **Daily watch and nightly test.** Two scheduled workflows run `npm audit` and `npm run check` on `main` and only report. The coordinator starts counter-analysis and rating of a failure the same day.
 - **Overnight stall check**, an option (`options.overnightStallCheck`, off, because it uses tokens each night). Method: [operations/overnight-stall-check.md](operations/overnight-stall-check.md).
 
@@ -359,10 +377,10 @@ Method in full: [improvement/pdca.md](improvement/pdca.md). Lessons: [improvemen
 Method in full: [risk/risk-management.md](risk/risk-management.md). Register: [risk/risk-register.md](risk/risk-register.md).
 
 - **What a risk is.** An uncertain future event that would harm an objective, written as cause, event and effect. A defect that exists now is a finding; a cause in the way of working is a lesson; a missing clause is a norm gap.
-- **Who identifies.** Any thread that meets a risk of any kind adds a row the same day, state `Proposed`, in a docs-only commit. It rates severity, occurrence and detection from 1 to 10 and reads the Action Priority (AP) H, M or L from the table of the method.
+- **Who identifies.** Any thread that meets a risk of any kind adds a row the same day, state `Proposed`, in a docs-only commit. It rates severity, occurrence and detection from 1 to 10 and reads the Action Priority (AP) H, M or L from the table of the method. C, Critical, stands above it.
 - **Who treats.** Code: a Build slice. A change of what the app does: Ideation. An owner's step: {{OWNER}}, with steps. The coordinator routes each.
-- **Who accepts.** {{OWNER}} accepts AP H and M. The rating thread may accept AP L and lists it in the next monthly digest. A move to H goes to {{OWNER}} the same day.
-- A risk row never blocks a deploy (P6). A risk a gate can close becomes a gate, and its row closes.
+- **Who accepts.** Nobody accepts C. {{OWNER}} accepts AP H and M. The rating thread may accept AP L and lists it in the next monthly digest. A move to C or H goes to {{OWNER}} the same day.
+- A C risk keeps its part from going live. No other row does, and no check reads them (P6). A risk a gate can close becomes a gate, and its row closes.
 
 ## 18. Mandatory diagrams
 
