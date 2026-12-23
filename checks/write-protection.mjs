@@ -11,9 +11,10 @@
 //                              wrote is true when any write statement reached the database.
 //
 // Limit: undeclared() reads text, line by line. It sees a comparison with a write method, a list of methods that is
-// searched, app.on('POST', ...), and a call such as app.post(...) on an object named app, router, route, routes or api.
+// searched, app.on('POST', ...), and a call such as app.post(...) on an object named app or router.
 // It does not see a write behind a GET, a branch "not GET" (that is also how a route refuses a write), a router with
 // another name whose path is not on the same line, or a method name built from a variable. Those are for Review (A6).
+// A line that only calls out, such as ['GET', 'POST'].includes(init.method), is reported too: write it another way.
 
 export const WRITES = ['POST', 'PUT', 'PATCH', 'DELETE'];
 export const ROUTES_FILE = 'src/write-routes.js';
@@ -50,9 +51,9 @@ export function undeclared(src) {
     new RegExp(`(?:[!=]==?|\\bcase)\\s*${q}(?:${m})${q}`),          // method === 'POST', case 'POST'
     new RegExp(`${q}(?:${m})${q}\\s*[!=]==?`),                      // 'POST' === method
     new RegExp(`\\.(?:${m.toLowerCase()}|all)\\(\\s*${q}/[^'"\`]*${q}\\s*,`),   // app.post('/x', f), app.all('/x', f)
-    new RegExp(`\\b(?:app|router|routes?|api)\\.(?:${m.toLowerCase()}|all)\\(`, 'i'), // router.post(path, f), or the path on the next line
-    new RegExp(`\\.on\\(\\s*\\[?[^\\])]*${q}(?:${m})${q}`),            // app.on('POST', '/x', f), app.on(['PUT', 'POST'], ...)
-    new RegExp(`\\[[^\\]]*${q}(?:${m})${q}[^\\]]*\\]\\s*\\.(?:includes|indexOf|some)\\(`), // ['POST', 'PUT'].includes(method)
+    new RegExp(`\\b(?:app|router)\\.(?:${m.toLowerCase()}|all)\\(`), // router.post(path, f), or the path on the next line
+    new RegExp(`\\b(?:app|router)\\.on\\(\\s*\\[?[^\\])]*${q}(?:${m})${q}`),            // app.on('POST', '/x', f), app.on(['PUT', 'POST'], ...)
+    new RegExp(`\\[[^\\]]*${q}(?:${m})${q}[^\\]]*\\]\\s*\\.(?:includes|indexOf)\\(`), // ['POST', 'PUT'].includes(method)
   ];
   return Object.entries(src).filter(([p]) => p !== ROUTES_FILE).flatMap(([p, text]) => text.split('\n')
     .flatMap((l, i) => (forms.some((re) => re.test(l)) ? [`${p}:${i + 1}: a write method is handled outside ${ROUTES_FILE}`] : [])));

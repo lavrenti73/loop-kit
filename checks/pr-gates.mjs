@@ -3,7 +3,7 @@
 // Report gate (RSK-10 treatment, rules s. 7). The body of every pull request holds the stop point: a heading "Stop point"
 // and four answers (truth table; who else calls this; which two mutations should fail; what the comments promise), each
 // a heading or a lead line followed by text. Its fifth item is the boundary card: four facts (CARD below), each after
-// its name and ".", ":" or "|" (a table row), or "No boundary crossed:" with a reason of at least three words, on its line or the next. The gate sees that
+// its name and ".", ":" or "|" (a table row), or "No boundary crossed:" with a reason of at least three words on the same line. The gate sees that
 // the card is filled, not whether a boundary was crossed; Review checks that against the diff. A pull request ready for review (not a draft) also holds the PR report
 // headings of rules s. 7 (REPORT below); one that changes page code (web/) also holds "Screenshots" naming 1440, 1024
 // and 390 px (any section whose heading names screenshots may hold them), or the line "No visible change:" with a reason of at least three words (for example, only a comment
@@ -44,8 +44,8 @@ export const ANSWERS = [
 export const CARD = ['Owner of the rule', 'Expected impact', 'Proof', 'Uncertainty'];
 const BOUNDARY = /^boundary card\b/i;
 const MARK = '(?:\\*\\*|__|\\*|_)?';
-/** "No boundary crossed" and its reason: the rest of the line, or the next line when that one starts no item of its own. */
-const NO_BOUNDARY = new RegExp(`No boundary crossed${MARK}(?:[.:]${MARK}|(?=[ \\t]*(?:\\n|$)))[ \\t]*(?:\\n(?![^.:\\n]{1,70}:)[ \\t]*)?(.*)`, 'i');
+/** "No boundary crossed" and its reason, the rest of the line. */
+const NO_BOUNDARY = new RegExp(`No boundary crossed${MARK}(?:[.:]${MARK}|(?=[ \\t]*(?:\\n|$)))[ \\t]*(.*)`, 'i');
 const STOP = /^stop point\b/i;
 const SHOTS = /\bscreenshots?\b/i;
 const WIDTHS = CONFIG.pr?.widths || ['1440', '1024', '390'];
@@ -103,20 +103,20 @@ function cardFindings(s, body) {
   const card = s[k], later = s.slice(k + 1), isFact = (x) => CARD.some((c) => x.title.toLowerCase().startsWith(c.toLowerCase()));
   const indent = (x) => lines[x.at].search(/\S/);
   // A report heading written as a plain item ends the card when no fact follows it and it is not a sub-item of the last fact.
-  const reportItem = (x, i) => REPORT.some((r) => r.re.test(x.title)) && !later.slice(i + 1).some(isFact)
+  const reportItem = (x, i) => [...REPORT, { re: SHOTS }, { re: /^trace\b/i }].some((r) => r.re.test(x.title)) && !later.slice(i + 1).some(isFact)
     && indent(x) <= indent(later.slice(0, i).findLast(isFact) || card);
   const end = later.find((x, i) => !isFact(x)
     && ((x.kind === '#' && (card.kind !== '#' || x.level <= card.level)) || (x.kind === '*' && card.kind !== '#') || ANSWERS.some((a) => a.re.test(x.title)) || reportItem(x, i)));
   const text = [card.rest, ...lines.slice(card.at + 1, end ? end.at : lines.length)].join('\n').replace(/<!--[\s\S]*?-->/g, '').replace(/<[^<>\n]*>/g, '');
   // A fact starts at its name and is followed by ".", ":", "|" or the end of the line; a bold name needs none of them.
   // Inside a sentence only the name with its capital counts, so that "shown by proof." is no fact. At the start of an
-  // item, a bold part or a table row it counts in any case.
-  const names = [...text.matchAll(new RegExp(`(?:(\\*\\*|__)(${CARD.join('|')})\\1|${MARK}\\b(${CARD.join('|')})${MARK}(?:[.:]|[ \\t]*\\||[ \\t]*$)${MARK})`, 'gim'))]
-    .map((m) => ({ name: m[2] || m[3], bold: !!m[2], at: m.index, end: m.index + m[0].length }))
-    .filter((m) => m.bold || CARD.includes(m.name) || /^\s*(?:[-*+]|\d+[.)]|\|)\s*$/.test(text.slice(text.lastIndexOf('\n', m.at - 1) + 1, m.at)));
+  // item, a bold part or a table row it counts in any case. In a table only the first cell of a row is a name.
+  const names = [...text.matchAll(new RegExp(`(?:(\\*\\*|__)(${CARD.join('|')})\\1|${MARK}\\b(${CARD.join('|')})["\u201d]?${MARK}(?:[.:]|([ \\t]*\\|)|[ \\t]*$)${MARK})`, 'gim'))]
+    .map((m) => ({ name: m[2] || m[3], bold: !!m[2], cell: !!m[4], at: m.index, end: m.index + m[0].length }))
+    .filter((m) => m.bold || (CARD.includes(m.name) && !m.cell) || /^\s*(?:[-*+]|\d+[.)]|\|)\s*["\u201c]?$/.test(text.slice(text.lastIndexOf('\n', m.at - 1) + 1, m.at)));
   const none = text.match(NO_BOUNDARY);
   if (none && words(none[1]) >= 3) return [];
-  if (none && !names.length) return ['"No boundary crossed:" needs a reason of at least three words'];
+  if (none && !names.length) return ['"No boundary crossed:" needs a reason of at least three words on the same line'];
   return CARD.flatMap((c) => {
     const i = names.findIndex((m) => m.name.toLowerCase() === c.toLowerCase());
     if (i < 0) return [`the boundary card has no "${c}" (rules s. 7)`];

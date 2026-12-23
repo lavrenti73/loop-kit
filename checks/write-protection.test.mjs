@@ -70,8 +70,8 @@ test('NF-OPS21: a list entry with a gap is a finding', () => {
 test('NF-OPS21: a write method handled outside the list is found in each form; reads and outgoing requests are not', () => {
   const hit = (text) => undeclared({ 'src/a.js': `\n${text}` });
   for (const t of ["if (request.method === 'POST') {", "if ('DELETE' == m)", 'case "PUT":', "app.patch('/x', f)", "router.all('/x', f)", "if (m !== `POST`)",
-    "if (['POST', 'PUT'].includes(request.method)) {", "app.on('POST', '/x', f)", "app.on(['GET', 'PUT'], '/x', f)", "router.post(path, f)", "app.post("]) assert.deepEqual(hit(t), ['src/a.js:2: a write method is handled outside src/write-routes.js'], t);
-  for (const t of ["if (request.method === 'GET') {", "fetch(url, { method: 'POST' })", "map.delete('/x')", "cache.delete(key)", "if (request.method !== 'GET') return refuse(405);", "emitter.on('message', f)", "['a'].includes(x)"]) assert.deepEqual(hit(t), [], t);
+    "if (['POST', 'PUT'].includes(request.method)) {", "app.on('POST', '/x', f)", "app.on(['GET', 'PUT'], '/x', f)", "router.post(path, f)", "if (['PUT'].indexOf(m) >= 0)", "app.post("]) assert.deepEqual(hit(t), ['src/a.js:2: a write method is handled outside src/write-routes.js'], t);
+  for (const t of ["if (request.method === 'GET') {", "fetch(url, { method: 'POST' })", "map.delete('/x')", "cache.delete(key)", "if (request.method !== 'GET') return refuse(405);", "emitter.on('DELETE', f)", "await api.post(url, body)", "env.API.put(k, v)", "routes.delete(path)", "['a'].includes(x)"]) assert.deepEqual(hit(t), [], t);
   assert.deepEqual(undeclared({ [ROUTES_FILE]: "case 'POST':" }), []);
 });
 

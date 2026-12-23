@@ -19,6 +19,7 @@ test('NF-OPS19: the Worker of this repository starts in workerd', async () => {
   // start() throws when it does not. What the Worker answers is for the tests of its routes.
   const r = await start(workerConfig(), '/api/health');
   assert.ok(r.status || r.error, JSON.stringify(r));
+  assert.doesNotMatch(r.error || '', /does not export a fetch/, 'the Worker has no fetch handler');
 });
 
 test('NF-OPS19: a Worker that starts passes, whether its route answers or reads a table that the empty database lacks', async () => {
