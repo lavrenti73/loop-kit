@@ -46,8 +46,8 @@ test('NF-OPS12: a run over a tree changes text files, names the package, skips n
 
 test('NF-OPS12: a run leaves the files alone that hold placeholders on purpose, so the checks pass right after it', () => {
   const root = mkdtempSync(join(tmpdir(), 'init-')), text = 'const a = "{{APP}}";';
-  mkdirSync(join(root, 'scripts')); mkdirSync(join(root, 'checks'));
-  const keep = ['scripts/init.mjs', 'checks/init.test.mjs', 'checks/startup.test.mjs'];
+  for (const d of ['scripts', 'checks', 'packages/cloudflare/checks']) mkdirSync(join(root, d), { recursive: true });
+  const keep = ['scripts/init.mjs', 'checks/init.test.mjs', 'packages/cloudflare/checks/startup.test.mjs'];
   for (const f of [...keep, 'checks/other.mjs']) writeFileSync(join(root, f), text);
   assert.deepEqual(run(root, config).changed, ['checks/other.mjs']);
   for (const f of keep) assert.equal(readFileSync(join(root, f), 'utf8'), text, f);

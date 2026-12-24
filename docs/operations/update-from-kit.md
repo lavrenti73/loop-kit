@@ -23,7 +23,7 @@ This pull request holds code and documents together. That is an exception to rul
 
 ## 2. Bring the changes in
 
-The script compares two states of the kit: the one this project came from, and the newest. It fills both with the project's own values. Git then merges only the difference, so the project's own work stays. Run it with Bash from the root of the project's repository:
+The script compares two states of the kit: the one this project came from, and the newest. It fills both with the project's own values. Git then merges only the difference, so the project's own work stays. A file that the kit moved takes the project's changes along; 30% likeness is enough for Git to follow it. Run it with Bash from the root of the project's repository:
 
 ```bash
 set -eu
@@ -54,7 +54,7 @@ T1=$(snap "$BASE"); T2=$(snap "$NEW")
 OLD_KIT=$(git commit-tree -m "Loop kit $BASE" "$T1")
 NEW_KIT=$(git commit-tree -m "Loop kit $NEW" -p "$OLD_KIT" "$T2")
 git switch -c "kit-update-$(git -C "$KIT" rev-parse --short "$NEW")"
-git cherry-pick --no-commit "$NEW_KIT" || true
+git cherry-pick --no-commit -X find-renames=30% "$NEW_KIT" || true
 echo "Kit: from $BASE to $NEW"
 echo "Read the difference with: git diff $OLD_KIT $NEW_KIT"
 echo "In conflict:"; git diff --name-only --diff-filter=U
@@ -69,8 +69,30 @@ echo "In conflict:"; git diff --name-only --diff-filter=U
 3. **Numbers.** The update may bring an ID (NF, RSK, F, L or a check) that the project already uses for something else. The project's ID stays. Give the kit's row the next free number everywhere in the update, its tests included, and list the pair in the decision record.
 4. **Files the project deleted or replaced.** Git reports them as conflicts. Leave them out, unless another changed file needs them.
 5. **Settings.** Keep every value in `loop.config.json` that the project set. New options keep the kit's default. Team mode stays as it is. If it is on, copy `docs/templates/claims.yml` and `docs/templates/reconciler.yml` over their copies in `.github/workflows/`, and keep the project's cron.
-6. **Record the state.** Set `"kit": { "commit": "<the full id after 'to' in the script's output>" }` at the top level of `loop.config.json`. The next update starts there.
-7. **Decision record.** Write one in `docs/decisions/`: the owner's line, the two kit commits, what was left out and why, renumbered IDs, choices to confirm.
+6. **Moved files.** Follow section 3a.
+7. **Record the state.** Set `"kit": { "commit": "<the full id after 'to' in the script's output>" }` at the top level of `loop.config.json`. The next update starts there.
+8. **Decision record.** Write one in `docs/decisions/`: the owner's line, the two kit commits, what was left out and why, renumbered IDs, choices to confirm.
+
+### 3a. Files that the kit moved
+
+On 2026-12-23 the Cloudflare files moved to `packages/cloudflare/`. The build settings in Cloudflare name two of them by path, and no pull request can change those settings. Two small files at the old paths keep every build working until the settings are changed. The order:
+
+1. **In the update's pull request.** First read the project's build settings through the connector (`docs/operations/run-process.md` R13). If a Deploy command or a Preview command names an old path, put the two files in place:
+   ```bash
+   cp packages/cloudflare/old-paths/prelive-guard.mjs checks/prelive-guard.mjs
+   cp packages/cloudflare/old-paths/preview-deploy.sh scripts/preview-deploy.sh
+   ```
+   If the settings cannot be read, put them in place too. Then, in every project, find the project's own files that name an old path, and correct each one:
+   ```bash
+   git grep -nE "(prelive-guard|prelive-bindings|preview-build\.test|startup|startup\.test)\.mjs|checks/prelive\.test|preview-deploy\.sh|build-inputs\.mjs|specs/prelive\.md" -- . ':!packages' ':!docs/decisions' ':!docs/handoffs' ':!checks/prelive-guard.mjs' ':!scripts/preview-deploy.sh' ':!checks/reconcile.test.mjs' ':!docs/verification/trace-matrix.md' ':!docs/operations/update-from-kit.md' | grep -v packages/cloudflare/
+   ```
+   The files left out are the two copies, closed records and texts of the kit. A component ID such as `C3.checks/prelive-guard.mjs` stays; its anchor names the new path. A page builder `scripts/build-page.mjs` imports `../packages/cloudflare/scripts/build-inputs.mjs`.
+2. **Merge.** Live and Previews go on building through the two files.
+3. **After the merge, a thread changes the build settings** through the connector, for live and for Previews. All settings of `SETUP.md` s. 4 then hold, with `?patch_existing_previews=true`; the Deploy command and the Preview command name `packages/cloudflare/`. It records the values before and after in an `ops change` issue and reads them back with `checkPreviewSettings`. Do it the same day: a Preview command older than `preview-deploy.sh` still lets a branch take part in its own build (RSK-3).
+4. **Check:** one push to a test branch builds a Preview, and the next build of `main` deploys. If either fails, put the old values back; the two files still serve them.
+5. **A second, small pull request removes the two files.** Only after step 4 has passed. The update is not finished while they stand.
+
+A project whose settings name no old path needs only the search of step 1.
 
 Then run:
 
@@ -93,7 +115,7 @@ git diff <old> <new> -- PROJECT-INSTRUCTIONS.md
 
 Each changed or new step in `SETUP.md` may ask for something that no pull request can carry: a label, a scheduled task, a build setting, an access rule. For each one, read the present state first. Then put it in one table: the step, who does it, before or after the merge, and its check.
 
-- **You do,** after the merge: labels, scheduled tasks, and the cloud settings that rules s. 2 gives to threads. Record each and read it back.
+- **You do,** after the merge: the build settings of section 3a, labels, scheduled tasks, and the cloud settings that rules s. 2 gives to threads. Record each and read it back.
 - **The owner does:** access rules, tokens, members, billing. Give click-by-click steps. A new access rule is in place and checked before the old one is removed.
 - A setting that the merged code needs in order to deploy comes before the merge. Say so.
 
@@ -114,4 +136,4 @@ Open one pull request with the title "Update from the loop kit, <short id>". It 
 2. Give the owner the text of `PROJECT-INSTRUCTIONS.md` below its line, taken from the merged `main`, to paste over the whole of the project's instructions. No tool can do this step. Point out anything the present instructions hold that the new text lacks. In team mode, each person pastes it.
 3. The coordinator tells every open thread what changed and where (rules s. 4).
 
-**Check:** a new chat in the project names the same `Instructions version` as `PROJECT-INSTRUCTIONS.md` on `main`. `kit.commit` on `main` is the id of this update. Running the script again prints "Already up to date", unless the kit has moved since.
+**Check:** a new chat in the project names the same `Instructions version` as `PROJECT-INSTRUCTIONS.md` on `main`. `kit.commit` on `main` is the id of this update. `checks/prelive-guard.mjs` and `scripts/preview-deploy.sh` are gone (section 3a). Running the script again prints "Already up to date", unless the kit has moved since.

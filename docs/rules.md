@@ -63,7 +63,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 - **Never delete live data** without {{OWNER}}'s confirmation of that one change. Prelive test data is exempt. A deletion that repeats needs two yeses and a row in the [register](operations/recurring-deletions.md).
 - **Never put a secret** in the repository, a document or a chat.
 - **Every credential is in the [inventory](operations/credential-inventory.md) before it is used**: name, purpose, holder, scope, never the value. Each one marked "Rotates: yes" rotates in the week from 15 January, 15 April, 15 July and 15 October. One that may have leaked rotates at once.
-- **Threads change the Cloudflare settings**, not {{OWNER}}, through the Cloudflare API connector or `wrangler`: Workers, D1, R2, Workers Builds, variables, cron triggers, Previews, AI Gateway.
+- **Threads change the cloud settings**, not {{OWNER}}, through the platform's connector or command line: resources, builds, variables, schedules.
 - **Each such change is recorded and read back**: in the PR report inside a slice, otherwise in one issue labelled `ops change`. The record holds what changed, the value before and after, why, and the read-back. A change that fails its read-back is undone and reported. The weekly run matches the audit log against these records (R15).
 - **{{OWNER}}'s steps** remain only where no tool reaches: billing and payment, sign-in and two-factor, account members, API tokens, secret values, the model provider's console. The thread gives click-by-click steps and a way to check the result.
 
@@ -92,7 +92,7 @@ A yes given out of habit checks nothing. So {{OWNER}} gets few cards, one at a t
 | {{OWNER}} decides | The coordinator decides, and lists it the same evening |
 |---|---|
 | What users see: screens and texts | The merge of a pull request that a separate review cleared and that touches nothing on the left |
-| Rules on money and permissions | Skipping a prelive check that cannot run ([prelive.md](specs/prelive.md) s. 11) |
+| Rules on money and permissions | Skipping a prelive check that cannot run ([prelive.md](../packages/cloudflare/prelive.md) s. 11) |
 | Deleting data, spending, settings of who can sign in, read or deploy, accepting a risk or a missed check | Working rules that change no gate and no hard limit |
 
 - A check that ran and failed counts as missed. In doubt, {{OWNER}} decides. Section 2 and the gates above stand.
@@ -180,7 +180,7 @@ Method and document types: [records/README.md](records/README.md).
   4. *What the comments promise.* Each code comment and doc line the slice touches that states a behaviour; the slice keeps it true or changes it.
   5. *Boundary card.* For a change across a component of the catalogue, or of a contract that another part relies on (a route, a table or column, a setting, a message form, a shared function), four facts. "Owner of the rule": the document or module that states it. "Expected impact": what changes on the other side and what stays the same. "Proof": the test or check on each side. "Uncertainty": what was not checked. Otherwise one line "No boundary crossed:" with a reason of three words or more.
   A fix of a finding answers the same five in a PR comment, shortly. Review checks the answers against the diff in round 1.
-- **Migration.** An additive migration is applied to prelive, then to the live database, before the merge of the code that uses it. A deleting one waits for {{OWNER}}'s confirmation. The migration owner reads `d1_migrations` first and puts each file's SHA-256 in the PR report, per database.
+- **Migration.** An additive migration is applied to prelive, then to the live database, before the merge of the code that uses it. A deleting one waits for {{OWNER}}'s confirmation. The migration owner reads the applied migrations first and puts each file's SHA-256 in the PR report, per database.
 - **PR report:** what changed, in the words of the page; the stop point; tests run and their counts; the real counterpart and visible result tests by name (section 9); the mutation block of each fix; for a page change, before and after screenshots at 1440, 1024 and 390 px; suites not run; migrations and whether they are applied; what is not in the slice; choices to confirm; what the tests did not cover; any red check, explained. Template: [.github/pull_request_template.md](../.github/pull_request_template.md).
 - **PR gates.** The workflow "PR gates" checks each pull request that is not a draft. It fails when the body lacks an answer of the stop point, a fact of the boundary card, a report heading or, for a page change, the screenshots. It runs gate G7 too (section 18). A red mark blocks nothing (P6); Review reads it in round 1. By hand, also on a draft: `npm run pr:gates -- --pr <n>`. Edit the body before a push, so one run covers both.
 - **At the merge** the Build thread:
@@ -217,14 +217,14 @@ Method and document types: [records/README.md](records/README.md).
 
 ### Prelive
 
-Every pull request goes through prelive before the merge request. Method in full: [specs/prelive.md](specs/prelive.md); check: A17.
+Every pull request goes through prelive before the merge request. Method in full: [prelive.md](../packages/cloudflare/prelive.md); check: A17.
 
-- **Deploy to prelive.** Each push to a branch other than `main` builds a Worker Preview, after `main`'s guard has passed. It binds only prelive resources and answers paid services from a mock. A thread may reset prelive data without asking.
-- **Migration on prelive first**, by the one migration owner. The PR report lists, per database: file, SHA-256, time applied, `d1_migrations` count after.
-- **Unreviewed code is untrusted**, whoever pushed it. A Preview gets only what hostile code may misuse within a stated bound ([specs/prelive.md](specs/prelive.md) s. 13). It reaches a paid service only through a broker deployed from `main`, with a cap that {{OWNER}} decided.
+- **Deploy to prelive.** Each push to a branch other than `main` builds a prelive copy, after `main`'s guard has passed. It uses only prelive resources and answers paid services from a mock. A thread may reset prelive data without asking.
+- **Migration on prelive first**, by the one migration owner. The PR report lists, per database: file, SHA-256, time applied, count of migrations after.
+- **Unreviewed code is untrusted**, whoever pushed it. A prelive copy gets only what hostile code may misuse within a stated bound ([prelive.md](../packages/cloudflare/prelive.md) s. 13). It reaches a paid service only through a broker deployed from `main`, with a cap that {{OWNER}} decided.
 - **Prelive checks.** The Review thread runs A17 on the PR head after the branch holds `main`, before step 5. A failed check is a finding.
 - **Promote to live.** The merge promotes the same code; the production deploy command runs the guard with `--production` first.
-- **Fallback** when Previews fail for a platform reason: the loop runs without prelive, and each skipped check is recorded (section 3; [prelive.md](specs/prelive.md) s. 11).
+- **Fallback** when prelive copies fail for a platform reason: the loop runs without prelive, and each skipped check is recorded (section 3; [prelive.md](../packages/cloudflare/prelive.md) s. 11).
 
 ### The loop
 
@@ -233,7 +233,7 @@ The coordinator starts each step. {{OWNER}} is asked only for what section 3, "W
 - **Review on another model.** A Review thread runs on a different model from the Build thread whose work it reviews: design review, steps 2, 4 and 6, and the weekly run (IEEE 1012, technical independence). {{OWNER}} chooses the pair in a decision record; by default {{REVIEW_MODEL}} reviews and {{BUILD_MODEL}} builds. The coordinator attaches that choice to each Review brief, and the review comment names the model it ran on. If that model is not available, the review runs, says so, and the coordinator tells {{OWNER}}. Limit: two models of one maker give partial independence.
 
 1. When a Build thread's pull request is ready, the coordinator sends it to a Review thread.
-2. The Review thread runs the first review: A1 with A2, A16, plus A5, A6 or A10 for the areas the diff touches, and A17 on the Preview. It runs counter-analysis layer 1 and gives every finding a ticket.
+2. The Review thread runs the first review: A1 with A2, A16, plus A5, A6 or A10 for the areas the diff touches, and A17 on the prelive copy. It runs counter-analysis layer 1 and gives every finding a ticket.
 3. **Spec gap first.** When a finding shows that the approved specification is silent or wrong, the specification changes first. An Architecture thread changes the text in a docs commit, and {{OWNER}} approves it by word. The fix may be written meanwhile; it merges only after that word. The ticket links the commit and the word.
    The Build thread makes each finding fail in a new test on the unfixed code (layer 2), then fixes it on the same branch. A finding it cannot make fail gets a refutation with evidence on its ticket, not a fix.
 4. The Review thread reviews the fix commits: A1 with a mutation run per fix, in both directions (section 9). It rules on each refutation: the finding stands only with a reproduction; otherwise label `refuted` or `unproven`. New findings get their tickets and go back to step 3.
@@ -251,7 +251,7 @@ The coordinator starts each step. {{OWNER}} is asked only for what section 3, "W
 
 For an app with a page (`pr.pageDir`), a Design thread that did not build the slice looks at the screens before the merge question.
 
-- It opens each changed state on the Preview, at each width of `pr.widths`, and compares its own screenshot with the approved record that the specification names. States include empty, loading, error and full, where the change reaches them.
+- It opens each changed state on the prelive copy, at each width of `pr.widths`, and compares its own screenshot with the approved record that the specification names. States include empty, loading, error and full, where the change reaches them.
 - The result is one PR comment: state, width, mockup, "same" or the difference, and the commit id. A difference is a finding with its ticket: it is fixed, or {{OWNER}} accepts it.
 - Without an approved mockup, the screenshots go to {{OWNER}} before the merge question, as a question of their own.
 - After a later commit that can change a screen, it looks again at the states that commit reaches, and the comment names the new id. Whether a result is visible after a press is tested in section 9, not here.
@@ -307,8 +307,8 @@ The number is `limits.openMediumFaults` in `loop.config.json`. It starts at 10. 
 - **Real counterpart.** For each new or changed call between two of our own parts, at least one test runs the real code of the called part, and fails when the call breaks a rule of that part. Stand-ins may serve the other tests. Paid and outside services keep their mocks.
 - **Visible result**, for an app with a page. For every button on a changed screen, a browser test presses it and proves that a person can see the result: it lies inside the visible window and nothing covers it. Finding the text in the page is not proof. The test runs at each width the screen supports.
 - The two rules above hold for new changes; older code is covered when it is next changed. The PR report names these tests; Review checks them in round 1, and a missing one is a finding.
-- **Start-up check.** `npm run check` bundles the Worker and starts it in Cloudflare's runtime on this machine (`checks/startup.test.mjs`, NF-OPS19).
-- **Write protection per operation**, an option for an app with more than one role (`options.writeProtection`, off). Each write route declares its permission and a closed list of fields in one list, which the Worker reads. Generated tests show that each route refuses every other call and then writes nothing (`checks/write-protection.mjs`, NF-OPS21).
+- **Start-up check.** `npm run check` bundles the app and starts it in the platform's runtime on this machine (NF-OPS19).
+- **Write protection per operation**, an option for an app with more than one role (`options.writeProtection`, off). Each write route declares its permission and a closed list of fields in one list, which the app reads. Generated tests show that each route refuses every other call and then writes nothing (`checks/write-protection.mjs`, NF-OPS21).
 - Server tests use mock servers for every paid or outside service. Browser checks run at 1440, 1024 and 390 px.
 - Inherited lessons (section 16). A mock of a paid service also returns a refusal and an empty answer (L004). A check of a user's choice reads the stored result, not only the page (L006). A test of async order passes 15 runs of `npm run check:jitter -- <file>` (L010). A mutation changes a value or a condition: a deleted call fails the type check, not the test.
 
@@ -326,7 +326,7 @@ P8 to P11 apply when the app calls a language model. Otherwise `docs/requirement
 
 ## 12. Platform and writing
 
-- Cloudflare: Workers, D1, R2 in the EU jurisdiction, Durable Objects when needed, Access, Workers Builds with Worker Previews. GitHub for code, issues and workflows. Facts in `docs/architecture/`. Check platform facts against current documentation and cite the source with the date read.
+- Platform and language are technology packages: [packages/README.md](../packages/README.md). GitHub holds code, issues and workflows. Own standards and exceptions: [project.md](standards/project.md). Check platform facts against current documentation and cite the source with the date read.
 - Mechanism first. Sentences of at most 25 words. No metaphor. No em dashes. Open with the result.
 - Link every pull request you name.
 - Measure, with conditions. Say what was not checked and what a tool cannot do.
@@ -396,7 +396,7 @@ Register in full, DG-1 to DG-10, with form and redraw triggers: [architecture/di
 - Diagrams are text in the repository: Mermaid first, PlantUML where Mermaid cannot draw the view.
 - Names correspond to the catalogues. An unknown name is a design review finding.
 - The design review, the docs update after each merge and the weekly step R-DGM keep them current.
-- **Gate G7**, in the workflow "PR gates" (section 7). It covers a PR that changes a binding, a Durable Object class, a cron, or an outside host or route family of `src/`, or adds a migration. Such a PR changes the matching diagram, or states "Diagrams not affected:" with a reason of three words or more.
+- **Gate G7**, in the workflow "PR gates" (section 7). It covers a PR that changes a binding, a stateful class, a cron, or an outside host or route family of `src/`, or adds a migration. Such a PR changes the matching diagram, or states "Diagrams not affected:" with a reason of three words or more.
 
 ## 19. Team work: claims
 

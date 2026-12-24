@@ -21,7 +21,7 @@
 // previews block ("previews.<name>"); a binding that keeps its name but points at another bucket, database or class
 // counts as changed. Hosts are the string literals of src/ that start with
 // http:// or https://; a host built from a variable is not seen.
-import { parseJsonc } from './prelive-guard.mjs';
+import { parseJsonc } from '../packages/cloudflare/checks/prelive-guard.mjs';
 import { CONFIG } from './config.mjs';
 
 const h = (name, re) => ({ name, re });

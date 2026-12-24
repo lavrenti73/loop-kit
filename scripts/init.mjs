@@ -8,13 +8,14 @@ import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './is-main.mjs';
+import { choiceFindings } from '../checks/packages.mjs';
 
 const TEXT = new Set(['.md', '.mjs', '.js', '.json', '.jsonc', '.yml', '.yaml', '.sql', '.toml', '.txt', '']);
 const SKIP = new Set(['node_modules', '.git', '.wrangler', 'fixtures']);
 /** Stored records keep their bytes (docs/records/README.md). */
 const RECORDS = new Set(['docs/records/pages', 'docs/records/documents']);
 /** Files that hold placeholders on purpose: this script, its own test and the test of the start-up check. Filling them would break the tests. */
-const KEEP = new Set(['scripts/init.mjs', 'checks/init.test.mjs', 'checks/startup.test.mjs']);
+const KEEP = new Set(['scripts/init.mjs', 'checks/init.test.mjs', 'packages/cloudflare/checks/startup.test.mjs']);
 
 /** Placeholder name -> value, read from the configuration. An empty value means "not known yet". */
 export function values(c) {
@@ -94,6 +95,9 @@ if (isMain(import.meta.url)) {
     set(config, k, v.join('='));
     edited = true;
   }
+  // Before anything is written. A project on its way from an older kit has no entry "packages" yet; npm run check asks for it.
+  const wrong = choiceFindings(root, config, { required: false });
+  if (wrong.length) { for (const w of wrong) console.error(w); process.exit(2); }
   if (edited && !dryRun) writeFileSync(cfgPath, JSON.stringify(config, null, 2) + '\n');
   const { changed, left } = run(root, config, { dryRun });
   console.log(`${dryRun ? 'Would change' : 'Changed'} ${changed.length} files.`);

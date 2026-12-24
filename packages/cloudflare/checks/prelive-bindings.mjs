@@ -1,5 +1,5 @@
-// The bindings a Preview really has, read from the Cloudflare API, against the allow list (docs/specs/prelive.md).
-// The guard (checks/prelive-guard.mjs) reads only wrangler.jsonc; Workers Builds merges the Previews Base
+// The bindings a Preview really has, read from the Cloudflare API, against the allow list (packages/cloudflare/prelive.md).
+// The guard (packages/cloudflare/checks/prelive-guard.mjs) reads only wrangler.jsonc; Workers Builds merges the Previews Base
 // configuration into every new Preview, so a dashboard edit there would pass the guard. This check reads:
 //   worker.json      GET /accounts/{a}/workers/workers/{worker id}           (previews_base_config)
 //   deployment.json  GET .../workers/{id}/previews/{preview id}/deployments/{deployment id}   (env)
@@ -10,10 +10,10 @@
 // Used in A17 step P1 and P2 and in the weekly run (R11, R13). It calls nothing itself.
 import { readFileSync } from 'node:fs';
 import { loadAllow } from './prelive-guard.mjs';
-import { CONFIG } from './config.mjs';
-import { isMain } from '../scripts/is-main.mjs';
+import { CONFIG } from '../../../checks/config.mjs';
+import { isMain } from '../../../scripts/is-main.mjs';
 
-/** The Previews Base holds exactly these (docs/specs/prelive.md, owner's steps). An Access AUD tag is an app id, not a
+/** The Previews Base holds exactly these (packages/cloudflare/prelive.md, owner's steps). An Access AUD tag is an app id, not a
  * credential: it rides in every Access token, so plain text is accepted too. */
 export const BASE = { ACCESS_AUD: ['secret_text', 'plain_text'], ACCESS_TEAM_DOMAIN: ['plain_text'] };
 const ok = (allowed, t) => [].concat(allowed).includes(t);
@@ -152,15 +152,15 @@ export const INSTALL = `${NO_AUTO_INSTALL} && npm ci --ignore-scripts`;
 /** The build command of every Preview installs and builds nothing. PREVIEW_SCRIPT does both, after the guard, so that main's
  * file alone says how a branch is installed. */
 export const PREVIEW_BUILD = NO_AUTO_INSTALL;
-/** The Preview command runs `main`'s copy of this script: guard, install, page, bundle check, upload (docs/specs/prelive.md,
+/** The Preview command runs `main`'s copy of this script: guard, install, page, bundle check, upload (packages/cloudflare/prelive.md,
  * section 5). `refs/heads/main` in full: a tag named main would win over the branch. The option keeps git from taking a
  * folder of the checkout for a repository, with settings of its own. Programs are named in full, because the search path
  * may name a folder of the checkout; the build image has git from apt (Cloudflare docs, "Build image"). The steps live in a file because the Workers Builds API limits the length of a command. */
-export const PREVIEW_SCRIPT = 'scripts/preview-deploy.sh';
+export const PREVIEW_SCRIPT = 'packages/cloudflare/scripts/preview-deploy.sh';
 export const PREVIEW_DEPLOY = `/usr/bin/git -c safe.bareRepository=explicit fetch --depth=1 origin refs/heads/main && /usr/bin/git show FETCH_HEAD:${PREVIEW_SCRIPT} > /tmp/preview-deploy.sh && /bin/sh /tmp/preview-deploy.sh`;
 /** The production Deploy command. A build started through the API runs it on any branch it is given. The branch test is
  * in the Cloudflare setting, not in code of the branch, so such a build stops before anything deploys. */
-export const PRODUCTION_DEPLOY = '[ "$WORKERS_CI_BRANCH" = "main" ] && node checks/prelive-guard.mjs --production && npx wrangler deploy';
+export const PRODUCTION_DEPLOY = '[ "$WORKERS_CI_BRANCH" = "main" ] && node packages/cloudflare/checks/prelive-guard.mjs --production && npx wrangler deploy';
 const SETTING_KEYS = ['build_command', 'deploy_command', 'root_directory', 'path_includes', 'path_excludes', 'build_caching_enabled'];
 
 /**
@@ -191,7 +191,7 @@ export function checkPreviewSettings(buildsJson, previewsJson) {
 if (isMain(import.meta.url)) {
   const [w, d, l, a, bj, pj] = process.argv.slice(2);
   if (!w || !d || !l || (bj && !pj)) {
-    console.error('Usage: node checks/prelive-bindings.mjs <worker.json> <deployment.json> <live-settings.json> [<apps.json> [<builds.json> <previews.json>]]');
+    console.error('Usage: node packages/cloudflare/checks/prelive-bindings.mjs <worker.json> <deployment.json> <live-settings.json> [<apps.json> [<builds.json> <previews.json>]]');
     process.exit(2);
   }
   let errors;

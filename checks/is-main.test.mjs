@@ -2,7 +2,7 @@
 // pass: of the deploy guard, of the claim gate, of the report gate (scripts/is-main.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, writeFileSync, mkdtempSync, mkdirSync, cpSync, symlinkSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync, mkdtempSync, mkdirSync, cpSync, symlinkSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -12,9 +12,9 @@ import { ROOT } from './config.mjs';
 
 /** Each script that tests import too: a call that changes nothing, and its exit code. */
 const SCRIPTS = {
-  'checks/prelive-bindings.mjs': [[], 2],
-  'checks/prelive-guard.mjs': [['no-such-file.jsonc'], 1],
-  'scripts/build-inputs.mjs': [[], 2],
+  'packages/cloudflare/checks/prelive-bindings.mjs': [[], 2],
+  'packages/cloudflare/checks/prelive-guard.mjs': [['no-such-file.jsonc'], 1],
+  'packages/cloudflare/scripts/build-inputs.mjs': [[], 2],
   'scripts/claim.mjs': [['--no-such-option'], 2],
   'scripts/closed-tickets.mjs': [['--no-such-option'], 2],
   'scripts/init.mjs': [['--dry-run'], 0],
@@ -30,7 +30,7 @@ test('NF-OPS3 NF-OPS4 NF-OPS6 NF-OPS7 NF-OPS12 NF-OPS14 NF-OPS15 NF-OPS20 NF-PRE
   const dir = mkdtempSync(join(tmpdir(), 'is-main-')), odd = join(dir, 'sp ace');
   try {
     mkdirSync(odd);
-    for (const d of ['scripts', 'checks']) cpSync(join(ROOT, d), join(odd, d), { recursive: true });
+    for (const d of ['scripts', 'checks', 'packages']) cpSync(join(ROOT, d), join(odd, d), { recursive: true });
     // Team mode off, so that the claim and reconcile commands stop before they read anything.
     const config = JSON.parse(readFileSync(join(ROOT, 'loop.config.json'), 'utf8'));
     writeFileSync(join(odd, 'loop.config.json'), JSON.stringify({ ...config, team: { ...config.team, enabled: false } }));
@@ -44,7 +44,8 @@ test('NF-OPS3 NF-OPS4 NF-OPS6 NF-OPS7 NF-OPS12 NF-OPS14 NF-OPS15 NF-OPS20 NF-PRE
 });
 
 test('NF-OPS3 NF-OPS7: the list above holds every script that asks whether it was started', () => {
-  const found = ['checks', 'scripts'].flatMap((d) => readdirSync(join(ROOT, d)).filter((f) => f.endsWith('.mjs') && !f.endsWith('.test.mjs')).map((f) => `${d}/${f}`))
+  const dirs = ['checks', 'scripts', ...readdirSync(join(ROOT, 'packages')).flatMap((p) => ['checks', 'scripts'].map((d) => `packages/${p}/${d}`)).filter((d) => existsSync(join(ROOT, d)))];
+  const found = dirs.flatMap((d) => readdirSync(join(ROOT, d)).filter((f) => f.endsWith('.mjs') && !f.endsWith('.test.mjs')).map((f) => `${d}/${f}`))
     .filter((f) => f !== 'scripts/is-main.mjs' && /process\.argv\[1\]|\bisMain\(/.test(readFileSync(join(ROOT, f), 'utf8')));
   assert.deepEqual(found.sort(), Object.keys(SCRIPTS).sort());
 });

@@ -7,9 +7,9 @@
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { fill, values } from '../scripts/init.mjs';
+import { fill, values } from '../../../scripts/init.mjs';
 import { parseJsonc } from './prelive-guard.mjs';
-import { ROOT, CONFIG } from './config.mjs';
+import { ROOT, CONFIG } from '../../../checks/config.mjs';
 
 // Set before wrangler loads: no usage report, and no request for a sample of Request.cf.
 process.env.WRANGLER_SEND_METRICS = 'false';

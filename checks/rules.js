@@ -30,7 +30,7 @@ const cfg = { ANTHROPIC_API_KEY: 'EXAMPLEEXAMPLE' };
 // ruleid: claude-key-outside-upstream
 const name = 'ANTHROPIC_API_KEY';
 
-// Paid calls and the key only in src/upstream.js (docs/specs/prelive.md).
+// Paid calls and the key only in src/upstream.js (packages/cloudflare/prelive.md).
 async function paid(env, body) {
   // ruleid: paid-call-outside-upstream
   const res = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', body });

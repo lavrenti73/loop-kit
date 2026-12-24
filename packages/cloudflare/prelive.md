@@ -2,7 +2,7 @@
 
 Every pull request runs in an isolated copy of the app before its merge: a Worker Preview per branch, bound to a prelive database and bucket, with paid services answered by a mock. This file is the pattern that ships with the loop kit. The app's own prelive work (its mock, its seed, its reset route) is specified in this file's last section when it is built.
 
-Rules: [rules.md](../rules.md) s. 8, "Prelive". Check: A17 in [code-checks.md](../verification/code-checks.md). Diagram: DG-4.
+Rules: [rules.md](../../docs/rules.md) s. 8, "Prelive". Check: A17 in [code-checks.md](../../docs/verification/code-checks.md). Diagram: DG-4.
 
 ## 1. What it delivers
 
@@ -39,15 +39,7 @@ Cloudflare documentation, `developers.cloudflare.com/workers/previews/` and its 
 
 ## 4. Requirements
 
-The requirements are catalogue rows, kept in `docs/requirements/nfr.md`; the copies below are for reading.
-
-| ID | Requirement | Kind | Derived from | Allocated to | Verified by | Fails if |
-|---|---|---|---|---|---|---|
-| NF-PRE1 | A Preview binds prelive resources only | NF | Claude's choice | C3.checks/prelive-guard.mjs, C2.Preview | Test | The guard passes a `previews` block that differs from the allow list |
-| NF-PRE2 | Live never binds a prelive resource, live files stay in the EU, and only `main` deploys to live | NF | Claude's choice | C3.checks/prelive-guard.mjs, C2.R2 | Test | `--production` passes with APP_ENV, a prelive resource or a non-EU bucket at the top level, or on a build of another branch |
-| NF-PRE3 | A branch cannot weaken the check of its own Preview | NF | Claude's choice | C1.WorkersBuilds | Test | The Preview command deploys with a branch's weakened guard or widened allow list |
-| NF-PRE4 | A deployed Preview holds the allow-listed bindings and only the owner and the threads reach it | NF | Claude's choice | C3.checks/prelive-bindings.mjs, C1.Access | Test | `checks/prelive-bindings.mjs` passes API reads that show another binding or a wider policy |
-| NF-PRE5 | A Preview build runs no file of its branch and reads files of its checkout only | NF | Claude's choice | C3.scripts/preview-deploy.sh, C3.scripts/build-inputs.mjs, C1.WorkersBuilds | Test | The script uploads a branch that imports a file outside the checkout, or a file of the branch or of its packages runs during the build |
+NF-PRE1 to NF-PRE5, in the catalogue: [nfr.md](../../docs/requirements/nfr.md), section "Prelive". They are the Cloudflare answer to requirements PK1 to PK5 of the [package contract](../README.md).
 
 ## 5. Configuration
 
@@ -58,19 +50,19 @@ The requirements are catalogue rows, kept in `docs/requirements/nfr.md`; the cop
 | Build command (live) | `[ "$SKIP_DEPENDENCY_INSTALL" = "1" ] && npm ci --ignore-scripts` (add `&& npm run build` when the app has a page) |
 | Build command (Previews) | `[ "$SKIP_DEPENDENCY_INSTALL" = "1" ]` |
 | Build variable `SKIP_DEPENDENCY_INSTALL` | `1` |
-| Deploy command (production, `main`) | `[ "$WORKERS_CI_BRANCH" = "main" ] && node checks/prelive-guard.mjs --production && npx wrangler deploy` |
-| Preview command (other branches) | `/usr/bin/git -c safe.bareRepository=explicit fetch --depth=1 origin refs/heads/main && /usr/bin/git show FETCH_HEAD:scripts/preview-deploy.sh > /tmp/preview-deploy.sh && /bin/sh /tmp/preview-deploy.sh` |
+| Deploy command (production, `main`) | `[ "$WORKERS_CI_BRANCH" = "main" ] && node packages/cloudflare/checks/prelive-guard.mjs --production && npx wrangler deploy` |
+| Preview command (other branches) | `/usr/bin/git -c safe.bareRepository=explicit fetch --depth=1 origin refs/heads/main && /usr/bin/git show FETCH_HEAD:packages/cloudflare/scripts/preview-deploy.sh > /tmp/preview-deploy.sh && /bin/sh /tmp/preview-deploy.sh` |
 | Build cache (Previews) | Off |
 | Root directory | `/` |
 | Non-production branch builds | On |
 
-The Preview command is the constant `PREVIEW_DEPLOY` of `checks/prelive-bindings.mjs`, and `checkPreviewSettings` compares every Preview's settings with it (weekly R13).
+The Preview command is the constant `PREVIEW_DEPLOY` of `packages/cloudflare/checks/prelive-bindings.mjs`, and `checkPreviewSettings` compares every Preview's settings with it (weekly R13).
 
 Workers Builds also installs packages by itself before the build command, with their scripts. The variable turns that off, and both build commands fail without it (Cloudflare docs, "Build image", read 2026-12-23). Wrangler needs no install script: its bundler and runtime ship as ready packages.
 
 ### What the Preview command does
 
-A Preview build runs before any review, and the build holds a deploy credential. So `main`'s copy of `scripts/preview-deploy.sh` does every step, and no step runs a file of the branch (NF-PRE5):
+A Preview build runs before any review, and the build holds a deploy credential. So `main`'s copy of `packages/cloudflare/scripts/preview-deploy.sh` does every step, and no step runs a file of the branch (NF-PRE5):
 
 1. `main`'s guard compares `wrangler.jsonc` with `main`'s allow list, and the Worker's name with the one on `main`. It refuses a key that runs a command or changes what the bundle reads, and files that Wrangler reads for its own settings.
 2. No symbolic link may lead out of the checkout.
@@ -89,7 +81,7 @@ What follows for a branch:
 - A new name for the Worker goes to `main` first.
 - A top-level key of `wrangler.jsonc` that the guard does not know is refused. Add it to `PREVIEW_KEYS` on `main` first.
 
-**A page that needs a build.** Live runs `npm run build`. A Preview must not, because that command is the branch's own. The app adds `scripts/build-page.mjs` on `main` first. It gets the checkout's folder as `PAGE_ROOT` and an empty environment. It builds the page from the branch's sources and runs none of them: no plugin, configuration or script file of the branch. It passes the list of files it read to `assertInside` of `scripts/build-inputs.mjs`. The result goes to the folder that `assets.directory` names. Let `npm run build` call the same file.
+**A page that needs a build.** Live runs `npm run build`. A Preview must not, because that command is the branch's own. The app adds `scripts/build-page.mjs` on `main` first. It gets the checkout's folder as `PAGE_ROOT` and an empty environment. It builds the page from the branch's sources and runs none of them: no plugin, configuration or script file of the branch. It passes the list of files it read to `assertInside` of `packages/cloudflare/scripts/build-inputs.mjs`. The result goes to the folder that `assets.directory` names. Let `npm run build` call the same file.
 
 Changing the allow list: a change of `prelive/allow-list.json` on `main`, by pull request, reviewed under A1. The guard itself changes the same way.
 
@@ -98,7 +90,7 @@ Changing the allow list: a change of `prelive/allow-list.json` on `main`, by pul
 - Access is attached to the Worker itself, never to a host name. A wildcard such as `*-<worker>.<subdomain>.workers.dev` also matches the version addresses of the live Worker, and an application on a host name goes before one on the Worker (Cloudflare docs, "Cloudflare Access", read 2026-12-23).
 - One self-hosted application has the destination `preview_worker` with the Worker's id, and two policies: allow {{OWNER}}'s email; service auth for one service token, `<slug>-prelive-threads`.
 - The cloud environment of the Claude project allows the host pattern and adds the service token's two headers to requests there (an environment network secret), so threads reach every Preview with no per-PR step.
-- The application of live has the destination `worker`: it covers every address of the Worker. It admits no service token. `checkAccess` of `checks/prelive-bindings.mjs` fails otherwise.
+- The application of live has the destination `worker`: it covers every address of the Worker. It admits no service token. `checkAccess` of `packages/cloudflare/checks/prelive-bindings.mjs` fails otherwise.
 - Cloudflare's page does not say which of the two applications covers a version address, nor how `worker` and `preview_worker` rank. The checks of SETUP.md step 5 show both, and weekly step R11 repeats them.
 - Access on a Worker refuses WebSocket connections. An app that needs them asks for a decision first, because an application on a host name brings the wildcard back.
 
@@ -129,7 +121,7 @@ One migration owner at a time, the Build thread of the PR (rules s. 4).
 Run by a Review thread that did not build the slice, on the PR head, after the branch holds `main`, before the merge request. All steps are free.
 
 - P0 Build: the Preview build at the head is green; its log shows `main`'s guard passing, the three "build inputs" lines, and no unexplained file under "not in git:"; every Preview's build settings equal the base.
-- P1 Access, by API read: `node checks/prelive-bindings.mjs worker.json deployment.json live.json apps.json` passes.
+- P1 Access, by API read: `node packages/cloudflare/checks/prelive-bindings.mjs worker.json deployment.json live.json apps.json` passes.
 - P2 Bindings: the same command; `GET /api/health` on the Preview says prelive; prelive `d1_migrations` count equals the repository's at the head.
 - P3 Smoke: the app's main pages and routes on the Preview, with the seed.
 - P4 Mocked run: one paid flow end to end on the mock; prelive's ledger holds its rows at cost 0; live holds none.

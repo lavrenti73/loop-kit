@@ -10,7 +10,7 @@ Ordered by arc42. Each section points to the file that holds it; the catalogue a
 | 4 Solution strategy | Decision records in `decisions/` |
 | 5 Building block view | DG-2, DG-3; [components.md](components.md) |
 | 6 Runtime view | DG-7 sequence diagrams in `specs/`; DG-8, DG-9 |
-| 7 Deployment view | DG-4 [diagrams/DG-4-deployment.md](diagrams/DG-4-deployment.md); [../specs/prelive.md](../specs/prelive.md) |
+| 7 Deployment view | DG-4 [diagrams/DG-4-deployment.md](diagrams/DG-4-deployment.md); [prelive.md](../../packages/cloudflare/prelive.md) |
 | 8 Crosscutting concepts | rules s. 11 (principles); `design/` |
 | 9 Architecture decisions | `decisions/` |
 | 10 Quality requirements | `requirements/nfr.md` |

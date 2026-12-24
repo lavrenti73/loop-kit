@@ -24,7 +24,7 @@ A model of another maker reviews this repository, because models of one maker ca
 | traceability | T | `docs/requirements/`, `docs/decisions/`, `docs/specs/`, `docs/verification/`, `checks/` | Does each need reach a requirement, and each requirement a check that would fail if it broke? Do two documents state one rule differently? |
 | architecture | A | `docs/architecture/`, `docs/specs/`, `wrangler.jsonc`, `src/` | Does the code have the parts and calls that the documents draw? Does each rule have one owner? What breaks when one part fails or is slow? |
 | code | C | `src/`, `migrations/`, `scripts/`, the tests in `checks/` | Which input or state gives a wrong result, loses data or repeats a paid call? Which test passes on broken code? |
-| security | S | `docs/risk/threat-model.md`, `src/`, `.github/`, `wrangler.jsonc`, `prelive/`, `checks/prelive-*.mjs` | Who can read, write or spend what they should not? Which control exists only in a document or only in the page? |
+| security | S | `docs/risk/threat-model.md`, `src/`, `.github/`, `wrangler.jsonc`, `prelive/`, `packages/cloudflare/checks/prelive-*.mjs` | Who can read, write or spend what they should not? Which control exists only in a document or only in the page? |
 | compliance | L | `docs/requirements/norms.md`, `docs/requirements/norms/`, `docs/requirements/nfr.md`, the code each clause names | Which clause of a norm marked "Applies" has no cover, or a cover that does not do what it says? Name the clause. Do not give legal advice |
 
 ## 3. What a finding is

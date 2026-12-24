@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// The prelive guard (docs/specs/prelive.md, sections 3 and 5). Node's standard library only.
+// The prelive guard (packages/cloudflare/prelive.md, sections 3 and 5). Node's standard library only.
 //
-//   node checks/prelive-guard.mjs [--production] [--build] [--allow prelive/allow-list.json] [--main-config <main's wrangler.jsonc>] [path/to/wrangler.jsonc]
+//   node packages/cloudflare/checks/prelive-guard.mjs [--production] [--build] [--allow prelive/allow-list.json] [--main-config <main's wrangler.jsonc>] [path/to/wrangler.jsonc]
 //
 // Without --production: fails unless wrangler.jsonc's `previews` block equals the allow list, field by field, and every
 // binding of the top level has its `previews` counterpart (ASSETS and crons excepted: Previews get their own assets,
@@ -21,7 +21,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** The default allow list: prelive/allow-list.json next to this repository's checks/ folder. */
-export const DEFAULT_ALLOW = join(dirname(fileURLToPath(import.meta.url)), '..', 'prelive', 'allow-list.json');
+export const DEFAULT_ALLOW = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'prelive', 'allow-list.json');
 
 /** Reads an allow list file: { previews: {...}, requireJurisdiction: "eu" | null }. */
 export function loadAllow(file = DEFAULT_ALLOW) {
@@ -90,7 +90,7 @@ function names(key, v) {
 /** The top-level keys a Preview's configuration may hold: neutral keys and bindings. Every other key is refused. Some add
  * files to the upload without an import (rules, find_additional_modules, base_dir, site, text_blobs), others change how
  * the code is bundled (no_bundle, alias, define, tsconfig), and a new kind of binding is unknown here. An app that needs
- * one adds it here first, by a reviewed pull request, with a line in docs/specs/prelive.md, section 13. */
+ * one adds it here first, by a reviewed pull request, with a line in packages/cloudflare/prelive.md, section 13. */
 export const PREVIEW_KEYS = ['$schema', 'name', 'main', 'compatibility_date', 'compatibility_flags', 'observability', 'limits', 'placement',
   'logpush', 'migrations', 'previews', 'env', 'workers_dev', 'preview_urls', 'routes', 'route', 'triggers', 'keep_vars', 'assets', 'dev',
   'minify', 'upload_source_maps', 'send_metrics', ...BINDING_KEYS];
@@ -106,7 +106,7 @@ function refusedKeyErrors(cfg) {
 }
 
 /** Wrangler uploads every file of the assets folder. It must be a folder below the build folder, never the folder itself:
- * that would publish .git and the installed packages. Links out of it are found by scripts/build-inputs.mjs. */
+ * that would publish .git and the installed packages. Links out of it are found by packages/cloudflare/scripts/build-inputs.mjs. */
 function assetErrors(assets) {
   if (assets === undefined) return [];
   const d = assets && assets.directory;
@@ -174,7 +174,7 @@ export function productionBranchErrors(env = process.env) {
   return [`--production on Workers Builds needs branch main, not ${JSON.stringify(env.WORKERS_CI_BRANCH || null)}.`];
 }
 
-/** The same test as scripts/is-main.mjs, written out because this file also runs alone, from a copy (docs/specs/prelive.md).
+/** The same test as scripts/is-main.mjs, written out because this file also runs alone, from a copy (packages/cloudflare/prelive.md).
  *  Through a link, a comparison of the texts would skip the guard and exit 0. */
 function isMain() {
   if (!process.argv[1]) return false;

@@ -5,7 +5,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { RE, idsIn, walk } from './model.mjs';
 import { opOf } from './ops.mjs';
-import { parseJsonc } from '../prelive-guard.mjs';
+import { parseJsonc } from '../../packages/cloudflare/checks/prelive-guard.mjs';
 import { CONFIG } from '../config.mjs';
 
 const f = (gate, file, line, msg) => ({ gate, file, line, msg });
