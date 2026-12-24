@@ -57,7 +57,7 @@ The kind follows from what the control does, not from where it sits. So a person
 | Link | opens a page, tab or section, and changes no data | a box around it; a change of data |
 | Icon button | moves one object of a list, or opens its options | in place of a word that fits |
 
-- **STD-S24.** **The test of a link:** a control that opens a page, tab or section and changes no data is a link. Every other control is a button.
+- **STD-S24.** **The test of a link:** a control that opens a page, tab or section, or moves to a place on the page, and changes no data is a link. Every other control of this table is a button.
 - **STD-S25.** **Order in a form:** primary, secondary, then "Cancel" as a text button. In a list row, the object's name is the link.
 - **STD-S26.** **An action that the state forbids** is not drawn as a disabled button. One sentence says why, and when it can be done.
 - **STD-S27.** **An action that the person may never take** is absent.
