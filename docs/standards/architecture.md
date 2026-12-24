@@ -17,7 +17,7 @@ The standing principles P1 to P11 in the [rules](../rules.md), section 11, stay 
 | STD-A7 | Look, structure and logic are separate | A new look then changes no behaviour | Change one look value. Does the command that is sent stay the same? |
 | STD-A8 | One rule has one owner | Two copies of a rule give two answers | Who says yes, no, how much or until when? Does another part work it out again? |
 
-The four layers of STD-A3, from outside to inside:
+The four layers of STD-A3. Interface and Adapters are both outside, Application is next, and Domain is innermost:
 
 1. **Interface** reads the input, calls one use case and shapes the answer.
 2. **Application** holds the use cases, the permission checks and the transactions.
@@ -69,26 +69,25 @@ A version number is better than a time stamp for STD-A11. Two saves can fall in 
 
 ## 6. HTTP
 
-How the rules STD-A11 and STD-A13 read over HTTP:
+How STD-A11 (STD-A24, STD-A25) and STD-A13 (STD-A26) read over HTTP, and one rule for every app (STD-A27):
 
 - **STD-A24.** A read returns an `ETag` with the version.
-- **STD-A25.** A write without `If-Match` gets 428. A write with an old version gets 412, with who saved, when, and which fields changed.
+- **STD-A25.** A change of an existing record without `If-Match` gets 428. A change with an old version gets 412, with who saved, when, and which fields changed.
 - **STD-A26.** A command carries an `Idempotency-Key`, one per opened form. The same key returns the stored answer. The same key with another content gets 422.
-- **STD-A27.** A `GET` never writes. The audit line of a read and a rate counter are named exceptions.
+- **STD-A27.** A `GET` never writes. Two writes are allowed there and need no exception: the audit line of a read, and a rate counter.
 
 ## 7. Size to the project
 
-A small app with one user needs STD-A1 to STD-A9, STD-A16, STD-A18 and STD-A21 to STD-A23. The other rules start with their reason:
+A small app with one user needs STD-A1 to STD-A9, STD-A16, STD-A18, STD-A21 to STD-A23 and STD-A27. The other rules start with their reason:
 
 | Starts when | Rule |
 | --- | --- |
 | The app has more than one role | STD-A10 |
-| Two people, or one person in two windows, can edit the same record | STD-A11, STD-A12 |
-| A command moves money, sends something out or creates a record | STD-A13 |
+| Two people, or one person in two windows, can edit the same record | STD-A11, STD-A12; over HTTP also STD-A24, STD-A25 |
+| A command moves money, sends something out or creates a record | STD-A13; over HTTP also STD-A26 |
 | Someone must be able to check a past state | STD-A14 |
 | The business changes a rule without a release | STD-A15 |
 | An outage of one service must not stop the others | STD-A17, STD-A19 |
-| The app has an HTTP interface that changes data | STD-A24 to STD-A27 |
 | A request passes through more than one part | STD-A20 |
 
 The specification names a rule that does not apply yet, and why.

@@ -11,9 +11,14 @@ The card said of that option: "Once you also approve the packages design, I open
 
 ## Facts given before the question
 
-- The kit had rules for the process, and none for what good code, a good screen or a good architecture is.
+- The kit had rules for the process. It had none for good code, a good screen or a good architecture.
 - A trial on the kit's own code at 69cbc1a, tests left out: 65 nested ifs, 13 nested `?:`, 4 functions over 50 lines, 1,005 lines over 100 characters.
-- Five parts were new to the owner: the reviewer's points on code, the four layers with one typed contract, the six kinds of control, "Size to the project", and the pages that sell.
+- Five parts were new to the owner:
+  - the reviewer's points on code;
+  - the four layers with one typed contract;
+  - the six kinds of control;
+  - "Size to the project";
+  - the pages that sell.
 
 ## Decisions
 
@@ -28,7 +33,12 @@ The card said of that option: "Once you also approve the packages design, I open
 - **The reviewer checks what no tool checks.** The draft named tools that block a breach. The kit has none for most of these rules. A checker is a later pull request.
 - **An exception to any numbered rule needs a row in `project.md`.** The draft allowed a comment on one line for a rule of a package. The packages design asks for a row, and the stricter rule holds. A tool's rule without a number keeps the comment.
 - **HTTP rules stand with architecture, SQL rules with code,** because both hold on every platform.
-- **`docs/rules.md` lost two sentences** to stay under 50,000 bytes (RSK-10): where the reasons stand, and where the visible result is tested. Both can be read elsewhere in the documents.
+- **`docs/rules.md` was cut** to stay under 50,000 bytes (RSK-10). Two sentences went: where the reasons stand, and where the visible result is tested. Section 9 still holds that test. Three phrases of sections 7 and 8 got shorter with the same meaning. The widths now come from `pr.widths` in sections 7 and 9.
+- **Findings of the first review changed the draft's text** in some places:
+  - the version and history rules, and the HTTP rules, start only where section 7 of the architecture standard says so;
+  - D1 got a row on a save that matches no row;
+  - a page component has its own length limit, named in the core;
+  - "dead button", "pill" and other figures of speech became plain words.
 
 ## Norms and risks touched
 

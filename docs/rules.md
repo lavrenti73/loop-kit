@@ -251,7 +251,7 @@ The coordinator starts each step. {{OWNER}} is asked only for what section 3, "W
 
 For an app with a page (`pr.pageDir`), a Design thread that did not build the slice looks at the screens before the merge question.
 
-- It opens each changed state on the prelive copy, at each width of `pr.widths`, and compares its own screenshot with the approved record that the specification names, and with [design.md](standards/design.md). States include empty, loading, error and full, where the change reaches them.
+- It opens each changed state on the prelive copy, at each width of `pr.widths`, and compares its screenshot with the approved record that the specification names. It also reads the state against [design.md](standards/design.md). States include empty, loading, error and full, where the change reaches them.
 - The result is one PR comment: state, width, mockup, "same" or the difference, commit id. A difference is a finding with its ticket: it is fixed, or {{OWNER}} accepts it.
 - Without an approved mockup, the screenshots go to {{OWNER}} before the merge question, as a question of their own.
 - After a later commit that can change a screen, it looks again at the states that commit reaches, and the comment names the new id.
@@ -309,7 +309,7 @@ The number is `limits.openMediumFaults` in `loop.config.json`. It starts at 10. 
 - The two rules above hold for new changes; older code is covered when it is next changed. The PR report names these tests; Review checks them in round 1, and a missing one is a finding.
 - **Start-up check.** `npm run check` bundles the app and starts it in the platform's runtime on this machine (NF-OPS19).
 - **Write protection per operation**, an option for an app with more than one role (`options.writeProtection`, off). Each write route declares its permission and a closed list of fields in one list, which the app reads. Generated tests show that each route refuses every other call and then writes nothing (`checks/write-protection.mjs`, NF-OPS21).
-- Server tests use mock servers for every paid or outside service. Browser checks run at 1440, 1024 and 390 px.
+- Server tests use mock servers for every paid or outside service. Browser checks run at `pr.widths`.
 - Inherited lessons (section 16). A mock of a paid service also returns a refusal and an empty answer (L004). A check of a user's choice reads the stored result, not only the page (L006). A test of async order passes 15 runs of `npm run check:jitter -- <file>` (L010). A mutation changes a value or a condition: a deleted call fails the type check, not the test.
 
 ## 10. {{OWNER}}'s checks

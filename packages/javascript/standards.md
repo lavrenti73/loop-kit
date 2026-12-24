@@ -16,7 +16,9 @@ How the core standards read in JavaScript, TypeScript, React and CSS. The core l
 
 **What a tool can prove**
 
-`npm run check` runs the recommended ESLint set on JavaScript today. The rules below are the target for the package's own checker, which the kit does not have yet. Until then the reviewer checks them.
+`npm run check` runs the recommended ESLint set on JavaScript today. The rules below are the target for the package's own checker, which the kit does not have yet. Until then the reviewer checks them. Three rules of JS-9 are in that set and run today: `no-unreachable`, `no-cond-assign` and `no-useless-escape`.
+
+A tool rule named in JS-6 to JS-9 counts as a rule without a number: one line may switch it off, with the reason ([code](../../docs/standards/code.md), section 4).
 
 - **JS-6.** Compiler, for TypeScript: strict types, unused names, missing returns, fall-through cases.
 - **JS-7.** Promises: `no-floating-promises`, `no-misused-promises`, `await-thenable`, `return-await`.
@@ -34,7 +36,7 @@ For an app with a page.
 
 **Code**
 
-- **JS-11.** A page component has at most 100 lines. Its helper functions follow STD-C1.
+- **JS-11.** A page component has at most 100 lines, in place of the limit of STD-C1. Its helper functions follow STD-C1.
 - **JS-12.** State has one owner. An effect is for something outside React. A list key is a stable id.
 - **JS-13.** The [Rules of React](https://react.dev/reference/rules) hold. The rules `rules-of-hooks` and `exhaustive-deps` cover part of them.
 
@@ -49,7 +51,7 @@ For an app with a page.
 
 - **JS-18.** Shared components stand in one folder. A page file outside it writes no `<table`, `<button`, `<input`, `<select` or `<textarea` of its own.
 - **JS-19.** A new representation gets a new shared component. Its states are drawn in the mockup first.
-- **JS-20.** A page test draws each state once: empty, loading, error, refused, view only.
-- **JS-21.** Useful first components: page header, button with its six kinds, field, form actions, list, tabs, alert, notification, picker, help mark.
+- **JS-20.** A page test draws each state once: empty, loading, error and refused. Where a person may look but not change, also that state.
+Useful first components: page header, button with its six kinds, field, form actions, list, tabs, alert, notification, picker, help mark.
 
 The reviewer checks these rules until the package has a check for them. That check lists old breaches with counts that only fall.

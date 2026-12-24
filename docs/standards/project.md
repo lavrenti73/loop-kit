@@ -1,6 +1,6 @@
 # {{APP}}: the project's own standards
 
-Three layers hold the rules for code, screens and architecture: the core in this folder, the technology packages in `packages/<name>/standards.md`, and this file. An update from the kit changes the first two. This file is the project's own.
+Three layers hold the rules for code, screens and architecture: the core in this folder, the technology packages in `packages/<name>/standards.md`, and this file. An update from the kit changes the first two. This file is the project's own: an update may add a section here, and changes no row of the project.
 
 - **Add or tighten** a rule here without asking. Where two rules differ, the stricter one holds.
 - **An exception** loosens a rule of the core or a package. It needs a row below. A deviation without a row is a finding.

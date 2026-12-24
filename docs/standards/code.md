@@ -68,7 +68,7 @@ The house rules that no tool can judge come first: STD-C4 for every function tha
 | STD-C9 | One function has one job | Can I say in one sentence what it does? Does a split follow the jobs, not the line count? |
 | STD-C10 | No copied logic | Does this rule exist elsewhere? Then it is called, not written again |
 | STD-C11 | Comments are true and give the reason | Did a changed behaviour change its comment? |
-| STD-C12 | Errors are not swallowed | Does each handler of an error handle it, log it or pass it on, and name what it expects? |
+| STD-C12 | No error is ignored | Does each handler of an error handle it, log it or pass it on, and name what it expects? |
 
 A package adds points for its own language.
 
@@ -82,7 +82,7 @@ A package adds points for its own language.
 - **STD-C16.** A rule that must hold is a constraint or a trigger, not only code.
 - **STD-C17.** An applied migration is never edited. A correction is a new migration.
 - **STD-C18.** SQL stands only in adapters.
-- **STD-C19.** An editable row has `row_version`, starting at 1. A save updates the row only where the version is the one it read, and writes the history row in the same transaction.
+- **STD-C19.** Where STD-A11 applies, an editable row has `row_version`, starting at 1. A save updates the row only where the version is the one it read. Where STD-A14 applies, the same transaction writes the history row, and only when the row was changed.
 
 ## 4. Old code and exceptions
 
@@ -95,3 +95,5 @@ A package adds points for its own language.
 ## 5. Generated files and tests
 
 Generated files are left out, named one by one. Tests follow the package's language rules. The house rules are counted for application code only.
+
+A function that only describes a page has the length limit of its language package, in place of STD-C1.

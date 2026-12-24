@@ -20,6 +20,10 @@ function copy(edit, use) {
 }
 const change = (root, f, from, to) => { const t = readFileSync(join(root, f), 'utf8'); assert.ok(t.includes(from), `${f} holds no "${from}"`); writeFileSync(join(root, f), t.replace(from, to)); };
 
+const OWN = '| ID | Rule | How it is checked |\n|---|---|---|\n', EXCEPTIONS = '| Rule | Where it applies | Reason | Allowed by | Review on |\n|---|---|---|---|---|\n';
+/** Writes a project.md that holds these rows only: a project's own file may hold other rows and other words. */
+const project = (root, { own = '', exceptions = '', words = '' }) => writeFileSync(join(root, PROJECT), `# Standards\n\n${OWN}${own}\n${words}\n\n## Exceptions\n\n${EXCEPTIONS}${exceptions}`);
+
 test('NF-OPS29: the packages of this repository are chosen, complete, and match their files', () => {
   assert.deepEqual([...choiceFindings(ROOT, CONFIG), ...packageFindings(ROOT), ...standardFindings(ROOT), ...projectFindings(ROOT, CONFIG)], []);
   assert.ok(contractIds(ROOT).length >= 12);
@@ -32,6 +36,7 @@ test('NF-OPS29: the rules and the core standards of the template name no platfor
     assert.deepEqual(['docs/rules.md', ...coreStandards(ROOT)].flatMap((f) => platformLines(readFileSync(join(ROOT, f), 'utf8'), f)), []);
     assert.ok(coreStandards(ROOT).length >= 3);
   }
+  assert.deepEqual(platformLines('a\nIt runs on AWS', 'x.md'), ['x.md:2: names a platform: AWS']);
   for (const l of ['Threads change the Cloudflare settings', 'It binds a D1 database only', 'a Worker starts', 'on the Preview', 'reads `d1_migrations` first', 'deploys to AWS']) assert.equal(platformLines(l).length, 1, l);
   for (const l of ['The coworker works', 'See [prelive.md](../packages/cloudflare/prelive.md)', 'a prelive copy', 'the weekly run R2', 'the daily watch D1', 'F001-R2']) assert.deepEqual(platformLines(l), [], l);
 });
@@ -86,12 +91,11 @@ test('NF-OPS29: a contract row without its one answer, or an answer with an empt
 });
 
 test('NF-OPS29: an exception names a rule that exists, where, why, who allowed it and when it is reviewed', () => {
-  const head = '| Rule | Where it applies | Reason | Allowed by | Review on |\n|---|---|---|---|---|\n';
   const with_ = (row) => (root) => {
     for (const f of [...coreStandards(root), 'packages/cloudflare/standards.md']) rmSync(join(root, f));
     writeFileSync(join(root, 'docs/standards/code.md'), '# Code\n\n| ID | Rule |\n|---|---|\n| STD-C1 | Names say what a thing is |\n\n- **STD-C13.** Short functions.\n\nSee STD-C99.\n');
     writeFileSync(join(root, 'packages/javascript/standards.md'), '| ID | Rule |\n|---|---|\n| JS-1 | No default export |\n');
-    change(root, PROJECT, head, head + row);
+    project(root, { exceptions: row });
   };
   const find = (row, config = NAMES) => copy(with_(row), (root) => projectFindings(root, config));
   for (const id of ['STD-C1', 'STD-C13', 'JS-1']) assert.deepEqual(find(`| ${id} | src/a.js | Speed | {{OWNER}} | 2027-03-31 |\n`), [], id);
@@ -114,12 +118,14 @@ test('NF-OPS29: a rule number stands once in the standards, and a cited number h
   assert.deepEqual(find(js, '| STD-A1 | Again |'), [`${js}: STD-A1 is given twice, first in docs/standards/architecture.md`]);
   assert.deepEqual(find(js, 'See STD-C99.'), [`${js}: STD-C99 is cited, and no standard defines it`]);
   assert.deepEqual(find('docs/standards/design.md', 'See JS-99.'), ['docs/standards/design.md: JS-99 is cited, and no standard defines it']);
-  assert.deepEqual(copy((root) => change(root, PROJECT, '(STD-S15, STD-C8)', '(STD-S15, STD-C88)'), standardFindings), [`${PROJECT}: STD-C88 is cited, and no standard defines it`]);
+  const cf = 'packages/cloudflare/standards.md';
+  assert.deepEqual(find(js, '- **JS-1.** Again.'), [`${js}: JS-1 is given twice, first in ${js}`]);
+  assert.deepEqual(find(cf, '| CF-1 | Again |\n\nSee STD-C99.'), [`${cf}: CF-1 is given twice, first in ${cf}`, `${cf}: STD-C99 is cited, and no standard defines it`]);
+  assert.deepEqual(copy((root) => project(root, { words: 'See STD-C88.' }), standardFindings), [`${PROJECT}: STD-C88 is cited, and no standard defines it`]);
 });
 
 test('NF-OPS29: a rule of the project has its own ID once, a text and a check', () => {
-  const head = '| ID | Rule | How it is checked |\n|---|---|---|\n';
-  const find = (rows) => copy((root) => change(root, PROJECT, head, head + rows), (root) => projectFindings(root, NAMES));
+  const find = (rows) => copy((root) => project(root, { own: rows }), (root) => projectFindings(root, NAMES));
   assert.deepEqual(find('| APP-1 | The brand colour is blue | Review |\n'), []);
   assert.match(find('| APP-1 | A | Review |\n| APP-1 | B | Review |\n').join(), /APP-1 is given twice/);
   assert.match(find('| STD-C1 | A | Review |\n').join(), /not an ID of the form APP-1/);
