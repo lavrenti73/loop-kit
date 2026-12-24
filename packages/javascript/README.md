@@ -14,6 +14,8 @@ JavaScript modules on the server, and in the browser when the app has a page.
 
 The rules on D1 in `checks/rules.yaml` belong to the platform. They stay in that file because Semgrep tests one file at a time.
 
+How the core standards read in this language, and the rules it adds: [standards.md](standards.md).
+
 ## Files outside this folder
 
 - `eslint.config.js`

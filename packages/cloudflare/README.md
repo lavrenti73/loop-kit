@@ -26,6 +26,8 @@ Contract: [packages/README.md](../README.md), section 2.
 
 A path in this table without a folder starts at `packages/cloudflare/`.
 
+How the core standards read on this platform: [standards.md](standards.md).
+
 ## Files outside this folder
 
 - `wrangler.jsonc`

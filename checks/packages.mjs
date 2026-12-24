@@ -83,9 +83,7 @@ export function packageFindings(root) {
 
 /** The rule IDs that the standards define: the core, and the packages the project chose. */
 export function ruleIds(root, config) {
-  const dir = join(root, 'docs/standards');
-  const files = [...(existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'project.md').map((f) => `docs/standards/${f}`) : []),
-    ...KINDS.map((k) => `packages/${config.packages?.[k]}/standards.md`)];
+  const files = [...coreStandards(root), ...KINDS.map((k) => `packages/${config.packages?.[k]}/standards.md`)];
   return new Set(files.flatMap((f) => [...unfenced(text(root, f) ?? '').matchAll(DEFINED)].map((m) => m[1])));
 }
 
@@ -113,5 +111,27 @@ export function projectFindings(root, config) {
   return out;
 }
 
-/** Lines of the rules that name a platform. For the template only: a project may write its own facts into its rules. */
-export const platformLines = (md) => md.split('\n').flatMap((l, i) => (PLATFORM_NAMES.test(l.replace(/\]\([^)]*\)/g, ']')) ? [`docs/rules.md:${i + 1}: names a platform: ${l.match(PLATFORM_NAMES)[0]}`] : []));
+/** The files of the core standards, without the project's own. */
+export function coreStandards(root) {
+  const dir = join(root, 'docs/standards');
+  return existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'project.md').sort().map((f) => `docs/standards/${f}`) : [];
+}
+
+/** Findings of the standards of the core and of every package: a number given twice, a number cited that no rule has. */
+export function standardFindings(root) {
+  const files = [...coreStandards(root), ...packagesOf(root).map((p) => `packages/${p.name}/standards.md`)];
+  const texts = files.map((f) => ({ f, md: unfenced(text(root, f) ?? '') })), home = new Map(), out = [];
+  for (const { f, md } of texts) for (const [, id] of md.matchAll(DEFINED)) {
+    if (home.has(id)) out.push(`${f}: ${id} is given twice, first in ${home.get(id)}`);
+    else home.set(id, f);
+  }
+  // Only the prefixes of rules count, so that the name of a norm, such as ISA-101, is no citation.
+  const prefixes = new Set(['STD-[A-Z]', ...[...home.keys()].map((id) => id.replace(/\d+$/, ''))]);
+  const cited = new RegExp(`\\b(?:${[...prefixes].join('|')})\\d+\\b`, 'g');
+  for (const { f, md } of [...texts, { f: PROJECT, md: (text(root, PROJECT) ?? '').split(/^## Exceptions$/m)[0] }])
+    for (const id of new Set(md.match(cited))) if (!home.has(id)) out.push(`${f}: ${id} is cited, and no standard defines it`);
+  return out;
+}
+
+/** Lines of a core text that name a platform. For the template only: a project may write its own facts into its rules. */
+export const platformLines = (md, file = 'docs/rules.md') => md.split('\n').flatMap((l, i) => (PLATFORM_NAMES.test(l.replace(/\]\([^)]*\)/g, ']')) ? [`${file}:${i + 1}: names a platform: ${l.match(PLATFORM_NAMES)[0]}`] : []));
