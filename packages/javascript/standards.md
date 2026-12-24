@@ -52,6 +52,7 @@ For an app with a page.
 - **JS-18.** Shared components stand in one folder. A page file outside it writes no `<table`, `<button`, `<input`, `<select` or `<textarea` of its own.
 - **JS-19.** A new representation gets a new shared component. Its states are drawn in the mockup first.
 - **JS-20.** A page test draws each state once: empty, loading, error and refused. Where a person may look but not change, also that state.
+
 Useful first components: page header, button with its six kinds, field, form actions, list, tabs, alert, notification, picker, help mark.
 
 The reviewer checks these rules until the package has a check for them. That check lists old breaches with counts that only fall.

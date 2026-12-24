@@ -31,7 +31,7 @@ The card said of that option: "Once you also approve the packages design, I open
 
 - **Rule numbers.** STD-C, STD-S and STD-A for the core, JS and CF for the packages. The draft's numbers were in use for other things here, such as A1 for a review activity.
 - **The reviewer checks what no tool checks.** The draft named tools that block a breach. The kit has none for most of these rules. A checker is a later pull request.
-- **An exception to any numbered rule needs a row in `project.md`.** The draft allowed a comment on one line for a rule of a package. The packages design asks for a row, and the stricter rule holds. A tool's rule without a number keeps the comment.
+- **An exception to any numbered rule needs a row in `project.md`.** The draft allowed a comment on one line for a rule of a package. The packages design asks for a row, and the stricter rule holds. A tool's own rule keeps the comment, also the ESLint rules named in JS-6 to JS-9.
 - **HTTP rules stand with architecture, SQL rules with code,** because both hold on every platform.
 - **`docs/rules.md` was cut** to stay under 50,000 bytes (RSK-10). Two sentences went: where the reasons stand, and where the visible result is tested. Section 9 still holds that test. Three phrases of sections 7 and 8 got shorter with the same meaning. The widths now come from `pr.widths` in sections 7 and 9.
 - **Findings of the first review changed the draft's text** in some places:
