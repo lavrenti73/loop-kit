@@ -22,7 +22,9 @@ The card said of that option: "Cloudflare files get their own folder. Each exist
 4. **The Cloudflare files move** to `packages/cloudflare/`. Not chosen: a manifest that lists files which stay where they are. It was the recommended option, because no existing project would have had to change a setting.
 5. **No AWS package now.** It comes with the first project that needs one. An untested package would promise what nobody has seen work.
 
-## Choices beyond the decisions, to confirm with the merge
+## Choices beyond the decisions
+
+The owner allowed the merge of [PR 20](https://github.com/lavrenti73/loop-kit/pull/20) on 2026-12-24, 07:06 CET, on a card. The message with it explained the first choice below. The others stand in the pull request, and the owner may still correct any of them.
 
 - **Two small files at the old paths** keep the builds of an existing project working until its settings are changed. A second pull request then removes them. Not chosen: settings changed at the moment of the merge, where one slip stops the deployments.
 - **Files that an app fills stay at the root:** `wrangler.jsonc`, `prelive/`, `migrations/`, `src/`. A package folder holds what the kit owns, so an update can replace it.
