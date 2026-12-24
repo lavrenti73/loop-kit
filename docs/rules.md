@@ -1,6 +1,6 @@
 # {{APP}}: working rules (coordinator project)
 
-The rules in full. The project instructions of the Claude project hold the short form ([PROJECT-INSTRUCTIONS.md](../PROJECT-INSTRUCTIONS.md)). A Method thread changes this file, straight on `main` (section 2). The reasons are in the decision records and method files it links.
+The rules in full. The project instructions of the Claude project hold the short form ([PROJECT-INSTRUCTIONS.md](../PROJECT-INSTRUCTIONS.md)). A Method thread changes this file, straight on `main` (section 2).
 
 Terms:
 
@@ -181,7 +181,7 @@ Method and document types: [records/README.md](records/README.md).
   5. *Boundary card.* For a change across a component of the catalogue, or of a contract that another part relies on (a route, a table or column, a setting, a message form, a shared function), four facts. "Owner of the rule": the document or module that states it. "Expected impact": what changes on the other side and what stays the same. "Proof": the test or check on each side. "Uncertainty": what was not checked. Otherwise one line "No boundary crossed:" with a reason of three words or more.
   A fix of a finding answers the same five in a PR comment, shortly. Review checks the answers against the diff in round 1.
 - **Migration.** An additive migration is applied to prelive, then to the live database, before the merge of the code that uses it. A deleting one waits for {{OWNER}}'s confirmation. The migration owner reads the applied migrations first and puts each file's SHA-256 in the PR report, per database.
-- **PR report:** what changed, in the words of the page; the stop point; tests run and their counts; the real counterpart and visible result tests by name (section 9); the mutation block of each fix; for a page change, before and after screenshots at 1440, 1024 and 390 px; suites not run; migrations and whether they are applied; what is not in the slice; choices to confirm; what the tests did not cover; any red check, explained. Template: [.github/pull_request_template.md](../.github/pull_request_template.md).
+- **PR report:** what changed, in the words of the page; the stop point; tests run, with counts; the real counterpart and visible result tests by name (section 9); the mutation block of each fix; for a page change, before and after screenshots at `pr.widths`; suites not run; migrations, applied or not; what is not in the slice; choices to confirm; what the tests did not cover; any red check, explained. Template: [.github/pull_request_template.md](../.github/pull_request_template.md).
 - **PR gates.** The workflow "PR gates" checks each pull request that is not a draft. It fails when the body lacks an answer of the stop point, a fact of the boundary card, a report heading or, for a page change, the screenshots. It runs gate G7 too (section 18). A red mark blocks nothing (P6); Review reads it in round 1. By hand, also on a draft: `npm run pr:gates -- --pr <n>`. Edit the body before a push, so one run covers both.
 - **At the merge** the Build thread:
   - runs the deploy check: build status of the merge commit, live code holds the change, applied migrations match the repository. For a page-only slice it fetches one changed asset from the live host, or writes "assets not verified";
@@ -203,7 +203,7 @@ Method and document types: [records/README.md](records/README.md).
 - It checks:
   - every requirement has a need, a C2 component and a verification method (G1, G2 pass);
   - each sequence diagram uses catalogue IDs and matches `docs/architecture/` and the code it touches;
-  - tables and migrations fit the live schema;
+  - tables and migrations fit the live schema; the design meets [architecture.md](standards/architecture.md);
   - new threat rows, the cost estimate, the norm rows the feature touches;
   - the register diagrams it changes, drawn with catalogue IDs;
   - the risks are rated, and each H or M row has a treatment or a request for acceptance, each C row its three safeguards;
@@ -251,10 +251,10 @@ The coordinator starts each step. {{OWNER}} is asked only for what section 3, "W
 
 For an app with a page (`pr.pageDir`), a Design thread that did not build the slice looks at the screens before the merge question.
 
-- It opens each changed state on the prelive copy, at each width of `pr.widths`, and compares its own screenshot with the approved record that the specification names. States include empty, loading, error and full, where the change reaches them.
-- The result is one PR comment: state, width, mockup, "same" or the difference, and the commit id. A difference is a finding with its ticket: it is fixed, or {{OWNER}} accepts it.
+- It opens each changed state on the prelive copy, at each width of `pr.widths`, and compares its own screenshot with the approved record that the specification names, and with [design.md](standards/design.md). States include empty, loading, error and full, where the change reaches them.
+- The result is one PR comment: state, width, mockup, "same" or the difference, commit id. A difference is a finding with its ticket: it is fixed, or {{OWNER}} accepts it.
 - Without an approved mockup, the screenshots go to {{OWNER}} before the merge question, as a question of their own.
-- After a later commit that can change a screen, it looks again at the states that commit reaches, and the comment names the new id. Whether a result is visible after a press is tested in section 9, not here.
+- After a later commit that can change a screen, it looks again at the states that commit reaches, and the comment names the new id.
 
 ### Security checks of a pull request
 
@@ -326,7 +326,7 @@ P8 to P11 apply when the app calls a language model. Otherwise `docs/requirement
 
 ## 12. Platform and writing
 
-- Platform and language are technology packages: [packages/README.md](../packages/README.md). GitHub holds code, issues and workflows. Own standards and exceptions: [project.md](standards/project.md). Check platform facts against current documentation and cite the source with the date read.
+- Platform and language are technology packages: [packages/README.md](../packages/README.md). GitHub holds code, issues and workflows. Code, screens and architecture meet the [standards](standards/), core and package; exceptions: [project.md](standards/project.md). Check platform facts against current documentation and cite the source with the date read.
 - Mechanism first. Sentences of at most 25 words. No metaphor. No em dashes. Open with the result.
 - Link every pull request you name.
 - Measure, with conditions. Say what was not checked and what a tool cannot do.

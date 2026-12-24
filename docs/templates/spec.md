@@ -18,6 +18,8 @@ Platform and code facts, each with its source and the date read.
 
 How it works, step by step. Tables, settings with defaults, routes, placement.
 
+Rules of the [architecture standard](../standards/architecture.md) that do not apply yet: <each rule with its reason, or "none">.
+
 ## 4. Requirements
 
 | ID | Requirement | Kind | Derived from | Allocated to | Verified by | Fails if |
