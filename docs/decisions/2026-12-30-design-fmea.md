@@ -1,11 +1,12 @@
 # Design FMEA: the failure walk of a specification
 
-Thread: "Design quality gates between phases". Status: asked for by the kit's owner on 2026-12-30. It takes effect with its merge.
+Thread: "Design quality gates between phases". Status: asked for by the kit's owner on 2026-12-30. It took effect with [PR 49](https://github.com/lavrenti73/loop-kit/pull/49).
 
 ## The kit owner's words
 
-- 2026-12-30, 11:59 CET: "also "design FMEA: take each step of a process and ask how it can fail, what happens then, and how we'd notice."
+- 2026-12-30, 11:59 CET: "design FMEA: take each step of a process and ask how it can fail, what happens then, and how we'd notice."
 - 2026-12-30, 12:00 CET, on keeping design FMEA (the app) and process FMEA (our own work) apart: "better".
+- 2026-12-30, 13:49 CET, on the card "Merge the design FMEA (PR 49) into The Loop?": "Merge it, skip the prelive check". The card named the choice on low failures.
 
 ## Facts given before
 
