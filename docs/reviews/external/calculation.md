@@ -82,6 +82,8 @@ Each difference is a finding. Say which cause you believe, and why:
 - **Medium:** a wrong result that only test data or an unpublished version can produce; a rule that leaves a result undefined.
 - **Low:** the wording of a step, a note or a label.
 
+Critical stays as [code-checks.md](../../verification/code-checks.md) defines it. A wrong result alone is High at most.
+
 ## 6. What the files hold
 
 The subject in the file names and the ids is the short name of the calculation, in small letters with `-`: `delivery-fee`. All three files have the same name, with these ends: `.md` for the report, `-cases.json` for the cases, `-grid.mjs` for the script. These three parts stand in the report before "Closed tickets":
@@ -105,8 +107,8 @@ The subject in the file names and the ids is the short name of the calculation, 
 
 **After,** beside README s. 6:
 
-1. The script is committed as `-grid.mjs.txt`, with its content unchanged. `npm run check` reads every `.mjs` file, and the script is not ours. The commit message gives its SHA-256.
-2. The Review thread reads the whole script before it runs it (README s. 6, step 5).
+1. The Review thread reads all three files before it commits them (README s. 6, steps 4 and 5).
+2. It commits the script as `-grid.mjs.txt`, with its content unchanged. `npm run check` reads every `.mjs` file, and the script is not ours. The commit message gives its SHA-256. Only then does it run the script.
 3. It works out each case that differs once more by hand, from the rules. Only then does it say which of the three causes is true.
 4. A Build thread takes the cases that hold into the app's own tests, with their steps. A case whose result the program computed is no test.
-5. The same thread names them as proof in the [list of harms](../../verification/must-never-happen.md), where a row fits.
+5. The Build thread names them as proof in the [list of harms](../../verification/must-never-happen.md), where a row fits.

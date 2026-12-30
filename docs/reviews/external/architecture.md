@@ -79,6 +79,6 @@ These three parts stand before "Closed tickets":
 
 Beside README s. 6:
 
-1. "Not followed": an Architecture thread asks which side is right. Then the code changes, or a new decision record replaces the old one. A record is never rewritten to fit the code.
-2. "Replaced in silence" gets the missing record, and {{OWNER}} sees it when the choice was theirs (rules s. 3).
-3. A failure without a way back becomes a row of the [risk register](../../risk/risk-register.md).
+1. "Not followed": an Architecture thread works out which side is right, and asks {{OWNER}} when the choice was theirs (rules s. 3). Then a Build thread changes the code, or the Architecture thread writes a new decision record that replaces the old one. A record is never rewritten to fit the code.
+2. "Replaced in silence" gets the missing record from an Architecture thread, and {{OWNER}} sees it when the choice was theirs (rules s. 3).
+3. A failure without a way back: the Review thread adds a row to the [risk register](../../risk/risk-register.md).

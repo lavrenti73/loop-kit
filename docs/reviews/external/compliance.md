@@ -27,12 +27,12 @@ The line names one norm by its id in [norms.md](../../requirements/norms.md) s. 
 
 ## 3. Quote, do not retell
 
-1. Copy each clause that you judge word for word, with its exact place: article, paragraph, point. Mark a cut with "[...]" and say why.
+1. Copy each clause that you judge word for word (point 6 names the exception), with its exact place: article, paragraph, point. Mark a cut with "[...]" and say why.
 2. Never write a clause from memory. One that you could not open goes under "Not read".
 3. Name the version: the official number of the text (for EU law its CELEX number), the date of the consolidated version, and the link.
 4. One clause per row. Do not put the words of one point under the number of another.
 5. Compare each quote and its number with the official text a second time before you return the file.
-6. A standard whose text is not free, such as one of ISO or IEC, is cited by clause number and title only.
+6. A standard whose text is not free, such as one of ISO or IEC, is cited by clause number and title only, also when you judge it. Judge it only when you have the text in front of you, and say which copy. Otherwise it goes under "Not read", without a verdict.
 
 ## 4. The verdict for each clause
 

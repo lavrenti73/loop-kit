@@ -27,10 +27,10 @@ Take every row of the threat model. Find the control in the code, then the test 
 | Holds | You found the code and a test that would fail without it |
 | Partly | You found the code without such a test, or only a part of the control |
 | Missing | The row says that it holds, and you found nothing |
-| Planned | The row says that it is open or not built, and no live path needs it yet |
+| Planned | The row says that it is open or not built, and that is true |
 | Overstated | The row claims more than the code does |
 
-- Partly, Missing and Overstated are findings. Planned becomes one only when a live path already depends on it.
+- Partly, Missing and Overstated are findings. Planned is a finding only when a live path already depends on the control. The verdict stays Planned, and the finding names the path.
 - A control that is a cloud setting or a habit of people cannot be seen in the code. Write "Cannot be seen here", and name the proof that is missing under "Questions".
 - Then list the chapters of OWASP ASVS that apply to this app and have no row. Take the names of the chapters from the published standard.
 

@@ -69,4 +69,4 @@ Beside README s. 6:
 
 1. A fault whose kind can return gets a rule or a test (activity A3).
 2. A standard's item with many breaches is not fixed place by place. The Review thread proposes one fix batch, or a tool that finds them.
-3. A question about a missing limit goes to {{OWNER}}. The answer becomes a row of the NF catalogue.
+3. A question about a missing limit goes to {{OWNER}}. An Architecture thread writes the answer into the NF catalogue.

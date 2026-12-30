@@ -61,6 +61,6 @@ These two parts stand before "Closed tickets":
 
 Beside README s. 6:
 
-1. A wrong link is corrected in the document or the label. The trace matrix is not edited by hand.
-2. Code that nobody asked for goes to {{OWNER}}: a requirement is written for it, or it is removed.
-3. Of two texts that differ, one stays. The other points to it.
+1. A wrong link in a document is corrected by the type of thread that keeps the document (rules s. 1). A wrong label of a test is corrected by a Build thread. Nobody edits the trace matrix by hand.
+2. Code that nobody asked for goes to {{OWNER}}, who decides whether it stays. If it stays, an Architecture thread writes the requirement. If not, a Build thread removes it.
+3. Of two texts that differ, one stays, and the other points to it. The thread that keeps the second one changes it.

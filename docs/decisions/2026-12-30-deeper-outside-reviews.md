@@ -31,6 +31,7 @@ The coordinator decided to prepare this step, because it can still be changed or
 - **A read-back counts for 24 hours,** and the thread that built the fix never writes it.
 - **`npm run closed-tickets` names the tickets with the label `fix: dashboard`.** Tickets that need a run record or a log are found by the thread.
 - **How often.** Before the first live release, after a large change, and each quarter or year. The first project runs some types weekly. The kit's default is lower, because each review costs tokens and triage.
+- **A reviewer who cannot run code gives "Inconclusive"** for a fix with a test, not "Verified fixed". Our Review thread then runs the test without the fix. A review without running code therefore leaves more work with us.
 - **At least 60 cases** in a calculation review, or all when there are fewer.
 - **A calculation review takes only the closed tickets that name its calculation.** They lead into the code, so they come last.
 - **The security review reads and attacks nothing.** Its control list is the threat model, so no second list of controls is needed.
