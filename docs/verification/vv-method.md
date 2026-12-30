@@ -63,7 +63,7 @@ The links are the source; the matrix is their output. Nobody edits the matrix, a
 
 | Gate | Boundary | Fails when |
 |---|---|---|
-| G1 Needs to requirements | Decision record to specification | A requirement names no need and is not "Claude's choice"; a need of a traced feature has no requirement; a spec has no requirement table |
+| G1 Needs to requirements | Decision record to specification | A requirement names no need, decision, norm, harm or risk and is not "Claude's choice"; it names one that no document defines; a need of a traced feature has no requirement; a spec has no requirement table |
 | G2 Requirements to architecture | Specification to C1/C2 | A requirement or NF row names no component, or an ID missing from the catalogue |
 | G3 Architecture to code | C2/C3 to code | A Durable Object class, binding or cron of `wrangler.jsonc`, or a file of `src/`, has no catalogue row; an anchor does not exist; a `previews` binding names a live resource |
 | G4 Requirements to checks | Specification to tests | A requirement verified by Test has no check whose label names it; a label names an unknown ID; a label has no ID |
@@ -144,7 +144,7 @@ The gates above skip detailed design, except for the order of calls (G5). The fu
 
 ## 12. Door of roses: the clickable trace map
 
-One page that shows every requirement with its whole chain: need, requirement, architecture, design, code and checks. The name joins DOORS and Rational Rose, two tools that kept such links. `npm run roses` writes it to `dist/door-of-roses.html`, one file that Git ignores. The daily count publishes it for {{OWNER}} ([progress](../operations/progress/README.md)).
+One page that shows every requirement with its whole chain: its reason, need, requirement, architecture, design, code and checks. The name joins DOORS and Rational Rose, two tools that kept such links. `npm run roses` writes it to `dist/door-of-roses.html`, one file that Git ignores. The daily count publishes it for {{OWNER}} ([progress](../operations/progress/README.md)).
 
 **Where it comes from.** `checks/trace/map.mjs` reads the same model as the gates, and every Mermaid drawing under `docs/architecture/`. Nothing is written for the map alone, except one line per drawing. The browser turns the Mermaid text into pictures. The page carries the library for this, `@mermaid-js/tiny`, an exact development dependency, so a drawing needs no other address. The page itself asks no other address either: it uses the reader's own fonts, and its policy refuses pictures and styles from outside. That library draws no mindmap, no architecture diagram and no KaTeX formula. If a drawing's text has an error, the page names the error.
 
@@ -154,6 +154,10 @@ One page that shows every requirement with its whole chain: need, requirement, a
 |---|---|
 | Features | `docs/requirements/feature-register.md`: a row starts with the ID, then the title |
 | Needs, requirements, NF rows, threat rows, components | The tables of section 4, and the threat model |
+| Laws and norms | The register, [norms.md](../requirements/norms.md) s. 3, with "Applies" and "Level" as written |
+| Clauses | The clause maps in `docs/requirements/norms/`. The ID is the norm and the clause: `NORM-GDPR Art. 30` |
+| Harms, risks | [must-never-happen.md](must-never-happen.md) and the [risk register](../risk/risk-register.md) |
+| Decisions | Each file of `docs/decisions/`, with its numbered decisions |
 | Code | Anchors `file:` and `dir:` of `components.md`; every file of `src/` |
 | Checks | The IDs at the start of a test label |
 | Sequences | `F0xx-Sn` in specifications; headings `DG-7-<flow>-<n>` in files `DG-7-*.md` |
@@ -162,6 +166,20 @@ One page that shows every requirement with its whole chain: need, requirement, a
 | Tables | Every `erDiagram` |
 | Other drawings | Any file with a Mermaid block. Its line `Zooms in on:` names the component it opens |
 | Requirement to drawing | The line `Realises:` of a drawing or of its section |
+
+**Why a requirement exists.** Nobody types the reason. `checks/trace/sources.mjs` reads it from the sources that a row names. These stand in "Derived from" of a specification and in "Was" of `nfr.md`. A clause map that names the row under "Existing cover" counts too. A row can have several reasons.
+
+| Reason | Source |
+|---|---|
+| Business | A need or a decision |
+| Legal | A norm of kind Law or Terms, or one of its clauses |
+| Normative | A norm of any other kind, or one of its clauses |
+| Quality | A harm, a risk, a threat row, or a rule of the loop |
+| To settle | None of these. "Claude's choice" alone, an empty cell and free text give no reason |
+
+The module also returns each source with its kind, ID, file and line. A gate can therefore tell a harm from a rule, though both give "Quality".
+
+**The page opens with an overview.** It counts how many requirements have each stop of the chain, how many have each reason, and which norms apply. Each number opens the list of what it counted. A second page shows the laws and norms, clause by clause. "To set" stays "To set" until {{OWNER}} decides (rules s. 15). The page repeats the project's reading of a law; it is not legal advice.
 
 **How far a row reaches,** the last column of the page's matrix:
 
@@ -175,7 +193,7 @@ One page that shows every requirement with its whole chain: need, requirement, a
 
 A red cell of the matrix is a missing link. The buttons above it keep only the rows that break at one stop. The Code column counts by the same rule: the files of C3 components. A row that stops at a container shows the container's file on its own page, marked as weaker.
 
-`npm run roses -- --notes` lists what the map cannot place, such as a drawing without `Zooms in on:`. It reports and blocks nothing.
+`npm run roses -- --notes` lists what the map cannot place, such as a drawing without `Zooms in on:`, or a norm that applies and has no clause map. It reports and blocks nothing.
 
 **What it does not show.** A link on the map says that the documents name it, not that it is right: that stays with the gates, G9 and A16. For a sequence the page shows the code of its participants, not the code of each call.
 
