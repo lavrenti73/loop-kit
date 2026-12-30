@@ -1,4 +1,4 @@
-// The rehearsal of going back and restoring (packages/cloudflare/recovery.md s. 7, NF-OPS41). A made-up platform in memory runs
+// The rehearsal of going back and restoring (packages/cloudflare/recovery.md s. 7, NF-OPS43). A made-up platform in memory runs
 // the very code that the command prints: versions and deployments of a Worker, and a database (SQLite) with a history.
 // It follows Cloudflare's API description of 2026-12-30. It is not Cloudflare, and nothing here reaches the network.
 import test from 'node:test';
@@ -77,7 +77,7 @@ async function rehearse(faults, until = null) {
   }
 }
 
-test('NF-OPS41: the whole rehearsal passes on a platform that restores, and deletes only what it made', async () => {
+test('NF-OPS43: the whole rehearsal passes on a platform that restores, and deletes only what it made', async () => {
   const { s, p } = await rehearse();
   assert.ok(passed(s)); assert.equal(s.name, 'hut-rehearsal');
   assert.deepEqual([Object.keys(p.workers), Object.keys(p.dbs)], [['hut'], [LIVE_ID]], 'live is there, the copy is gone');
@@ -86,13 +86,13 @@ test('NF-OPS41: the whole rehearsal passes on a platform that restores, and dele
   assert.match(r, /\*\*Passed\.\*\*/); assert.doesNotMatch(r, /not reached/); assert.match(r, /Last tried: 2026-01-05/);
 });
 
-test('NF-OPS41: the clock measures from one answer to another', async () => {
+test('NF-OPS43: the clock measures from one answer to another', async () => {
   const { s } = await rehearse();
   s.done.faulty = 1_000; s.done['back-read'] = 126_000;
   assert.match(report(s), /read back \| 2 min 5 s \|/);
 });
 
-test('NF-OPS41: each way in which going back or a restore can go wrong is noticed at its step', async () => {
+test('NF-OPS43: each way in which going back or a restore can go wrong is noticed at its step', async () => {
   const cases = [
     ['back-read', { backDoesNothing: true }, /not the good version/],
     ['restore-read', { restoreDoesNothing: true }, /rows 1 is missing/],
@@ -110,7 +110,7 @@ test('NF-OPS41: each way in which going back or a restore can go wrong is notice
   }
 });
 
-test('NF-OPS41: the comparison names a row that is missing, changed, added or given twice', () => {
+test('NF-OPS43: the comparison names a row that is missing, changed, added or given twice', () => {
   const good = { groups: GROUPS, rows: ROWS };
   assert.deepEqual(compare(good, copy(good)), []);
   assert.deepEqual(compare(good, { groups: GROUPS, rows: [...ROWS].reverse() }), [], 'the order does not matter');
@@ -122,7 +122,7 @@ test('NF-OPS41: the comparison names a row that is missing, changed, added or gi
   assert.equal(compare(good, {}).length, 2);
 });
 
-test('NF-OPS41: the damage waits until the moment to restore to is clear', async () => {
+test('NF-OPS43: the damage waits until the moment to restore to is clear', async () => {
   const { s, clock } = await rehearse({}, 'damage');
   assert.equal(waitFor(s, clock.now), GAP);
   assert.match(answer(s, {}, clock.now)[0], /too early/);
@@ -130,7 +130,7 @@ test('NF-OPS41: the damage waits until the moment to restore to is clear', async
   assert.ok(Date.parse(s.data.moment) > s.done.rows && Date.parse(s.data.moment) < s.done.rows + GAP * 1000);
 });
 
-test('NF-OPS41: giving up deletes what was made, and nothing when the name was taken', async () => {
+test('NF-OPS43: giving up deletes what was made, and nothing when the name was taken', async () => {
   const { s, p } = await rehearse({ restoreDoesNothing: true });
   assert.ok(stop(s, 'the restore did nothing')); assert.equal(stop(s, 'again'), false);
   assert.equal(current(s).id, 'clean');
@@ -142,7 +142,7 @@ test('NF-OPS41: giving up deletes what was made, and nothing when the name was t
   assert.ok(stop(other, 'the name is taken')); assert.equal(current(other), null, 'a Worker of somebody else is not deleted');
 });
 
-test('NF-OPS41: an unfilled or taken name starts nothing; an answer that is no object is wrong at every step', () => {
+test('NF-OPS43: an unfilled or taken name starts nothing; an answer that is no object is wrong at every step', () => {
   assert.throws(() => start({ name: `{{${'slug'}}}` }, ALLOW, 0), /Fill the template first/);
   assert.throws(() => start({ ...CFG, d1_databases: [{ database_name: 'hut-rehearsal' }] }, ALLOW, 0), /already has a database/);
   for (const a of [null, [], 'x', {}, { error: 'refused' }]) for (let i = 0; i < STEPS.length; i++) {
@@ -151,7 +151,7 @@ test('NF-OPS41: an unfilled or taken name starts nothing; an answer that is no o
   }
 });
 
-test('NF-OPS41: the command leads through the steps, keeps its state in dist and reaches no network', async (t) => {
+test('NF-OPS43: the command leads through the steps, keeps its state in dist and reaches no network', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'rehearsal-')); t.after(() => rmSync(dir, { recursive: true, force: true }));
   for (const d of ['scripts', 'packages', 'prelive']) cpSync(join(ROOT, d), join(dir, d), { recursive: true });
   writeFileSync(join(dir, 'wrangler.jsonc'), JSON.stringify(CFG));

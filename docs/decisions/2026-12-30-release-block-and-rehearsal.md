@@ -42,4 +42,4 @@ Without the exception, the rule of part 1 stays: nobody pushes to `main` until t
 
 ## Norms and risks touched
 
-NF-PRE6 and NF-OPS41 (new); NF-OPS10 names the exception. RSK-21 names the block; its rating stays. RSK-8 stays: nobody has tried a restore, and no copy exists outside the platform. Harms: none; the kit has no app.
+NF-PRE6 and NF-OPS43 (new); NF-OPS10 names the exception. RSK-21 names the block; its rating stays. RSK-8 stays: nobody has tried a restore, and no copy exists outside the platform. Harms: none; the kit has no app.
