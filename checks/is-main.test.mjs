@@ -29,6 +29,7 @@ const SCRIPTS = {
   'scripts/phase-gates.mjs': [['--no-such-option'], 2],
   'scripts/failure-walk.mjs': [['--no-such-option'], 2],
   'scripts/pr-gates.mjs': [['--no-such-option'], 2],
+  'scripts/quality.mjs': [['--no-such-option'], 2],
   'scripts/reconcile.mjs': [['run'], 0],
   'scripts/release-block.mjs': [['--no-such-option'], 2],
   'scripts/pages.mjs': [['--no-such-option'], 2],

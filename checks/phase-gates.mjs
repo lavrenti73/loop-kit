@@ -22,15 +22,20 @@ const LATEST = new Date(Date.now() + 14 * 3600e3).toISOString().slice(0, 10);
 /** The points before which an uncertainty can be due, in order. "Build" is maturity M3, "Live" is M4. */
 const DUE = ['Gate B', 'Gate C', 'Build', 'Live'];
 const FEATURE = /^F\d{3}[a-z]?$/;
+/** A line of the map of qualities. It belongs to the app, not to a feature: checks/quality-map.mjs compares it. */
+const MAP_LINE = /^QM-[1-9]\d*$/;
 /** These two fail a gate, so they hold only words that no app uses for its own subject. The doubtful ones are hints. */
-const OPEN_MARK = /\b(TBD|TBC|TODO|[Tt]o be (?:decided|defined|determined))\b|\?\?/;
+export const OPEN_MARK = /\b(TBD|TBC|TODO|[Tt]o be (?:decided|defined|determined))\b|\?\?/;
 const NO_LIMIT = /\b(eventually|sooner or later|in due course)\b/i;
 const MAYBE_OPEN = /\b(to be (?:confirmed|clarified)|not (?:yet )?decided|still open|in the end|at some point|after a while|soon|later)\b/i;
 const LIMIT = /\b\d+(?:[.,]\d+)?\s*(?:ms|milliseconds?|s|seconds?|min|minutes?|h|hours?|days?|weeks?|months?)\b/i;
 const VAGUE = /\b(fast|quick(?:ly)?|slow|easy|easily|simple|simply|user[- ]friendly|intuitive|appropriate(?:ly)?|adequate(?:ly)?|sufficient(?:ly)?|reasonabl[ey]|robust|flexible|efficient(?:ly)?|seamless(?:ly)?|as possible|if possible|if necessary|where needed|usually|normally|often|several|various|some|many|etc|and\/or)\b/i;
 
-const filled = (s) => Boolean(s) && !/^<.*>$/.test(s) && /[\p{L}\d]/u.test(s);
-const isDate = (s) => /^\d{4}-\d\d-\d\d$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
+export const filled = (s) => Boolean(s) && !/^<.*>$/.test(s) && /[\p{L}\d]/u.test(s);
+export const isDate = (s) => /^\d{4}-\d\d-\d\d$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
+
+/** An acceptance by the owner starts with the owner's name, or with the placeholder of the kit. */
+export const byOwner = (q, by) => [q.owner, '{{' + 'OWNER}}'].some((x) => by.startsWith(x) && !/^[\p{L}\d]/u.test(by.slice(x.length)));
 
 /** The parts of a cell such as "B3: RSK-21; B5: RSK-22": [[id, text]]. "none" gives an empty list. */
 const parts = (cell) => (/^none\.?$/i.test(cell) ? [] : cell.split(/\s*;\s*/).map((x) => { const [id, ...rest] = x.split(':'); return [id.trim(), rest.join(':').trim()]; }));
@@ -213,8 +218,9 @@ function rowErrors(q, r) {
 function openErrors(q, u) {
   if (u.cells !== OPEN_COLUMNS.length) return [`has ${u.cells} cells, not ${OPEN_COLUMNS.length}`];
   const [, feature, gate, n] = u.passed.match(/^(F\d{3}[a-z]?) ([A-C])(\d+)$/) ?? [], out = [];
-  if (!feature) return [`has "${u.passed}" under "Passed", not a feature and a criterion such as "F012 B3"`];
-  if (!parts(rowOf(q, feature, gate)?.accepted ?? 'none').some(([id, text]) => id === gate + n && text === u.risk)) out.push(`says it passed ${u.passed}, but the row of that gate does not accept it`);
+  const line = MAP_LINE.test(u.passed);
+  if (!feature && !line) return [`has "${u.passed}" under "Passed", not a feature and a criterion such as "F012 B3", or a line of the map of qualities such as "QM-20"`];
+  if (feature && !parts(rowOf(q, feature, gate)?.accepted ?? 'none').some(([id, text]) => id === gate + n && text === u.risk)) out.push(`says it passed ${u.passed}, but the row of that gate does not accept it`);
   for (const [name, text] of [['What we do not know', u.unknown], ['The observation that settles it', u.settles]]) if (!filled(text)) out.push(`has nothing under "${name}"`);
   const risk = q.risks.get(u.risk);
   if (!risk) out.push('has no row in the register above');
@@ -222,10 +228,11 @@ function openErrors(q, u) {
     if (/^C\b/.test(risk.ap)) out.push('is Critical; nobody may accept it');
     if (!filled(risk.by)) out.push('is accepted by nobody in the register');
     else if (/^[HM]\b/.test(risk.ap) && !q.owner) out.push('needs the owner\'s word, and loop.config.json names no owner');
-    else if (/^[HM]\b/.test(risk.ap) && ![q.owner, '{{' + 'OWNER}}'].some((x) => risk.by.startsWith(x) && !/^[\p{L}\d]/u.test(risk.by.slice(x.length)))) out.push(`has priority ${risk.ap}, which only the owner accepts, but was accepted by "${risk.by}"`);
+    else if (/^[HM]\b/.test(risk.ap) && !byOwner(q, risk.by)) out.push(`has priority ${risk.ap}, which only the owner accepts, but was accepted by "${risk.by}"`);
     if (!(u.answer ? ['Treating', 'Accepted', 'Closed'] : ['Treating', 'Accepted']).includes(risk.state)) out.push(`has the state "${risk.state}" in the register`);
   }
-  if (!DUE.includes(u.due)) out.push(`has "${u.due}" under "Settle before", which is none of: ${DUE.join(', ')}`);
+  if (line) { if (!DUE.slice(2).includes(u.due) && !isDate(u.due)) out.push(`has "${u.due}" under "Settle before"; a line of the map takes ${DUE.slice(2).join(', ')} or a date`); }
+  else if (!DUE.includes(u.due)) out.push(`has "${u.due}" under "Settle before", which is none of: ${DUE.join(', ')}`);
   else if (`Gate ${gate}` >= u.due && u.due.startsWith('Gate ')) out.push(`is to be settled before ${u.due}, which it had already reached`);
   else if (!u.answer && !q.ended.has(feature) && reached(q, feature, u.due)) out.push(`is still open, but ${feature} has reached "${u.due}": settle it, or stop the work`);
   if (u.answer && !/^\d{4}-\d\d-\d\d: ./.test(u.answer)) out.push('has an answer that does not start with its date, "2026-01-31: ..."');

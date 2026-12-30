@@ -65,6 +65,7 @@ Change the loop here first, by pull request. Apps made earlier do not follow on 
 | `npm run incident-card` | Writes what the owner does when something goes wrong live as one page to print, `dist/incident-card.html`; `-- --notes` lists what to look at |
 | `npm run ecosystem` | Writes the tools and suppliers, and what happens without each one, as a web page, `dist/ecosystem.html`; `-- --notes` lists what to look at |
 | `npm run role-questions` | Writes the questions of each role, and whether the data answers them, as a web page, `dist/role-questions.html`; `-- --notes` lists what to look at |
+| `npm run quality` | Writes the map of qualities as a web page, `dist/quality.html`: 40 parts of ISO/IEC 25010:2023 and four more, each needed, not needed or open (`docs/requirements/quality-map.md`); `-- --notes` lists what to look at |
 | `npm run budget` | Writes the budget as a web page, `dist/budget.html`; `-- --notes` lists what waits for the owner, old prices and months without a payment |
 | `npm run risks` | Writes the risk register as a web page, `dist/risks.html`; `-- --notes` lists what waits for the owner and which reviews are late |
 | `npm run pages` | Writes all pages for people, with their start page, to `dist/pages/` |
