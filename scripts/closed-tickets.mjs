@@ -22,7 +22,7 @@ export const fields = (line) => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([
 const quote = (v) => (/[",\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v);
 
 /** The verdicts of docs/reviews/external/README.md s. 3a that need a row; true: the ticket is solved. */
-export const VERDICTS = { 'Verified fixed': true, 'Justifiably closed': true, 'Partially fixed': false, 'Not fixed': false, Regressed: false, Inconclusive: false };
+export const VERDICTS = { 'Verified fixed': true, 'Fixed by our read-back': true, 'Justifiably closed': true, 'Partially fixed': false, 'Not fixed': false, Regressed: false, Inconclusive: false };
 const RESULTS = ['confirmed', 'refuted', 'not repeated'];
 
 /** Newest verdict per issue, from verifications.csv: {at, verdict, ends}. A word or a time it cannot read is an error. */
@@ -50,6 +50,12 @@ export function waiting(issues, known) {
   }).sort((a, b) => a.group - b.group || a.issue - b.issue);
 }
 
+/** The waiting tickets with the label "fix: dashboard": code cannot prove them, so each needs a read-back (README s. 6, step 3). */
+export function readBacks(issues, list) {
+  const inCloud = new Set(issues.filter((i) => i.labels.some((l) => (l.name || l) === 'fix: dashboard')).map((i) => i.number));
+  return list.map((r) => r.issue).filter((n) => inCloud.has(n));
+}
+
 export const toCsv = (list) => [COLUMNS, ...list.map((r) => COLUMNS.split(',').map((c) => quote(String(r[c]).replace(/\s+/g, ' '))).join(','))].join('\n') + '\n';
 
 /** Every closed issue with the label "finding", all pages. */
@@ -70,4 +76,6 @@ if (isMain(import.meta.url)) {
   const list = waiting(issues, verdicts(existsSync(seen) ? readFileSync(seen, 'utf8') : '')), csv = toCsv(list);
   if (args.length) process.stdout.write(csv); else writeFileSync(join(root, DIR, 'closed-tickets.csv'), csv);
   console.error(`${issues.length} closed finding tickets read, ${list.length} waiting for a check. By group: ${[1, 2, 3, 4].map((g) => list.filter((r) => r.group === g).length).join(', ')}`);
+  const cloud = readBacks(issues, list);
+  if (cloud.length) console.error(`Need a read-back before the review: ${cloud.map((n) => `#${n}`).join(', ')}`);
 }

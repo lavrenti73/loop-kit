@@ -1,6 +1,15 @@
 # The verification review
 
-One type of outside review. The rules for every type stand in [README.md](README.md): sections 1, 3, 3a, 4 and 5 hold here too, except where this file says otherwise.
+One type of outside review. The rules for every type stand in [README.md](README.md). This file adds the task.
+
+| About this type | |
+|---|---|
+| The question | Would we notice if the app did harm? |
+| When | Before the first real user or payment, and after a large change of a sensitive area |
+| Before it starts | The list of harms has at least five rows |
+| Add to the line | Nothing |
+| You get back | One file: a verdict for each harm, the experiments, and harms that are missing from our list |
+| What it cannot show | Where a proof needs a person or an outside service. It names what is missing and who can supply it |
 
 **Purpose.** The other types ask whether the product is right. You ask whether the project would notice if it were wrong. Judge the proof, not the product.
 
@@ -39,7 +48,7 @@ The project's threads break their own protections. You judge those results, repe
 
 - **Repeat** at least ten results marked "Noticed", at least two in each area you review; all of them when there are fewer. Take those where a wrong result would do most harm.
 - **Try** at least five protections of your own choice. Rows marked "Not tried" are good candidates.
-- **Where.** In a local copy, with invented data. This is the one exception to "change nothing": the copy may change, the repository may not. Send no request to an address of the app, sign in nowhere, call no paid service.
+- **Where.** In a local copy, with invented data. The copy may change, the repository may not (README s. 5).
 - **How.** `npm ci`, then `node --test <file>`. The tests stand in `checks/*.test.mjs` and `packages/*/checks/*.test.mjs`. Add `--test-name-pattern='<part of the label>'` for one test. Undo each change with `git checkout -- <file>` before the next.
 - **If you cannot run code,** write "read only" beside the results. Your verdict is then at most "Partly proven".
 
