@@ -61,7 +61,7 @@ Findings must change the lists above them. Otherwise the same estimate stays, wh
 
 ## 4. What the project adds
 
-Four methods in section 1 come without a tool or a date. They depend on the app, its users and its money. The project decides each one before its first live release with real users. What starts this is an issue of kind `release`, opened at set-up ([SETUP.md](../../SETUP.md) step 9). Such an issue must be closed before that release (rules s. 8). The coordinator puts each row to {{OWNER}} as a card of its own. A Method thread then writes the decision record, and links it in the last column. "Not needed, because ..." is a valid decision.
+Four methods in section 1 come without a tool or a date. They depend on the app, its users and its money. The project decides each one before its first live release with real users. What starts this is an issue of kind `release`, opened at set-up ([SETUP.md](../../SETUP.md) step 9). Such an issue must be closed before that release (rules s. 8). An app that is already live gets a date instead ([update-from-kit.md](../operations/update-from-kit.md) s. 3, step 9). The coordinator puts each row to {{OWNER}} as a card of its own. A Method thread then writes the decision record, and links it in the last column. "Not needed, because ..." is a valid decision.
 
 | Method | Decide | Decision |
 |---|---|---|

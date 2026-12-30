@@ -26,7 +26,7 @@ Last answered: never
 ## 2. Who answers, and when
 
 1. **At set-up** each question says "Not asked yet". {{OWNER}} may strike what the app does not have: "Does not apply", with the reason.
-2. **Before the first live release with real users** a Review thread answers all of them. What starts it is an issue of kind `release`, opened at set-up ([SETUP.md](../../SETUP.md) step 9). Such an issue must be closed before that release (rules s. 8). The coordinator starts the thread when {{OWNER}} names a time for the release. It starts with the topics that match the sensitive areas of [must-never-happen.md](must-never-happen.md) s. 2. It did not build what it judges.
+2. **Before the first live release with real users** a Review thread answers all of them. What starts it is an issue of kind `release`, opened at set-up ([SETUP.md](../../SETUP.md) step 9). Such an issue must be closed before that release (rules s. 8). The coordinator starts the thread when {{OWNER}} names a time for the release. An app that is already live gets a date instead ([update-from-kit.md](../operations/update-from-kit.md) s. 3, step 9). It starts with the topics that match the sensitive areas of [must-never-happen.md](must-never-happen.md) s. 2. It did not build what it judges.
 3. **After each outside review of the type `verification`** the thread that triages it corrects the answers.
 4. **Between these times** whoever changes the "Broken on purpose" cell of a harm corrects the questions that name it, in the same docs commit.
 5. **{{OWNER}}'s remarks** come from the web page as text. The coordinator hands them to a Review thread. That thread checks each one and changes the row, or tells {{OWNER}} why it stays.
