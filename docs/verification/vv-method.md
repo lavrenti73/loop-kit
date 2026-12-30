@@ -76,7 +76,7 @@ G5, mechanism. Server tests run every outside service as a mock. The recorder (`
 
 Limits:
 
-- The gates prove a link exists, not that the check is good. So Review runs **A16 Trace review** in round 1 of each PR: for each requirement, would its checks fail if the requirement broke?
+- The gates prove a link exists, not that the check is good. Section 12 tests the check itself. And Review runs **A16 Trace review** in round 1 of each PR: for each requirement, would its checks fail if the requirement broke?
 - G5 checks order and presence of calls, not their content.
 
 ## 6. The loop with V&V
@@ -141,3 +141,57 @@ The gates above skip detailed design, except for the order of calls (G5). The fu
 - **G10 chain complete.** Every requirement reaches a design diagram or is marked as needing none; every design diagram names requirements.
 - Basis: ISO/IEC/IEEE 42010 (correspondences between views); ISO/IEC/IEEE 12207:2017, 6.4.5; ECSS-E-ST-40C, 5.5.2; CMMI bidirectional traceability.
 - The first project of the loop built G9 and G10 as `checks/trace/chain.mjs`, with app-specific keys for its outside systems. Port it by pull request; keep frozen lists empty in a new project.
+
+## 12. Does the proof hold? Four rules
+
+A green test shows that a check passed. It does not show that the check would fail when the app does harm. These rules test that. They hold for new and changed work. Older code is covered when it is next changed. In the sensitive areas it is also taken from the queue, one area at a time. The areas and the harms: [must-never-happen.md](must-never-happen.md).
+
+**The expected result never comes from the code under test.** It comes from the requirement, a calculation made another way, a contract, a norm or a count made elsewhere. A value copied from the program's own output proves only that the program did not change.
+
+### 1. Break it on purpose
+
+- **A protection** is any code or database rule that refuses, limits, hides or alerts.
+- The author removes each new or changed protection in a copy. At least one test must fail. Section 9 of the rules already asks this of each fix; this rule extends it to new work.
+- With two layers, each layer is removed alone, and then both. A layer that no test sees is named in the PR report.
+- `npm run mutate -- --narrow <patch> --test "<command>"` applies a patch that removes the protection, runs the test and restores the file. The report block calls it "Narrow" whatever the patch does.
+
+What the result means:
+
+| After the protection is removed | It means | Next |
+|---|---|---|
+| The expected test fails, for the expected reason | The test notices the loss | Write "Noticed" and the steps in the list |
+| Another test fails, or the test fails for another reason | The change broke something else, or the wrong place | Read the failure; break the right place |
+| Nothing fails, and a second layer still refuses | Another protection exists | Remove both. Name the layer that no test sees |
+| Nothing fails, and the harm can happen | The test is not enough | Add a test that fails, then repeat |
+| The test fails, but its expected result is wrong | The test holds the fault in place | Correct the expectation from its outside source |
+
+### 2. Test the next step too
+
+A test goes one step past the event: the next message, the second file, the retry, the next day. Many faults leave the first step right and the state after it wrong.
+
+### 3. Count in equals count out
+
+A test of an alert, a job or a measurement sends a known number of events, also more than one run can take. It then counts what arrived. The rest must be stored or named, never lost.
+
+### 4. List what the simulator cannot show
+
+Each simulator or stand-in in a sensitive area has a short list of what it cannot show. The list stands in the specification, section "Tests". Each point is tested on the real engine, or stands as open before live. This completes "Real counterpart" of rules s. 9.
+
+### Who does what
+
+| Thread | Does |
+|---|---|
+| Ideation | Names the harms that the feature can cause |
+| Architecture | Names the protection against each harm, the source of each expected result, and what each simulator cannot show |
+| Design review | Checks that these are there |
+| Build | Applies the four rules; shows them under "Tests" in the PR report; updates the list in the docs update |
+| Review | In round 1, repeats at least one removal in a sensitive area, or in the area the diff touches when it touches none. A missing rule is a finding |
+| Outside review `verification` | Judges the whole: [verification.md](../reviews/external/verification.md) |
+
+### What this does not show
+
+- A removed protection shows that a test notices the loss. It does not show that the protection is the right one.
+- Only the harms on the list are looked at. The question "which harm is missing?" stays open in every review.
+- Two models that write the test and the code can share one wrong assumption. An outside source of the expected result is the remedy, not more tests.
+
+Basis: mutation analysis (DeMillo, Lipton and Sayward, 1978); Popper's test of a claim (section 10).

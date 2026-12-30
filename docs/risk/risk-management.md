@@ -115,6 +115,8 @@ Full FMEA rating: severity, occurrence and detection, each on 1 to 10, with the 
 | 9 | Seen only by chance |
 | 10 | Cannot be seen |
 
+**A test counts only when it notices.** D 2 rests on a test that fails when the control is gone. When a control was removed on purpose and no test failed, that test gives no detection. D is then rated by the next control that would notice, and is 6 when none is known. The same thread rates the row again in the same docs commit, and again once a test fails. Method: [vv-method.md](../verification/vv-method.md) s. 12.
+
 ### 5.4 Action Priority (AP)
 
 AIAG-VDA (2019) replaced the risk priority number S x O x D with this table. It reads severity first, then occurrence, then detection. A product of ranks can rate a severe, poorly detected failure below a mild, frequent one; the table cannot.
@@ -189,7 +191,7 @@ States: `Proposed` (rated, no decision yet), `Treating` (an action is open), `Ac
 
 ### Where identification happens in the existing loop
 
-- **Ideation.** The decision record lists the risks the feature adds or changes, beside its threat and norm rows (rules s. 5).
+- **Ideation.** The decision record lists the risks the feature adds or changes, beside its threat and norm rows (rules s. 5), and the harms it can cause ([must-never-happen.md](../verification/must-never-happen.md)).
 - **Architecture.** The specification has a section "Risks": each new or changed row, with its treatment. Residual risks of a spec go into the register when the spec is approved.
 - **Design review.** It checks that the spec's risks are rated, and that each H or M row has a treatment or a request for acceptance, and that each C row has its stop, alarm and runbook (rules s. 8).
 - **Review.** A finding that shows a wider exposure than its own fix adds a risk row. A finding that is the event of an existing row raises its O and asks why D missed it (section 3).

@@ -25,7 +25,7 @@ Only for a feature (rules s. 13). Each need is falsifiable.
 
 ## Norms and risks touched
 
-The norm rows (rules s. 15) and risk rows (rules s. 17) this decision adds or changes.
+The norm rows (rules s. 15) and risk rows (rules s. 17) this decision adds or changes. For a feature, also the harms it can cause: new rows of `docs/verification/must-never-happen.md`, or "none" with a reason.
 
 ## Choices beyond the decisions, to confirm
 

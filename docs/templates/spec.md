@@ -62,9 +62,15 @@ DG IDs and what changes in each (rules s. 18).
 
 Norm rows covered or not affected; `RSK` rows with S, O, D, AP and treatment.
 
+Harms (`MN` rows of `docs/verification/must-never-happen.md`) that the slice can cause: <each with the protection against it, or "none" with a reason>.
+
 ## 10. Tests
 
 The truth table, and the checks each requirement names.
+
+Source of the expected results: <for each calculation, decision or text, where the right answer comes from outside the code>.
+
+What the simulators cannot show: <per simulator or stand-in in a sensitive area, each point, and where it is tested on the real engine or "open before live"; or "none used">.
 
 ## 11. Cost
 
