@@ -47,7 +47,7 @@ export const PAGES = [
   },
   {
     command: 'quality', file: 'quality.html', title: 'How good the app has to be', asks: 'Which qualities does the app need, which not, and what shows each?',
-    sources: [qualities.FILE], read: qualities.readMap, errors: qualities.formErrors, notes: (q) => qualities.notes(q), html: quality.page,
+    sources: [qualities.FILE], read: qualities.readMap, errors: qualities.formErrors, notes: qualities.notes, html: quality.page,
     now(q) {
       const all = testing.allQuestions(q), of = (answer) => all.filter((x) => x.answer === answer).length;
       return [`${of('Needed')} of ${many(all.length, 'quality').replace(/ys$/, 'ies')} needed, ${of('Not asked yet')} not asked yet`, of('Open'), 'open quality line'];

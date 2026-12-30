@@ -22,11 +22,12 @@ Thread: "Use the ISO 25010 quality model". Status: asked for by the kit's owner 
 
 - **Four lines more** than the model has: cost, privacy, licences and terms, honesty of an AI.
 - **A needed line names a row and copies nothing.** The measure and the test stay in one place.
-- **A rule of the standards counts as cover** (`STD-A3`). The page then says "no test", because a reader checks most of these rules.
+- **A rule of the standards counts as cover** (`STD-A3`), as the honest answer for parts about the build. The page says "by a rule", never "tested".
 - **"Not asked yet" fails** when the first feature that the gates cover reaches M3. Before that it fails nothing.
 - **An open line** is settled before Build or Live, or it needs an accepted risk with a row under "Uncertainties that passed a gate". That table now also takes `QM-20`.
-- **A passed date only shows in the notes** and in the weekly run. A failure would stop a push because a day went by.
-- **Three contradictions fail:** safety against a harm to a person, inclusivity against an accessibility norm, confidentiality or privacy against the GDPR.
+- **An open line cannot stay open unnoticed.** Each needs a risk of its own. When its date passes, the next push of documents fails until somebody settles it or accepts it again.
+- **Once a feature is live, only the owner can accept an open line,** whatever its priority. Before that, the usual rule of the risk register holds.
+- **Three contradictions fail:** safety against a harm to a person, inclusivity or user assistance against an accessibility norm, confidentiality or privacy against the GDPR.
 - **No score.** A percentage would reward filled cells.
 - **Six new areas of NF rows:** FUN, PERF, COMP, REL, MNT, FLEX.
 - **At most ten questions to the owner.** A thread drafts the rest.

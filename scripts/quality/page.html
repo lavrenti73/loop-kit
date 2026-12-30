@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Map of qualities</title>
-<meta name="claude:search" content="How good one software project has to be, on one page. A chart shows nine product qualities with their 40 parts, after the ISO/IEC 25010:2023 model, and four more such as cost and privacy. Each part says whether it is needed and tested, needed without a test, not needed, or still open. A person can press a part to read the requirement, its measure and the reason, filter and search, write remarks and copy them as text. Also called: quality tree, quality model, non-functional requirements.">
+<meta name="claude:search" content="How good one software project has to be, on one page. A chart shows nine product qualities with their 40 parts, after the ISO/IEC 25010:2023 model, and four more such as cost and privacy. Each part says whether it is needed and tested, held by a rule, needed without a test, not needed, or still open. A person can press a part to read the requirement, its measure and the reason, filter and search, write remarks and copy them as text. Also called: quality tree, quality model, non-functional requirements.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'">
 <style>
@@ -19,6 +19,8 @@ header > .wide { grid-template-columns: minmax(0, 1fr); }
 #map .half, #map .dots { background: #fff2b8; border-style: dashed; }
 #map .red { background: #b3261e; border-color: #b3261e; color: #fff; }
 #map .line { background: transparent; }
+#map .rule { background: #ffffff; border-style: double; border-width: 6px; padding: 3px 6px; }
+i.rule { border: 5px double var(--dark); }
 </style>
 </head>
 <body>

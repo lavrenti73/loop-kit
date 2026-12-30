@@ -8,15 +8,17 @@ A forgotten quality and a rejected one look the same later: there is no requirem
 
 | Answer | Use it when | Covered by, or why not | Look again when, or settle before |
 |---|---|---|---|
-| Needed | The app must have it, and something says how much | The IDs that cover it: a requirement (`F012-R3`), an NF or threat row, a rule of the standards (`STD-A16`, `APP-1`) | Empty, or an event |
+| Needed | The app must have it, and something says how much | Only the IDs that cover it: a requirement (`F012-R3`), an NF or threat row, a rule of the standards (`STD-A16`, `APP-1`) | Empty, or an event |
 | Not needed | The app can do without | The reason, in a sentence | The event that asks the question again: "a second office joins" |
 | Open | Nobody has decided | What is undecided, and who decides it | `Build` or `Live` |
 | Not asked yet | Nobody has looked | Empty | Empty |
 
 - **A line names, it does not copy.** The measure and the test stay in the row that it names. "The app is reliable" covers nothing.
 - **No row fits yet?** Write one in [nfr.md](nfr.md), with a measure that a check could show false. Until then the line is "Open".
+- **A rule covers how we build, not how much the app needs.** It fits parts such as modularity. The page shows such a line as "by a rule", never as tested.
+- **A row about the loop's own tools covers nothing here.** The map is about the app. Section 5 names such rows as help.
 - **One row may stand on several lines.** The parts overlap. The map is there to find gaps, not to sort.
-- **An open line has a point.** `Build` is the first feature at M3, `Live` the first at M4. After it, the line needs a risk that somebody accepted: the line names it (`RSK-21`), and the risk register has a row under "Uncertainties that passed a gate" with the line's ID under "Passed". There "Settle before" is `Build`, `Live` or a date.
+- **An open line has a point.** `Build` is the first feature at M3, `Live` the first at M4. After it, the line needs a risk that somebody accepted: the line names it (`RSK-21`), and the risk register has a row under "Uncertainties that passed a gate" with the line's ID under "Passed". There "Settle before" is `Build`, `Live` or a date that lies ahead. Each line needs a risk of its own. Once a feature is at M4, only {{OWNER}} can accept it.
 - **The nine qualities per feature** stay in the decision record (gate B, [phase-gates.md](../verification/phase-gates.md) s. 4). A line there may name a line of this map.
 - **Numbers.** QM-1 to QM-499 belong to the kit. The project's own lines start at QM-500, below the table of their quality or in a topic of their own.
 
@@ -24,8 +26,10 @@ A forgotten quality and a rejected one look the same later: there is no requirem
 
 1. **Before the first specification,** after NL1 of [norms.md](norms.md), an Architecture thread drafts all lines. Its sources: the owner's words, the list of harms, the norms that apply, the threat model, and section 5.
 2. **{{OWNER}} is asked only what is {{OWNER}}'s to choose:** how fast, how often there, how much data may be lost, what it may cost. At most ten questions, one at a time. The other lines {{OWNER}} reads on the page and may correct.
-3. **Each quarter,** with the norms (NL6), the keeper reads the events under "Look again when" and the open lines. A new kind of user, partner, place or danger asks the lines concerned again at once.
-4. **After each change** the thread writes the date below.
+3. **A question that waits for {{OWNER}}** leaves its line "Open", with "asked on <date>" and the point `Live`. That stops no feature before M4.
+4. **The design review** of the first specification reads the whole map: is each reason true, and does each row cover its line? Later ones read the lines that their feature touches.
+5. **Each quarter,** with the norms (NL6), the keeper reads the events under "Look again when" and the open lines. A new kind of user, partner, place or danger asks the lines concerned again at once.
+6. **After each change** the thread writes the date below.
 
 Last answered: never
 
@@ -39,9 +43,9 @@ Does it do the right thing?
 
 | ID | Quality | Question | Answer | Covered by, or why not | Look again when, or settle before |
 |---|---|---|---|---|---|
-| QM-1 | Completeness | Can people do everything they came for? | Not asked yet | | |
-| QM-2 | Correctness | Is the result right? | Not asked yet | | |
-| QM-3 | Appropriateness | Does each function help with the task, without detours? | Not asked yet | | |
+| QM-1 | Functional completeness | Can people do everything they came for? | Not asked yet | | |
+| QM-2 | Functional correctness | Is the result right? | Not asked yet | | |
+| QM-3 | Functional appropriateness | Does each function help with the task, without detours? | Not asked yet | | |
 
 ### Performance efficiency
 
@@ -73,8 +77,8 @@ Can people use it?
 | QM-11 | Operability | Is it easy to use and to control? | Not asked yet | | |
 | QM-12 | User error protection | Does it keep people from mistakes, and let them undo one? | Not asked yet | | |
 | QM-13 | User engagement | Is it inviting, so that people like to use it? | Not asked yet | | |
-| QM-14 | Inclusivity | Can people of every age, language and ability use it? | Not asked yet | | |
-| QM-15 | User assistance | Does a person get help when they need it? | Not asked yet | | |
+| QM-14 | Inclusivity | Can people of every age, language and background use it? | Not asked yet | | |
+| QM-15 | User assistance | Can people who see, hear, move or think differently use it? | Not asked yet | | |
 | QM-16 | Self-descriptiveness | Does it explain itself, without a manual? | Not asked yet | | |
 
 ### Reliability
@@ -121,8 +125,8 @@ Does it fit when the surroundings change?
 |---|---|---|---|---|---|
 | QM-32 | Adaptability | Does it work in different surroundings? | Not asked yet | | |
 | QM-33 | Scalability | Can it grow, and shrink again? | Not asked yet | | |
-| QM-34 | Installability | Can it be set up and updated without trouble? | Not asked yet | | |
-| QM-35 | Replaceability | Can it be replaced, or take the place of something else? | Not asked yet | | |
+| QM-34 | Installability | Can it be set up, and taken away again, without trouble? | Not asked yet | | |
+| QM-35 | Replaceability | Can it take the place of another product, with the data? | Not asked yet | | |
 
 ### Safety
 
@@ -151,7 +155,7 @@ Four things that the model does not ask.
 
 `npm run quality` writes the map as one web page, `dist/quality.html`, with the text and the measure of each row it names. It shows no score: a full map is no proof of a good app. It is one of {{OWNER}}'s pages: `npm run pages` writes it with the others, and the daily count publishes them under one link ([docs/README.md](../README.md)). An open line counts there as a point to decide.
 
-`npm run quality -- --notes` lists the open lines, the dates that have passed, and the lines without a test.
+`npm run quality -- --notes` lists the open lines with their dates, and the lines without a test.
 
 ## 5. Where to look first
 
@@ -159,8 +163,8 @@ What the kit already holds for a part. A question (TQ) asks and covers nothing; 
 
 | Part | Rows and rules | Questions |
 |---|---|---|
-| Completeness | NF-OPS1 | TQ-51 |
-| Correctness | | TQ-1, TQ-2, TQ-3, TQ-4 |
+| Functional completeness | | TQ-51 |
+| Functional correctness | | TQ-1, TQ-2, TQ-3, TQ-4 |
 | Time behaviour, capacity | | TQ-31, TQ-32, TQ-33 |
 | Resource utilization, cost | NF-COST1 | TQ-9 |
 | Interoperability | STD-A5, STD-A18 | TQ-27, TQ-48 |
@@ -168,10 +172,10 @@ What the kit already holds for a part. A question (TQ) asks and covers nothing; 
 | Operability | STD-S3, STD-S4, STD-S75 | TQ-46 |
 | User error protection | STD-S28, STD-S37, STD-S39, STD-S45 | |
 | User engagement | STD-S1, STD-S2, STD-S5 | |
-| Inclusivity | STD-S73, STD-S75, STD-S76, STD-S78 | TQ-45 |
-| User assistance | STD-S35, STD-S41, STD-S50 | |
-| Self-descriptiveness | STD-S16, STD-S17, STD-S48, STD-S51 | |
-| Faultlessness | NF-OPS5, NF-OPS18 | TQ-55 |
+| Inclusivity | | TQ-45 |
+| User assistance | STD-S73, STD-S75, STD-S76, STD-S78 | TQ-45 |
+| Self-descriptiveness | STD-S16, STD-S17, STD-S35, STD-S41, STD-S48, STD-S50, STD-S51 | |
+| Faultlessness | | TQ-55 |
 | Fault tolerance, fail safe | STD-A16, STD-A17, STD-A18, STD-A19 | TQ-34 |
 | Recoverability | | TQ-35, TQ-36 |
 | Confidentiality | NF-SEC1, NF-SEC2, STD-A10 | TQ-19, TQ-20, TQ-22 |
@@ -179,20 +183,20 @@ What the kit already holds for a part. A question (TQ) asks and covers nothing; 
 | Non-repudiation | NF-DATA1, STD-A14 | |
 | Accountability | NF-SEC8 | TQ-21 |
 | Authenticity | NF-SEC1 | TQ-26, TQ-27 |
-| Resistance | NF-OPS20 | TQ-29, TQ-30 |
+| Resistance | | TQ-29, TQ-30 |
 | Modularity | STD-A1, STD-A3, STD-A4 | |
 | Reusability | STD-C10 | |
-| Analysability | NF-OPS30, STD-A20 | |
+| Analysability | STD-A20 | |
 | Modifiability | NF-OPS9, STD-A8, STD-A15 | |
-| Testability | NF-OPS3, STD-A3 | TQ-49 |
+| Testability | STD-A3 | TQ-49 |
 | Adaptability | | TQ-46 |
-| Scalability | STD-A2 | TQ-32 |
-| Installability | NF-OPS11, NF-OPS12, NF-OPS19 | |
-| Replaceability | STD-A23 | |
+| Scalability | | TQ-32 |
 | Operational constraint | STD-A15 | |
 | Hazard warning | STD-S58 | TQ-39, TQ-42 |
 | Privacy | | TQ-16, TQ-23, TQ-24, TQ-47 |
 | Honesty of an AI | NF-SAFE1 | TQ-14, TQ-15 |
+
+**Rows that help and do not cover.** They hold the loop's own work to account: NF-OPS1 (completeness), NF-OPS5 and NF-OPS18 (faultlessness), NF-OPS20 (resistance), NF-OPS30 (analysability), NF-OPS3 (testability), NF-OPS11, NF-OPS12 and NF-OPS19 (installability). STD-A2 says when a part may split off, not how far the app grows. STD-A23 is about replacing a library, not the app.
 
 "Risk identification" is not our risk register. It asks whether the running app itself notices that a situation becomes dangerous.
 
@@ -201,15 +205,16 @@ What the kit already holds for a part. A question (TQ) asks and covers nothing; 
 `npm run check` and `npm run trace` fail (NF-OPS41, `checks/quality-map.mjs`) when:
 
 - one of the 44 lines is missing, renamed, or stands under another quality;
-- a needed line names nothing, something that does not exist, or a row without a measure;
+- a needed line names nothing, says more than IDs, or names something that does not exist, has no measure, or is a threat row that is open;
 - a line that is not needed gives no reason or no event;
-- an open line has no point, or is past it without an accepted risk;
+- an open line has no point, or is past it without an accepted risk of its own;
+- the date of that risk has passed, or a feature is at M4 and somebody other than {{OWNER}} accepted it;
 - a line is "Not asked yet" when the first feature is at M3;
 - all of safety is "Not needed", and the list of harms names a harm to a person (MN-S);
-- inclusivity is "Not needed", and an accessibility norm applies; or confidentiality or privacy is, and the GDPR applies;
+- inclusivity or user assistance is "Not needed", and an accessibility norm applies; or confidentiality or privacy is, and the GDPR applies;
 - a decision record names a line that does not exist.
 
-Features that passed before the phase gates existed ([phase-gates.md](../verification/phase-gates.md) s. 7) do not count for the points. A date that has passed is only listed, so that a day alone stops no push.
+Features that passed before the phase gates existed ([phase-gates.md](../verification/phase-gates.md) s. 7) do not count for the points. A date that has passed stops the next push of documents: the risk is settled, or accepted again with a new date. It stops no deploy (P6).
 
 What stays with a reader: whether a reason is true, whether a measure is the right one, and whether a named row really covers the line.
 
@@ -217,7 +222,7 @@ What stays with a reader: whether a reason is true, whether a measure is the rig
 
 - ISO/IEC 25010:2023, product quality model: the names of the characteristics and their parts, read in public lists. The definitions stand in the text that is sold. Nobody compared the questions of section 3 with it yet.
 - ISO/IEC 25019:2023 is the separate model of quality in use. The Loop asks for it in "Aim" (gate A) and in {{OWNER}}'s checks.
-- The measures of ISO/IEC 25023:2016 fit the older model. Its successor, ISO/IEC 25000-23, was in final approval on 2026-12-17. Compare our measures when it is published.
+- The measures of ISO/IEC 25023:2016 fit the older model. Its successor, ISO/IEC 25000-23, had reached the stage "registered for formal approval" (50.00) on 2026-12-17. Compare our measures when it is published.
 - Svensson and others, "Prioritization of quality requirements: state of practice in eleven companies", RE 2011 (abstract read): quality requirements come after functions by default, unless somebody gives them time.
 
 The app follows the model; it is not certified against it.

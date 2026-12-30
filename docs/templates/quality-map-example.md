@@ -10,9 +10,9 @@ Last answered: 2026-01-10
 
 | ID | Quality | Question | Answer | Covered by, or why not | Look again when, or settle before |
 |---|---|---|---|---|---|
-| QM-1 | Completeness | Can people do everything they came for? | Needed | NF-OPS1 | |
-| QM-2 | Correctness | Is the result right? | Needed | NF-FUN1 | |
-| QM-3 | Appropriateness | Does each function help with the task, without detours? | Needed | NF-FUN2 | |
+| QM-1 | Functional completeness | Can people do everything they came for? | Needed | NF-FUN1 | |
+| QM-2 | Functional correctness | Is the result right? | Needed | NF-FUN2 | |
+| QM-3 | Functional appropriateness | Does each function help with the task, without detours? | Needed | NF-FUN3 | |
 
 ### Performance efficiency
 
@@ -38,17 +38,17 @@ Last answered: 2026-01-10
 | QM-11 | Operability | Is it easy to use and to control? | Needed | NF-UI2 | |
 | QM-12 | User error protection | Does it keep people from mistakes, and let them undo one? | Needed | NF-UI3 | |
 | QM-13 | User engagement | Is it inviting, so that people like to use it? | Not needed | It should be used rarely and briefly. The goal is the drill, not time on the screen. | Members stop using it and ask by phone again |
-| QM-14 | Inclusivity | Can people of every age, language and ability use it? | Needed | NF-A11Y1 | |
-| QM-15 | User assistance | Does a person get help when they need it? | Needed | NF-UI4 | |
+| QM-14 | Inclusivity | Can people of every age, language and background use it? | Needed | NF-UI4 | |
+| QM-15 | User assistance | Can people who see, hear, move or think differently use it? | Needed | NF-A11Y1 | |
 | QM-16 | Self-descriptiveness | Does it explain itself, without a manual? | Needed | NF-UI5 | |
 
 ### Reliability
 
 | ID | Quality | Question | Answer | Covered by, or why not | Look again when, or settle before |
 |---|---|---|---|---|---|
-| QM-17 | Faultlessness | Does it work without faults in normal use? | Needed | NF-OPS5 | |
-| QM-18 | Availability | Is it there when people need it? | Needed | NF-REL1 | |
-| QM-19 | Fault tolerance | Does it go on when a part fails? | Needed | NF-REL2 | |
+| QM-17 | Faultlessness | Does it work without faults in normal use? | Needed | NF-REL1 | |
+| QM-18 | Availability | Is it there when people need it? | Needed | NF-REL2 | |
+| QM-19 | Fault tolerance | Does it go on when a part fails? | Needed | NF-REL3 | |
 | QM-20 | Recoverability | How fast is it back, and with how much of the data? | Open | How many days of loans may be lost? Nobody has tried a restore. Mira decides it. | Live |
 
 ### Security
@@ -69,8 +69,8 @@ Last answered: 2026-01-10
 | QM-27 | Modularity | Can one part change without the others? | Needed | STD-A1, STD-A3 | |
 | QM-28 | Reusability | Can a part be used again elsewhere? | Not needed | No second app is planned. | Another street wants its own version |
 | QM-29 | Analysability | Can we find out quickly what went wrong, and where? | Needed | STD-A20 | |
-| QM-30 | Modifiability | Can it be changed without breaking something? | Needed | NF-OPS61 | |
-| QM-31 | Testability | Can we find out whether it works? | Needed | NF-OPS3 | |
+| QM-30 | Modifiability | Can it be changed without breaking something? | Needed | NF-MNT1 | |
+| QM-31 | Testability | Can we find out whether it works? | Needed | NF-MNT2 | |
 
 ### Flexibility
 
@@ -78,8 +78,8 @@ Last answered: 2026-01-10
 |---|---|---|---|---|---|
 | QM-32 | Adaptability | Does it work in different surroundings? | Needed | NF-FLEX1 | |
 | QM-33 | Scalability | Can it grow, and shrink again? | Not needed | The street has 30 households and can't grow. | A second neighbourhood joins |
-| QM-34 | Installability | Can it be set up and updated without trouble? | Needed | NF-OPS19 | |
-| QM-35 | Replaceability | Can it be replaced, or take the place of something else? | Needed | NF-FLEX2 | |
+| QM-34 | Installability | Can it be set up, and taken away again, without trouble? | Needed | NF-FLEX2 | |
+| QM-35 | Replaceability | Can it take the place of another product, with the data? | Needed | NF-FLEX3 | |
 
 ### Safety
 
@@ -102,31 +102,35 @@ Last answered: 2026-01-10
 
 ## The rows it names
 
-In a project these stand in [nfr.md](../requirements/nfr.md), and the NF-SEC rows in the [threat model](../risk/threat-model.md). A measure is what a check could see when the requirement is broken. NF-OPS rows below 60 come with the kit.
+In a project these stand in [nfr.md](../requirements/nfr.md), and the NF-SEC rows in the [threat model](../risk/threat-model.md). A measure is what a check could see when the requirement is broken.
 
 | ID | Requirement | Measure | Verified by |
 |---|---|---|---|
-| NF-FUN1 | One tool is never promised to two people for the same day. | Two requests for one tool and one day, sent at the same moment, are both accepted | Test |
-| NF-FUN2 | Borrowing takes at most three steps from the start page. | A fourth step on the approved mockup | Inspection: count the steps on the approved mockup |
+| NF-FUN1 | Every one of the six steps from borrowing to reporting a defect can be done in the app. | A step needs a phone call or a paper list | Test |
+| NF-FUN2 | One tool is never promised to two people for the same day. | Two requests for one tool and one day, sent at the same moment, are both accepted | Test |
+| NF-FUN3 | Borrowing takes at most three steps from the start page. | A fourth step on the approved mockup | Inspection: count the steps on the approved mockup |
 | NF-PERF1 | The list of tools shows within 2 seconds on a phone, in 95 of 100 visits. | More than 5 of 100 visits in a week take longer than 2 seconds | Analysis: times measured on the live app |
 | NF-PERF2 | A photo of a tool is stored with at most 300 KB. | A stored photo is larger than 300 KB | Test |
 | NF-COMP1 | The calendar entry of a loan opens on the right day in two common calendar programs. | One of the two programs shows another day | Test |
 | NF-UI1 | The first screen says who may borrow and what it costs. | One of three neighbours cannot say it in their own words | Demonstration: three neighbours say it in their own words |
 | NF-UI2 | Every step works on a phone 390 px wide, and by keyboard alone. | A step that needs a mouse, or a wider screen | Test |
 | NF-UI3 | A return date in the past is refused. | The server stores such a date | Test |
-| NF-A11Y1 | The app meets WCAG 2.2 level AA, in both languages spoken in the street. | The scan finds a fault, or a text exists in one language only | Demonstration: one person with a screen reader; an automatic scan |
-| NF-UI4 | A phone number of a person stands on every page. | A page without the number | Test |
+| NF-UI4 | Every text exists in both languages spoken in the street. | A text exists in one language only | Test |
+| NF-A11Y1 | The app meets WCAG 2.2 level AA. | The scan finds a fault, or a blind neighbour cannot finish a loan | Demonstration: one person with a screen reader; an automatic scan |
 | NF-UI5 | Each tool shows its state in words: free, lent until a date, or broken. | A state shown by colour alone | Test |
-| NF-REL1 | The app answers on Saturday from 9 to 12, when the shed is open. | More than 1 of 100 checks fails in those hours | Analysis: a check every five minutes |
-| NF-REL2 | When mail is down, a loan is still saved. | Mail is stopped, and the loan is not stored or its reminder never sent | Test |
+| NF-REL1 | No fault that loses or mixes up a loan is open for longer than a day. | Such a fault is still open on the second day | Analysis: the weekly list of faults |
+| NF-REL2 | The app answers on Saturday from 9 to 12, when the shed is open. | More than 1 of 100 checks fails in those hours | Analysis: a check every five minutes |
+| NF-REL3 | When mail is down, a loan is still saved. | Mail is stopped, and the loan is not stored or its reminder never sent | Test |
 | NF-SEC21 | Only Mira and the lender of a tool see a member's address. | Another member gets the address | Test |
 | NF-SEC22 | A member can't change another member's loan. | A call without the screen changes it | Test |
 | NF-SEC23 | Each change of a loan stores who made it, and when. | A change without a name or a time | Test |
 | NF-SEC24 | A sign-in link works once, and for 15 minutes. | A used link, or one of 16 minutes, opens the app | Test |
 | NF-SEC25 | After ten wrong attempts in one hour, an address must wait. | The eleventh attempt is answered | Demonstration: an attack on the copy before live |
-| NF-OPS61 | Mira changes the longest loan period without a release. | The new value does not count for the next loan | Test |
+| NF-MNT1 | Mira changes the longest loan period without a release. | The new value does not count for the next loan | Test |
+| NF-MNT2 | The whole path of a loan can be tried without the real mail service. | A trial of a loan sends a real mail | Test |
 | NF-FLEX1 | The app works in the two newest versions of four browsers. | A main step fails in one of them | Inspection: a run in each browser |
-| NF-FLEX2 | All tools and loans can be exported as one table. | A spreadsheet does not open it, or a loan is missing | Demonstration: open the export |
+| NF-FLEX2 | Each release goes live without a step by hand. | A release waits for a person to copy or type something | Test |
+| NF-FLEX3 | All tools and loans can be exported as one table. | A spreadsheet does not open it, or a loan is missing | Demonstration: open the export |
 | NF-SAFE1 | Nobody can lend out a broken tool, not even Mira. | A call with her rights lends it | Test |
 | NF-SAFE2 | A second report of a defect blocks the tool until Mira has looked at it. | A tool with two reports can still be lent | Test, not written yet |
 | NF-SAFE3 | When the state of a tool can't be read, the app says "not available", never "free". | The database fails, and a tool is shown as free | Test |

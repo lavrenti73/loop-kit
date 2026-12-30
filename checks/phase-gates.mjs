@@ -25,7 +25,7 @@ const FEATURE = /^F\d{3}[a-z]?$/;
 /** A line of the map of qualities. It belongs to the app, not to a feature: checks/quality-map.mjs compares it. */
 const MAP_LINE = /^QM-[1-9]\d*$/;
 /** These two fail a gate, so they hold only words that no app uses for its own subject. The doubtful ones are hints. */
-const OPEN_MARK = /\b(TBD|TBC|TODO|[Tt]o be (?:decided|defined|determined))\b|\?\?/;
+export const OPEN_MARK = /\b(TBD|TBC|TODO|[Tt]o be (?:decided|defined|determined))\b|\?\?/;
 const NO_LIMIT = /\b(eventually|sooner or later|in due course)\b/i;
 const MAYBE_OPEN = /\b(to be (?:confirmed|clarified)|not (?:yet )?decided|still open|in the end|at some point|after a while|soon|later)\b/i;
 const LIMIT = /\b\d+(?:[.,]\d+)?\s*(?:ms|milliseconds?|s|seconds?|min|minutes?|h|hours?|days?|weeks?|months?)\b/i;
@@ -33,6 +33,9 @@ const VAGUE = /\b(fast|quick(?:ly)?|slow|easy|easily|simple|simply|user[- ]frien
 
 export const filled = (s) => Boolean(s) && !/^<.*>$/.test(s) && /[\p{L}\d]/u.test(s);
 export const isDate = (s) => /^\d{4}-\d\d-\d\d$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
+
+/** An acceptance by the owner starts with the owner's name, or with the placeholder of the kit. */
+export const byOwner = (q, by) => [q.owner, '{{' + 'OWNER}}'].some((x) => by.startsWith(x) && !/^[\p{L}\d]/u.test(by.slice(x.length)));
 
 /** The parts of a cell such as "B3: RSK-21; B5: RSK-22": [[id, text]]. "none" gives an empty list. */
 const parts = (cell) => (/^none\.?$/i.test(cell) ? [] : cell.split(/\s*;\s*/).map((x) => { const [id, ...rest] = x.split(':'); return [id.trim(), rest.join(':').trim()]; }));
@@ -223,7 +226,7 @@ function openErrors(q, u) {
     if (/^C\b/.test(risk.ap)) out.push('is Critical; nobody may accept it');
     if (!filled(risk.by)) out.push('is accepted by nobody in the register');
     else if (/^[HM]\b/.test(risk.ap) && !q.owner) out.push('needs the owner\'s word, and loop.config.json names no owner');
-    else if (/^[HM]\b/.test(risk.ap) && ![q.owner, '{{' + 'OWNER}}'].some((x) => risk.by.startsWith(x) && !/^[\p{L}\d]/u.test(risk.by.slice(x.length)))) out.push(`has priority ${risk.ap}, which only the owner accepts, but was accepted by "${risk.by}"`);
+    else if (/^[HM]\b/.test(risk.ap) && !byOwner(q, risk.by)) out.push(`has priority ${risk.ap}, which only the owner accepts, but was accepted by "${risk.by}"`);
     if (!(u.answer ? ['Treating', 'Accepted', 'Closed'] : ['Treating', 'Accepted']).includes(risk.state)) out.push(`has the state "${risk.state}" in the register`);
   }
   if (line) { if (!DUE.slice(2).includes(u.due) && !isDate(u.due)) out.push(`has "${u.due}" under "Settle before"; a line of the map takes ${DUE.slice(2).join(', ')} or a date`); }

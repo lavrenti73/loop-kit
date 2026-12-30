@@ -90,7 +90,7 @@ Not everything can be known at a gate. A point may pass open when somebody accep
 3. **Name it** in the row of the gate: `B3: RSK-21`.
 4. **Settle it.** The points are `Gate B`, `Gate C`, `Build` (maturity M3) and `Live` (M4). At that point the answer is in the row, or the work stops. A later point needs a new acceptance by the same authority.
 
-A line of the map of qualities may stay open in the same way ([quality-map.md](../requirements/quality-map.md) s. 1). It belongs to the whole app, so "Passed" names the line, `QM-20`, and no gate row names it. It is settled before `Build`, `Live` or a date.
+A line of the map of qualities may stay open in the same way ([quality-map.md](../requirements/quality-map.md) s. 1). It belongs to the whole app, so "Passed" names the line, `QM-20`, and no gate row names it. It is settled before `Build`, `Live` or a date that lies ahead. Once a feature is at M4, only {{OWNER}} can accept it.
 
 If the work runs on a default meanwhile, the default is a row of the [provisional register](../decisions/provisional-register.md), and the risk row links to it.
 

@@ -25,7 +25,7 @@ if (isMain(import.meta.url)) {
     file: 'quality.html',
     read: readMap,
     formErrors,
-    notes: (q) => notes(q),
+    notes,
     page,
     count: (q) => `${allQuestions(q).length} lines, ${allQuestions(q).filter((x) => x.answer === 'Needed').length} needed`,
   });

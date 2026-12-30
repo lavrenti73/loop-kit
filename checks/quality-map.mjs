@@ -6,22 +6,23 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CONFIG } from './config.mjs';
 import { ruleIds } from './packages.mjs';
-import { QUALITIES, filled, isDate, readGates, standing } from './phase-gates.mjs';
+import { OPEN_MARK, QUALITIES, byOwner, filled, isDate, readGates, standing } from './phase-gates.mjs';
 import { allQuestions, plain, readQuestions, rowErrors, topicsOf } from './questions.mjs';
 import { runningLabels } from './role-questions.mjs';
 import { loadSources } from './trace/sources.mjs';
 import { RE, col, idsIn, tables } from './trace/model.mjs';
 
 export const FILE = 'docs/requirements/quality-map.md';
-const NFR = 'docs/requirements/nfr.md', THREATS = 'docs/risk/threat-model.md', OWN_RULES = 'docs/standards/project.md', RISKS = 'docs/risk/risk-register.md';
+const NFR = 'docs/requirements/nfr.md', THREATS = 'docs/risk/threat-model.md', OWN_RULES = 'docs/standards/project.md', NOBODY = /^(none|never|nothing|no event|not applicable|n\/a)\b/i;
 export const COLUMNS = ['ID', 'Quality', 'Question', 'Answer', 'Covered by, or why not', 'Look again when, or settle before'];
 export const ANSWERS = ['Needed', 'Not needed', 'Open', 'Not asked yet'];
 /** The points before which an open line is settled: the first feature at M3 (its code may start), the first at M4. */
 export const POINTS = { Build: 3, Live: 4 };
+const TODAY = () => new Date().toISOString().slice(0, 10);
 export const BEYOND = 'Beyond the model';
 /** The parts of each characteristic, by their names in the standard. The line QM-<n> is part n, counted through. */
 const PARTS = [
-  ['Completeness', 'Correctness', 'Appropriateness'],
+  ['Functional completeness', 'Functional correctness', 'Functional appropriateness'],
   ['Time behaviour', 'Resource utilization', 'Capacity'],
   ['Co-existence', 'Interoperability'],
   ['Appropriateness recognizability', 'Learnability', 'Operability', 'User error protection', 'User engagement', 'Inclusivity', 'User assistance', 'Self-descriptiveness'],
@@ -50,19 +51,22 @@ function coversOf(root, model, config) {
 /** The IDs that a cell names as cover: requirements of features, NF rows, rules of the standards. */
 export const coverIds = (text) => [...new Set([...idsIn(text).filter((x) => RE.req.test(x) || RE.nf.test(x)), ...(text.match(/\b(?:STD-[A-Z]+|APP-)\d+\b/g) ?? [])])];
 
+/** What a cover cell says besides its IDs. A sentence could deny the cover, so only separators may stand there. */
+const besides = (text) => coverIds(text).reduce((s, id) => s.replaceAll(id, ''), text).replace(/\band\b|[\s,;.`]/g, '');
+
 /** Everything the page and the checks need. `owner` replaces the placeholder that `npm run init` fills. */
 export function readMap(root, owner = '', config = CONFIG) {
   const raw = existsSync(join(root, FILE)) ? readFileSync(join(root, FILE), 'utf8') : '';
   const text = owner ? raw.replaceAll('{{' + 'OWNER}}', owner) : raw;
   const { topics, unread } = topicsOf(text, { columns: COLUMNS, keys: ['id', 'quality', 'question', 'answer', 'why', 'when'], prefix: 'QM' });
-  const gates = readGates(root, owner), covers = coversOf(root, gates.model, config);
+  const gates = readGates(root, owner || undefined), covers = coversOf(root, gates.model, config);
   const tested = new Set(runningLabels(root, gates.model.labels).flatMap((l) => l.ids));
   for (const x of topics.flatMap((t) => t.questions)) {
     x.quality = plain(x.quality);
     x.answer = plain(x.answer);
     x.covers = x.answer === 'Needed' ? coverIds(x.why) : [];
     const own = x.covers.filter((id) => !covers.get(id)?.rule);
-    x.state = x.answer === 'Needed' ? (own.length && own.every((id) => tested.has(id)) ? 'Needed, tested' : 'Needed, no test') : x.answer;
+    x.state = x.answer !== 'Needed' ? x.answer : !own.every((id) => tested.has(id)) ? 'Needed, no test' : own.length < x.covers.length ? 'Needed, by a rule' : 'Needed, tested';
   }
   const stages = standing(gates).map((x) => gates.features.get(x.feature)?.stage ?? 0);
   return {
@@ -74,6 +78,8 @@ export function readMap(root, owner = '', config = CONFIG) {
     stage: Math.max(0, ...stages),
     norms: loadSources(gates.model).norms,
     harms: readQuestions(root).harms,
+    owner: gates.owner,
+    risks: gates.risks,
     open: gates.open.filter((u) => /^QM-/.test(u.passed)),
     named: [...gates.docs].flatMap(([file, d]) => [...(d.qualities?.values() ?? [])].flatMap((cell) => (cell.match(/\bQM-\d+\b/g) ?? []).map((id) => ({ file, id })))),
   };
@@ -81,7 +87,7 @@ export function readMap(root, owner = '', config = CONFIG) {
 
 const reached = (q, point) => q.stage >= (Object.hasOwn(POINTS, point) ? POINTS[point] : Infinity);
 /** The accepted uncertainty that lets a line stay open: named in the line, with a row of its own that has no answer. */
-const carriedBy = (q, x) => q.open.find((u) => u.passed === x.id && !u.answer && new RegExp(`\\b${u.risk}\\b`).test(x.why));
+const carriedBy = (q, x) => q.open.find((u) => u.passed === x.id && !u.answer && (x.why.match(/\bRSK-\d+\b/g) ?? []).includes(u.risk));
 
 /** What is wrong with the answer of one line, as sentences without its ID. */
 function answerErrors(q, x) {
@@ -93,14 +99,16 @@ function answerErrors(q, x) {
   }
   if (answer === 'Needed') {
     if (!x.covers.length) out.push('is needed and names no requirement, NF row or rule that covers it; without one it is "Open"');
+    else if (besides(x.why)) out.push(`says more than IDs in the cell of its cover: "${x.why}"`);
     for (const id of x.covers) {
       if (!q.covers.has(id)) out.push(`names ${id}, which no document defines`);
-      else if (!filled(q.covers.get(id).measure)) out.push(`names ${id}, which has no measure, so nothing could show it broken`);
+      else if (!filled(q.covers.get(id).measure) || OPEN_MARK.test(q.covers.get(id).measure)) out.push(`names ${id}, which has no measure, so nothing could show it broken`);
+      else if (/^(open|not applicable)\b/i.test(q.covers.get(id).state ?? '')) out.push(`names ${id}, whose state is "${q.covers.get(id).state}", so it covers nothing yet`);
     }
   }
   if (answer === 'Not needed') {
     if (!/\p{L}{2,}\W+\p{L}{2,}/u.test(why)) out.push('is not needed, and gives no reason');
-    if (!/\p{L}{2,}/u.test(when) || /^(none|never|n\/a)\b/i.test(when)) out.push('is not needed, and names no event that asks the question again');
+    if (!/\p{L}{2,}/u.test(when) || NOBODY.test(when) || OPEN_MARK.test(when)) out.push('is not needed, and names no event that asks the question again');
   }
   if (answer === 'Open') {
     if (!/\p{L}{2,}\W+\p{L}{2,}/u.test(why)) out.push('is open, and does not say what is undecided and who decides it');
@@ -119,6 +127,7 @@ function contradictions(q) {
   const cases = [
     [LINES.filter(([t]) => t === 'Safety').map(([, n]) => idOf(n)), danger, 'is a harm to a person'],
     [[idOf('Inclusivity')], access, 'applies'],
+    [[idOf('User assistance')], access, 'applies'],
     [[idOf('Confidentiality')], law, 'applies'],
     [[idOf('Privacy')], law, 'applies'],
   ];
@@ -127,13 +136,13 @@ function contradictions(q) {
 }
 
 /** The lines that break the form or that the documents contradict: one sentence each. An empty list is a pass. */
-export function formErrors(q) {
+export function formErrors(q, today = TODAY()) {
   const out = [], all = allQuestions(q), byId = new Map(all.map((x) => [x.id, x]));
   const say = (line, text) => out.push(`${FILE}:${line} ${text}`);
   for (const t of q.unread) say(t.line, t.why);
   rowErrors(all, { columns: COLUMNS, prefix: 'QM', say });
   if (!q.answered) say(1, 'the line "Last answered:" is missing');
-  if (/^never\b/i.test(q.answered) && all.some((x) => ['Needed', 'Open'].includes(x.answer))) say(1, 'lines have an answer, but "Last answered:" says never');
+  if (/^never\b/i.test(q.answered) && all.some((x) => x.answer !== 'Not asked yet')) say(1, 'lines have an answer, but "Last answered:" says never');
   LINES.forEach(([topic, quality], i) => {
     const id = `QM-${i + 1}`, x = byId.get(id);
     if (!x) return say(1, `${id} (${quality}) is missing; a line that does not matter says "Not needed"`);
@@ -150,17 +159,19 @@ export function formErrors(q) {
   for (const u of q.open.filter((y) => !y.answer)) {
     const tell = (text) => out.push(`${u.file}:${u.line} the uncertainty ${u.risk} ${text}`), x = byId.get(u.passed);
     if (x?.answer !== 'Open' || carriedBy(q, x) !== u) tell(`has no answer, but no open line ${u.passed} of ${FILE} names it`);
+    if (q.open.some((y) => y !== u && !y.answer && y.risk === u.risk)) tell('carries more than one line; each line needs a risk of its own');
+    if (isDate(u.due) && u.due < today) tell(`was to be settled before ${u.due}: settle it, or accept it again with a new date`);
+    if (reached(q, 'Live') && !byOwner(q, q.risks.get(u.risk)?.by ?? '')) tell('is open although a feature has reached "Live", so only the owner can accept it');
     if (reached(q, u.due)) tell(`is still open, but a feature has reached "${u.due}": settle it, or stop the work`);
   }
   for (const { file, id } of q.named) if (!byId.has(id)) out.push(`${file}:1 the table "Qualities" names ${id}, which is not in ${FILE}`);
   return out;
 }
 
-/** What a person may want to look at. It fails nothing; a date depends on the day, so it stops no push. */
-export function notes(q, today = new Date().toISOString().slice(0, 10)) {
+/** What a person may want to look at. It fails nothing. */
+export function notes(q) {
   const all = allQuestions(q), out = [];
   for (const x of all.filter((y) => y.answer === 'Open')) out.push(`${x.id} ${x.quality} is open, settle before ${carriedBy(q, x)?.due ?? x.when}: ${plain(x.why)}`);
-  for (const u of q.open) if (!u.answer && isDate(u.due) && u.due < today) out.push(`${u.passed} was to be settled before ${u.due} (${RISKS}, ${u.risk})`);
   for (const x of all.filter((y) => y.state === 'Needed, no test')) out.push(`${x.id} ${x.quality} is needed, and no running test shows all of it: ${x.covers.join(', ')}`);
   const waiting = all.filter((x) => x.answer === 'Not asked yet').length;
   if (waiting) out.push(`${waiting} of ${all.length} lines are not asked yet`);
