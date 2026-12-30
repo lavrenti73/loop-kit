@@ -24,6 +24,7 @@ const SCRIPTS = {
   'scripts/outside-reviews.mjs': [['--no-such-option'], 2],
   'scripts/phase-gates.mjs': [['--no-such-option'], 2],
   'scripts/pr-gates.mjs': [['--no-such-option'], 2],
+  'scripts/quality.mjs': [['--no-such-option'], 2],
   'scripts/reconcile.mjs': [['run'], 0],
   'scripts/questions.mjs': [['--no-such-option'], 2],
   'scripts/role-questions.mjs': [['--no-such-option'], 2],

@@ -1,6 +1,6 @@
 # A map of the product's qualities, after ISO/IEC 25010:2023
 
-Thread: "Use the ISO 25010 quality model". Status: asked for by the kit's owner on 2026-12-30. It takes effect with its pull request, which waits for the owner's own word.
+Thread: "Use the ISO 25010 quality model". Status: asked for by the kit's owner on 2026-12-30. It takes effect with [PR 52](https://github.com/lavrenti73/loop-kit/pull/52), which waits for the owner's own word.
 
 ## The kit owner's words
 

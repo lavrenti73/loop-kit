@@ -1,5 +1,5 @@
 // A page of questions for a person: the map, the filter, the list and the reader's remarks. The pages of the testing
-// questions and of the role questions share it; each one's page.js says what differs. Texts of the project are escaped.
+// questions, of the role questions and of the qualities share it; each one's page.js says what differs. Texts of the project are escaped.
 const $ = (s) => document.querySelector(s);
 const D = JSON.parse($('#data').textContent);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -29,6 +29,7 @@ const many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
  * views(q)           the views that a reader can choose for a question
  * facts(q)           [[name, text]] of an opened question; file is the file they come from
  * empty(q)           what an opened question says when it has no facts
+ * map()              draws the map in another way, when given; a button with data-go opens that question
  * head()             fills the title and the lead; called again when `answerOf` changes
  */
 function questionPage(o) {
@@ -91,7 +92,7 @@ function questionPage(o) {
   /** Everything that follows `answerOf`: the head, the map and the answer buttons. */
   const draw = () => {
     o.head({ ALL, total });
-    $('#map').innerHTML = D.topics.map((t, i) => `<button type="button" data-topic="${i}"><span>${esc(t.name)}</span><span class="sq">${t.questions.map((q) => square(o.answerOf(q))).join('')}</span></button>`).join('');
+    $('#map').innerHTML = o.map?.() ?? D.topics.map((t, i) => `<button type="button" data-topic="${i}"><span>${esc(t.name)}</span><span class="sq">${t.questions.map((q) => square(o.answerOf(q))).join('')}</span></button>`).join('');
     $('#answers').innerHTML = o.answers.map(([name], i) => `<button type="button" data-answer="${i}" aria-pressed="false"${total(name) ? '' : ' hidden'}>${square(name)}${name} ${total(name)}</button>`).join('');
     if (show.answer >= 0 && !total(o.answers[show.answer][0])) show.answer = -1; // its button is hidden now
     filter();

@@ -31,6 +31,16 @@ function isOn(text, label) {
   return !/[{,]\s*['"]?(?:skip|todo)['"]?\s*(?:[,}]|:(?!\s*(?:false|undefined)\s*[,}]))/.test(options);
 }
 
+/** Of the labels of the trace model, those whose test runs each time. The map of qualities reads them the same way. */
+export function runningLabels(root, labels) {
+  const source = new Map();
+  return labels.filter(({ file, line, label }) => {
+    if (!source.has(file)) source.set(file, withoutComments(readFileSync(join(root, file), 'utf8')).split('\n'));
+    if (file.endsWith('.py')) return !/^\s*#/.test(source.get(file)[line - 1]); // a browser suite has no such options
+    return isOn(source.get(file).slice(line - 1).join('\n'), label);
+  });
+}
+
 /** The specifications: the questions that each one names, and whether it has the line "**Questions**" at all. */
 const specsOf = (root) => (existsSync(join(root, SPECS)) ? readdirSync(join(root, SPECS)).filter((f) => f.endsWith('.md')).sort() : []).map((f) => {
   const text = readFileSync(join(root, SPECS, f), 'utf8');
@@ -63,12 +73,6 @@ export function readRoles(root, owner = '') {
     ?.map(({ cells, line }) => ({ ...Object.fromEntries(keys.map((k, i) => [k, cells[i] ?? ''])), line, cells: cells.length }));
   const maturity = tables(read(REGISTER)).filter((t) => col(t, 'F') === 0 && col(t, 'Maturity') > 0)
     .flatMap((t) => t.rows.map((r) => [plain(r.cells[0]), plain(r.cells[col(t, 'Maturity')] ?? '')]));
-  const source = new Map();
-  const runs = ({ file, line, label }) => {
-    if (!source.has(file)) source.set(file, withoutComments(readFileSync(join(root, file), 'utf8')).split('\n'));
-    if (file.endsWith('.py')) return !/^\s*#/.test(source.get(file)[line - 1]); // a browser suite has no such options
-    return isOn(source.get(file).slice(line - 1).join('\n'), label);
-  };
   return {
     answered: text.match(/^Last answered:\s*(.+)$/m)?.[1].trim() ?? '',
     topics: roles,
@@ -76,7 +80,7 @@ export function readRoles(root, owner = '') {
     gaps: list(GAP_COLUMNS, ['name', 'questions', 'why', 'proposal', 'decision']),
     wishes: list(WISH_COLUMNS, ['name', 'questions', 'why', 'proposal', 'decision']),
     approved: new Set(maturity.filter(([, m]) => /^M3\b/.test(m)).map(([f]) => f)),
-    tested: new Set(loadModel(root).labels.filter((l) => /\bRQ-\d/.test(l.label) && runs(l)).flatMap((l) => idsIn(l.label))),
+    tested: new Set(runningLabels(root, loadModel(root).labels.filter((l) => /\bRQ-\d/.test(l.label))).flatMap((l) => idsIn(l.label))),
     specs: specsOf(root),
   };
 }

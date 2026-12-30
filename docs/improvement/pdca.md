@@ -120,6 +120,7 @@ A Method thread runs the Act step. ISO 9001 10.2.1 asks for the cause, a search 
 11. **Read the questions of each role** (`docs/requirements/role-questions.md`). Run `npm run role-questions -- --notes`. The digest gives the number of questions per answer, for today and with the approved designs, the open gaps, and the roles that nobody was asked for. It proposes one gap to close and one person to talk to; {{OWNER}} decides.
 12. **Read the types of outside review** (`docs/reviews/external/README.md` s. 2). Run `npm run outside-reviews -- --notes`. Compare the row "When" of each type's file with the month's merges and the next live release. The digest names the types that are due and proposes at most one; {{OWNER}} decides.
 13. **Read what the phase gates found** (`docs/verification/phase-gates.md` s. 9). Run `npm run phase-gates -- --counts`, and list the open uncertainties with their points. After ten features, the digest proposes which criterion to drop or change; {{OWNER}} decides.
+14. **Read the map of qualities** (`docs/requirements/quality-map.md`). Run `npm run quality -- --notes`. The digest gives the number of lines per answer, the open ones with their points, and the needed ones without a test. It proposes one of these to test next; {{OWNER}} decides.
 
 ## 9. Status values
 

@@ -58,6 +58,7 @@ Change the loop here first, by pull request. Apps made earlier do not follow on 
 | `npm run questions` | Writes the testing questions and the role of each method as a web page, `dist/test-questions.html`; `-- --notes` lists what to look at |
 | `npm run outside-reviews` | Writes what each outside review answers, when it was last done, and the words that start it, as a web page, `dist/outside-reviews.html`; `-- --notes` lists the types never done |
 | `npm run role-questions` | Writes the questions of each role, and whether the data answers them, as a web page, `dist/role-questions.html`; `-- --notes` lists what to look at |
+| `npm run quality` | Writes the map of qualities as a web page, `dist/quality.html`: 40 parts of ISO/IEC 25010:2023 and four more, each needed, not needed or open (`docs/requirements/quality-map.md`); `-- --notes` lists what to look at |
 | `npm run phase-gates` | Prints where each feature stands between business needs, product needs, system requirements and architecture, and what the program sees against its next gate (`docs/verification/phase-gates.md`); `-- --counts` shows what each criterion found |
 | `npm run pr:gates -- --pr <n>` | Runs the PR gates on one pull request |
 | `npm run claim -- status` | Team mode: lists who holds what; `take`, `wait`, `release` and the others are in `docs/team-work.md` section 4 |

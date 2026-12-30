@@ -40,7 +40,7 @@ Method in full: [risk-management.md](risk-management.md); short form: rules sect
 
 ## Uncertainties that passed a gate
 
-One row for each point that passed a phase gate open ([phase-gates.md](../verification/phase-gates.md) s. 6). "Risk" names its row in the register above, which holds the effect, the rating and who accepted it. "Passed" names the feature and the criterion: `F012 B3`. "Settle before" is `Gate B`, `Gate C`, `Build` or `Live`. "Answer" stays empty until it is settled, then starts with the date. `npm run trace` fails when the point is reached and the answer is missing.
+One row for each point that passed a phase gate open ([phase-gates.md](../verification/phase-gates.md) s. 6). "Risk" names its row in the register above, which holds the effect, the rating and who accepted it. "Passed" names the feature and the criterion, `F012 B3`, or a line of the [map of qualities](../requirements/quality-map.md), `QM-20`. "Settle before" is `Gate B`, `Gate C`, `Build` or `Live`; for a line of the map `Build`, `Live` or a date. "Answer" stays empty until it is settled, then starts with the date. `npm run trace` fails when the point is reached and the answer is missing.
 
 | Risk | Passed | What we do not know | The observation that settles it | Settle before | Answer |
 |---|---|---|---|---|---|

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Map of qualities</title>
+<meta name="claude:search" content="How good one software project has to be, on one page. A chart shows nine product qualities with their 40 parts, after the ISO/IEC 25010:2023 model, and four more such as cost and privacy. Each part says whether it is needed and tested, needed without a test, not needed, or still open. A person can press a part to read the requirement, its measure and the reason, filter and search, write remarks and copy them as text. Also called: quality tree, quality model, non-functional requirements.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'">
+<style>
+<!--PART:style-->
+/* The chart: one column per quality, one box per part. The word in the box says the answer, not only its look. */
+header > .wide { grid-template-columns: minmax(0, 1fr); }
+#map { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 8px; align-items: start; }
+@media (min-width: 1000px) { #map { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+#map > div { display: grid; gap: 5px; }
+#map h2 { background: var(--dark); color: #fff; font-size: 15px; line-height: 1.25; padding: 8px 10px; margin: 0; }
+#map button { display: block; text-align: start; font: 600 14px/1.3 system-ui, sans-serif; min-height: 52px; padding: 7px 10px; border: 2px solid var(--dark); border-radius: 0; background: #fff; color: var(--dark); cursor: pointer; overflow-wrap: anywhere; }
+#map small { display: block; font-size: 13px; font-weight: 400; color: inherit; }
+#map .half, #map .dots { background: #fff2b8; border-style: dashed; }
+#map .red { background: #b3261e; border-color: #b3261e; color: #fff; }
+#map .line { background: transparent; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wide">
+    <div>
+      <p id="app"></p>
+      <h1 id="title">How good does this app have to be?</h1>
+      <p id="lead"></p>
+      <nav><a href="#questions">All answers</a><a href="#remarks">My remarks</a><a href="#reading">How to read this</a></nav>
+    </div>
+    <div id="map" aria-label="Every part of every quality, with its answer"></div>
+  </div>
+</header>
+<main>
+  <section id="questions" class="wide">
+    <h2>All answers</h2>
+    <p>Open a line to see the requirement behind it, what would show it broken, or the reason why it is not needed.</p>
+    <div id="answers" role="group" aria-label="Show only one answer"></div>
+    <div class="row">
+      <select id="topic" aria-label="Quality"></select>
+      <input id="find" type="search" autocomplete="off" aria-label="Search" placeholder="Search a word or a number, such as QM-12">
+      <button type="button" id="only" aria-pressed="false">With my remark</button>
+    </div>
+    <p id="count" aria-live="polite"></p>
+    <div id="list"></div>
+  </section>
+  <section id="remarks">
+    <div class="wide">
+      <h2>My remarks</h2>
+      <p>This page sends nothing. Your remarks stay in this browser until you copy them. Paste them into the project chat; a thread then checks each one.</p>
+      <label for="missing">A quality that is missing here</label>
+      <textarea id="missing" rows="2"></textarea>
+      <label for="text">All my remarks as text</label>
+      <textarea id="text" rows="6" readonly></textarea>
+      <div class="row"><button type="button" id="copy" class="main">Copy my remarks</button><button type="button" id="clear">Clear my remarks</button><span id="said" class="said" role="status"></span></div>
+    </div>
+  </section>
+  <section id="reading" class="wide">
+    <h2>How to read this</h2>
+    <dl id="meaning"></dl>
+    <p>A full chart is no proof of a good app. It shows that each quality was thought about. Whether a reason is true, only a person can say.</p>
+    <p>The nine qualities and their parts are named after ISO/IEC 25010:2023. The questions are plain words of our own, not the text of the standard. The app is not certified against it.</p>
+    <p id="source"></p>
+  </section>
+</main>
+<script type="application/json" id="data"><!--PART:data--></script>
+<script>
+<!--PART:script-->
+</script>
+</body>
+</html>
