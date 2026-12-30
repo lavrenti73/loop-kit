@@ -40,7 +40,7 @@ The project's threads break their own protections. You judge those results, repe
 - **Repeat** at least ten results marked "Noticed", at least two in each area you review; all of them when there are fewer. Take those where a wrong result would do most harm.
 - **Try** at least five protections of your own choice. Rows marked "Not tried" are good candidates.
 - **Where.** In a local copy, with invented data. This is the one exception to "change nothing": the copy may change, the repository may not. Send no request to an address of the app, sign in nowhere, call no paid service.
-- **How.** `npm ci`, then `node --test checks/<file>.test.mjs`. Add `--test-name-pattern='<part of the label>'` for one test. Undo each change with `git checkout -- <file>` before the next.
+- **How.** `npm ci`, then `node --test <file>`. The tests stand in `checks/*.test.mjs` and `packages/*/checks/*.test.mjs`. Add `--test-name-pattern='<part of the label>'` for one test. Undo each change with `git checkout -- <file>` before the next.
 - **If you cannot run code,** write "read only" beside the results. Your verdict is then at most "Partly proven".
 
 An experiment without its exact steps is no evidence. A new test or script of yours stands in full in the block, with its input, time zone and any fixed clock.
@@ -84,7 +84,7 @@ A fault of the product that you meet on the way is a finding too, rated with the
 
 ## 8. The file you return
 
-The form of README s. 4, with the letter `V`. These four parts stand before "Closed tickets":
+The form of README s. 4, with the letter `V` in the finding ids. Experiments are numbered `E-01`, `E-02` and so on. These four parts stand before "Closed tickets":
 
 ````
 ## Summary
@@ -97,7 +97,7 @@ The form of README s. 4, with the letter `V`. These four parts stand before "Clo
 
 ## Experiments
 
-### V-01: <what you wanted to know>
+### E-01: <what you wanted to know>
 Harm: <MN-...>
 Commit, Node version, operating system:
 Expected result, and its source outside the code:
@@ -118,6 +118,6 @@ What it shows, and what it does not show:
 Beside README s. 6:
 
 1. The Review thread repeats each experiment that carries a finding, before it files the finding. One it cannot repeat is no evidence.
-2. A confirmed verdict changes the row in the list: "Proof today", "Broken on purpose" and "What it does not show".
+2. The same thread writes each confirmed verdict into the row of the list: "Proof today", "Broken on purpose" and "What it does not show".
 3. Each harm of "Harms missing from the list" gets a row, or a dismissal with its reason in the review's issue.
 4. "Not proven" and "Wrong proof" on a harm with a risk row change that row's detection rating ([risk-management.md](../../risk/risk-management.md) s. 5.3).

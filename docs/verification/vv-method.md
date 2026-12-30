@@ -144,7 +144,7 @@ The gates above skip detailed design, except for the order of calls (G5). The fu
 
 ## 13. Does the proof hold? Four rules
 
-A green test shows that a check passed. It does not show that the check would fail when the app does harm. These rules test that. They hold for new and changed work. Older code is covered when it is next changed. In the sensitive areas it is also taken from the queue, one area at a time. The areas and the harms: [must-never-happen.md](must-never-happen.md).
+A green test shows that a check passed. It does not show that the check would fail when the app does harm. These rules test that. They hold for new and changed work. Older code is covered when it is next changed. In the sensitive areas it is also covered one area at a time, on {{OWNER}}'s word: must-never-happen.md s. 1, step 6. The areas and the harms: [must-never-happen.md](must-never-happen.md).
 
 **The expected result never comes from the code under test.** It comes from the requirement, a contract, a norm, or a calculation or count made another way. A value copied from the program's own output proves only that the program did not change.
 
@@ -152,7 +152,7 @@ A green test shows that a check passed. It does not show that the check would fa
 
 - **A protection** is any code or database rule that refuses, limits, hides or alerts.
 - The author removes each new or changed protection in a copy. At least one test must fail. Section 9 of the rules already asks this of each fix; this rule extends it to new work.
-- With two layers, each layer is removed alone, and then both. A layer that no test sees is named in the PR report.
+- With two layers, each layer is removed alone, and then both. Each layer needs a test that fails when it alone is gone. Where no such test is possible, the PR report names the layer and says why. Review judges the reason; a layer without a test or a reason that holds is a finding.
 - `npm run mutate -- --narrow <patch> --test "<command>"` applies a patch that removes the protection, runs the test and restores the file. The report block calls it "Narrow" whatever the patch does.
 
 What the result means:
@@ -161,7 +161,7 @@ What the result means:
 |---|---|---|
 | The expected test fails, for the expected reason | The test notices the loss | Write "Noticed" and the steps in the list |
 | Another test fails, or the test fails for another reason | The change broke something else, or the wrong place | Read the failure; break the right place |
-| Nothing fails, and a second layer still refuses | Another protection exists | Remove both. Name the layer that no test sees |
+| Nothing fails, and a second layer still refuses | Another protection exists | Remove both. Then write a test for the layer that no test saw, or say why none is possible |
 | Nothing fails, and the harm can happen | The test is not enough | Add a test that fails, then repeat |
 | The test fails, but its expected result is wrong | The test holds the fault in place | Correct the expectation from its outside source |
 
@@ -184,8 +184,9 @@ Each simulator or stand-in in a sensitive area has a short list of what it canno
 | Ideation | Names the harms that the feature can cause |
 | Architecture | Names the protection against each harm, the source of each expected result, and what each simulator cannot show |
 | Design review | Checks that these are there |
+| Method | Counts the open rows of the list in the monthly digest, and proposes one area |
 | Build | Applies the four rules; shows them under "Tests" in the PR report; updates the list in the docs update |
-| Review | In round 1, repeats at least one removal in a sensitive area, or in the area the diff touches when it touches none. A missing rule is a finding |
+| Review | In round 1, removes at least one protection of the diff itself, one in a sensitive area first. If the report says "no protection changed", checks that against the diff instead. A missing rule is a finding |
 | Outside review `verification` | Judges the whole: [verification.md](../reviews/external/verification.md) |
 
 ### What this does not show

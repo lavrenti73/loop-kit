@@ -6,11 +6,13 @@ Rules: [rules.md](../rules.md) s. 9. Method of the proofs: [vv-method.md](vv-met
 
 ## 1. How to start and keep the list
 
-1. **In the first week,** a Method thread writes up to ten harms with {{OWNER}}. The question for each area is: "What would hurt a person, or end the trust in this app?" The number ten is a default, not a limit.
+1. **In the first week,** an Ideation thread writes up to ten harms with {{OWNER}}. The question for each area is: "What would hurt a person, or end the trust in this app?" The number ten is a default, not a limit.
 2. **Sources:** {{OWNER}}'s words, the risks with severity 7 or more, the [threat model](../risk/threat-model.md), the norms that apply. Not the test files: they hold only what someone thought of already.
 3. **A new feature** adds its harms in the decision record. The rows enter this list with it, their proof still empty.
 4. **The Build thread** that adds or changes a protection names the row and its new text in the PR report. It writes them here in the docs update after the merge, because a row names only tests that are on `main`.
-5. **An ID** is given once and never reused. A harm that can no longer occur keeps its row, marked "Dropped" with the date and the reason.
+5. **After an outside review** of the type `verification`, the Review thread that triages it writes the confirmed results here.
+6. **Open work.** A row is open while its proof is empty, or its result is "Not noticed" or "Not tried". The monthly Method round counts the open rows per area in its digest to {{OWNER}}, and proposes one area to work on. After {{OWNER}}'s word the coordinator starts a Build thread for that area.
+7. **An ID** is given once and never reused. A harm that can no longer occur keeps its row, marked "Dropped" with the date and the reason.
 
 ## 2. The areas
 
@@ -23,7 +25,7 @@ Rules: [rules.md](../rules.md) s. 9. Method of the proofs: [vv-method.md](vv-met
 | Promise | O | The app says or decides something wrong on which a person relies |
 | Alerts and service | A | A fault that nobody notices; a figure that is wrong; a job that stopped |
 
-These are the **sensitive areas** of rules s. 9. An area that the app does not have gets one line in section 4 with the reason, not a row.
+These are the **sensitive areas** of [vv-method.md](vv-method.md) s. 13. An area that the app does not have gets one line in section 4 with the reason, not a row.
 
 ## 3. How to read a row
 
@@ -31,10 +33,10 @@ These are the **sensitive areas** of rules s. 9. An area that the app does not h
 - **Proof today** is a test or a running check that a thread opened and read, with file and test label. A label that fits is not enough.
 - **Broken on purpose** says what happened when the protection was taken out in a copy:
   - *Noticed*: at least one named test failed. Section 5 holds the steps.
-  - *Not noticed*: no test failed. The row then has no proof, whatever stands in "Proof today".
+  - *Not noticed*: every layer of the protection was out, and no test failed. The row then has no proof, whatever stands in "Proof today".
   - *Not tried*: the test was read, and the protection stayed in.
 - **What it does not show** is the gap that stays, also when the test is good. For example: "the payment provider is our own simulator".
-- **Empty** means that nothing proves it today. An empty cell is a result, not a repair order. It joins the queue, and {{OWNER}} sees it.
+- **Empty** means that nothing proves it today. An empty cell is a result, not a repair order. The row is open work (section 1, step 6).
 - **Links** name the risk, threat, requirement or issue. The rating stays in the [risk register](../risk/risk-register.md).
 
 Two example rows, for a shop. They are no rows of this app:

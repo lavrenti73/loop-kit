@@ -115,6 +115,7 @@ A Method thread runs the Act step. ISO 9001 10.2.1 asks for the cause, a search 
 6. **Close the lesson.** Its status becomes `Adopted`, `Knowledge` or `Withdrawn`, with a link to the decision record. The rule change and the status change go in the same docs commit.
 7. **Read the month's handoffs** (rules s. 20). Compare each with the first messages of its successor. A question the successor had to ask again, or a choice it reversed without a reason, is a gap in the form (RSK-18). Two gaps of one kind become a lesson. Then read the lines "Merge word" of the month's merged pull requests. Count the merges that the coordinator decided and that were {{OWNER}}'s (RSK-20); each one is a finding.
 8. **Check effectiveness.** The lesson's "Effect check" says what shows the step works. The first weekly run after adoption reads it and notes the result in its run log. A recurrence is trigger T4.
+9. **Read the list of harms** (`docs/verification/must-never-happen.md`). Count the open rows per area: an empty proof, "Not noticed", "Not tried". The digest gives the counts and proposes one area to work on; {{OWNER}} decides.
 
 ## 9. Status values
 
@@ -127,7 +128,7 @@ A Method thread runs the Act step. ISO 9001 10.2.1 asks for the cause, a search 
 
 A lesson file is not deleted. Its status changes. Git keeps its history.
 
-## 10. The index check (NF-OPS11)
+## 10. The index check (NF-OPS2)
 
 `checks/lessons.test.mjs`, inside `npm run check`, fails when:
 

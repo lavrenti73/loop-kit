@@ -28,7 +28,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 | Norms and clause maps | `docs/requirements/norms.md`, `docs/requirements/norms/<NORM ID>.md` | Architecture; only {{OWNER}} changes "Applies" or "Level" |
 | Review activities A1 to A17 | `docs/verification/code-checks.md` | Review |
 | V&V method | `docs/verification/vv-method.md` | Method |
-| Harms that must never happen | `docs/verification/must-never-happen.md` | Ideation; Build after the merge |
+| Harms that must never happen | `docs/verification/must-never-happen.md` | Ideation, Build, Review |
 | Trace matrix | `docs/verification/trace-matrix.md`, generated, never edited by hand | The daily count only (section 14) |
 | Validation records | `docs/validation/<F number>.md` | Review, after the review of the deployment |
 | Threat model | `docs/risk/threat-model.md` | Review |
@@ -208,7 +208,8 @@ Method and document types: [records/README.md](records/README.md).
   - new threat rows, the cost estimate, the norm rows the feature touches;
   - the register diagrams it changes, drawn with catalogue IDs;
   - the risks are rated, and each H or M row has a treatment or a request for acceptance, each C row its three safeguards;
-  - every "Not met if" and "Fails if" cell names an observation.
+  - every "Not met if" and "Fails if" cell names an observation;
+  - the harms, the source of each expected result, the simulator limits ([vv-method.md](verification/vv-method.md) s. 13).
 - Findings pass counter-analysis layer 1, then go to the author as numbered rows of one issue per specification. The author refutes with evidence or fixes the specification in a docs commit. After one clean pass the coordinator asks {{OWNER}} for the approval word. M3 follows that word.
 
 ### Docs update
@@ -222,10 +223,10 @@ Every pull request goes through prelive before the merge request. Method in full
 
 - **Deploy to prelive.** Each push to a branch other than `main` builds a prelive copy, after `main`'s guard has passed. It uses only prelive resources and answers paid services from a mock. A thread may reset prelive data without asking.
 - **Migration on prelive first**, by the one migration owner. The PR report lists, per database: file, SHA-256, time applied, count of migrations after.
-- **Unreviewed code is untrusted**, whoever pushed it. A prelive copy gets only what hostile code may misuse within a stated bound ([prelive.md](../packages/cloudflare/prelive.md) s. 13). It reaches a paid service only through a broker deployed from `main`, with a cap that {{OWNER}} decided.
+- **Unreviewed code is untrusted**, whoever pushed it. A prelive copy gets only what hostile code may misuse within a stated bound (prelive.md s. 13). It reaches a paid service only through a broker deployed from `main`, with a cap that {{OWNER}} decided.
 - **Prelive checks.** The Review thread runs A17 on the PR head after the branch holds `main`, before step 5. A failed check is a finding.
 - **Promote to live.** The merge promotes the same code; the production deploy command runs the guard with `--production` first.
-- **Fallback** when prelive copies fail for a platform reason: the loop runs without prelive, and each skipped check is recorded (section 3; [prelive.md](../packages/cloudflare/prelive.md) s. 11).
+- **Fallback** when prelive copies fail for a platform reason: the loop runs without prelive, and each skipped check is recorded (section 3; prelive.md s. 11).
 
 ### The loop
 
@@ -305,14 +306,14 @@ The number is `limits.openMediumFaults` in `loop.config.json`. It starts at 10. 
 - **Mutation runs**, in both directions, for the fix of every finding and every defect. `npm run mutate` runs both and prints the block for the PR report.
   - *Remove:* the fix's source change reverted; at least one test must fail.
   - *Narrow:* the fix limited to the one input that triggered the finding; at least one test must fail. A narrow mutation that survives is a finding: add a test on a second case of the class.
-- **Real counterpart.** For each new or changed call between two of our own parts, at least one test runs the real code of the called part, and fails when the call breaks a rule of that part. Stand-ins may serve the other tests. Paid and outside services keep their mocks.
+- **Real counterpart.** For each new or changed call between two of our own parts, at least one test runs the real code of the called part, and fails when the call breaks a rule of that part. Stand-ins may serve the other tests.
 - **Visible result**, for an app with a page. For every button on a changed screen, a browser test presses it and proves that a person can see the result: it lies inside the visible window and nothing covers it. Finding the text in the page is not proof. The test runs at each width the screen supports.
 - **Four rules for proof.** The expected result never comes from the code under test. Method: [vv-method.md](verification/vv-method.md) s. 13.
   1. *Break it on purpose.* Remove each new or changed protection in a copy; at least one test must fail.
   2. *Test the next step too:* the next message, the second file, the retry, the next day.
   3. *Count in equals count out.* Send an alert or a job a known number of events; what does not arrive is stored or named.
   4. *List what the simulator cannot show,* in the specification.
-- The last three points hold for new changes; older code is covered when it is next changed. The PR report names the tests and the changed rows of the [list of harms](verification/must-never-happen.md). Review checks them in round 1; a missing one is a finding.
+- The last three bold points hold for new changes; older code is covered when it is next changed. The PR report names the tests and the changed rows of the [list of harms](verification/must-never-happen.md). Review checks them in round 1; a missing one is a finding.
 - **Start-up check.** `npm run check` bundles the app and starts it in the platform's runtime on this machine (NF-OPS19).
 - **Write protection per operation**, an option for an app with more than one role (`options.writeProtection`, off). Each write route declares its permission and a closed list of fields in one list, which the app reads. Generated tests show that each route refuses every other call and then writes nothing (`checks/write-protection.mjs`, NF-OPS21).
 - Server tests use mock servers for every paid or outside service. Browser checks run at `pr.widths`.
