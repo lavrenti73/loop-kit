@@ -146,7 +146,7 @@ A thread ends with its handoff on `main` (section 20). Its report gives the resu
 A thread without a type in its brief is Ideation: no code. A request outside the type gets one line that names the right type.
 
 - **Ideation.** Records a new idea in the register with the next F number, at M0. Shapes it: mechanism, options, cost, data sent to a third party, new secrets, threat rows, norm rows (section 15), risks (section 17). Asks {{OWNER}}, records the answers, sets M2.
-- **Architecture.** Writes the M3 specification from the decision record: tables, settings with defaults, routes, placement, tests, cost estimate. It also has "Requirements" with "Fails if", a sequence diagram per interaction across containers, new components in `docs/architecture/components.md`, the register diagrams it changes, and "Risks". Another thread reviews the design (section 8); then {{OWNER}} approves by word in chat, before a build starts.
+- **Architecture.** Writes the M3 specification from the decision record: tables, settings with defaults, routes, placement, tests, cost estimate. It also has "Requirements" with "Fails if", a sequence diagram per interaction across containers, new components in `docs/architecture/components.md`, the register diagrams it changes, and "Risks". Design review and {{OWNER}}'s word come before a build (section 8).
 - **Design.** Measures the page first, then states principles, placement rules and measurable checks (contrast, line length, centring). A design question that changes what the app does goes to {{OWNER}} and becomes a decision record.
 - **Build.** Section 7.
 - **Review.** Runs the activities of section 8 as `docs/verification/code-checks.md` defines them. Files each finding as a falsifiable claim: claim, evidence, "Refuted if". A confirmed class of finding that can recur becomes a static rule or a test (A3). Keeps `code-checks.md` and the threat model. Writes lessons (section 16).
@@ -212,7 +212,7 @@ Method and document types: [records/README.md](records/README.md).
   - no new field without a question, a legal duty or a need of the program ([role-questions.md](requirements/role-questions.md) s. 3);
   - new threat rows, the cost estimate, the norm rows the feature touches;
   - the register diagrams it changes, with catalogue IDs, by [views.md](architecture/views.md) s. 3;
-  - the risks are rated, and each H or M row has a treatment or a request for acceptance, each C row its three safeguards;
+  - the [failure walk](risk/failure-walk.md) and the risks are rated; each H or M row has a treatment or a request for acceptance, each C row its three safeguards;
   - the harms, the source of each expected result, the simulator limits ([vv-method.md](verification/vv-method.md) s. 13).
 - Findings pass counter-analysis layer 1, then go to the author as numbered rows of one issue per specification. The author refutes with evidence or fixes the specification in a docs commit. After one clean pass the coordinator asks {{OWNER}} for the approval word. M3 follows that word.
 

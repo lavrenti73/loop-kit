@@ -97,6 +97,8 @@ const rowOf = (q, f, gate) => q.rows.find((r) => r.feature === f && r.gate === g
 
 /** The decision records of a feature: those with its needs, and the one that the register links. */
 const recordsOf = (q, f) => [...new Set([...needsOf(q, f).map((n) => n.file), q.features.get(f)?.record])].filter((x) => q.docs.has(x));
+/** The size of a feature by harm, from "Aim" of its record: small, normal, sensitive, or '' when none is given. */
+export const sizeOf = (q, f) => recordsOf(q, f).map((x) => q.docs.get(x).aim.get('Size') ?? '').find(Boolean)?.match(/^(small|normal|sensitive)\b/i)?.[1].toLowerCase() ?? '';
 /** Whether the feature passed the gate: by a row, or before the gates existed. */
 const older = (q, f, gate) => q.older.some((x) => x.feature === f && x.gate >= gate);
 const hasPassed = (q, f, gate) => Boolean(rowOf(q, f, gate)) || older(q, f, gate);
