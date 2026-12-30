@@ -1,11 +1,12 @@
 # Gates between business needs, product needs, system requirements and architecture
 
-Thread: "Design quality gates between phases". Status: asked for by the kit's owner on 2026-12-30. It takes effect with its merge.
+Thread: "Design quality gates between phases". Status: asked for by the kit's owner on 2026-12-30. It took effect with [PR 38](https://github.com/lavrenti73/loop-kit/pull/38).
 
 ## The kit owner's words
 
 - 2026-12-30, 11:25 CET: "independently of the those req, there are rules (or whatever we want to call them) that gatekeep going from one to the next phase". All requirements "need to be complete, testable falsiviable, consice, understandbale"; "we can live with some degree of uncertaintity but that because a risk register entry". Among the tools: "What the system can nover do".
 - 2026-12-30, 11:34 CET, on the card "Prepare the requirements gates first, as one pull request for The Loop?": "Yes, requirements first".
+- 2026-12-30, 12:04 CET, on the card "Merge the requirements gates A to C (PR 38) into The Loop?": "Merge it, skip the prelive check".
 
 ## Facts given before
 
