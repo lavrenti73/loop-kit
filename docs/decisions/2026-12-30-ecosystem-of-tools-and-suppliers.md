@@ -1,6 +1,6 @@
 # Ecosystem: every tool and supplier once, compared with the code, with a page for people
 
-Thread: "Find places for the tests in The Loop". Status: prepared on the coordinator's word of 2026-12-30, 11:43 CET. The merge waits for the kit owner's word.
+Thread: "Find places for the tests in The Loop". Status: prepared on the coordinator's word of 2026-12-30, 11:43 CET. The merge is the kit owner's own decision: "Merge it", 2026-12-30, 12:17 CET, on the card in the project thread, for [PR 41](https://github.com/lavrenti73/loop-kit/pull/41). Merged at the commit that the reviewer had cleared, 2623b15421c61e51ed819518c56d1c552f5c1759.
 
 ## The kit owner's words
 
