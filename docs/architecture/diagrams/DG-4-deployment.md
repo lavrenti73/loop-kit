@@ -4,6 +4,7 @@ Owner: Architecture
 Last checked against code: kit template, 15 Dec 2026 (re-check after the first slice)
 Redraw when: a Cloudflare resource, region, Access application or build setting changes (an ops change issue)
 Decisions: [adopt the loop](../../decisions/2026-12-15-adopt-the-loop.md)
+Zooms in on: C1.App
 
 ```mermaid
 flowchart LR

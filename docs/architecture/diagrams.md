@@ -31,6 +31,7 @@ Owner: <thread type>
 Last checked against code: <date, {{TZ_LABEL}}>, commit <sha>
 Redraw when: <the trigger of the register>
 Decisions: <links to docs/decisions/ records that shaped it>
+Zooms in on: <the component this drawing opens, a C1, C2 or C3 ID; not on DG-1, DG-7 and DG-8>
 Realises: <requirement, NF or feature IDs; design diagrams DG-7, DG-8, DG-9 only>
 ```
 
