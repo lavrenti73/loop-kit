@@ -122,6 +122,7 @@ A Method thread runs the Act step. ISO 9001 10.2.1 asks for the cause, a search 
 12. **Read the types of outside review** (`docs/reviews/external/README.md` s. 2). Run `npm run outside-reviews -- --notes`. Compare the row "When" of each type's file with the month's merges and the next live release. The digest names the types that are due and proposes at most one; {{OWNER}} decides.
 13. **Read what the phase gates found** (`docs/verification/phase-gates.md` s. 9). Run `npm run phase-gates -- --counts`, and list the open uncertainties with their points. After ten features, the digest proposes which criterion to drop or change; {{OWNER}} decides.
 14. **Read the tools and suppliers** (`docs/architecture/ecosystem.md`). Run `npm run ecosystem -- --notes`. Read the news of each supplier with a tool that can change live, and of one other in turn: status, prices, terms, and who owns it. Write a row in section 4 when something matters. The digest names the way out that is most worth trying, and what a trial costs. After {{OWNER}}'s yes, the coordinator starts a thread for the trial, which writes the date under "Tried".
+15. **Write down what the last month cost** (`docs/operations/budget.md` s. 4). Billed amounts come from the month's account check (run-process.md, L5 and L6), measured ones from the app's ledger. Run `npm run budget -- --notes`, and read each price again that it calls old. The digest gives plan, limit and payment; a payment above the plan goes to {{OWNER}} as a card.
 
 ## 9. Status values
 

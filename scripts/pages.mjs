@@ -15,12 +15,14 @@ import * as questions from './questions.mjs';
 import * as roleQuestions from './role-questions.mjs';
 import * as reviews from './outside-reviews.mjs';
 import * as risks from './risks.mjs';
+import * as budget from './budget.mjs';
 import * as incident from './incident-card.mjs';
 import * as ecosystem from './ecosystem.mjs';
 import * as testing from '../checks/questions.mjs';
 import * as roles from '../checks/role-questions.mjs';
 import * as outside from '../checks/outside-reviews.mjs';
 import * as register from '../checks/risks.mjs';
+import * as money from '../checks/budget.mjs';
 import * as card from '../checks/incident-card.mjs';
 import * as landscape from '../checks/ecosystem.mjs';
 import { CONFIG, ROOT } from '../checks/config.mjs';
@@ -44,6 +46,19 @@ export const PAGES = [
     command: 'risks', file: 'risks.html', title: 'What can go wrong', asks: 'Which risks do we carry, and which ones must I decide?',
     sources: [register.FILE, register.METHOD], read: register.readRisks, errors: register.formErrors, notes: register.notes, html: risks.page,
     now: ({ risks: all }) => [`${many(all.filter((r) => r.state !== 'Closed').length, 'open risk')}`, all.filter((r) => r.waits).length, 'risk'],
+  },
+  {
+    command: 'budget', file: 'budget.html', title: 'What it costs', asks: 'What do we pay, what may it rise to, and what must I approve?',
+    sources: [money.FILE], read: money.readBudget, errors: money.formErrors, notes: money.notes, html: budget.page,
+    now(q) {
+      const { sum, unknown } = q.plans['Each month'], limit = q.limits.find((l) => l.on === 'Each month').cents;
+      const amount = (cents) => `${(cents / 100).toFixed(cents % 100 ? 2 : 0)} ${q.currency}`;
+      const part = (side) => {
+        const own = q.sides['Each month'][side];
+        return `${side} ${own.unknown && !own.sum ? 'not known' : `${own.unknown ? 'at least ' : ''}${amount(own.sum)}`}`;
+      };
+      return [`${unknown ? 'At least ' : ''}${amount(sum)} a month planned (${part('DEV')}, ${part('RUN')}), ${limit === null ? 'no limit set' : `limit ${amount(limit)}`}`, money.waiting(q).length, 'limit or cost'];
+    },
   },
   {
     command: 'role-questions', file: 'role-questions.html', title: 'What each person wants to know', asks: 'Can our data answer what a user, support, finance or an auditor asks?',

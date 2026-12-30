@@ -17,6 +17,7 @@
     "questions": "node --disable-warning=ExperimentalWarning scripts/questions.mjs",
     "role-questions": "node --disable-warning=ExperimentalWarning scripts/role-questions.mjs",
     "outside-reviews": "node --disable-warning=ExperimentalWarning scripts/outside-reviews.mjs",
+    "budget": "node --disable-warning=ExperimentalWarning scripts/budget.mjs",
     "incident-card": "node --disable-warning=ExperimentalWarning scripts/incident-card.mjs",
     "risks": "node --disable-warning=ExperimentalWarning scripts/risks.mjs",
     "pages": "node --disable-warning=ExperimentalWarning scripts/pages.mjs",

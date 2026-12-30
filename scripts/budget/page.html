@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What it costs</title>
+<meta name="claude:search" content="The budget of one software project as a page for a person. It shows the costs of development (DEV) and of running (RUN) apart, the plan per month against the owner's limit, each cost with its price and what stops it, what was really paid, and which limits and costs wait for the owner's decision. A person can open a cost, approve it or ask for something cheaper, and copy the decisions.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'">
+<style>
+<!--PART:style-->
+.budget {
+  --tag: 170px;
+}
+#map h2 {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+#map * + h2 {
+  margin-top: 24px;
+}
+#map button,
+#map div {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 116px;
+  gap: 12px;
+  align-items: center;
+  min-height: 38px;
+  border-top: 1px solid #10141833;
+}
+#map span:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#map div {
+  font-weight: 600;
+}
+#map p {
+  font-size: 14px;
+  margin: 8px 0 0;
+}
+#map .bar {
+  position: relative;
+  height: 14px;
+}
+.bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: 14px;
+  border: 0;
+  background: var(--dark);
+}
+.bar i.run {
+  background: repeating-linear-gradient(135deg, var(--dark) 0 3px, transparent 3px 6px);
+  box-shadow: inset 0 0 0 1px var(--dark);
+}
+.bar i.red {
+  background: #b8301a;
+}
+.bar b {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: 2px;
+  margin-left: -2px;
+  background: var(--dark);
+}
+@media (max-width: 600px) {
+  #map button,
+  #map div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 92px;
+    gap: 8px;
+    font-size: 14px;
+  }
+}
+</style>
+</head>
+<body class="budget">
+<header>
+  <div class="wide">
+    <div>
+      <p id="app"></p>
+      <h1 id="title">What does it cost?</h1>
+      <p id="lead"></p>
+      <nav><a href="#questions">Limits and costs</a><a href="#remarks">My decisions</a><a href="#reading">How to read this</a></nav>
+    </div>
+    <div id="map"></div>
+  </div>
+</header>
+<main>
+  <section id="questions" class="wide">
+    <h2>Limits and costs</h2>
+    <p>Open a line to see what we get for it, what could make it dearer, and what stops that.</p>
+    <div id="answers" role="group" aria-label="Show only one kind"></div>
+    <div class="row">
+      <select id="topic" aria-label="Group"></select>
+      <input id="find" type="search" autocomplete="off" aria-label="Search" placeholder="Search a word, such as Cloudflare">
+      <button type="button" id="only" aria-pressed="false">With my remark</button>
+    </div>
+    <p id="count" aria-live="polite"></p>
+    <div id="list"></div>
+  </section>
+  <section id="remarks">
+    <div class="wide">
+      <h2>My decisions</h2>
+      <p>This page sends nothing and pays nothing. Your words stay in this browser until you copy them. Paste them into the project chat: only there does "I approve this amount" become your decision.</p>
+      <label for="missing">A cost that is missing here</label>
+      <textarea id="missing" rows="2"></textarea>
+      <label for="text">All my decisions as text</label>
+      <textarea id="text" rows="6" readonly></textarea>
+      <div class="row"><button type="button" id="copy" class="main">Copy my decisions</button><button type="button" id="clear">Clear my remarks</button><span id="said" class="said" role="status"></span></div>
+    </div>
+  </section>
+  <section id="reading" class="wide">
+    <h2>How to read this</h2>
+    <dl id="meaning"></dl>
+    <dl>
+      <dt>DEV</dt><dd>What builds something new. You can stop it at any time.</dd>
+      <dt>RUN</dt><dd>What you owe for as long as the app is live, repairs of faults included. A cost that serves both is split.</dd>
+      <dt>Fixed</dt><dd>One agreed price, however much the app is used.</dd>
+      <dt>Variable</dt><dd>It grows with users, data or calls. A surprise comes from here, so each one needs a cap, or your word that it may go without.</dd>
+      <dt>Planned</dt><dd>What we expect to pay. A list price comes from the seller's page and is without tax. An estimate says whose it is.</dd>
+      <dt>Paid</dt><dd>Read from a bill or an account page, or counted by the app itself. A yearly payment counts as one twelfth. Nothing here is guessed.</dd>
+      <dt>Your limit</dt><dd>It stops nothing by itself. When the plan or a payment passes it, you are asked.</dd>
+      <dt>Not in here</dt><dd>The hours of people, and income.</dd>
+    </dl>
+    <p id="source"></p>
+  </section>
+</main>
+<script type="application/json" id="data"><!--PART:data--></script>
+<script>
+<!--PART:script-->
+</script>
+</body>
+</html>
