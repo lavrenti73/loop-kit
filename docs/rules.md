@@ -266,7 +266,7 @@ The workflow "PR security" runs on each pull request that is not a draft: the st
 
 ### Outside reviews
 
-A model of another maker reviews traceability, architecture, code, security, compliance or the proofs. Its instructions, with the line that starts it: [reviews/external/README.md](reviews/external/README.md).
+A model of another maker reviews traceability, architecture, code, security, compliance, a calculation or the proofs. Its instructions, with the line that starts it: [reviews/external/README.md](reviews/external/README.md).
 
 - {{OWNER}} decides which maker's model may read the repository, because its text then goes to a third party. The choice is a decision record.
 - The review file is committed unchanged, except for a quoted secret or personal data (section 6 of the instructions). A Review thread triages it: counter-analysis, then one ticket per finding.

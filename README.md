@@ -13,7 +13,7 @@ A template repository for building an app with a Claude coordinator project and 
 | Norms | `docs/requirements/norms.md` | Normative framework and the NFR loop NL1 to NL6 |
 | Improvement | `docs/improvement/` | PDCA cycle and lessons, with 11 inherited lessons |
 | Operations | `docs/operations/` | The weekly run: R1 to R15, registers, V1 to V6, monthly part L. Credential inventory with four rotation dates a year. Option: overnight stall check |
-| Outside reviews | `docs/reviews/external/README.md` | Instructions for a reviewer from another maker: six types, one of which judges the tests themselves; one file form, and how its findings are triaged |
+| Outside reviews | `docs/reviews/external/README.md` | Instructions for a reviewer from another maker: seven types with one file each, how closed tickets are checked again, and how the findings are triaged |
 | Progress | `docs/operations/progress/` | Daily count of issues opened, closed and open; the limit on open faults reads it |
 | Technology packages | `packages/` | The contract of twelve requirements for a platform, and the packages Cloudflare and JavaScript, each with its answers and open gaps |
 | Standards | `docs/standards/` | Rules for code, screens and architecture, with a number each; the project's own values, rules and exceptions |
@@ -57,6 +57,7 @@ Change the loop here first, by pull request. Apps made earlier do not follow on 
 | `npm run trace -- --write` | Regenerates `docs/verification/trace-matrix.md`; the daily count only, and once at set-up |
 | `npm run roses` | Writes Door of roses, the clickable trace map, to `dist/door-of-roses.html`; `-- --notes` lists what it cannot place |
 | `npm run questions` | Writes the testing questions and the role of each method as a web page, `dist/test-questions.html`; `-- --notes` lists what to look at |
+| `npm run outside-reviews` | Writes what each outside review answers, when it was last done, and the words that start it, as a web page, `dist/outside-reviews.html`; `-- --notes` lists the types never done |
 | `npm run role-questions` | Writes the questions of each role, and whether the data answers them, as a web page, `dist/role-questions.html`; `-- --notes` lists what to look at |
 | `npm run risks` | Writes the risk register as a web page, `dist/risks.html`; `-- --notes` lists what waits for the owner and which reviews are late |
 | `npm run pages` | Writes all pages for people, with their start page, to `dist/pages/` |

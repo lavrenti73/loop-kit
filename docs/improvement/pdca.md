@@ -118,6 +118,7 @@ A Method thread runs the Act step. ISO 9001 10.2.1 asks for the cause, a search 
 9. **Read the list of harms** (`docs/verification/must-never-happen.md`). Count the open rows per area: an empty proof, "Not noticed", "Not tried". The digest gives the counts and proposes one area to work on; {{OWNER}} decides.
 10. **Read the testing questions and the strategy** (`docs/verification/test-questions.md`, `testing-strategy.md`). Run `npm run questions -- --notes`. The digest gives the number of questions per answer, and the harms that stand under no question; the thread names each of these harms under a question that fits, or else under a new one. Compare the table of methods with the workflows and scheduled tasks, and correct it.
 11. **Read the questions of each role** (`docs/requirements/role-questions.md`). Run `npm run role-questions -- --notes`. The digest gives the number of questions per answer, for today and with the approved designs, the open gaps, and the roles that nobody was asked for. It proposes one gap to close and one person to talk to; {{OWNER}} decides.
+12. **Read the types of outside review** (`docs/reviews/external/README.md` s. 2). Run `npm run outside-reviews -- --notes`. Compare the row "When" of each type's file with the month's merges and the next live release. The digest names the types that are due and proposes at most one; {{OWNER}} decides.
 
 ## 9. Status values
 

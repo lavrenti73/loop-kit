@@ -13,9 +13,11 @@ import { questionPage, state } from './page.mjs';
 import * as roses from './roses.mjs';
 import * as questions from './questions.mjs';
 import * as roleQuestions from './role-questions.mjs';
+import * as reviews from './outside-reviews.mjs';
 import * as risks from './risks.mjs';
 import * as testing from '../checks/questions.mjs';
 import * as roles from '../checks/role-questions.mjs';
+import * as outside from '../checks/outside-reviews.mjs';
 import * as register from '../checks/risks.mjs';
 import { CONFIG, ROOT } from '../checks/config.mjs';
 import { loadModel } from '../checks/trace/model.mjs';
@@ -54,6 +56,11 @@ export const PAGES = [
       const all = testing.allQuestions(q);
       return [`${all.filter((x) => x.answer === 'Proven').length} of ${many(all.length, 'question')} proven, ${notAsked(all, 'answer')} not asked yet`, 0];
     },
+  },
+  {
+    command: 'outside-reviews', file: 'outside-reviews.html', title: 'Reviews by another maker\'s AI', asks: 'What could an AI of another company check for us, and when did it last do so?',
+    sources: [outside.DIR], read: outside.readReviews, errors: outside.formErrors, html: reviews.page,
+    now: ({ types }) => [`${types.filter((t) => t.done.length).length} of ${many(types.length, 'kind')} of review done at least once`, 0],
   },
   {
     command: 'roses', file: 'door-of-roses.html', title: 'Door of roses', asks: 'Why does each part exist: from the need to the code and its check?',

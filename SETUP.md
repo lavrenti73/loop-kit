@@ -146,7 +146,7 @@ Then the daily count (rules s. 14; `docs/operations/progress/README.md`):
 3. Ask it to publish the pages for people: `npm run pages`, then all files of `dist/pages/` as one private Claude Artifact, with `index.html` as its first page. Its link goes in the same file. Each count that finds changes publishes the folder again under that link.
 4. Ask it to open three issues with `severity: high`, of kind `release` in `issue-kinds.csv`. "Answer the testing questions" (`docs/verification/test-questions.md` s. 2). "Decide the four methods that the kit lacks" (`docs/verification/testing-strategy.md` s. 4). "Answer the questions of each role" (`docs/requirements/role-questions.md` s. 2). All must be closed before the first live release with real users (rules s. 8).
 
-**Check:** the next morning `daily.csv` has one row, its `open` equals the number of open issues on GitHub without pull requests, the page shows the same number, and the owner got one line. The start page opens and leads to each page. A drawing in Door of roses appears as a picture. Each question on the two pages of questions says "Not asked yet". The page of the risks shows 20 risks. The three `release` issues are open.
+**Check:** the next morning `daily.csv` has one row, its `open` equals the number of open issues on GitHub without pull requests, the page shows the same number, and the owner got one line. The start page opens and leads to each page. A drawing in Door of roses appears as a picture. Each question on the two pages of questions says "Not asked yet". The page of the risks shows 20 risks, and the page of the outside reviews names seven kinds. The three `release` issues are open.
 
 Then the evening list (rules s. 3). Ask the coordinator to create a scheduled task named "<app> evening list", every evening in the owner's time zone. In team mode, only in the owner's project. Its prompt: "Send the owner the evening list: docs/operations/run-process.md, 'The evening list'. Nothing decided: say '0 decided'."
 
@@ -175,7 +175,7 @@ The loop ships with defaults. Each is a card for the owner in the first week; un
 | Team mode | Off: one person at the gates | Section 12; rules s. 19 |
 | Rotation dates of all credentials | 15 January, April, July, October | rules s. 2; `docs/operations/credential-inventory.md` |
 | Archive of old records | None needed in the first year; the owner chooses the place before the first record is due | `docs/records/README.md` s. 5 |
-| Outside review by a model of another maker | None until the owner names the maker | rules s. 8; `docs/reviews/external/README.md` |
+| Outside review by a model of another maker | None until the owner names the maker | rules s. 8; `docs/reviews/external/README.md` s. 6 |
 | Write protection per operation, for an app with more than one role | Off | `options.writeProtection`; rules s. 9; `checks/write-protection.mjs` |
 | Overnight stall check | Off: it uses tokens each night | `options.overnightStallCheck`; step 9 |
 | Quarterly review months | January, April, July, October | `docs/improvement/pdca.md` s. 4 |
