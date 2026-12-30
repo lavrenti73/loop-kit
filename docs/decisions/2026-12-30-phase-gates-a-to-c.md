@@ -32,6 +32,7 @@ Thread: "Design quality gates between phases". Status: asked for by the kit's ow
 - **F001**, the kit's example, passed before the gates. A project lists its older features once, in its update, each with the last gate that its maturity stands for.
 - **A norm "To set" is reported and stops nothing.** Not chosen: a failure, because one new candidate norm would then stop every push of documents.
 - **The row of a gate names what was read,** so that a need added later cannot slip through. A changed wording is not noticed.
+- **Updating the table "Gates" is no rewriting of a decision record.** Rules s. 6 say "A record is not rewritten". This choice reads that as the decisions and their reasons. The table is a log, so a gate that is passed again replaces its row there; git keeps the old one.
 - **Three lines left the design review** in rules s. 8, because gate C holds them. One sentence on "Needs" left rules s. 5, because the template and s. 13 hold it.
 
 ## Norms and risks touched
