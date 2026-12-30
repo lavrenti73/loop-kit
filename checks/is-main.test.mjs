@@ -16,6 +16,7 @@ const SCRIPTS = {
   'packages/cloudflare/checks/prelive-guard.mjs': [['no-such-file.jsonc'], 1],
   'packages/cloudflare/scripts/build-inputs.mjs': [[], 2],
   'packages/cloudflare/scripts/rehearsal.mjs': [['--no-such-option'], 2],
+  'scripts/budget.mjs': [['--no-such-option'], 2],
   'scripts/claim.mjs': [['--no-such-option'], 2],
   'scripts/closed-tickets.mjs': [['--no-such-option'], 2],
   'scripts/incident-card.mjs': [['--no-such-option'], 2],

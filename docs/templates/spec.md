@@ -102,4 +102,6 @@ What the simulators cannot show: <per simulator or stand-in in a sensitive area,
 
 Claude's estimate, not measured: per use, per month.
 
+Row of the budget: <`COST-n` of `docs/operations/budget.md` that this changes, or a new row there as `Proposed`, with DEV or RUN, and fixed or variable; or "none: costs nothing">.
+
 ## 12. Choices beyond the decisions, to confirm

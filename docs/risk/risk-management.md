@@ -67,7 +67,7 @@ A risk is "the effect of uncertainty on objectives", so the objectives come firs
 
 ## 5. Risk criteria: the policy
 
-Full FMEA rating: severity, occurrence and detection, each on 1 to 10, with the AIAG-VDA Action Priority table. The words of each scale are adapted to a small web app. Adjust the cost bands of 5.1 to the app's budget in the first week.
+Full FMEA rating: severity, occurrence and detection, each on 1 to 10, with the AIAG-VDA Action Priority table. The words of each scale are adapted to a small web app. Adjust the cost bands of 5.1 to the app's budget (`docs/operations/budget.md` s. 2) in the first week.
 
 ### 5.1 Severity (S): the worst effect on any objective counts
 
