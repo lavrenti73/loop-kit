@@ -1,6 +1,6 @@
 # A budget: what the project may cost, what it costs by plan, and what was paid
 
-Thread: "Add risk and cost pages". Status: asked for by the kit's owner on 2026-12-30; prepared on the coordinator's word. It takes effect with the merge of its pull request.
+Thread: "Add risk and cost pages". Status: asked for by the kit's owner on 2026-12-30; prepared on the coordinator's word. It took effect with [PR 47](https://github.com/lavrenti73/loop-kit/pull/47).
 
 ## The kit owner's words
 
@@ -8,6 +8,7 @@ Thread: "Add risk and cost pages". Status: asked for by the kit's owner on 2026-
 - 2026-12-30, 11:43 CET: "so for a set of MD files, we have a human readable html".
 - 2026-12-30, 12:10 CET: "costs should be divided in DEV costs, RUN costs - at least".
 - 2026-12-30, 12:11 CET, to the coordinator's post on the split, the second mark and repairs as RUN: "yes". Then: "fix vs variable ofc".
+- 2026-12-30, 13:55 CET, on the card "Merge the budget page with DEV and RUN costs into The Loop?": "Merge it". The card said that no test copy ran, because the kit has none.
 
 ## Facts given before
 
