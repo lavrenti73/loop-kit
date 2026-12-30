@@ -7,5 +7,5 @@ export default [
   js.configs.recommended,
   { files: ['src/**/*.js'], languageOptions: { sourceType: 'module', globals: { ...globals.serviceworker } } },
   { files: ['eslint.config.js', 'scripts/**/*.mjs', 'packages/*/{scripts,old-paths}/**/*.mjs', 'prelive/**/*.mjs'], languageOptions: { sourceType: 'module', globals: { ...globals.node } } },
-  { files: ['scripts/roses/page.js'], languageOptions: { sourceType: 'script', globals: { ...globals.browser } } },
+  { files: ['scripts/{roses,questions}/page.js'], languageOptions: { sourceType: 'script', globals: { ...globals.browser } } },
 ];

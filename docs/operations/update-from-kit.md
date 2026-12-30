@@ -72,7 +72,8 @@ echo "In conflict:"; git diff --name-only --diff-filter=U
 6. **Moved files.** Follow section 3a.
 7. **Record the state.** Set `"kit": { "commit": "<the full id after 'to' in the script's output>" }` at the top level of `loop.config.json`. The next update starts there.
 8. **Door of roses.** Add the kit's exact version of `@mermaid-js/tiny` to the development dependencies and run `npm install`. Then run `npm run roses -- --notes`. Give each drawing it names the line `Zooms in on:` ([diagrams.md](../architecture/diagrams.md) s. 2).
-9. **Decision record.** Write one in `docs/decisions/`: the owner's line, the two kit commits, what was left out and why, renumbered IDs, choices to confirm.
+9. **Testing questions.** An update keeps the project's answers and brings new questions of the kit as "Not asked yet". Run `npm run questions`; it names each row that breaks the form. If the project has no page yet, publish it (SETUP.md, step 9). If its two issues of kind `release` do not exist, open them as that step says: one for the questions, one for the four missing methods. An app that already has real users has passed the date that starts both. There the coordinator asks {{OWNER}} for a date for each, one card per issue, and writes it in the issue. The work starts at the latest on that date.
+10. **Decision record.** Write one in `docs/decisions/`: the owner's line, the two kit commits, what was left out and why, renumbered IDs, choices to confirm.
 
 ### 3a. Files that the kit moved
 

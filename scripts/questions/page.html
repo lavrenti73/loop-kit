@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What our checks prove</title>
+<meta name="claude:search" content="Plain questions about one software project, each with an honest answer: proven, in part, no proof or not built. A map of squares shows every question by topic. A person can filter and search, open a question to read what is known and what is missing, write a remark, and copy all remarks as text. A table below shows which testing method answers which question.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'">
+<style>
+<!--PART:style-->
+</style>
+</head>
+<body>
+<header>
+  <div class="wide">
+    <div>
+      <p id="app"></p>
+      <h1 id="title">What do our checks prove?</h1>
+      <p id="lead"></p>
+      <nav><a href="#questions">The questions</a><a href="#remarks">My remarks</a><a href="#methods">What each method can show</a><a href="#reading">How to read this</a></nav>
+    </div>
+    <div id="map" aria-label="Every question as one square, by topic"></div>
+  </div>
+</header>
+<main>
+  <section id="questions" class="wide">
+    <h2>The questions</h2>
+    <p>Open a question to see what is known and what is missing. Write a remark where you know more, or where you disagree.</p>
+    <div id="answers" role="group" aria-label="Show only one answer"></div>
+    <div class="row">
+      <select id="topic" aria-label="Topic"></select>
+      <input id="find" type="search" autocomplete="off" aria-label="Search" placeholder="Search a word or a number, such as TQ-12">
+      <button type="button" id="only" aria-pressed="false">With my remark</button>
+    </div>
+    <p id="count" aria-live="polite"></p>
+    <div id="list"></div>
+  </section>
+  <section id="remarks">
+    <div class="wide">
+      <h2>My remarks</h2>
+      <p>This page sends nothing. Your remarks stay in this browser until you copy them. Paste them into the project chat; a thread then checks each one.</p>
+      <label for="missing">A question that is missing here</label>
+      <textarea id="missing" rows="2"></textarea>
+      <label for="text">All my remarks as text</label>
+      <textarea id="text" rows="6" readonly></textarea>
+      <div class="row"><button type="button" id="copy" class="main">Copy my remarks</button><button type="button" id="clear">Clear my remarks</button><span id="said" role="status"></span></div>
+    </div>
+  </section>
+  <section id="methods" class="wide">
+    <h2>What each method can show, and what it cannot</h2>
+    <p>No method can do the work of another. A passing test says nothing about a harm that nobody named.</p>
+    <div id="steps"></div>
+  </section>
+  <section id="reading">
+    <div class="wide">
+      <h2>How to read this</h2>
+      <dl id="meaning"></dl>
+      <p>"Proven" counts inside this project's own software. It does not say that a real customer, a payment company or a court would agree.</p>
+      <p>Claude wrote the first questions. Nobody from outside was asked. An empty or weak answer is a result, not an order to repair.</p>
+      <p id="source"></p>
+    </div>
+  </section>
+</main>
+<script type="application/json" id="data"><!--PART:data--></script>
+<script>
+<!--PART:script-->
+</script>
+</body>
+</html>

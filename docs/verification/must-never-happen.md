@@ -11,8 +11,9 @@ Rules: [rules.md](../rules.md) s. 9. Method of the proofs: [vv-method.md](vv-met
 3. **A new feature** adds its harms in the decision record. The rows enter this list with it, their proof still empty.
 4. **The Build thread** that adds or changes a protection names the row and its new text in the PR report. It writes them here in the docs update after the merge, because a row names only tests that are on `main`.
 5. **After an outside review** of the type `verification`, the Review thread that triages it writes the confirmed results here.
+   Whoever changes a result also corrects the [questions](test-questions.md) that name the row, in the same docs commit. A question may not say "Proven" while its harm is open: `npm run trace` then fails, so such a commit is not pushed.
 6. **Open work.** A row is open while its proof is empty, or its result is "Not noticed" or "Not tried". The monthly Method round counts the open rows per area in its digest to {{OWNER}}, and proposes one area to work on. After {{OWNER}}'s word the coordinator starts a Build thread for that area.
-7. **An ID** is given once and never reused. A harm that can no longer occur keeps its row, marked "Dropped" with the date and the reason.
+7. **An ID** is given once and never reused. A harm that can no longer occur keeps its row, its "Proof today" replaced by "Dropped <yyyy-mm-dd>: <reason>".
 
 ## 2. The areas
 

@@ -9,7 +9,8 @@ import { Script, createContext, runInContext } from 'node:vm';
 import { loadModel } from './trace/model.mjs';
 import { traceMap } from './trace/map.mjs';
 import { blocks, entities, lineValue, realisesIds, stateDiagram, steps } from './trace/drawings.mjs';
-import { library, page, repoUrl } from '../scripts/roses.mjs';
+import { library, page } from '../scripts/roses.mjs';
+import { repoUrl } from '../scripts/page.mjs';
 
 const FENCE = '```';
 const drawing = (...lines) => [`${FENCE}mermaid`, ...lines, FENCE].join('\n');
