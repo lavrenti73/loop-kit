@@ -236,6 +236,8 @@ test('NF-OPS30: a button of the matrix keeps only the rows that break at one sto
   const at = open(MAP), all = (await at('matrix'))['#detail'];
   const ids = (html) => [...html.matchAll(/<tr data-go.*?<b>(.*?)<\/b>/g)].map((x) => x[1]);
   assert.equal(ids(all).length, 5);
+  const heads = [...all.matchAll(/<th>(.*?)<\/th>/g)].map((x) => x[1]).slice(2);
+  assert.deepEqual(heads.filter((x) => !all.includes(`<dt>${x}</dt>`)), [], 'the page explains each column');
   assert.match(all, /data-only="Code" aria-pressed="false">Red in Code \(2\)</);
   assert.deepEqual(ids(at.click({ only: 'Code' })), ['F002-R3', 'NF-SEC1']);
   assert.deepEqual(ids(at.click({ only: '' })), ids(all));

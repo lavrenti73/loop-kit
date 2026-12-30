@@ -473,13 +473,13 @@
   }
 
   /* ---------- the trace matrix ---------- */
-  /** The stops of a row: the heading, the list in traceOf(), and the name in expects(). */
+  /** The stops of a row: the heading, the list in traceOf(), the name in expects(), what it counts. */
   const STOPS = [
-    ['Need', 'needs', 'need'],
-    ['Architecture', 'arch', 'arch'],
-    ['Drawings', 'named', 'design'],
-    ['Code', 'code', 'code'],
-    ['Checks', 'checks', 'checks'],
+    ['Need', 'needs', 'need', 'needs it comes from'],
+    ['Architecture', 'arch', 'arch', 'parts of the system that must fulfil it'],
+    ['Drawings', 'named', 'design', 'design drawings that name it, such as a sequence diagram'],
+    ['Code', 'code', 'code', 'code files of those parts'],
+    ['Checks', 'checks', 'checks', 'test files that name it'],
   ];
   /** A row with the length of each list, and the headings where the chain breaks. */
   function countsOf(n) {
@@ -525,11 +525,18 @@
     const heads = ['ID', 'Requirement', ...STOPS.map(([name]) => name), 'Chain'];
     const rows = D.nodes.filter(isItem).map(countsOf);
     const chosen = rows.filter((r) => !only || r.breaks.includes(only));
-    const legend = Object.values(CHAIN).map(([word, text]) => `${word}: ${text.toLowerCase()}`);
+    const chain = Object.values(CHAIN).map(([word, text]) => `${word}: ${text.toLowerCase()}`);
+    const legend = [
+      ...STOPS.map(([name, , , text]) => [name, `Number of ${text}.`]),
+      ['Chain', `How far the row reaches. ${chain.join('. ')}.`],
+      ['Red 0', 'Something is expected here, and nothing is linked.'],
+      ['n/a', 'Nothing is expected here. A non-functional row needs no need and no drawing.'],
+    ].map(([term, text]) => `<dt>${term}</dt><dd>${text}</dd>`);
     $('#detail').innerHTML =
       `<div class="kind"><span class="pill">Requirement</span>Trace matrix</div>
       <h2>Every requirement, stop by stop</h2>
-      <p class="title">A red cell is where the chain breaks. Numbers count linked items; click a row to open it. The last column says how far the row reaches. ${legend.join('. ')}.</p>
+      <p class="title">A red cell is where the chain breaks. Click a row to open it.</p>
+      <details open><summary class="grp"><span>What each column means</span></summary><dl class="facts">${legend.join('')}</dl></details>
       ${breakFilter(rows)}
       <div class="scroll"><table class="mtx"><thead><tr>${heads.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
       <tbody>${chosen.map(matrixRow).join('')}</tbody></table></div>`;
