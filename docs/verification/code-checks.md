@@ -22,10 +22,10 @@ Write here, once, the facts that make some activities matter more than others. E
 
 | Layer | Finds | Does not find |
 |---|---|---|
-| Pattern rules (Semgrep, ESLint) | Known defect classes at known sinks; the same result on every run | Logic errors; classes nobody wrote a rule for |
+| Pattern rules (static analysis: Semgrep, ESLint) | Known defect classes at known sinks; the same result on every run | Logic errors; classes nobody wrote a rule for |
 | Type analysis (optional) | Wrong property or binding names, unawaited promises | What a value means for security |
 | Review by Claude | Logic errors, broken invariants across files, design-rule violations | Repeatability: recall varies between runs; false positives occur |
-| Tests | Regressions in the cases that exist | Paths without a test |
+| Tests (regression testing) | Regressions in the cases that exist | Paths without a test |
 
 Rule: a confirmed finding whose class can recur becomes a rule or a test (A3). The fix of a finding gets two mutation runs (rules s. 9): the fix removed, a test must fail; the fix narrowed to the triggering input, a test must fail. `npm run mutate` runs both. The first shows that the test sees the fix, the second that the tests cover the class of input. Basis: mutation analysis (DeMillo, Lipton and Sayward, 1978); overfitting fixes (Smith et al., 2015).
 
@@ -195,9 +195,10 @@ The issue of one of the loop's own reviews is titled "Review findings: PR <n>", 
 
 - Instructions, form and triage: [reviews/external/README.md](../reviews/external/README.md). At {{OWNER}}'s word (rules s. 8).
 
-### External pentest
+### Attack test by a person from outside (penetration testing)
 
-- A pentest by a person, outside the app, before a second user.
+- Before the first live release with real users, then yearly, and after a new way to sign in. Steps, limits and who may do it: [test-recipes.md](test-recipes.md) s. 5.
+- **Second user and real users mean the same day.** Real users are all people except {{OWNER}}, so the second user is the first of them. Somebody who only tries a prelive copy with made-up data is no user in this sense.
 
 ## Rhythm
 
@@ -210,7 +211,7 @@ The issue of one of the loop's own reviews is titled "Review findings: PR <n>", 
 | Weekly (run-process) | Parts R and V: short subsets of A7, A8, A9, A15, plus job, spend and storage checks; part L monthly by {{OWNER}} |
 | Monthly | A2 on `main`, A7, A8, A11 |
 | Quarterly | A4, A5, A6, A10, A12, A13, A15 |
-| On events | new dependency: A8; new fetch target: A4; new prompt or tool: A5 and A14 cases; new route: A6; Access or host change: A15; second user: A6, A12, A13, A15, external pentest |
+| On events | new dependency: A8; new fetch target: A4; new prompt or tool: A5 and A14 cases; new route: A6; Access or host change: A15; second user: A6, A12, A13, A15, attack test; new way to sign in: attack test |
 
 ## Tools
 

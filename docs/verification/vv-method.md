@@ -187,7 +187,7 @@ A green test shows that a check passed. It does not show that the check would fa
 
 **The expected result never comes from the code under test.** It comes from the requirement, a contract, a norm, or a calculation or count made another way. A value copied from the program's own output proves only that the program did not change.
 
-### 1. Break it on purpose
+### 1. Break it on purpose (mutation testing)
 
 - **A protection** is any code or database rule that refuses, limits, hides or alerts.
 - The author removes each new or changed protection in a copy. At least one test must fail. Section 9 of the rules already asks this of each fix; this rule extends it to new work.
