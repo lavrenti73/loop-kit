@@ -40,9 +40,20 @@ Only when a release may have caused the harm. If a setting did, ask {{OWNER}} fo
    - Does it change a setting, a variable or a secret? Going back would put the old value live.
 3. **Put the previous version live,** with the steps of the platform package.
 4. **Read back** which version is live, and write both versions in the record.
-5. **Block new releases.** Almost every push to `main` puts the newest code live, a push of documents too. It would bring the fault back. So nobody pushes or merges to `main` until the correction. The coordinator tells every open thread; in team mode, every person's coordinator. Only the commit of the daily count may go on, because it causes no release (SETUP.md s. 4).
+5. **Block new releases.** Almost every push to `main` puts the newest code live, a push of documents too. It would bring the fault back, or open a closed app. Run `npm run release-block -- --incident <issue number> --version <version now live>`. It writes `docs/operations/release-block.json`. Push that one file to `main`. The release step of the platform refuses while the file is there.
+6. **Read that the block holds:** the build of this push was refused, and the version of point 3 is still live. A build that began before the push may have ended after it. Then go back once more.
 
-The block is a rule. No script holds it yet.
+What the block means, until the correction is merged:
+
+- Documents may go to `main`. Each such build ends red, and the record of the incident explains it.
+- No other code is merged. It would go live together with the correction, and nobody could tell the two apart.
+- Only the pull request of the correction removes the file. So one merge brings the correction live and ends the block. `npm run check` fails on `main` and on every branch that still holds the file.
+- The coordinator tells every open thread; in team mode, every person's coordinator.
+- If the file cannot be pushed, nobody pushes or merges anything to `main`.
+- If {{OWNER}} went back alone, the first thread that hears of it does points 4 to 6.
+- If no release was at fault, and only the app was closed, the file names the version that is live. The merge that opens the app removes it.
+
+This is the one check that stops a release after it was merged (rules s. 11, P6). It stops nothing on a normal day, because the file does not exist then.
 
 ### Step 3: Look
 
@@ -65,7 +76,7 @@ The answers are counts and row numbers, never names. Each count stands in the re
 
 ### Step 5: Learn
 
-1. The correction takes the normal review loop (rules s. 8). Its test fails on the faulty code. Its merge ends the block, and the held documents follow.
+1. The correction takes the normal review loop (rules s. 8). Its test fails on the faulty code. The same pull request removes `docs/operations/release-block.json`, so its merge ends the block.
    **If the app or its jobs were closed by the platform's means, a release opens them again** (recovery.md of the package says which). So the merge waits for {{OWNER}}'s word to open, after points 3 to 5 of step 4. The card for the merge says that it opens the app. Must the correction be live before anybody can judge that? Then its own commit keeps the app and its jobs closed, and a second pull request opens them on that word.
 2. A lesson, trigger T2 ([pdca.md](../improvement/pdca.md)). It names the check that should have caught the fault.
 3. A new look at the risk row, or a new row ([risk-management.md](../risk/risk-management.md)). The harm goes on the [list of harms](../verification/must-never-happen.md) if it was missing.
@@ -121,7 +132,7 @@ Two things come back that nobody asked for:
 
 ## 5. The record
 
-One GitHub issue per incident, with the form of [incident.md](../templates/incident.md) and the labels `finding`, `severity: critical` and `activity: run`. It is an issue and no file, because a file would need a push to `main` while the block holds.
+One GitHub issue per incident, with the form of [incident.md](../templates/incident.md) and the labels `finding`, `severity: critical` and `activity: run`. It is an issue and no file, because the record begins before anything is pushed, and it is written while the app is closed.
 
 - It is also the record of each cloud change made in the incident (rules s. 2), with the value before and after and the read-back. No `ops change` issue is needed beside it.
 - It holds counts, row numbers, times and versions. It holds no name, no address, no content of a person's data and no secret.
@@ -149,7 +160,7 @@ This file holds for each app. A specification adds what is special to its part, 
 
 For a risk of class C, this file with these three points is the runbook that [risk-management.md](../risk/risk-management.md) s. 5.4 asks for.
 
-**Not in the kit yet:** a script that blocks a release, a rehearsal with a clock, a copy of the data outside the platform, alarms. Nobody has tried these steps. Until a rehearsal has passed, treat each time in this file as an estimate.
+**Not in the kit yet:** a copy of the data outside the platform, alarms. Until a rehearsal has passed (section 10), treat each time in this file as an estimate.
 
 ## 8. The owner's card
 
@@ -184,3 +195,18 @@ Change it first, then write in the chat. Only you can do that.
 ## 9. Who keeps this file
 
 A Method thread. After each incident and each rehearsal it corrects what did not hold. The daily count publishes the page again when its text changed ([progress](progress/README.md)).
+
+## 10. The rehearsal
+
+A way back that nobody has tried is a guess. The rehearsal tries both ways with a clock: going back to a version, and restoring data.
+
+- **When:** before the first live release with real users. Then once a year, and after a change of the platform's means. {{OWNER}} decides the date ([testing-strategy.md](../verification/testing-strategy.md) s. 4).
+- **{{OWNER}}'s word first.** The rehearsal makes a small program and a database of its own on the platform, and deletes them at the end. One yes covers that whole run.
+- **Never on live, and not on prelive.** The prelive database is shared by all open pull requests. A restore would undo their work too.
+- **Invented data only.** Each row is compared with its old state, not only counted.
+- **It passes** when the good version is live again, every row is back, the rows entered after the damage are still there, and nothing of the rehearsal is left.
+- **Afterwards** the thread puts the report into an issue `ops change`. It corrects the platform package and the starting values of section 4 with the times measured.
+
+`npm run rehearsal` leads through it. The steps stand in the platform package: for Cloudflare, [recovery.md](../../packages/cloudflare/recovery.md) s. 7.
+
+It does not show how long the restore of a large database takes, or how long people need to notice, to decide and to look. It says nothing about the app's own switch to its safe state. The forced fault test covers that switch.

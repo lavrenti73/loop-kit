@@ -13,7 +13,7 @@ A template repository for building an app with a Claude coordinator project and 
 | Norms | `docs/requirements/norms.md` | Normative framework and the NFR loop NL1 to NL6 |
 | Improvement | `docs/improvement/` | PDCA cycle and lessons, with 11 inherited lessons |
 | Operations | `docs/operations/` | The weekly run: R1 to R15, registers, V1 to V6, monthly part L. Credential inventory with four rotation dates a year. Option: overnight stall check |
-| Incidents and recovery | `docs/operations/incidents.md`, `packages/cloudflare/recovery.md` | Five steps when something goes wrong live, who decides each, how to go back to the previous version and restore data, and the owner's card. The steps are read from documentation; nobody has rehearsed them |
+| Incidents and recovery | `docs/operations/incidents.md`, `packages/cloudflare/recovery.md` | Five steps when something goes wrong live, who decides each, how to go back to the previous version and restore data, and the owner's card. After going back, a file stops releases. The steps are read from documentation; `npm run rehearsal` leads through a first try, which nobody has done |
 | Outside reviews | `docs/reviews/external/README.md` | Instructions for a reviewer from another maker: seven types with one file each, how closed tickets are checked again, and how the findings are triaged |
 | Progress | `docs/operations/progress/` | Daily count of issues opened, closed and open; the limit on open faults reads it |
 | Technology packages | `packages/` | The contract of twelve requirements for a platform, and the packages Cloudflare and JavaScript, each with its answers and open gaps |
@@ -58,6 +58,8 @@ Change the loop here first, by pull request. Apps made earlier do not follow on 
 | `npm run roses` | Writes Door of roses, the clickable trace map, to `dist/door-of-roses.html`; `-- --notes` lists what it cannot place |
 | `npm run questions` | Writes the testing questions and the role of each method as a web page, `dist/test-questions.html`; `-- --notes` lists what to look at |
 | `npm run outside-reviews` | Writes what each outside review answers, when it was last done, and the words that start it, as a web page, `dist/outside-reviews.html`; `-- --notes` lists the types never done |
+| `npm run release-block` | Says whether releases are blocked; with `-- --incident <n> --version <id>` writes the file that blocks them after going back to an earlier version |
+| `npm run rehearsal` | Leads through going back and restoring on a copy with invented data, with a clock, and writes a report |
 | `npm run incident-card` | Writes what the owner does when something goes wrong live as one page to print, `dist/incident-card.html`; `-- --notes` lists what to look at |
 | `npm run role-questions` | Writes the questions of each role, and whether the data answers them, as a web page, `dist/role-questions.html`; `-- --notes` lists what to look at |
 | `npm run pr:gates -- --pr <n>` | Runs the PR gates on one pull request |

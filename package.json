@@ -18,6 +18,8 @@
     "role-questions": "node --disable-warning=ExperimentalWarning scripts/role-questions.mjs",
     "outside-reviews": "node --disable-warning=ExperimentalWarning scripts/outside-reviews.mjs",
     "incident-card": "node --disable-warning=ExperimentalWarning scripts/incident-card.mjs",
+    "release-block": "node scripts/release-block.mjs",
+    "rehearsal": "node packages/cloudflare/scripts/rehearsal.mjs",
     "mutate": "node scripts/mutate.mjs",
     "pr:gates": "node scripts/pr-gates.mjs",
     "claim": "node scripts/claim.mjs",

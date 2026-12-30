@@ -267,7 +267,7 @@ The workflow "PR security" runs on each pull request that is not a draft: the st
 
 ### Outside reviews
 
-A model of another maker reviews traceability, architecture, code, security, compliance, a calculation or the proofs. Instructions and the line that starts it: [reviews/external/README.md](reviews/external/README.md).
+A model of another maker reviews traceability, architecture, code, security, compliance, a calculation or the proofs. Instructions and start line: [reviews/external/README.md](reviews/external/README.md).
 
 - {{OWNER}} decides which maker's model may read the repository, because its text then goes to a third party. The choice is a decision record.
 - The review file is committed unchanged, except for a quoted secret or personal data (section 6 of the instructions). A Review thread triages it: counter-analysis, then one ticket per finding.
@@ -330,7 +330,7 @@ The number is `limits.openMediumFaults` in `loop.config.json`. It starts at 10. 
 
 ## 11. Standing principles
 
-P1 a setting for every value {{OWNER}} may change without a deploy. P2 each run records its settings. P3 flexible where the owner may change their mind. P4 history kept: a new run adds a record. P5 an estimate before every paid action; every paid call recorded. P6 no check blocks a deploy; checks run when started or on a schedule. One exception, in team mode: the check "Claims" blocks a merge (section 19). P7 code computes what a rule can. P8 code checks every model output. P9 outside text enters a prompt only as marked data. P10 provenance shown to the reader. P11 a model per step with its price; prompts visible and read-only.
+P1 a setting for every value {{OWNER}} may change without a deploy. P2 each run records its settings. P3 flexible where the owner may change their mind. P4 history kept: a new run adds a record. P5 an estimate before every paid action; every paid call recorded. P6 no check blocks a deploy; checks run when started or on a schedule. Two exceptions: in team mode "Claims" blocks a merge (section 19); in an incident a file stops releases (section 14). P7 code computes what a rule can. P8 code checks every model output. P9 outside text enters a prompt only as marked data. P10 provenance shown to the reader. P11 a model per step with its price; prompts visible and read-only.
 
 P8 to P11 apply when the app calls a language model. Otherwise `docs/requirements/nfr.md` marks them "not applicable".
 
@@ -367,7 +367,7 @@ Process in full: [run-process.md](operations/run-process.md).
 - **Every scheduled job says OK or FAIL each time it runs**, the app's and the loop's. Silence is a failure, and something other than the job looks for it: run-process.md s. 4b.
 - **Daily watch and nightly test** only report: s. 4a.
 - **Overnight stall check**, an option (`options.overnightStallCheck`, off). Method: [overnight-stall-check.md](operations/overnight-stall-check.md).
-- **Incident:** harm now, or before the normal fix is out. A thread alone may stop the app, and go back one version when the release touched no data and no setting. A restore, news to customers and reopening need {{OWNER}}'s word. Until the correction, nobody pushes to `main`: [incidents.md](operations/incidents.md).
+- **Incident:** harm now, or before the normal fix is out. A thread alone may stop the app, and go back one version when the release touched no data and no setting. A restore, news to customers and reopening need {{OWNER}}'s word. A file stops releases meanwhile: [incidents.md](operations/incidents.md).
 
 ## 15. Norms and the NFR loop
 

@@ -4,7 +4,7 @@ A non-functional requirement says how well, how safely or at what cost the app w
 
 Rows that a norm requires name it in the "Was" column (`NORM-GDPR Art. 30`), from the NFR loop of [norms.md](norms.md). Areas: NF-SEC (threat rows), NF-OPS (operations and the loop's tools), NF-PRE (prelive), NF-COST, NF-DATA, NF-SAFE, NF-UI, NF-A11Y, NF-PRIV, NF-AI, NF-LIC.
 
-The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS33, NF-OPS37 and NF-PRE1 to NF-PRE5 come with the kit: they hold the loop's own tools to account. Keep them.
+The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS33, NF-OPS37, NF-OPS41 and NF-PRE1 to NF-PRE6 come with the kit: they hold the loop's own tools to account. Keep them.
 
 ## Security: the threat model's rows
 
@@ -28,7 +28,7 @@ The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS33, NF-OPS37 and NF-PRE1 to NF-PR
 | NF-OPS9 | P1 | Every value {{OWNER}} may change without a deploy is a setting | Each tunable value has a row in the `settings` table or its defaults, with type, limits and default; a value read from `env` is a finding | C2.Worker, C2.D1 | Inspection (A1) |
 | NF-DATA1 | P4 | History is kept: a new run adds a record, never overwrites | No `UPDATE` or `DELETE` of a past run's result rows outside a recorded migration | C2.D1 | Inspection (A10) |
 | NF-COST1 | P5 | An estimate before every paid action; every paid call recorded | One ledger row per paid call; each paid route answers an estimate first | C2.Worker | Inspection (A5) |
-| NF-OPS10 | P6 | No check blocks a deploy; checks run when started or on a schedule. In team mode one check blocks a merge (NF-OPS14) | The build commands hold no test step; workflows only report, except "Claims" in team mode | C1.WorkersBuilds | Inspection (A8) |
+| NF-OPS10 | P6 | No check blocks a deploy; checks run when started or on a schedule. In team mode one check blocks a merge (NF-OPS14); after going back to an earlier version, a file blocks releases (NF-PRE6) | The build commands hold no test step; workflows only report, except "Claims" in team mode | C1.WorkersBuilds | Inspection (A8) |
 | NF-SAFE1 | P8, P9 | Code checks every model output; outside text enters a prompt only as marked data | Not applicable until the app calls a model | C2.Worker | Inspection (A5) |
 
 ## The loop's own tools
@@ -67,6 +67,7 @@ The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS33, NF-OPS37 and NF-PRE1 to NF-PR
 | NF-OPS32 | role-questions.md s. 1, 3 and 5 | {{OWNER}} can read on one page which questions of each role the data answers, today and with the approved designs, and take them into a talk | `npm run check` and `npm run trace` fail when a question says "Yes" for today and no running test names it, when a design counts whose feature is not at M3, when an answer lacks its field or its reason, or when a gap or a specification names a question that does not exist; or when the page leaves out a question, a gap or a conflict, shows a text of the project as code, or puts an answer on the interview sheet | C3.scripts/role-questions.mjs, C3.checks/role-questions.mjs | Test |
 | NF-OPS33 | external/README.md s. 2 and 7 | {{OWNER}} can read on one page what each outside review answers, and start it with words that name its subject | `npm run check` and `npm run trace` fail when a type has no file, a head row is missing or empty, two types share a letter, or a file belongs to no type; or when the page leaves out a type or a review done, gives words to copy while the subject is missing, or shows a text of the project as code | C3.scripts/outside-reviews.mjs, C3.checks/outside-reviews.mjs | Test |
 | NF-OPS37 | incidents.md s. 3 and 8 | {{OWNER}} has one page, also on paper, that says what to do when something goes wrong live, with and without Claude | `npm run check` and `npm run trace` fail when a part of the card is missing, unfilled, longer than 350 words or holds a link, when the platform package has no steps for {{OWNER}}, or when a step has no known decider; or when the page leaves out a part, holds a script, or shows a text of the project as code; in the kit, when any row of who decides differs from the one agreed. The prose around the table is read in review | C3.scripts/incident-card.mjs, C3.checks/incident-card.mjs | Test |
+| NF-OPS41 | incidents.md s. 10 | Going back to a version and restoring data can be rehearsed with a clock, without touching live or prelive | `npm run rehearsal` passes only when the good version is live again, every row equals its old state, the rows entered after the damage are there, and nothing it made is left; each call that writes names its own Worker or database; the command reaches no network | C3.checks/rehearsal.mjs, C3.scripts/rehearsal.mjs | Test |
 
 ## Prelive
 
@@ -77,3 +78,4 @@ The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS33, NF-OPS37 and NF-PRE1 to NF-PR
 | NF-PRE3 | packages/cloudflare/prelive.md | A branch cannot weaken the check of its own Preview | The Preview command runs `main`'s script, guard and allow list, and fails when `main` has none; every Preview's build settings equal the base | C3.checks/prelive-bindings.mjs, C1.WorkersBuilds | Test |
 | NF-PRE4 | packages/cloudflare/prelive.md | A deployed Preview holds the allow-listed bindings and only the owner and the threads reach it | `packages/cloudflare/checks/prelive-bindings.mjs` passes on the API reads (A17 P1, P2) | C3.checks/prelive-bindings.mjs, C1.Access | Test |
 | NF-PRE5 | packages/cloudflare/prelive.md | A Preview build runs no file of its branch and reads files of its checkout only | `packages/cloudflare/scripts/preview-deploy.sh`, run whole on a scratch branch, stops before the upload for a link, an import or a module from outside the checkout, a file of Wrangler's own settings, and a package from git | C3.scripts/preview-deploy.sh, C3.scripts/build-inputs.mjs, C1.WorkersBuilds | Test |
+| NF-PRE6 | incidents.md s. 2, step 2 | After going back to an earlier version, no push puts newer code live before the correction | `--production` fails while `docs/operations/release-block.json` exists, whatever it holds; a Preview build does not read it | C3.checks/prelive-guard.mjs, C3.scripts/release-block.mjs | Test |

@@ -10,13 +10,16 @@
 // With --production: also fails when the top level holds APP_ENV, a database or bucket of the allow list, or a bucket
 // outside the required jurisdiction. The production Deploy command runs it before `wrangler deploy`.
 //
+// With --production it also refuses while docs/operations/release-block.json exists: live went back to an earlier version,
+// and a deploy would bring the fault back (docs/operations/incidents.md, step 2).
+//
 // Every run refuses the keys `build` and `unsafe`, and a file beside wrangler.jsonc that Wrangler reads in its place.
 // Without --production it also refuses a top-level key outside PREVIEW_KEYS. In a build (--build, or on Workers Builds)
 // it refuses the environment files too; on a computer they are normal (`wrangler dev`). With --main-config the Worker's
 // name must be the one on main: a branch could otherwise send its Preview to another Worker, outside this one's Access.
 //
 // A change of the allow list is a change of prelive/allow-list.json on main, reviewed under A1.
-import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -174,6 +177,21 @@ export function productionBranchErrors(env = process.env) {
   return [`--production on Workers Builds needs branch main, not ${JSON.stringify(env.WORKERS_CI_BRANCH || null)}.`];
 }
 
+/** The file that blocks releases. `npm run release-block` writes it; the pull request of the correction removes it. */
+export const RELEASE_BLOCK = 'docs/operations/release-block.json';
+
+/** Why no release may go live now; an empty list passes. The file blocks by being there, whatever it holds: a broken file,
+ *  a folder or a link to nothing blocks too. Its content only explains the block. */
+export function releaseBlockErrors(dirs) {
+  return [...new Set(dirs.map((d) => resolve(d, RELEASE_BLOCK)))].flatMap((file) => {
+    try { lstatSync(file); } catch (e) { return e.code === 'ENOENT' ? [] : [`releases count as blocked: ${file} cannot be looked at (${e.code}).`]; }
+    let b = null;
+    try { b = JSON.parse(readFileSync(file, 'utf8')); } catch { /* blocked all the same */ }
+    const why = b && b.incident ? `Record ${JSON.stringify(b.incident)}, version now live ${JSON.stringify(b.version ?? null)}.` : 'The file does not say why; look for the open incident record.';
+    return [`releases are blocked by ${RELEASE_BLOCK}. ${why} Only the pull request of the correction removes the file (docs/operations/incidents.md, step 2).`];
+  });
+}
+
 /** The same test as scripts/is-main.mjs, written out because this file also runs alone, from a copy (packages/cloudflare/prelive.md).
  *  Through a link, a comparison of the texts would skip the guard and exit 0. */
 function isMain() {
@@ -199,7 +217,8 @@ if (isMain()) {
   }
   catch (e) { errors = [`${file} or ${allowFile} could not be read: ${(e && e.message) || e}`]; }
   errors.push(...buildFileErrors(dirname(resolve(file)), { build: args.includes('--build') || process.env.WORKERS_CI === '1' }));
-  if (production) errors.push(...productionBranchErrors());
+  // Both the build folder and this repository: a configuration in a folder below must not pass by the block.
+  if (production) errors.push(...productionBranchErrors(), ...releaseBlockErrors([dirname(resolve(file)), join(dirname(DEFAULT_ALLOW), '..')]));
   if (errors.length) {
     console.error(`prelive guard${production ? ' --production' : ''}: FAILED`);
     for (const e of errors) console.error('  - ' + e);
