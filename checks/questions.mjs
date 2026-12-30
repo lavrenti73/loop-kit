@@ -8,9 +8,11 @@ import { tables } from './trace/model.mjs';
 export const ANSWERS = ['Proven', 'In part', 'No proof', 'Not built', 'Not asked yet', 'Does not apply'];
 export const COLUMNS = ['ID', 'Question', 'Answer', 'What we know', 'What is missing', 'Links'];
 export const METHOD_COLUMNS = ['Step', 'Method', 'The question it answers', 'When', 'What it cannot tell', 'Held by', 'Detail'];
+export const RECIPE_COLUMNS = ['Recipe', 'It passes when', 'It stops at once when', 'Tool', 'Who runs it'];
 export const FILES = {
   questions: 'docs/verification/test-questions.md',
   strategy: 'docs/verification/testing-strategy.md',
+  recipes: 'docs/verification/test-recipes.md',
   harms: 'docs/verification/must-never-happen.md',
   risks: 'docs/risk/risk-register.md',
 };
@@ -78,6 +80,7 @@ export function readQuestions(root, owner = '') {
   const { topics, unread } = topicsOf(text, { columns: COLUMNS, keys: ['id', 'question', 'answer', 'know', 'missing', 'links'], prefix: 'TQ' });
   for (const x of topics.flatMap((t) => t.questions)) x.answer = plain(x.answer);
   const methods = tables(read(FILES.strategy)).find((t) => isHead(t, METHOD_COLUMNS));
+  const recipes = tables(read(FILES.recipes)).find((t) => isHead(t, RECIPE_COLUMNS));
   return {
     answered: text.match(/^Last answered:\s*(.+)$/m)?.[1].trim() ?? '',
     topics,
@@ -86,6 +89,7 @@ export function readQuestions(root, owner = '') {
       const [step, method, asks, when, blind, held, detail] = cells;
       return { step, method, asks, when, blind, held, detail };
     }),
+    recipes: (recipes?.rows ?? []).map(({ cells: [recipe, passes, stops, tool, who] }) => ({ recipe, passes, stops, tool, who })),
     ...harmsOf(read(FILES.harms)),
     risks: new Set(rowsOf(read(FILES.risks), /^RSK-\d+$/).map((c) => plain(c[0]))),
   };
@@ -113,6 +117,7 @@ export function formErrors(q) {
   rowErrors(allQuestions(q), { columns: COLUMNS, prefix: 'TQ', say });
   if (!q.answered) say(1, 'the line "Last answered:" is missing');
   if (!q.methods.length) out.push(`${FILES.strategy}:1 no table with the columns ${METHOD_COLUMNS.join(', ')}`);
+  if (!q.recipes.length) out.push(`${FILES.recipes}:1 no table with the columns ${RECIPE_COLUMNS.join(', ')}`);
   for (const x of allQuestions(q)) {
     if (!ANSWERS.includes(x.answer)) say(x.line, `${x.id} has the answer "${x.answer}", which is none of: ${ANSWERS.join(', ')}`);
     for (const [cell, wanted, text] of NEEDS[x.answer] ?? []) if (!wanted.test(x[cell])) say(x.line, `${x.id} (${x.answer}) ${text}`);

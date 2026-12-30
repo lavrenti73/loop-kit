@@ -27,6 +27,7 @@ test('NF-OPS36: every folder of scripts/ with a page has a row, and every row na
 
 /** The HTML that a page draws when it opens, on a stand-in for the browser that answers every call with itself. */
 function drawn(html) {
+  if (!html.includes('<script')) return html; // the card for an incident draws nothing: it also works on paper
   const out = [], parts = new Map();
   const any = (own = {}) => new Proxy(function () {}, {
     get: (_, key) => (key in own ? own[key] : key === Symbol.toPrimitive ? () => '' : key === Symbol.iterator ? [][Symbol.iterator].bind([]) : key === 'length' ? 0 : any()),

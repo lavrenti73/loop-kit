@@ -41,13 +41,17 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.checks/trace | C1.GitHub | The trace model, gates and matrix; the data of the trace map | `dir:checks/trace` |
 | C3.scripts/roses.mjs | C1.Threads | Writes the page "Door of roses", the clickable trace map; its page parts are in `scripts/roses/` | `file:scripts/roses.mjs` |
 | C3.scripts/questions.mjs | C1.Threads | Writes the testing questions and the role of each method as a web page; its page parts are in `scripts/questions/`, the shared ones in `scripts/page/` | `file:scripts/questions.mjs` |
-| C3.checks/questions.mjs | C1.Threads | Reads the testing questions, the methods, the harms and the risks; says which rows break the form | `file:checks/questions.mjs` |
+| C3.checks/questions.mjs | C1.Threads | Reads the testing questions, the methods, the recipes, the harms and the risks; says which rows break the form | `file:checks/questions.mjs` |
 | C3.scripts/role-questions.mjs | C1.Threads | Writes the questions of each role, the gaps and the conflicting wishes as a web page; its page parts are in `scripts/role-questions/`, the shared ones in `scripts/page/` | `file:scripts/role-questions.mjs` |
 | C3.scripts/phase-gates.mjs | C1.Threads | Prints where each feature stands between the phase gates, what the program sees against its next gate, and what each criterion found | `file:scripts/phase-gates.mjs` |
 | C3.checks/phase-gates.mjs | C1.Threads | Reads the criteria, the gate rows and the accepted uncertainties; says where a gate is missing or claims more than the documents show | `file:checks/phase-gates.mjs` |
+| C3.scripts/failure-walk.mjs | C1.Threads | Prints the failures that each design names, the worst first, and the questions that nobody asked | `file:scripts/failure-walk.mjs` |
+| C3.checks/failure-walk.mjs | C1.Threads | Reads the steps of the sequence diagrams and the rows of each failure walk; says which question is missing and which answer claims too much | `file:checks/failure-walk.mjs` |
 | C3.checks/role-questions.mjs | C1.Threads | Reads the questions of each role and compares their answers with the tests, the feature register and the specifications; says which rows break the form | `file:checks/role-questions.mjs` |
 | C3.scripts/risks.mjs | C1.Threads | Writes the risk register as a web page; its page parts are in `scripts/risks/`, the shared ones in `scripts/page/` | `file:scripts/risks.mjs` |
 | C3.checks/risks.mjs | C1.Threads | Reads the risk register with the scales and the priority table of its method; says which rows break the form | `file:checks/risks.mjs` |
+| C3.scripts/budget.mjs | C1.Threads | Writes the budget as a web page; its page parts are in `scripts/budget/`, the shared ones in `scripts/page/` | `file:scripts/budget.mjs` |
+| C3.checks/budget.mjs | C1.Threads | Reads the limits, the costs and what was paid, adds them up and compares them with the list of tools; says which rows break the form | `file:checks/budget.mjs` |
 | C3.scripts/pages.mjs | C1.Threads | The list of all pages for people; writes them and their start page into one folder; the parts of the start page are in `scripts/pages/` | `file:scripts/pages.mjs` |
 | C3.scripts/quality.mjs | C1.Threads | Writes the map of qualities as a web page; its page parts are in `scripts/quality/`, the shared ones in `scripts/page/` | `file:scripts/quality.mjs` |
 | C3.checks/quality-map.mjs | C1.Threads | Reads the map of qualities with the requirements, norms, harms and uncertainties it leans on; says which lines break the form or are open past their point | `file:checks/quality-map.mjs` |
@@ -57,6 +61,8 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.checks/records.mjs | C1.GitHub | The records check: stored files against their checksums and the register | `file:checks/records.mjs` |
 | C3.scripts/outside-reviews.mjs | C1.Threads | Writes the types of outside review and the words that start them as a web page; its page parts are in `scripts/outside-reviews/`, the shared ones in `scripts/page/` | `file:scripts/outside-reviews.mjs` |
 | C3.checks/outside-reviews.mjs | C1.Threads | Reads the types of outside review, their files and the reviews done; says what breaks the form | `file:checks/outside-reviews.mjs` |
+| C3.scripts/incident-card.mjs | C1.Threads | Writes {{OWNER}}'s card for an incident as a web page without a script; its page parts are in `scripts/incident-card/` | `file:scripts/incident-card.mjs` |
+| C3.checks/incident-card.mjs | C1.GitHub | Reads the card, the steps of the platform and the table of who decides; says what is missing or too long | `file:checks/incident-card.mjs` |
 | C3.scripts/ecosystem.mjs | C1.Threads | Writes the tools and suppliers, and what happens without each one, as a web page; its page parts are in `scripts/ecosystem/`, the shared ones in `scripts/page/` | `file:scripts/ecosystem.mjs` |
 | C3.checks/ecosystem.mjs | C1.GitHub | Reads the tools and suppliers and compares them with what the repository uses; says which are missing | `file:checks/ecosystem.mjs` |
 | C3.scripts/closed-tickets.mjs | C1.Threads | Lists the closed review tickets that no outside review has confirmed | `file:scripts/closed-tickets.mjs` |
@@ -74,6 +80,7 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.workflows/pr-gates.yml | C1.GitHub | Workflow "PR gates" | `file:.github/workflows/pr-gates.yml` |
 | C3.workflows/pr-security.yml | C1.GitHub | Workflow "PR security": static rules, new advisories, secrets in commits | `file:.github/workflows/pr-security.yml` |
 | C3.docs/templates/claims.yml | C1.GitHub | Workflow "Claims", installed and required on `main` in team mode | `file:docs/templates/claims.yml` |
+| C3.docs/templates/load-test.js | C1.Threads | Load test and stress test for k6; a project copies it and names its own calls. Refuses any address that does not say it is prelive | `file:docs/templates/load-test.js` |
 | C3.checks/reconcile.mjs | C1.GitHub | Decides what the Great Reconciler reports: claim pings, conflicts, the issue plan, the log | `file:checks/reconcile.mjs` |
 | C3.scripts/reconcile.mjs | C1.GitHub | The `reconcile` command: one run on GitHub issues, contradiction reports, the sync list of changes | `file:scripts/reconcile.mjs` |
 | C3.docs/templates/reconciler.yml | C1.GitHub | Workflow "Reconciler", installed in team mode; three runs per working day | `file:docs/templates/reconciler.yml` |

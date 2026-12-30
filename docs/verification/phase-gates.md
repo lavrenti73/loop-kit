@@ -79,7 +79,7 @@ The question: is the problem settled enough to draw a solution?
 | C7 | What, not how | A requirement names no table, class or product, unless that is itself a decision | Reader | Yes |
 | C8 | The data can answer | The line "Questions" of the specification is filled: which questions of the roles are answered, which stay open | Reader | Yes |
 
-Failure analysis (FMEA) starts after gate C, because it needs parts that can fail. Before that, the harms of A4 and the unhappy cases of C5 do its work.
+The [failure walk](../risk/failure-walk.md) (design FMEA) starts after gate C, because it needs parts that can fail. Before that, the harms of A4 and the unhappy cases of C5 do its work.
 
 ## 6. Accepted uncertainty
 

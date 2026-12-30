@@ -22,6 +22,7 @@ const GOOD = [
 ];
 const PROJECT = {
   [FILES.strategy]: '# Strategy\n\n| Step | Method | The question it answers | When | What it cannot tell | Held by | Detail |\n|---|---|---|---|---|---|---|\n| What we want | Requirements | What must it do? | First | Whether {{' + 'OWNER}} is right | Script: G1 | [vv](vv-method.md) s. 4 |\n| Does it work | Tests | Does it do that? | Each night | Whether we wrote it right | Rule | [rules](../rules.md) |\n',
+  [FILES.recipes]: '# Recipes\n\n| Recipe | It passes when | It stops at once when | Tool | Who runs it |\n|---|---|---|---|---|\n| Load test (load testing) | It is fast | An answer is wrong | k6 | {{' + 'OWNER}} |\n',
   [FILES.harms]: '# Harms\n\n```\n| MN-X9 | An example, no row | | Not tried | | |\n```\n\n| ID | Must never happen | Proof today | Broken on purpose | What it does not show | Links |\n|---|---|---|---|---|---|\n| MN-M1 | A wrong total | `orders.test.mjs` | Noticed, B-01 | | |\n| MN-M2 | Charged twice | `pay.test.mjs` | Not tried | | |\n| MN-A1 | The export stops | **Empty** | Noticed, B-02 | | |\n| MN-D1 | A lost row | Dropped 2026-01-01, no such table | | | |\n',
   [FILES.risks]: '# Risks\n\n| ID | Risk |\n|---|---|\n| RSK-1 | A wrong total |\n',
 };
@@ -60,6 +61,7 @@ test('NF-OPS31: a file in good form passes, and its parts are read', () => {
   assert.deepEqual([q.topics[0].name, q.topics[0].about, q.answered], ['Money', 'Does it move once?', '2026-01-02']);
   assert.deepEqual(q.methods.map((m) => [m.step, m.method]), [['What we want', 'Requirements'], ['Does it work', 'Tests']]);
   assert.equal(q.methods[0].blind, 'Whether Dana is right');
+  assert.deepEqual(q.recipes, [{ recipe: 'Load test (load testing)', passes: 'It is fast', stops: 'An answer is wrong', tool: 'k6', who: 'Dana' }]);
 });
 
 test('NF-OPS31: a row that breaks the form is named, with its line', () => {
@@ -107,6 +109,7 @@ test('NF-OPS31: a missing table, method list or date does not pass in silence', 
   assert.match(formErrors(project(GOOD, { head: `#### Deeper\n\n${HEAD}` }))[0], /stands under no heading of its own/);
   assert.match(formErrors(project(['| Q-9 | A? | Yes | | | |']))[0], /"Q-9" is not of the form/);
   assert.match(formErrors(project(GOOD, { more: { [FILES.strategy]: '# Empty\n' } }))[0], /testing-strategy\.md:1 no table/);
+  assert.match(formErrors(project(GOOD, { more: { [FILES.recipes]: '# Empty\n' } }))[0], /test-recipes\.md:1 no table/);
   assert.match(formErrors(project(GOOD, { answered: '' }))[0], /"Last answered:" is missing/);
   assert.match(formErrors(project(GOOD, { answered: 'Last answered: never' }))[0], /says never/);
   assert.deepEqual(formErrors(project([GOOD[4], GOOD[5]], { answered: 'Last answered: never' })), [], 'the owner may strike a question first');
@@ -167,12 +170,13 @@ function open(q, { facts = FACTS, stored = null } = {}) {
   return { find, on, press, store, all: () => [...parts.values()].map((x) => x.innerHTML).join('\n') };
 }
 
-test('NF-OPS31: the page holds every question and every method, and the head counts what applies', () => {
+test('NF-OPS31: the page holds every question, method and recipe, and the head counts what applies', () => {
   const { find } = open(project()), list = find('#list').innerHTML;
   for (const x of allQuestions(project())) assert.ok(list.includes(`id="${x.id}"`) && list.includes(x.question), x.id);
   assert.equal(find('#title').textContent, '1 of 5 questions has a proof', 'the one that does not apply is not counted');
   assert.match(find('#lead').textContent, /^1 question proven in part, 1 without a proof, 1 about parts that are not built, 1 not asked yet\.$/);
   for (const m of project().methods) assert.ok(find('#steps').innerHTML.includes(m.asks), m.method);
+  for (const r of project().recipes) for (const text of Object.values(r)) assert.ok(find('#recipe-list').innerHTML.includes(text), text);
   assert.match(open(project([GOOD[5]])).find('#title').textContent, /Nobody has looked yet/);
 });
 
@@ -182,9 +186,9 @@ test('NF-OPS31: every text of the project and of the reader is escaped', () => {
     if (Array.isArray(x)) return x.map(plant);
     return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, typeof v === 'object' || !['answer', 'line', 'cells'].includes(k) ? plant(v) : v]));
   };
-  const q = project(), { topics, methods, answered } = plant({ topics: q.topics, methods: q.methods, answered: q.answered });
+  const q = project(), { topics, methods, recipes, answered } = plant({ topics: q.topics, methods: q.methods, recipes: q.recipes, answered: q.answered });
   const stored = JSON.stringify({ q: { [`TQ-1${evil}`]: { note: evil } }, missing: evil });
-  const html = open({ topics, methods, answered }, { facts: { ...FACTS, commit: evil, commitDate: evil }, stored }).all();
+  const html = open({ topics, methods, recipes, answered }, { facts: { ...FACTS, commit: evil, commitDate: evil }, stored }).all();
   assert.ok(html.split('&#60;evil').length > 40, 'the planted text is on the page');
   assert.doesNotMatch(html, /<evil|'&#60;evil|"(?:'|&#39;)&#60;evil/, 'no bracket and no quote mark of a text is left as it is');
 });

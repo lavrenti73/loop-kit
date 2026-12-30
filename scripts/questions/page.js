@@ -35,5 +35,9 @@
     const file = D.files.strategy;
     return `<details><summary><b>${md(m.method, file)}<em>${md(m.asks, file)}</em></b></summary><div class="in"><dl><dt>When</dt><dd>${md(m.when, file)}</dd><dt>Cannot tell</dt><dd>${md(m.blind, file)}</dd><dt>Held by</dt><dd>${md(m.held, file)}</dd><dt>More</dt><dd>${md(m.detail, file)}</dd></dl></div></details>`;
   }).join('')}</div></div>`).join('');
-  sourceLine([['the questions', D.files.questions], ['the testing strategy', D.files.strategy]]);
+  $('#recipe-list').innerHTML = `<div class="step"><h3>Only on a copy</h3><div>${D.recipes.map((r) => {
+    const file = D.files.recipes;
+    return `<details open><summary><b>${md(r.recipe, file)}</b></summary><div class="in"><dl><dt>It passes when</dt><dd>${md(r.passes, file)}</dd><dt>It stops at once when</dt><dd>${md(r.stops, file)}</dd><dt>Tool</dt><dd>${md(r.tool, file)}</dd><dt>Who runs it</dt><dd>${md(r.who, file)}</dd></dl></div></details>`;
+  }).join('')}</div></div>`;
+  sourceLine([['the questions', D.files.questions], ['the testing strategy', D.files.strategy], ['the recipes', D.files.recipes]]);
 }

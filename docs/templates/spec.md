@@ -75,6 +75,17 @@ DG IDs and what changes in each (rules s. 18).
 
 Norm rows covered or not affected; `RSK` rows with S, O, D, AP and treatment.
 
+### Failure walk
+
+Design FMEA ([failure-walk.md](../risk/failure-walk.md)): each step of section 6 that changes something meets the words none, twice, late, wrong, too many. Delete the rows of the template.
+
+| Step | Words | How it fails | What happens then | How we would notice | S | O | D | AP | Held by | Risk |
+|---|---|---|---|---|---|---|---|---|---|---|
+| F0xx-S1 <start of the message> | twice | <cause> | <effect, to its end: a person, money, data> | <who, by what, how soon> | <1 to 10> | <1 to 10> | <1 to 10> | <C, H, M, L> | <F0xx-R1, or none> | <RSK-n, or none> |
+| F0xx-S1 <start of the message> | late, too many | Cannot: <reason> | - | - | - | - | - | - | - | - |
+
+### Harms
+
 Harms (`MN` rows of `docs/verification/must-never-happen.md`) that the slice can cause: <each with the protection against it, or "none" with a reason>.
 
 ## 10. Tests
@@ -90,5 +101,7 @@ What the simulators cannot show: <per simulator or stand-in in a sensitive area,
 ## 11. Cost
 
 Claude's estimate, not measured: per use, per month.
+
+Row of the budget: <`COST-n` of `docs/operations/budget.md` that this changes, or a new row there as `Proposed`, with DEV or RUN, and fixed or variable; or "none: costs nothing">.
 
 ## 12. Choices beyond the decisions, to confirm
