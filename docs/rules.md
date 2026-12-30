@@ -23,9 +23,9 @@ The repository is the authority. Project memory holds habits and style only. Fol
 | Slice specifications | `docs/specs/<slice>.md` | Architecture, or Design when {{OWNER}} assigns it |
 | Shaping notes (M1: the need and the options) | `docs/requirements/shaping/` | Ideation |
 | Platform and data architecture; detailed design | `docs/architecture/` (arc42 order); `docs/architecture/design/` | Architecture |
-| Diagrams DG-1 to DG-10 and their register | `docs/architecture/diagrams.md`; `docs/architecture/diagrams/`; `docs/architecture/dfd.md` | Method keeps the register; each diagram's owner keeps it |
+| Diagrams DG-1 to DG-10 and their register | `docs/architecture/diagrams.md`; `diagrams/`; `dfd.md` | Method keeps the register; each diagram's owner keeps it |
 | Component and NFR catalogues | `docs/architecture/components.md`, `docs/requirements/nfr.md` | Architecture |
-| Norms and clause maps | `docs/requirements/norms.md`, `docs/requirements/norms/<NORM ID>.md` | Architecture; only {{OWNER}} changes "Applies" or "Level" |
+| Norms and clause maps | `docs/requirements/norms.md`, `norms/<NORM ID>.md` | Architecture; only {{OWNER}} changes "Applies" or "Level" |
 | Review activities A1 to A17 | `docs/verification/code-checks.md` | Review |
 | V&V method | `docs/verification/vv-method.md` | Method |
 | Harms that must never happen; testing questions and strategy | `docs/verification/must-never-happen.md`; `test-questions.md`; `testing-strategy.md` | Ideation, Build, Review, Method |
@@ -33,14 +33,15 @@ The repository is the authority. Project memory holds habits and style only. Fol
 | Trace matrix | `docs/verification/trace-matrix.md`, generated, never edited by hand | The daily count only (section 14) |
 | Validation records | `docs/validation/<F number>.md` | Review, after the review of the deployment |
 | Threat model | `docs/risk/threat-model.md` | Review |
-| Risk method and register | `docs/risk/risk-management.md`; `docs/risk/risk-register.md`, `RSK-<n>` | Method keeps the method; any thread adds or rates a row |
-| Approved versions, kept as evidence; document types and who approves each | `docs/records/register.md`; `docs/records/README.md` | The thread that writes the approval down |
+| Risk method and register | `docs/risk/risk-management.md`; `risk-register.md`, `RSK-<n>` | Method keeps the method; any thread adds or rates a row |
+| Approved versions, kept as evidence; document types and who approves each | `docs/records/register.md`; `README.md` | The thread that writes the approval down |
 | Review records (architecture, screens, cost) | `docs/reviews/` | The thread that ran the review |
 | Outside reviews: instructions, and each review unchanged | `docs/reviews/external/` | Method keeps the instructions; Review commits and triages |
 | Weekly run (Operate) | `docs/operations/run-process.md` | Method; Review runs it |
 | Recurring deletions that {{OWNER}} allowed | `docs/operations/recurring-deletions.md` | The thread that builds one, after {{OWNER}}'s yes |
+| Budget and costs | `docs/operations/budget.md` | {{OWNER}} decides; any thread adds a row |
 | Credentials: names, purposes, rotation, never values | `docs/operations/credential-inventory.md` | The thread that needs a new one; Review checks it |
-| Improvement method (PDCA) and lessons | `docs/improvement/pdca.md`; `docs/improvement/lessons/L<nnn>-<slug>.md` | Method; the thread that met the trigger writes a lesson |
+| Improvement method (PDCA) and lessons | `docs/improvement/pdca.md`; `lessons/L<nnn>-<slug>.md` | Method; the thread that met the trigger writes a lesson |
 | {{OWNER}}'s open checks | GitHub issues, label `check` | Build opens them at the merge; {{OWNER}} closes them |
 | Review findings | GitHub issues, labels `finding`, severity and activity | Review |
 | Daily count of issues, and the graphs' data | `docs/operations/progress/` | The scheduled count (section 14) |

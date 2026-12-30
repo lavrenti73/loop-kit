@@ -10,10 +10,12 @@ Platform facts here were read in December 2026. Cloudflare and GitHub change the
 
 | Item | Why | Cost (December 2026, check before) |
 |---|---|---|
-| GitHub account | The repository, pull requests, issues, Actions | Free plan is enough; Actions minutes of a private repository: about 330 of 2,000 free minutes a month for the daily and nightly workflows, plus about 3 minutes per push to a pull request that is not a draft (Claude's estimate, not measured) |
+| GitHub account | The repository, pull requests, issues, Actions | Free plan is enough; Actions in a private repository: machine time worth $12 a month is free, about 2,000 minutes. The daily and nightly workflows use about 330 minutes, plus about 3 per push to a pull request that is not a draft (Claude's estimate, not measured) |
 | Cloudflare account on the Workers Paid plan | Workers, D1, R2, Workers Builds, Worker Previews, Access | Workers Paid, about $5 a month; Access free for up to 50 users |
 | Claude plan with projects and Claude Code on the web | The coordinator project and its threads | Your plan |
 | Anthropic Console account (only if the app calls Claude) | The app's model key and prepaid credits | Prepaid; turn automatic reload off |
+
+These costs stand as rows in `docs/operations/budget.md`, with the date on which each price was read. From set-up on, that file counts and this table does not.
 
 ## 1. Owner: secure the accounts (about 10 minutes)
 
@@ -146,7 +148,7 @@ Then the daily count (rules s. 14; `docs/operations/progress/README.md`):
 3. Ask it to publish the pages for people: `npm run pages`, then all files of `dist/pages/` as one private Claude Artifact, with `index.html` as its first page. Its link goes in the same file. Each count that finds changes publishes the folder again under that link.
 4. Ask it to open three issues with `severity: high`, of kind `release` in `issue-kinds.csv`. "Answer the testing questions" (`docs/verification/test-questions.md` s. 2). "Decide the four methods that the kit lacks" (`docs/verification/testing-strategy.md` s. 4). "Answer the questions of each role" (`docs/requirements/role-questions.md` s. 2). All must be closed before the first live release with real users (rules s. 8).
 
-**Check:** the next morning `daily.csv` has one row, its `open` equals the number of open issues on GitHub without pull requests, the page shows the same number, and the owner got one line. The start page opens and leads to each page. A drawing in Door of roses appears as a picture. Each question on the two pages of questions says "Not asked yet". The page of the risks shows 20 risks, and the page of the outside reviews names seven kinds. The three `release` issues are open.
+**Check:** the next morning `daily.csv` has one row, its `open` equals the number of open issues on GitHub without pull requests, the page shows the same number, and the owner got one line. The start page opens and leads to each page. A drawing in Door of roses appears as a picture. Each question on the two pages of questions says "Not asked yet". The page of the risks shows 20 risks, the page of the costs says that no limit is set yet, and the page of the outside reviews names seven kinds. The three `release` issues are open.
 
 Then the evening list (rules s. 3). Ask the coordinator to create a scheduled task named "<app> evening list", every evening in the owner's time zone. In team mode, only in the owner's project. Its prompt: "Send the owner the evening list: docs/operations/run-process.md, 'The evening list'. Nothing decided: say '0 decided'."
 
@@ -171,6 +173,7 @@ The loop ships with defaults. Each is a card for the owner in the first week; un
 | Limit on open Medium faults, above which features pause | 10 | `limits.openMediumFaults` in `loop.config.json`; rules s. 8 |
 | Reviewer and builder models | `models.review` reviews, `models.build` builds | `loop.config.json`; rules s. 8 |
 | Who decides what | The owner decides screens, money, permissions, deletion, spending, access settings and accepted risks. The coordinator decides the other merges after a clean separate review, and lists them the same evening | rules s. 3 |
+| What the project may cost each month, and each cost that is `Proposed` | No limit; the Claude plan's price is not known, Cloudflare 5 USD | The page "What it costs" of step 9; `docs/operations/budget.md` s. 2 and 3 |
 | Cost bands of the severity scale | $5, $50, $200, $1,000 | `docs/risk/risk-management.md` s. 5.1 |
 | Team mode | Off: one person at the gates | Section 12; rules s. 19 |
 | Rotation dates of all credentials | 15 January, April, July, October | rules s. 2; `docs/operations/credential-inventory.md` |

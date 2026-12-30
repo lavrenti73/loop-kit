@@ -171,8 +171,8 @@ Threads read and change Cloudflare settings through the connector. Part L keeps 
 | L2 | Cloudflare, Manage Account, Members | Only the expected members; two-factor status |
 | L3 | Cloudflare, API Tokens (user and account) | Only the build token and tokens {{OWNER}} knows; last-used dates plausible |
 | L4 | The month's run logs, line R15, class L | Every entry is {{OWNER}}'s |
-| L5 | Anthropic Console: billing and API keys | Automatic reload off; balance; only expected keys |
-| L6 | Cloudflare, billing and usage | Usage in line with R6 |
+| L5 | Anthropic Console: billing and API keys | Automatic reload off; balance; only expected keys. The amount spent in the last month, for `budget.md` |
+| L6 | Cloudflare, billing and usage | Usage in line with R6. The amount of the last bill, and whether a spending limit is on: both go in `budget.md` |
 | L7 | GitHub, Settings, Password and authentication | Two-factor sign-in on (RSK-4) |
 | L8 | Rotation, four times a year. An issue of its own, opened by the first run on or after 15 January, 15 April, 15 July and 15 October | One line per credential of `docs/operations/credential-inventory.md` with "Rotates: yes", its steps and its check. This one takes longer than 2 minutes |
 

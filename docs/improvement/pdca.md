@@ -119,6 +119,7 @@ A Method thread runs the Act step. ISO 9001 10.2.1 asks for the cause, a search 
 10. **Read the testing questions and the strategy** (`docs/verification/test-questions.md`, `testing-strategy.md`). Run `npm run questions -- --notes`. The digest gives the number of questions per answer, and the harms that stand under no question; the thread names each of these harms under a question that fits, or else under a new one. Compare the table of methods with the workflows and scheduled tasks, and correct it.
 11. **Read the questions of each role** (`docs/requirements/role-questions.md`). Run `npm run role-questions -- --notes`. The digest gives the number of questions per answer, for today and with the approved designs, the open gaps, and the roles that nobody was asked for. It proposes one gap to close and one person to talk to; {{OWNER}} decides.
 12. **Read the types of outside review** (`docs/reviews/external/README.md` s. 2). Run `npm run outside-reviews -- --notes`. Compare the row "When" of each type's file with the month's merges and the next live release. The digest names the types that are due and proposes at most one; {{OWNER}} decides.
+13. **Write down what the last month cost** (`docs/operations/budget.md` s. 4). Billed amounts come from the month's account check (run-process.md, L5 and L6), measured ones from the app's ledger. Run `npm run budget -- --notes`, and read each price again that it calls old. The digest gives plan, limit and payment; a payment above the plan goes to {{OWNER}} as a card.
 
 ## 9. Status values
 
