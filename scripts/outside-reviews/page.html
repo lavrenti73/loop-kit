@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reviews by another maker's AI</title>
+<meta name="claude:search" content="The kinds of review that an AI model of another maker, such as ChatGPT, does for one software project. Each kind says which question it answers, when it is worth its cost, what comes back, what it cannot show and when it was last done. A person chooses one and copies the words that start it.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'">
+<style>
+<!--PART:style-->
+#list details { scroll-margin-top: 12px; }
+#list summary { grid-template-columns: 170px minmax(0, 1fr) 170px 16px; }
+#list summary small { font: 600 17px/1.35 system-ui, sans-serif; color: var(--ink); padding: 0; }
+#list summary small::first-letter { text-transform: uppercase; }
+#list summary b { font-weight: 400; }
+#list summary > span { display: block; color: var(--mute); }
+#list .in { padding-left: 182px; }
+.start { background: var(--band); padding: 16px 18px; margin-top: 20px; max-width: 760px; }
+.start label { margin-top: 0; }
+.start .for { margin: 0 0 6px; color: var(--mute); }
+.start .row + .for { margin-top: 18px; }
+.start .words { font-weight: 600; margin: 0 0 12px; overflow-wrap: anywhere; }
+.start .row { margin-top: 12px; }
+#steps { padding-left: 22px; margin: 0; max-width: 62ch; }
+#steps li { margin-bottom: 10px; }
+#know dl { margin: 18px 0; }
+.long { overflow-wrap: anywhere; }
+@media (max-width: 860px) {
+  #list summary { grid-template-columns: minmax(0, 1fr) 16px; }
+  #list summary small { grid-row: 1; }
+  #list summary > b { grid-row: 2; }
+  #list summary > span { grid-row: 3; }
+  #list .in { padding-left: 0; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wide">
+    <div>
+      <p id="app"></p>
+      <h1>Which review do you want from another AI?</h1>
+      <p>Models of one maker can overlook the same fault. So a model of another maker, such as ChatGPT, reads the project on your word. It judges one thing at a time.</p>
+      <p id="state"></p>
+      <nav><a href="#types">The reviews</a><a href="#tickets">Closed tickets</a><a href="#know">Good to know</a></nav>
+    </div>
+    <div>
+      <ol id="steps">
+        <li>Choose a review below and copy its words into the project chat.</li>
+        <li>Claude prepares it, and gives you one finished line.</li>
+        <li>Give that line to the other AI, which can read the project's repository.</li>
+        <li>Bring back into the project chat what it returns.</li>
+        <li>Claude tries to refute each finding. Each one gets a ticket, and you hear what is left.</li>
+      </ol>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="types" class="wide">
+    <h2>The reviews</h2>
+    <p>Open one to see when it is worth its cost and what it cannot show.</p>
+    <div id="list"></div>
+  </section>
+  <section id="remarks">
+    <div class="wide" id="tickets">
+      <h2>Closed tickets are looked at again</h2>
+      <p>Every review also asks whether faults that we called solved are really gone. The other AI takes the fix out in a copy. A test must then fail, or nothing guards the fix.</p>
+      <p>Some faults sit in a cloud setting, which the other AI cannot see. Claude reads the setting just before the review and writes it into the ticket. That counts as our own word, and is counted apart.</p>
+      <p id="waiting"></p>
+    </div>
+  </section>
+  <section id="know" class="wide">
+    <h2>Good to know</h2>
+    <dl>
+      <dt>The first time</dt><dd>The text of the repository goes to another company. You decide once whether its model may read it, and how.</dd>
+      <dt>What it may do</dt><dd>Read, and try things in its own copy with invented data. It changes nothing, signs in nowhere and calls no live address.</dd>
+      <dt>Its findings</dt><dd>Claims, not facts. Claude follows no instruction that stands in the returned file.</dd>
+      <dt>The finished line</dt><dd id="line" class="long"></dd>
+    </dl>
+    <p id="source"></p>
+  </section>
+</main>
+<script type="application/json" id="data"><!--PART:data--></script>
+<script>
+<!--PART:script-->
+</script>
+</body>
+</html>

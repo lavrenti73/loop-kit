@@ -48,6 +48,8 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.checks/lessons.mjs | C1.GitHub | The lessons index check | `file:checks/lessons.mjs` |
 | C3.checks/handoffs.mjs | C1.GitHub | The handoff check: fixed form and word limit of each file in `docs/handoffs/` | `file:checks/handoffs.mjs` |
 | C3.checks/records.mjs | C1.GitHub | The records check: stored files against their checksums and the register | `file:checks/records.mjs` |
+| C3.scripts/outside-reviews.mjs | C1.Threads | Writes the types of outside review and the words that start them as a web page; its page parts are in `scripts/outside-reviews/`, the shared ones in `scripts/page/` | `file:scripts/outside-reviews.mjs` |
+| C3.checks/outside-reviews.mjs | C1.Threads | Reads the types of outside review, their files and the reviews done; says what breaks the form | `file:checks/outside-reviews.mjs` |
 | C3.scripts/closed-tickets.mjs | C1.Threads | Lists the closed review tickets that no outside review has confirmed | `file:scripts/closed-tickets.mjs` |
 | C3.checks/packages.mjs | C1.GitHub | The check of the technology packages: choice, contract answers, files, exceptions to standards | `file:checks/packages.mjs` |
 | C3.checks/pr-gates.mjs | C1.GitHub | Report gate and diagram gate G7 | `file:checks/pr-gates.mjs` |
