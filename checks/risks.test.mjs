@@ -13,7 +13,7 @@ import { BANDS, groups, page } from '../scripts/risks.mjs';
 
 const NAMES = Object.keys(COLUMNS), KEYS = Object.values(COLUMNS);
 const BASE = { id: 'RSK-1', cat: 'SEC', risk: 'Because of X, Y may happen', source: '[plan](../plan.md)', objectives: 'O2, O3', s: 9, o: 4, d: 4, ap: 'H', notice: 'An alarm', controls: 'A lock on `main`', treatment: 'Buy a key', by: '', interval: '1 month', triggers: 'A new door', last: '', next: '', state: 'Proposed' };
-const PLAIN = '| RSK-1 | The door is open | Anyone can walk in | A lock | Buy a key |';
+const PLAIN = '| RSK-1 | The door is open | Anyone can walk in | A lock | Buy a key now |';
 const TMP = [];
 test.after(() => TMP.forEach((d) => rmSync(d, { recursive: true, force: true })));
 const folder = () => {
@@ -204,6 +204,10 @@ test('NF-OPS35: the page holds every risk with its ratings in words, and the gri
   assert.equal(at.find('#lead').textContent, '1 of them is critical, and nobody may accept it. 1 is high. 8 risks are open in all.');
   for (const { id } of MIXED) assert.ok(list.includes(`id="${id}"`), id);
   assert.match(list, /The door is open<em>Anyone can walk in<\/em>/);
+  const fact = (html, name) => html.match(new RegExp(`<dt>${name}</dt><dd>(.*?)</dd>`))?.[1];
+  assert.deepEqual(['What protects us today', 'What is planned', 'For the threads: controls', 'For the threads: treatment'].map((x) => fact(open(register()).find('#list').innerHTML, x)), ['A lock', 'Buy a key now', 'A lock on <code>main</code>', 'Buy a key']);
+  const dark = open(register([{}], { plain: [] })).find('#list').innerHTML;
+  assert.deepEqual(['What protects us today', 'What is planned', 'For the threads: controls'].map((x) => fact(dark, x)), ['A lock on <code>main</code>', 'Buy a key', undefined], 'without a plain line the register speaks');
   assert.match(list, /<b>9 of 10\.<\/b> On this scale, 9 means: Dana&#39;s data seen/);
   assert.match(list, /href="https:\/\/github\.com\/o\/r\/blob\/a+\/docs\/plan\.md"/);
   assert.deepEqual([...grid.matchAll(/data-go="(RSK-\d)"/g)].map((x) => x[1]).sort(), ['RSK-1', 'RSK-2', 'RSK-3', 'RSK-4', 'RSK-5', 'RSK-6', 'RSK-8', 'RSK-9'], 'a closed risk is not on the grid');
@@ -221,11 +225,12 @@ test('NF-OPS35: only a risk that waits for the owner can be accepted, never a Cr
   assert.ok(views('RSK-2').includes('I accept this risk') && views('RSK-1').includes('I accept this risk'));
   for (const id of ['RSK-3', 'RSK-4', 'RSK-5', 'RSK-6', 'RSK-7', 'RSK-8']) assert.ok(!views(id).includes('I accept this risk'), id);
   assert.ok(views('RSK-2').includes('Do what is planned'));
-  for (const treatment of ['Accept. Option: a bell', 'Detection built (R1)']) {
-    const other = open(register([{ treatment }])).find('#list').innerHTML;
-    assert.match(other, /data-view="I want more protection"/, treatment);
-    assert.doesNotMatch(other, /Do what is planned/, 'the plan is to accept');
-  }
+  const asks = (treatment, plan) => /data-view="(Do what is planned|I want more protection)"/.exec(open(register([{ treatment }], { plain: plan ? [PLAIN.replace('Buy a key now', plan)] : [] })).find('#list').innerHTML)[1];
+  assert.equal(asks('Accepted with the fallback', 'Nothing more. Possible: a bell'), 'I want more protection', 'the plain plan decides');
+  assert.equal(asks('Accept, and buy a key', 'Buy a key'), 'Do what is planned', 'the plain plan decides');
+  assert.equal(asks('Accept. Option: a bell'), 'I want more protection', 'without a plain line the register decides');
+  assert.equal(asks('Detection built (R1)'), 'I want more protection');
+  assert.equal(asks('Buy a key'), 'Do what is planned');
   await at.press({ q: 'RSK-2', view: 'I accept this risk' });
   assert.equal(at.find('#text').value, 'My remarks on the risks of Shop, page of commit aaaaaaa:\n- RSK-2 (High) Because of X, Y may happen\n  I accept this risk');
 });

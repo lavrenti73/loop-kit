@@ -24,7 +24,7 @@
     views(r) {
       if (r.state === 'Closed') return ['Open it again', 'Explain this'];
       if (r.ap === 'C') return ['Do this first', 'Explain this'];
-      const plan = !/^(Accept|Detection built)\b/.test(r.treatment); // else the plan is to accept what is left
+      const plan = r.plan ? !/^Nothing more\b/.test(r.plan) : !/^(Accept|Detection built)\b/.test(r.treatment); // else the plan is to accept what is left
       return r.waits ? ['I accept this risk', plan ? 'Do what is planned' : 'I want more protection', 'Explain this'] : ['I do not agree', 'Do this first', 'Explain this'];
     },
     facts: (r) => [
