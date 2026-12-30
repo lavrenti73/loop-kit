@@ -757,6 +757,53 @@ th {
 .dot.person {
   background: var(--mute);
 }
+.chip[href] {
+  text-decoration: none;
+}
+.chip[aria-current="page"] {
+  background: var(--band);
+  color: var(--bandink);
+  border-color: var(--band);
+}
+header h1 a {
+  text-decoration: none;
+}
+.num {
+  text-underline-offset: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.miss {
+  background: var(--coralsoft);
+  color: var(--coralink);
+  border-radius: 6px;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+.bar2 {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr) minmax(0, 170px);
+  gap: 12px;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 15px;
+}
+.bar2 small {
+  display: block;
+  color: var(--mute);
+  font-size: 13px;
+}
+.bar2 i {
+  height: 16px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.bar2 i b {
+  display: block;
+  height: 100%;
+  background: var(--ok);
+}
 .filter {
   display: flex;
   flex-wrap: wrap;
@@ -773,4 +820,13 @@ th {
 }
 [hidden] {
   display: none !important;
+}
+@media (max-width: 600px) {
+  .bar2 {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .bar2 i {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
 }

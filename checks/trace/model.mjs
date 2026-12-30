@@ -225,7 +225,7 @@ export function loadModel(root = ROOT) {
 
   if (existsSync(join(root, 'docs/requirements/nfr.md'))) {
     for (const t of tables(read(root, 'docs/requirements/nfr.md'))) {
-      const [ci, cr, ca, cv] = ['ID', 'Requirement', 'Allocated to', 'Verified by'].map((n) => col(t, n));
+      const [ci, cr, ca, cv, cw] = ['ID', 'Requirement', 'Allocated to', 'Verified by', 'Was'].map((n) => col(t, n));
       if (col(t, 'Boundary') >= 0) {
         for (const r of t.rows) m.boundaries.set(strip(r.cells[0]), { alloc: r.cells[1] || '', line: r.line });
         continue;
@@ -235,7 +235,7 @@ export function loadModel(root = ROOT) {
         const id = strip(r.cells[ci]);
         if (!RE.nf.test(id)) { m.errors.push(`docs/requirements/nfr.md:${r.line}: "${id}" is not an NF ID`); continue; }
         dup(m.nfrs, id, `docs/requirements/nfr.md:${r.line}`);
-        m.nfrs.set(id, { id, text: strip(r.cells[cr] || ''), alloc: r.cells[ca] || '', verified: r.cells[cv] || '', file: 'docs/requirements/nfr.md', line: r.line });
+        m.nfrs.set(id, { id, text: strip(r.cells[cr] || ''), alloc: r.cells[ca] || '', verified: r.cells[cv] || '', was: strip(r.cells[cw] || ''), file: 'docs/requirements/nfr.md', line: r.line });
       }
     }
   }
