@@ -10,6 +10,7 @@
   const link = (t) => `<a href="#${esc(t.id)}">${esc(t.name)}</a>`;
 
   $('#app').textContent = D.app;
+  if (D.home) $('nav').insertAdjacentHTML('afterbegin', `<a href="${esc(D.home)}">All pages</a>`);
   $('#state').textContent = `${many(now.length, 'tool')} from ${many(suppliers.length, 'supplier')}. ${live(now)} of them can change the live app or its data.`;
   $('#map').innerHTML = suppliers.map((s) => `<a href="#supplier-${D.suppliers.indexOf(s)}"><span>${esc(s.name)}</span><span class="sq">${of(s.name).map((t) => `<i${t.live === 'Yes' ? ' class="full"' : ''}></i>`).join('')}</span></a>`).join('');
 
@@ -51,6 +52,6 @@
       at.scrollIntoView();
     }
   };
-  addEventListener('hashchange', open);
+  window.addEventListener('hashchange', open);
   open();
 }

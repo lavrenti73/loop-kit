@@ -1,0 +1,109 @@
+#!/usr/bin/env node
+// npm run pages: writes every page for a person, and the start page that links them, into one folder (docs/README.md,
+// "Files for threads, pages for people"). It reads the repository and Git, sends nothing and changes no tracked file.
+//
+//   npm run pages                      writes dist/pages/index.html and the pages beside it
+//   npm run pages -- --out <folder>    writes them somewhere else
+//
+// Exit code 1 when a file breaks its form: a page would then show something wrong, so nothing is written.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { isMain } from './is-main.mjs';
+import { questionPage, state } from './page.mjs';
+import * as roses from './roses.mjs';
+import * as questions from './questions.mjs';
+import * as roleQuestions from './role-questions.mjs';
+import * as reviews from './outside-reviews.mjs';
+import * as risks from './risks.mjs';
+import * as ecosystem from './ecosystem.mjs';
+import * as testing from '../checks/questions.mjs';
+import * as roles from '../checks/role-questions.mjs';
+import * as outside from '../checks/outside-reviews.mjs';
+import * as register from '../checks/risks.mjs';
+import * as landscape from '../checks/ecosystem.mjs';
+import { CONFIG, ROOT } from '../checks/config.mjs';
+import { loadModel } from '../checks/trace/model.mjs';
+import { traceMap } from '../checks/trace/map.mjs';
+
+const many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const notAsked = (list, answer) => list.filter((q) => q[answer] === 'Not asked yet').length;
+
+/**
+ * Every page for a person. A new page gets a row here; a test fails when a folder scripts/<name>/page.html has none.
+ * command    `npm run <command>` writes this page alone
+ * file       its name in the folder
+ * title, asks  its name, and the question that it answers
+ * sources    the files that it is made from: a person changes these, never the page
+ * read, errors, notes, html   the data, what breaks its form, what to look at, and the page
+ * now        [what the page says today, how many points wait for the owner's decision, what they are]
+ */
+export const PAGES = [
+  {
+    command: 'risks', file: 'risks.html', title: 'What can go wrong', asks: 'Which risks do we carry, and which ones must I decide?',
+    sources: [register.FILE, register.METHOD], read: register.readRisks, errors: register.formErrors, notes: register.notes, html: risks.page,
+    now: ({ risks: all }) => [`${many(all.filter((r) => r.state !== 'Closed').length, 'open risk')}`, all.filter((r) => r.waits).length, 'risk'],
+  },
+  {
+    command: 'role-questions', file: 'role-questions.html', title: 'What each person wants to know', asks: 'Can our data answer what a user, support, finance or an auditor asks?',
+    sources: [roles.FILE], read: roles.readRoles, errors: roles.formErrors, notes: roles.notes, html: roleQuestions.page,
+    now(q) {
+      const all = testing.allQuestions(q), open = [...q.gaps, ...q.wishes].filter((x) => !x.decision).length;
+      return [`${all.filter((x) => x.today === 'Yes').length} of ${many(all.length, 'question')} answered, ${notAsked(all, 'today')} not asked yet`, open, 'gap or conflict'];
+    },
+  },
+  {
+    command: 'questions', file: 'test-questions.html', title: 'What our checks prove', asks: 'What is tested, what is not, and how do we know?',
+    sources: [testing.FILES.questions, testing.FILES.strategy], read: testing.readQuestions, errors: testing.formErrors, notes: testing.notes, html: questions.page,
+    now(q) {
+      const all = testing.allQuestions(q);
+      return [`${all.filter((x) => x.answer === 'Proven').length} of ${many(all.length, 'question')} proven, ${notAsked(all, 'answer')} not asked yet`, 0];
+    },
+  },
+  {
+    command: 'outside-reviews', file: 'outside-reviews.html', title: 'Reviews by another maker\'s AI', asks: 'What could an AI of another company check for us, and when did it last do so?',
+    sources: [outside.DIR], read: outside.readReviews, errors: outside.formErrors, notes: outside.notes, html: reviews.page,
+    now: ({ types }) => [`${types.filter((t) => t.done.length).length} of ${many(types.length, 'kind')} of review done at least once`, 0],
+  },
+  {
+    command: 'ecosystem', file: 'ecosystem.html', title: 'What we depend on', asks: 'Which tools and suppliers do we use, what can they reach, and what happens without them?',
+    sources: [landscape.FILE], read: landscape.readEcosystem, errors: landscape.formErrors, notes: landscape.notes, html: ecosystem.page,
+    now({ tools, suppliers }) {
+      const used = tools.filter(landscape.active), from = suppliers.filter((s) => used.some((t) => t.supplier === s.name));
+      return [`${many(used.length, 'tool')} from ${many(from.length, 'supplier')}, the way out tried for ${from.filter((s) => s.tried !== 'Never').length}`, 0];
+    },
+  },
+  {
+    command: 'roses', file: 'door-of-roses.html', title: 'Door of roses', asks: 'Why does each part exist: from the need to the code and its check?',
+    sources: ['docs/specs', 'docs/requirements', 'docs/architecture'], read: () => traceMap(loadModel()), errors: () => [], notes: (map) => map.notes,
+    html: (facts, map) => roses.page({ ...facts, ...map }),
+    now: ({ nodes, views }) => [`${many(nodes.length, 'item')} and ${many(views.length, 'drawing')} linked`, 0],
+  },
+];
+
+/** The address of the page with the daily graphs, once its link stands in the file of the daily count. */
+const graphs = () => readFileSync(join(ROOT, 'docs/operations/progress/README.md'), 'utf8').match(/^.*page with the graphs:.*?(https:\/\/[^\s)>]+)/m)?.[1] ?? '';
+
+/** The start page: every page with what it says today, and what waits for the owner. */
+export const startPage = (facts, pages, daily = '') => questionPage(new URL('./pages/', import.meta.url), {
+  ...facts, daily,
+  pages: pages.map(({ page: { command, file, title, asks, sources }, now: [says, waits, what = ''] }) => ({ command, file, title, asks, sources, says, waits, what })),
+});
+
+function main([first, folder, ...rest]) {
+  if (first && (first !== '--out' || !folder || rest.length)) {
+    console.error('Usage: npm run pages [-- --out <folder>]');
+    process.exit(2);
+  }
+  const out = first ? resolve(folder) : join(ROOT, 'dist/pages'), facts = state();
+  const all = PAGES.map((page) => ({ page, q: page.read(ROOT, CONFIG.app?.owner) }));
+  const errors = all.flatMap(({ page, q }) => page.errors(q));
+  for (const x of errors) console.error(`FORM ${x}`);
+  for (const { page, q } of all) for (const x of page.notes(q)) console.log(`note: ${page.command}: ${x}`);
+  if (errors.length) process.exit(1);
+  mkdirSync(out, { recursive: true });
+  for (const { page, q } of all) writeFileSync(join(out, page.file), page.html({ ...facts, home: 'index.html' }, q));
+  writeFileSync(join(out, 'index.html'), startPage(facts, all.map(({ page, q }) => ({ page, now: page.now(q) })), graphs()));
+  console.log(`Wrote ${out}: index.html, ${PAGES.map((p) => p.file).join(', ')}`);
+}
+
+if (isMain(import.meta.url)) main(process.argv.slice(2));

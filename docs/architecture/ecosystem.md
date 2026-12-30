@@ -95,4 +95,4 @@ A reviewer looks for these in activity A8 ([code-checks.md](../verification/code
 
 ## 6. The page for people
 
-`npm run ecosystem` writes `dist/ecosystem.html`: the suppliers, what happens without each one, and every tool with its reach. It is published as a private Claude Artifact; the link is in [progress/README.md](../operations/progress/README.md). `npm run ecosystem -- --notes` lists what to look at and writes nothing. A row that breaks the form stops the command before it writes a page.
+`npm run ecosystem` writes `dist/ecosystem.html`: the suppliers, what happens without each one, and every tool with its reach. It stands behind {{OWNER}}'s start page ([docs/README.md](../README.md), "Files for threads, pages for people"), and the daily count publishes it again. `npm run ecosystem -- --notes` lists what to look at and writes nothing. A row that breaks the form stops the command before it writes a page.

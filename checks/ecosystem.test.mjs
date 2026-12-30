@@ -199,7 +199,7 @@ function open(q, facts = FACTS, hash = '') {
   const html = page(facts, q);
   find('#data').textContent = html.match(/id="data">([\s\S]*?)<\/script>/)[1];
   const document = { querySelector: find, getElementById: (id) => ({ tagName: 'DETAILS', scrollIntoView: () => opened.push(id) }) };
-  runInContext(html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>')), createContext({ document, location: { hash }, addEventListener: () => {}, URL }));
+  runInContext(html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>')), createContext({ document, location: { hash }, window: { addEventListener: () => {} }, URL }));
   return { find, opened, all: () => [...parts].filter(([k]) => k !== '#data').map(([, x]) => x.innerHTML).join('\n') };
 }
 
