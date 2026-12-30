@@ -398,7 +398,7 @@ Method in full: [risk/risk-management.md](risk/risk-management.md). Register: [r
 
 ## 18. Mandatory diagrams
 
-Register, DG-1 to DG-12, with form and redraw triggers: [architecture/diagrams.md](architecture/diagrams.md).
+Register with form and redraw triggers: [architecture/diagrams.md](architecture/diagrams.md).
 
 - The design review, the docs update after each merge and the weekly step R-DGM keep them current.
 - **Gate G7**, in the workflow "PR gates" (section 7). It covers a PR that changes a binding, a stateful class, a cron, or an outside host or route family of `src/`, or adds a migration. Such a PR changes the matching diagram, or states "Diagrams not affected:" with a reason of three words or more.
