@@ -164,4 +164,4 @@ Each type's file starts with the table "About this type". Its six rows are, in t
 
 `npm run outside-reviews` writes `dist/outside-reviews.html`. The page shows, for each type, the head of its file, when it was last done, and the words that start it. It is made from this folder, so it cannot say something else. A type without a file, or a head without one of its rows, fails `npm run check` and `npm run trace`. With `-- --notes` the command lists the types that were never done.
 
-The page is a private Claude Artifact. Its link stands in [operations/progress/README.md](../../operations/progress/README.md), and the daily count publishes it again.
+The page stands behind {{OWNER}}'s start page ([docs/README.md](../../README.md), "Files for threads, pages for people"). The daily count publishes it again.

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project pages</title>
+<meta name="claude:search" content="The start page of one software project for its owner. It links every page that a person should read, such as the risks, the questions of each role, what the checks prove and the trace map. Each line says what the page answers, its state today and how many points wait for the owner's decision.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'">
+<style>
+<!--PART:style-->
+header .wide {
+  display: block;
+}
+#pages a {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 6px 32px;
+  padding: 24px 0;
+  border-top: 3px solid var(--ink);
+  text-decoration: none;
+}
+#pages h2 {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+#pages a:hover h2 {
+  text-decoration-thickness: 4px;
+}
+#pages p {
+  margin: 8px 0 0;
+}
+#pages strong {
+  display: inline-block;
+  background: var(--yellow);
+  color: var(--dark);
+  padding: 4px 10px;
+  font-size: 20px;
+}
+#links {
+  margin-top: 16px;
+}
+#more {
+  background: var(--band);
+}
+@media (max-width: 700px) {
+  #pages a {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wide">
+    <p id="app"></p>
+    <h1 id="title">Project pages</h1>
+    <p id="lead"></p>
+  </div>
+</header>
+<main>
+  <section id="pages" class="wide"></section>
+  <section id="more">
+    <div class="wide">
+      <h2>Elsewhere</h2>
+      <dl id="links"></dl>
+      <h3>How these pages work</h3>
+      <p>Claude's threads write and read plain text files. A command makes these pages from those files, so nobody edits a page by hand. To change something, write it in the project chat.</p>
+      <dl id="files"></dl>
+      <p id="source"></p>
+    </div>
+  </section>
+</main>
+<script type="application/json" id="data"><!--PART:data--></script>
+<script>
+<!--PART:script-->
+</script>
+</body>
+</html>

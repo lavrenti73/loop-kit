@@ -24,6 +24,7 @@
     $(`#said-${i}`).textContent = '';
   };
   $('#app').textContent = D.app;
+  if (D.home) $('nav').insertAdjacentHTML('afterbegin', `<a href="${esc(D.home)}">All pages</a>`);
   $('#list').innerHTML = D.types.map((t, i) => `<details id="type-${esc(t.name)}"><summary><small>${esc(t.name)}</small><b>${md(t.question, `${D.dir}/${t.file}`)}</b><span>${esc(said(t))}</span></summary>
 <div class="in"><dl>${FACTS.filter(([, key]) => t[key] !== 'Nothing more').map(([name, key]) => `<dt>${name}</dt><dd>${md(t[key], `${D.dir}/${t.file}`)}</dd>`).join('')}<dt>Its instructions</dt><dd>${md(`[${t.file}](${t.file})`, `${D.dir}/${t.file}`)}</dd>${t.done.length ? `<dt>Done so far</dt><dd>${t.done.map((d) => `${md(`[${d.date}](${d.name})`, `${D.dir}/${d.name}`)}, ${many(d.findings, 'finding')}`).join('<br>')}</dd>` : ''}</dl>
 <div class="start">${field(t, i)}<p class="for">For the project chat</p><p class="words" id="words-${i}"></p><div class="row"><button type="button" class="main" data-copy="${i}">Copy</button><span class="said" id="said-${i}" role="status"></span></div></div></div></details>`).join('');

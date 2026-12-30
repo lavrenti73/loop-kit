@@ -34,6 +34,7 @@ export function page(facts, q) {
   return assemble(new URL('./incident-card/', import.meta.url), {}, {
     script: '',
     app: esc(facts.app),
+    home: facts.home ? `<p class="home"><a href="${esc(facts.home)}">All pages</a></p>` : '',
     ...Object.fromEntries(Object.entries(q.parts).map(([key, md]) => [key, blocks(md)])),
     steps: list(q.steps, 'ol'),
     tried: neverTried(q) ? '<p class="tried"><strong>Not tried yet.</strong> Nobody has rehearsed these steps so far.</p>' : `<p class="tried">Last rehearsed: ${inline(q.tried)}</p>`,

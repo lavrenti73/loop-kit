@@ -4,7 +4,7 @@ What to do when something goes wrong live: who does what, how to go back to the 
 
 Going back to the previous version repairs the program. It does not bring back data. So there are two separate ways back, and only the first may be taken without {{OWNER}}'s word.
 
-{{OWNER}} reads section 8 as one web page: `npm run incident-card`.
+{{OWNER}} reads section 8 as one web page: `npm run incident-card`, or with all pages `npm run pages` ([README.md](../README.md), "Files for threads, pages for people").
 
 ## 1. When it is an incident
 
