@@ -25,7 +25,7 @@ The body of a GitHub issue, labels `finding`, `severity: critical`, `activity: r
 | 4 Repair | | <{{OWNER}}'s choice, with time and link; what was restored> | <count expected, count found, rows compared> |
 | 4 Repeated after the restore | | <erasures; jobs, mails and payments compared> | |
 | 4 Opened | | <{{OWNER}}'s word, with time and link> | |
-| 5 Correction live | | <pull request; it removed `release-block.json`> | <live equals `main`> |
+| 5 Correction live | | <pull request; it removed `release-block.json`; without a correction: the word of {{OWNER}} that ended the block> | <live equals `main`> |
 
 ## Personal data
 

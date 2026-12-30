@@ -98,7 +98,11 @@ export const STEPS = [
     call: (s) => code(`const r = await call('POST', ${J(db(s) + '/time_travel/restore')}, undefined, ${J({ timestamp: s.data.moment })});`, 'return { bookmark: r.bookmark, previous_bookmark: r.previous_bookmark };'),
     check: (a) => bookmark(a.previous_bookmark) },
   { id: 'restore-read', title: 'Compare every row with its old state', call: (s) => code(...read(s)),
-    check: (a, s) => { const e = compare(GOOD, a); if (!e.length) s.data.old = { groups: a.groups, rows: a.rows }; return e; } },
+    check: (a, s) => {
+      const e = compare(GOOD, a);
+      if (e.length) return [...e, `the moment came from this machine's clock (${s.data.moment}): compare it with the platform's`];
+      s.data.old = { groups: a.groups, rows: a.rows }; return e;
+    } },
   { id: 'undo', title: 'Undo the restore: back to the present position',
     call: (s) => code(`const r = await call('POST', ${J(db(s) + '/time_travel/restore')}, undefined, ${J({ bookmark: s.data.now })});`, 'return { bookmark: r.bookmark, previous_bookmark: r.previous_bookmark };'),
     check: (a) => bookmark(a.previous_bookmark) },

@@ -177,7 +177,7 @@ export function productionBranchErrors(env = process.env) {
   return [`--production on Workers Builds needs branch main, not ${JSON.stringify(env.WORKERS_CI_BRANCH || null)}.`];
 }
 
-/** The file that blocks releases. `npm run release-block` writes it; the pull request of the correction removes it. */
+/** The file that blocks releases. `npm run release-block` writes it; the pull request of the correction removes it, or the owner's word. */
 export const RELEASE_BLOCK = 'docs/operations/release-block.json';
 
 /** Why no release may go live now; an empty list passes. The file blocks by being there, whatever it holds: a broken file,
@@ -188,7 +188,7 @@ export function releaseBlockErrors(dirs) {
     let b = null;
     try { b = JSON.parse(readFileSync(file, 'utf8')); } catch { /* blocked all the same */ }
     const why = b && b.incident ? `Record ${JSON.stringify(b.incident)}, version now live ${JSON.stringify(b.version ?? null)}.` : 'The file does not say why; look for the open incident record.';
-    return [`releases are blocked by ${RELEASE_BLOCK}. ${why} Only the pull request of the correction removes the file (docs/operations/incidents.md, step 2).`];
+    return [`releases are blocked by ${RELEASE_BLOCK}. ${why} The pull request of the correction removes the file; without a correction, only the owner's word does (docs/operations/incidents.md, step 2).`];
   });
 }
 

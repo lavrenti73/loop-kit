@@ -96,7 +96,7 @@ test('NF-OPS41: each way in which going back or a restore can go wrong is notice
   const cases = [
     ['back-read', { backDoesNothing: true }, /not the good version/],
     ['restore-read', { restoreDoesNothing: true }, /rows 1 is missing/],
-    ['restore-read', { afterRestore: 'DELETE FROM rehearsal_rows WHERE id = 24' }, /^rows 24 is missing$/],
+    ['restore-read', { afterRestore: 'DELETE FROM rehearsal_rows WHERE id = 24' }, /^rows 24 is missing\nthe moment came from this machine's clock/],
     ['restore-read', { afterRestore: 'UPDATE rehearsal_rows SET amount = amount + 1 WHERE id = 7' }, /^rows 7 differs/],
     ['restore-read', { afterRestore: "UPDATE rehearsal_groups SET name = 'Lodz' WHERE id = 3" }, /^groups 3 differs/],
     ['undo-read', { afterUndo: 'DELETE FROM rehearsal_rows WHERE id = 102' }, /^rows 102 is missing$/],

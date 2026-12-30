@@ -43,15 +43,25 @@ Only when a release may have caused the harm. If a setting did, ask {{OWNER}} fo
 5. **Block new releases.** Almost every push to `main` puts the newest code live, a push of documents too. It would bring the fault back, or open a closed app. Run `npm run release-block -- --incident <issue number> --version <version now live>`. It writes `docs/operations/release-block.json`. Push that one file to `main`. The release step of the platform refuses while the file is there.
 6. **Read that the block holds:** the build of this push was refused, and the version of point 3 is still live. A build that began before the push may have ended after it. Then go back once more.
 
-What the block means, until the correction is merged:
+What the block means, while the file is on `main`:
 
 - Documents may go to `main`. Each such build ends red, and the record of the incident explains it.
 - No other code is merged. It would go live together with the correction, and nobody could tell the two apart.
-- Only the pull request of the correction removes the file. So one merge brings the correction live and ends the block. `npm run check` fails on `main` and on every branch that still holds the file.
+- The pull request of the correction removes the file. So one merge brings the correction live and ends the block.
+- `npm run check` fails on `main` and on every branch that holds the file. Two tests fail, and one of them names the block. The nightly check opens its issue for the same reason. Neither is a new fault.
+- The morning line names the block each day, with its record ([progress](progress/README.md)).
 - The coordinator tells every open thread; in team mode, every person's coordinator.
 - If the file cannot be pushed, nobody pushes or merges anything to `main`.
 - If {{OWNER}} went back alone, the first thread that hears of it does points 4 to 6.
 - If no release was at fault, and only the app was closed, the file names the version that is live. The pull request of the correction removes it here too.
+
+**Ending the block without a correction.** Three cases have none: a false alarm, a block set by mistake, and a file that no open record explains. Then {{OWNER}} decides, because deleting the file is itself a release. It puts the newest code of `main` live, and opens an app that was closed by the platform's means.
+
+1. The thread tells {{OWNER}} what would go live: the pull requests merged since the version that is live now. It says whether the app opens, and why nothing needs a correction.
+2. On that word it deletes the file on `main`, as a commit of its own. It reads back that the newest version is live, and writes this in the record.
+3. Without Claude, {{OWNER}} can do it alone: open the file on GitHub's website, choose "Delete file", and commit to `main`.
+
+Until that word the older version stays live. No thread goes forward again by another way.
 
 This is the one check that stops a release after it was merged (rules s. 11, P6). It stops nothing on a normal day, because the file does not exist then.
 
@@ -96,6 +106,8 @@ A thread does what can be undone. The rest waits for {{OWNER}}. The page of sect
 | Go back when the last release touched the database, what is saved, or a setting | Owner's word | Go back when the old version may no longer fit the data or the settings |
 | Go back to an older version | Owner's word | Go back further than one version |
 | Put a setting back | Owner's word | Put a setting back to its old value |
+| Block new releases after going back or closing the app | Thread alone | Stop new releases until the fault is corrected |
+| End that block without a correction | Owner's word | Allow releases again when nothing was corrected; the newest version then goes live |
 | Restore data, all or part | Owner's word | Restore data, all of it or a part |
 | Tell customers or an authority | Owner's word | Tell customers or an authority |
 | Open the app again | Owner's word | Open the app again |

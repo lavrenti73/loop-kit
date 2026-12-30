@@ -14,8 +14,8 @@ This is part 2 of [incidents and recovery](2026-12-30-incidents-and-recovery.md)
 Principle P6 says: no check blocks a deploy. The file `docs/operations/release-block.json` blocks each one while it exists.
 
 - **For it:** after going back, the newest code on `main` is the faulty code. The next push of any document puts it live again. A rule alone depends on every open thread hearing of it in time.
-- **Against it:** a correction cannot go live while its pull request forgets to remove the file. A thread could also block releases without need.
-- **Limits:** the file does not exist on a normal day. Only an open incident explains it, and the weekly run reports one without. It reads no test result and judges no code. The command that writes it pushes nothing.
+- **Against it:** a correction cannot go live while its pull request forgets to remove the file. A thread can also block releases without need, with one push that nobody reviews.
+- **Limits:** the file does not exist on a normal day. Only an open incident explains it, the morning line names the block each day, and the weekly run reports one without a record. It reads no test result and judges no code. The command that writes it pushes nothing.
 - **What P6 did not say before:** the same guard already refuses a release whose settings name a prelive resource (NF-PRE2). That protects against a wrong configuration, and it stays as it is.
 
 Without the exception, the rule of part 1 stays: nobody pushes to `main` until the correction.
@@ -25,11 +25,12 @@ Without the exception, the rule of part 1 stays: nobody pushes to `main` until t
 1. **The block is a file on `main`,** read by the guard that already runs before each live deploy. Not chosen: to change the deploy command at Cloudflare, or to switch the builds off. Both are cloud settings, which somebody must remember to put back. The merge of the correction ends the file by itself.
 2. **The file blocks by being there,** whatever it holds. A broken file, a folder of that name or a link to nothing blocks too. Its content only says why.
 3. **It also holds while the app is closed** by the platform's means, because a release would open the app again.
-4. **Documents may go to `main` meanwhile;** other code may not. Part 1 stopped both.
-5. **The rehearsal has a Worker and a database of its own,** both named `<app>-rehearsal`, made at the start and deleted at the end. Not chosen: prelive, as part 1 had proposed. Its database is shared by all open pull requests, so a restore would undo their work. Its Previews also belong to the live Worker, so going back would have touched live.
-6. **The command reaches no network.** It prints one call at a time, and the thread runs it through the connector. So it holds no credential, and the thread sees each call before it runs.
-7. **Each row is compared,** not only counted. One chain tries both ways: restore everything, undo that, put back only what is missing.
-8. **A rehearsal that was given up has not passed.** Its last step still deletes what it made.
+4. **A thread sets the block alone; without a correction, only the owner's word ends it.** Deleting the file puts the newest code live and opens a closed app, so it is a release. The owner can also delete it on GitHub's website, without Claude.
+5. **Documents may go to `main` meanwhile;** other code may not. Part 1 stopped both.
+6. **The rehearsal has a Worker and a database of its own,** both named `<app>-rehearsal`, made at the start and deleted at the end. Not chosen: prelive, as part 1 had proposed. Its database is shared by all open pull requests, so a restore would undo their work. Its Previews also belong to the live Worker, so going back would have touched live.
+7. **The command reaches no network.** It prints one call at a time, and the thread runs it through the connector. So it holds no credential, and the thread sees each call before it runs.
+8. **Each row is compared,** not only counted. One chain tries both ways: restore everything, undo that, put back only what is missing.
+9. **A rehearsal that was given up has not passed.** Its last step still deletes what it made.
 
 ## Choices beyond the decisions, to confirm
 

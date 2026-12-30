@@ -5,7 +5,7 @@
 //   npm run release-block                                       says whether releases are blocked here
 //   npm run release-block -- --incident 12 --version <id>       writes the file; it blocks once it is on main
 //
-// It pushes nothing, and it does not remove the file: the pull request of the correction does.
+// It pushes nothing, and it does not remove the file: the pull request of the correction does, or a commit on the owner's word.
 // Exit code 0: not blocked, or the file was written. 1: blocked already. 2: a wrong call.
 import { lstatSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

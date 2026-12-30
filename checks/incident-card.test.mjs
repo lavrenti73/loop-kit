@@ -108,6 +108,8 @@ const AGREED = [
   'Go back when the last release touched the database, what is saved, or a setting | Owner\'s word | Go back when the old version may no longer fit the data or the settings',
   'Go back to an older version | Owner\'s word | Go back further than one version',
   'Put a setting back | Owner\'s word | Put a setting back to its old value',
+  'Block new releases after going back or closing the app | Thread alone | Stop new releases until the fault is corrected',
+  'End that block without a correction | Owner\'s word | Allow releases again when nothing was corrected; the newest version then goes live',
   'Restore data, all or part | Owner\'s word | Restore data, all of it or a part',
   'Tell customers or an authority | Owner\'s word | Tell customers or an authority',
   'Open the app again | Owner\'s word | Open the app again',
@@ -116,7 +118,7 @@ const AGREED = [
 
 test('NF-OPS37: in this project each step has the decider and the plain words that were agreed', () => {
   assert.deepEqual(readCard(ROOT).decisions.map((d) => `${d.step} | ${d.who} | ${d.words}`), AGREED);
-  assert.equal(AGREED.filter((r) => / \| (Thread alone|Anybody) \| /.test(r)).length, 3, 'a report, the stop, and one version back');
+  assert.equal(AGREED.filter((r) => / \| (Thread alone|Anybody) \| /.test(r)).length, 4, 'a report, the stop, one version back, and the block of releases');
 });
 
 test('NF-OPS37: the card takes its own section and the steps of the chosen platform, and nothing around them', () => {

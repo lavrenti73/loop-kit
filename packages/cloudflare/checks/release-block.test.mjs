@@ -7,7 +7,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writ
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RELEASE_BLOCK } from './prelive-guard.mjs';
+import { RELEASE_BLOCK, releaseBlockErrors } from './prelive-guard.mjs';
 import { PREVIEW_DEPLOY, PRODUCTION_DEPLOY } from './prelive-bindings.mjs';
 import { FILE, parse } from '../../../scripts/release-block.mjs';
 
@@ -38,8 +38,13 @@ test('NF-PRE6: after going back, the build of main does not go live until the fi
   const r = p.deploy();
   assert.notEqual(r.status, 0); assert.doesNotMatch(r.stdout, /DEPLOYED/);
   assert.ok(r.stderr.includes('"#12"') && r.stderr.includes(VERSION) && r.stderr.includes(FILE), r.stderr);
-  rmSync(p.file); // what the pull request of the correction does
+  assert.match(r.stderr, /without a correction, only the owner's word/);
+  rmSync(p.file); // what the pull request of the correction does, or a commit on the owner's word
   assert.match(p.deploy().stdout, /DEPLOYED/);
+});
+
+test('NF-PRE6: this checkout holds no block; while it does, this test says why the check is red', () => {
+  assert.deepEqual(releaseBlockErrors([ROOT]), []);
 });
 
 test('NF-PRE6: the file blocks by being there: empty, broken, a folder, a link to nothing', (t) => {
