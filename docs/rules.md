@@ -50,10 +50,11 @@ The repository is the authority. Project memory holds habits and style only. Fol
 | What a successor thread needs | `docs/handoffs/<date>-<slug>.md`, one per ended thread (section 20) | The thread that ends |
 | Live state, in progress, next steps | The coordinator's status report, on demand | Coordinator |
 
-- No status file and no build log. The daily count holds totals, never the state of one item. The coordinator reads state from threads, pull requests, issues and the feature register.
-- No stage is stored. "In review", "Ready to merge" or "Live, checks open" follow from the pull request and its issues.
+- **Threads read these files, people read pages.** A command makes each page from them; nobody edits a page by hand ([README.md](README.md)).
+- No status file and no build log. The daily count holds totals, never the state of one item.
+- No stage is stored: it follows from the pull request and its issues.
 - When memory and the repository disagree, the repository wins, and the coordinator tells {{OWNER}}.
-- No header carries a change log: Git keeps the history.
+- No change log in a header: Git keeps it.
 - Closed archives (`docs/archive/`) are never edited.
 
 ## 2. Hard limits
@@ -396,7 +397,7 @@ Method in full: [risk/risk-management.md](risk/risk-management.md). Register: [r
 - **Who identifies.** Any thread that meets a risk of any kind adds a row the same day, state `Proposed`, in a docs-only commit. It rates severity, occurrence and detection from 1 to 10 and reads the Action Priority (AP) H, M or L from the table of the method. C, Critical, stands above it.
 - **Who treats.** Code: a Build slice. A change of what the app does: Ideation. An owner's step: {{OWNER}}, with steps. The coordinator routes each.
 - **Who accepts.** Nobody accepts C. {{OWNER}} accepts AP H and M. The rating thread may accept AP L and lists it in the next monthly digest. A move to C or H goes to {{OWNER}} the same day.
-- A C risk keeps its part from going live. No other row does, and no check reads them (P6). A risk a gate can close becomes a gate, and its row closes.
+- A C risk keeps its part from going live. No other row does, and no check stops on one (P6). A risk a gate can close becomes a gate, and its row closes.
 
 ## 18. Mandatory diagrams
 

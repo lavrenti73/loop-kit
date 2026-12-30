@@ -162,7 +162,8 @@ test('NF-OPS37: the page shows every part, and each decision under the one who t
   assert.equal(under('Claude does this alone and tells you at once'), '<li>Stop the shop</li><li>Put the old shop live</li>');
   assert.equal(under('This waits for your word, each time'), '<li>Restore the orders</li>');
   assert.equal(under('Only you can do this'), '<li>Change a password</li>');
-  assert.doesNotMatch(html, /<!--PART|undefined|Not tried yet/);
+  assert.doesNotMatch(html, /<!--PART|undefined|Not tried yet|All pages/);
+  assert.match(page({ ...FACTS, home: 'index.html' }, project()), /<a href="index\.html">All pages<\/a>/, 'behind the start page it leads back');
   const never = project([], [['2027-01-05, on the copy', 'never']]);
   assert.match(page({ ...FACTS, changed: true }, never), /Not tried yet[\s\S]*not saved yet/);
   assert.equal(notes(never).length, 1);

@@ -20,6 +20,8 @@
     "incident-card": "node --disable-warning=ExperimentalWarning scripts/incident-card.mjs",
     "release-block": "node scripts/release-block.mjs",
     "rehearsal": "node packages/cloudflare/scripts/rehearsal.mjs",
+    "risks": "node --disable-warning=ExperimentalWarning scripts/risks.mjs",
+    "pages": "node --disable-warning=ExperimentalWarning scripts/pages.mjs",
     "phase-gates": "node --disable-warning=ExperimentalWarning scripts/phase-gates.mjs",
     "mutate": "node scripts/mutate.mjs",
     "pr:gates": "node scripts/pr-gates.mjs",
