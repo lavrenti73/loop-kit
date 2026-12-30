@@ -8,7 +8,7 @@ A template repository for building an app with a Claude coordinator project and 
 |---|---|---|
 | Rules | `docs/rules.md` | Thread types, gates, the review loop on another model, the stop point, docs to `main` and code by pull request |
 | Requirements and V&V | `docs/requirements/`, `docs/verification/` | Feature register, NF catalogue, needs and requirements with "Fails if", trace method and matrix, review activities A1 to A17, list of harms with the proof against each |
-| Architecture | `docs/architecture/` | Component catalogue, diagram register DG-1 to DG-10, starter diagrams, data-flow diagram |
+| Architecture | `docs/architecture/` | Component catalogue, the five views, diagram register DG-1 to DG-12, starter diagrams, data-flow diagram |
 | Risk | `docs/risk/` | FMEA risk method (S, O, D, AIAG-VDA Action Priority), register with 20 seed risks, threat model by boundary |
 | Norms | `docs/requirements/norms.md` | Normative framework and the NFR loop NL1 to NL6 |
 | Improvement | `docs/improvement/` | PDCA cycle and lessons, with 11 inherited lessons |
@@ -62,6 +62,7 @@ Change the loop here first, by pull request. Apps made earlier do not follow on 
 | `npm run budget` | Writes the budget as a web page, `dist/budget.html`; `-- --notes` lists what waits for the owner, old prices and months without a payment |
 | `npm run risks` | Writes the risk register as a web page, `dist/risks.html`; `-- --notes` lists what waits for the owner and which reviews are late |
 | `npm run pages` | Writes all pages for people, with their start page, to `dist/pages/` |
+| `npm run phase-gates` | Prints where each feature stands between business needs, product needs, system requirements and architecture, and what the program sees against its next gate (`docs/verification/phase-gates.md`); `-- --counts` shows what each criterion found |
 | `npm run pr:gates -- --pr <n>` | Runs the PR gates on one pull request |
 | `npm run claim -- status` | Team mode: lists who holds what; `take`, `wait`, `release` and the others are in `docs/team-work.md` section 4 |
 | `npm run reconcile -- changes --since <commit>` | Team mode: what changed on `main` since a sync, grouped by who must be told; `run`, `report` and the others are in `docs/team-work.md` section 10 |

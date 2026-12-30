@@ -20,6 +20,7 @@
     "budget": "node --disable-warning=ExperimentalWarning scripts/budget.mjs",
     "risks": "node --disable-warning=ExperimentalWarning scripts/risks.mjs",
     "pages": "node --disable-warning=ExperimentalWarning scripts/pages.mjs",
+    "phase-gates": "node --disable-warning=ExperimentalWarning scripts/phase-gates.mjs",
     "mutate": "node scripts/mutate.mjs",
     "pr:gates": "node scripts/pr-gates.mjs",
     "claim": "node scripts/claim.mjs",
