@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createContext, runInContext } from 'node:vm';
 import * as f from './figures.mjs';
-import { ROOT } from './config.mjs';
+import { CONFIG, ROOT } from './config.mjs';
 import { count, line, merged } from '../scripts/count-figures.mjs';
 import { days, page } from '../scripts/figures.mjs';
 
@@ -174,6 +174,11 @@ test('NF-OPS44: a run that was still going at its count is read again by the nex
   const lost = at('failure', { broken: ['/actions/workflows'] });
   assert.deepEqual(lost.mended, []);
   assert.match(lost.problems.join(), /the night run after 2026-01-03: gh: Gone/);
+  const missing = project({ [f.FILE]: text.replace('unfinished', 'missing') });
+  assert.deepEqual(count({ root: missing, gh: github({ nights: [run(1, '2026-01-04T02:40:00Z', 'failure')] }).gh, now: NOW, timeZone }).mended, [], 'a night without a run is not read again');
+  // A count at 00:30 in Warsaw is still on the day before in UTC; the night ends at that count, not a day earlier.
+  const midnight = project({ [f.FILE]: figures({ ...row, counted_at: '2026-01-03T23:30:00Z' }) });
+  assert.deepEqual(count({ root: midnight, gh: github({ nights: [run(1, '2026-01-03T23:20:00Z', 'failure')] }).gh, now: Date.parse('2026-01-04T05:00:00Z'), timeZone }).mended.map((r) => r.night_run), ['test failed']);
   // The night of the unfinished row starts at the count before it, not a day before its own.
   const later = project({ [f.FILE]: figures({ date: '2026-01-02', counted_at: '2026-01-03T06:00:00Z', night_run: 'green' }, { ...row, counted_at: '2026-01-04T05:00:00Z' }) });
   const early = [run(1, '2026-01-03T05:30:00Z', 'failure'), run(2, '2026-01-04T02:40:00Z')];
@@ -182,6 +187,27 @@ test('NF-OPS44: a run that was still going at its count is read again by the nex
   const two = project({ [f.FILE]: figures({ date: '2026-01-02', counted_at: '2026-01-04T02:45:00Z', night_run: 'unfinished' }, { date: '2026-01-03', counted_at: '2026-01-04T02:45:00Z', night_run: 'green' }) });
   const nights = [run(1, '2026-01-03T02:40:00Z', 'cancelled'), run(2, '2026-01-04T02:40:00Z')];
   assert.deepEqual(count({ root: two, gh: github({ nights, log: '' }).gh, now: Date.parse('2026-01-04T05:00:00Z'), timeZone }).mended.map((r) => [r.date, r.night_run]), [['2026-01-02', 'cut off']]);
+});
+
+test('NF-OPS44: the command writes the mended rows and the new ones into the file; a dry run writes nothing', () => {
+  const now = Date.now(), day = (days) => f.plus(f.dayOf(now, CONFIG.app.timeZone), -days), counted = `${day(1)}T12:00:00Z`;
+  const text = figures({ date: day(2), counted_at: counted, night_run: 'unfinished', own_findings: 7 }), root = project({ [f.FILE]: text });
+  for (const dir of ['checks', 'scripts', 'packages']) if (existsSync(join(ROOT, dir))) cpSync(join(ROOT, dir), join(root, dir), { recursive: true });
+  for (const file of ['package.json', 'loop.config.json']) if (existsSync(join(ROOT, file))) cpSync(join(ROOT, file), join(root, file));
+  // A stand-in for `gh`: one night run, which was cancelled an hour before the older count.
+  const runs = JSON.stringify({ workflow_runs: [run(1, `${day(1)}T11:00:00Z`, 'cancelled')] });
+  mkdirSync(join(root, 'bin'));
+  writeFileSync(join(root, 'bin/gh'), `#!/bin/sh\ncase "$2" in *nightly.yml*) echo '${runs}';; */jobs*) echo '{"jobs":[]}';; */issues*) echo '[]';; *) echo '{"private":false}';; esac\n`, { mode: 0o755 });
+  const command = (...args) => spawnSync(process.execPath, [join(root, 'scripts/count-figures.mjs'), ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}` } });
+  const file = () => readFileSync(join(root, f.FILE), 'utf8'), dry = command('--dry-run');
+  assert.equal(dry.status, 0, dry.stderr);
+  assert.equal(file(), text);
+  const wrote = command();
+  assert.equal(wrote.status, 0, wrote.stderr);
+  const lines = file().trimEnd().split('\n');
+  assert.deepEqual(lines.slice(1), dry.stdout.trimEnd().split('\n').map((l, i) => (i ? l.replace(/^([^,]*),[^,]*/, `$1,${lines[2].split(',')[1]}`) : l)));
+  assert.match(lines[1], new RegExp(`^${day(2)},${counted},cut off,,,,,7,`));
+  assert.match(lines[2], new RegExp(`^${day(1)},[^,]+,missing,`));
 });
 
 test('NF-OPS44: a run that was started again counts with its first attempt, and a bad run is not hidden by a good one', () => {
