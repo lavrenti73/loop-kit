@@ -84,6 +84,9 @@ test('NF-OPS1: G1 fails for a requirement with no need, an unknown need, an unkn
   fails(g1(withReq(M, { derived: 'NORM-NOWHERE Art. 1' }), LG), /NORM-NOWHERE, which no document defines/);
   const [norm] = loadSources(M).norms.keys();
   assert.deepEqual(g1(withReq(M, { derived: norm }), LG).filter((x) => x.msg.includes(REQ)), [], 'a norm of the register is a source');
+  const { origins } = loadSources(M);
+  origins.get(REQ).sources = [{ kind: 'clause', id: `${norm} Art. 1`, file: '', line: 1, named: false }];
+  fails(g1(withReq(M, { derived: 'nothing' }), LG, { origins }), /F001-R1 names no need/);
   const c = copy(M); c.specs.push({ file: 'docs/specs/new-feature.md', requirements: [], diagrams: [], hasTable: false });
   fails(g1(c, LG), /no "Requirements" table/);
   const d = copy(M); d.needs.set('F001-N2', { ...M.needs.get('F001-N1'), id: 'F001-N2' });

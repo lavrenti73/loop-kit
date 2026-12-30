@@ -7,7 +7,8 @@
 //   must-never-happen.md, risk-register.md   harms MN-<X><n> and risks RSK-<n>
 //
 // A requirement names its sources in one cell: "Derived from" in a specification, "Was" in nfr.md. The reason is read
-// from them and is never typed, so that it cannot disagree with them. A cell without a known source gives no reason.
+// from them and is never typed, so that it cannot disagree with them. A cell without a known source gives no reason,
+// and neither does a norm before the owner has said "Yes" to it in the register.
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { RE, col, idsIn, tables } from './model.mjs';
@@ -19,7 +20,7 @@ const RISKS = 'docs/risk/risk-register.md';
 /** A rule of the loop, as nfr.md names it: "rules s. 13", "P1", or a file with or without its section. */
 const RULE = /\b[\w-]+(?:\.md)? s\. \d+|\bP\d+\b|[\w./-]+\.md\b/;
 export const REASONS = ['business', 'legal', 'normative', 'quality'];
-/** The reason behind each kind of source. A norm and its clauses have the reason of the norm's kind. */
+/** The reason behind each kind of source. A norm that applies, and its clauses, have the reason of the norm's kind. */
 const REASON_OF = {
   need: 'business',
   decision: 'business',
@@ -119,19 +120,35 @@ function recordOf(m, requirement) {
   return [...m.needs.values()].find((n) => n.feature === requirement.feature)?.file;
 }
 
-/** The norms and clauses that a cell names: "NORM-GDPR Art. 30; NORM-ASVS 5.1.1". Without a clause: the norm. */
+/** What stands between commas after the names of clauses and other sources are taken out, and holds a number: a
+ *  clause that the map does not have. */
+function strangers(rest, found) {
+  const others = /\b(?:MN-[A-Z]|RSK-|N?F[\w-]*-[A-Z]*)\d+\b|\bdecision \d+\b|[\w-]*\d{4}-\d\d-\d\d[\w-]*/gi;
+  const left = found.reduce((text, re) => text.replace(re, ''), rest);
+  return left
+    .replace(others, '')
+    .replace(new RegExp(RULE, 'g'), '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter((x) => /\d/.test(x));
+}
+
+/** The norms and clauses that a cell names: "NORM-GDPR Art. 30; NORM-ASVS 5.1.1". Without a clause: the norm.
+ *  Where the norm has a clause map, a clause that is not in it is unknown. */
 export function normsIn(cell, { norms, clauses }) {
   const out = [],
     unknown = [];
   for (const [text, id] of plain(cell).matchAll(/(NORM-[A-Z][A-Z0-9]*)(?:(?!NORM-)[^;])*/g)) {
     const rest = text.slice(id.length);
-    const names = (c) => {
+    const named = (c) => {
       const words = c.clause.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return new RegExp(`(?<![\\w.])${words}(?!\\.?\\w|\\()`).test(rest);
+      return new RegExp(`(?<![\\w.])${words}(?!\\.?\\w|\\()`);
     };
-    const found = [...clauses.values()].filter((c) => c.norm === id && names(c)).map((c) => c.id);
-    if (found.length) out.push(...found);
+    const map = [...clauses.values()].filter((c) => c.norm === id);
+    const found = map.filter((c) => named(c).test(rest));
+    if (found.length) out.push(...found.map((c) => c.id));
     else (norms.has(id) ? out : unknown).push(id);
+    if (map.length) unknown.push(...strangers(rest, found.map(named)).map((x) => `${id} ${x}`));
   }
   return { named: [...new Set(out)], unknown: [...new Set(unknown)] };
 }
@@ -147,8 +164,14 @@ function decisionsIn(m, base, row, cell) {
   return { records: records.map((r) => ({ ...r, line: lineOf(r) })), vague };
 }
 
-/** Where one requirement comes from: {sources, unknown, reasons}. A source is {kind, id, file, line}.
- *  No reason means that its cell names no source: to settle. */
+/** The reason a source gives; none for a norm that the owner has not said "Yes" to. */
+function reasonOf({ norms, clauses }, { kind, id }) {
+  const norm = norms.get(clauses.get(id)?.norm ?? id);
+  return REASON_OF[kind] ?? (norm.applies === 'yes' ? norm.reason : undefined);
+}
+
+/** Where one requirement comes from: {sources, unknown, reasons}. A source is {kind, id, file, line, named}. It is
+ *  not named where only the clause map lists the row, under "Existing cover". No reason means: to settle. */
 function originOf(m, base, row) {
   const cell = plain(row.derived ?? row.was);
   const { named, unknown } = normsIn(cell, base);
@@ -169,10 +192,14 @@ function originOf(m, base, row) {
   ];
   if (m.threats.has(row.id)) found.push(['threat', row.id, row]);
   if (!found.length && row.was !== undefined && RULE.test(cell)) found.push(['rule', cell, row]);
-  const sources = found.map(([kind, id, { file, line }]) => ({ kind, id, file, line }));
-  const reasonOf = ({ kind, id }) =>
-    REASON_OF[kind] ?? base.norms.get(base.clauses.get(id)?.norm ?? id).reason;
-  const reasons = new Set(sources.map(reasonOf));
+  const sources = found.map(([kind, id, { file, line }]) => ({
+    kind,
+    id,
+    file,
+    line,
+    named: kind !== 'clause' || named.includes(id),
+  }));
+  const reasons = new Set(sources.map((x) => reasonOf(base, x)));
   return {
     sources,
     unknown: [...unknown, ...vague, ...dangers.filter(([, , at]) => !at).map(([, id]) => id)],

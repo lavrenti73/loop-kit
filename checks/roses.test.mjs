@@ -17,13 +17,13 @@ const FENCE = '```';
 const drawing = (...lines) => [`${FENCE}mermaid`, ...lines, FENCE].join('\n');
 const PROJECT = {
   'docs/requirements/feature-register.md': '| F | Title | Priority | Maturity |\n|---|---|---|---|\n| F002 | Orders | High | M4 |\n| F003 | Letters | Dropped on 1 May | M1 |\n',
-  'docs/decisions/2026-01-01-orders.md': '# Orders\n\n## Decisions\n\n1. Orders are stored.\n2. **The log is open** to the owner.\n\n## Needs\n\n| ID | Need | Acceptance criterion |\n|---|---|---|\n| F002-N1 | A customer can order | An order is stored |\n',
+  'docs/decisions/2026-01-01-orders.md': '# Orders\n\n## Decisions\n\n1. Orders are stored.\n2. **The log is open** to the owner.\n\n## Choices beyond the decisions\n\n3. A choice.\n\n## Norms and risks touched\n\nNF-KEEP3 (new).\n\n## Needs\n\n| ID | Need | Acceptance criterion |\n|---|---|---|\n| F002-N1 | A customer can order | An order is stored |\n',
   'docs/specs/orders.md': `# Orders\n\n## Requirements\n\n| ID | Requirement | Kind | Derived from | Allocated to | Verified by | Fails if |\n|---|---|---|---|---|---|---|
 | F002-R1 | An order is stored | F | F002-N1; NORM-PRIV Art. 5; MN-M1 | C2.Shop, C3.src/orders.js | Test | none is stored |
 | F002-R2 | The owner reads the log | F | decision 2 | C1.Owner | Inspection | the log is empty |
 | F002-R3 | Orders last ten years | F | F002-N1 | C2.Store | Test | one is gone |\n
 ### F002-S1: a customer orders\n\nRealises: F002-R1\n\n${drawing('sequenceDiagram', '  participant O as C1.Owner', '  participant S as C2.Shop', '  O->>S: http.post /orders', '  S->>S: store.update orders status open')}\n`,
-  'docs/requirements/norms.md': '| ID | Norm, version | Kind | Applies | Level or scope |\n|---|---|---|---|---|\n| NORM-PRIV | Privacy law | Law | Yes | Art. 5 |\n| NORM-WEB | Web standard | Standard | To set | |\n| NORM-SHIP | Shipping law | Law | No | |\n| NORM-BARE | Bare law | Law | Yes | |\n',
+  'docs/requirements/norms.md': '| ID | Norm, version | Kind | Applies | Level or scope |\n|---|---|---|---|---|\n| NORM-PRIV | Privacy law | Law | Yes | Art. 5 |\n| NORM-WEB | Web standard | Standard | To set | |\n| NORM-SHIP | Shipping law | Law | No | |\n| NORM-BARE | Bare law | Law | Yes | |\n| NORM-CODE | Code standard | Standard | Yes | |\n| NORM-LIC | Licence | Terms | Yes | |\n',
   'docs/requirements/norms/NORM-PRIV.md': '| Clause | What it asks of this app | Existing cover | State | Deadline |\n|---|---|---|---|---|\n| Art. 5 | Only needed data | F002-R1 | Covered | |\n| Art. 5(1)(c) | Little data | NF-KEEP1 | Gap: no limit | 1 June |\n| Art. 50 | Transfers | F002-R99 | Unsure | |\n',
   'docs/verification/must-never-happen.md': '| ID | Must never happen |\n|---|---|\n| MN-M1 | A customer pays twice |\n',
   'docs/risk/risk-register.md': '| ID | Risk: cause, event, effect |\n|---|---|\n| RSK-1 | The shop is closed |\n',
@@ -108,7 +108,7 @@ test('NF-OPS30: sequences, state machines and activities are elements of their o
 });
 
 test('NF-OPS30: what the map cannot place is named, with its file', () => {
-  assert.equal(MAP.notes.length, 5, MAP.notes.join('\n'));
+  assert.equal(MAP.notes.length, 7, MAP.notes.join('\n'));
   assert.match(MAP.notes.join('\n'), /NORM-BARE applies and has no clause map/);
   assert.match(MAP.notes.join('\n'), /NORM-PRIV\.md:5 Art\. 50 has the state "Unsure"/);
   assert.match(MAP.notes.join('\n'), /NORM-PRIV Art\. 50 is covered by F002-R99, which no document defines/);
@@ -224,11 +224,14 @@ test('NF-OPS30: the page escapes every text of the project, on every page, in th
     return x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, plant(y, k)])) : x;
   };
   const map = plant({ ...STATE, ...MAP });
+  for (const n of map.nodes.filter((x) => x.kind === 'clause')) n.state = n.state.replace(evil, '');
   const fail = async () => { throw new Error(evil); };
   const pages = [];
   for (const at of [open(map), open(map, fail)]) {
     for (const { slug } of map.nodes) pages.push(await at(slug), await at(`d-${slug}`));
-    pages.push(await at('matrix'));
+    pages.push(await at('matrix'), await at('norms'));
+    const { '#detail': first } = await at('overview');
+    for (const [, list] of first.matchAll(/href="#(list\/[^"]*)"/g)) pages.push(await at(list.replace(/&#39;/g, "'").replace(/&amp;/g, '&')));
   }
   const html = pages.flatMap((x) => Object.values(x)).join('\n');
   assert.ok(html.split('&quot;&#39;&lt;evil&gt;').length > 1000, 'the planted text is on the pages');
@@ -271,11 +274,13 @@ test('NF-OPS30: a requirement leads to its norm, clause, harm, risk and decision
   linked('NORM-PRIV Art. 5', 'zoom_out', 'NORM-PRIV');
   linked('F002-R2', 'decided_in', 'decision:2026-01-01-orders');
   linked('F002-N1', 'decided_in', 'decision:2026-01-01-orders');
+  linked('NF-KEEP3', 'touched_by', 'decision:2026-01-01-orders');
+  assert.ok(!has('NF-KEEP3', 'decided_in', 'decision:2026-01-01-orders'), 'a record that only touches a row is not its source');
   const reasons = (id) => NODE.get(id).reasons;
   assert.deepEqual(reasons('F002-R1'), ['business', 'legal', 'quality']);
   assert.deepEqual(reasons('F002-R2'), ['business']);
   assert.deepEqual(reasons('NF-KEEP1'), ['legal'], 'the clause map names the row, so its rule is not its only source');
-  assert.deepEqual(reasons('NF-KEEP2'), ['normative', 'quality']);
+  assert.deepEqual(reasons('NF-KEEP2'), ['quality'], 'its norm is not decided');
   assert.deepEqual(reasons('NF-KEEP3'), ['quality'], 'a rule of the loop');
   assert.deepEqual(reasons('NF-KEEP4'), [], 'a row without a source has no reason');
   assert.deepEqual(reasons('NF-SEC1'), ['quality']);
@@ -290,10 +295,21 @@ test('NF-OPS30: a source is given with its file and line; a decision outside a s
     if (nfrs.has(id)) nfrs.set(id, { ...nfrs.get(id), ...change });
     return loadSources({ ...m, nfrs }).origins.get(id);
   };
-  assert.deepEqual(origin('F002-R2').sources, [{ kind: 'decision', id: 'decision:2026-01-01-orders', file: 'docs/decisions/2026-01-01-orders.md', line: 6 }]);
+  assert.deepEqual(origin('F002-R2').sources, [{ kind: 'decision', id: 'decision:2026-01-01-orders', file: 'docs/decisions/2026-01-01-orders.md', line: 6, named: true }]);
   assert.deepEqual(origin('F002-R1').sources.map((x) => x.kind), ['need', 'clause', 'harm']);
   assert.deepEqual(origin('NF-KEEP4', { was: 'decision 2' }), { sources: [], unknown: ['a decision without its record'], reasons: [] });
   assert.deepEqual(origin('NF-KEEP4', { was: '2026-01-01-orders decision 2' }).sources[0].line, 6);
+  const reasons = (was) => origin('NF-KEEP4', { was }).reasons;
+  assert.deepEqual([reasons('NORM-LIC'), reasons('NORM-CODE'), reasons('NORM-PRIV Art. 5')], [['legal'], ['normative'], ['legal']]);
+  assert.deepEqual([reasons('NORM-SHIP'), reasons('NORM-WEB')], [[], []], 'a norm with "No" or "To set" gives no reason');
+  const clauses = (was) => [origin('NF-KEEP4', { was }).sources.map((x) => x.id), origin('NF-KEEP4', { was }).unknown];
+  assert.deepEqual(clauses('NORM-PRIV Art. 99'), [['NORM-PRIV'], ['NORM-PRIV Art. 99']]);
+  assert.deepEqual(clauses('NORM-PRIV Art. 5, Art. 99; decision'), [['NORM-PRIV Art. 5'], ['NORM-PRIV Art. 99']]);
+  assert.deepEqual(clauses('NORM-PRIV Art. 5(1)(c)'), [['NORM-PRIV Art. 5(1)(c)'], []]);
+  assert.deepEqual(clauses('NORM-PRIV Art. 5.1'), [['NORM-PRIV'], ['NORM-PRIV Art. 5.1']]);
+  assert.deepEqual(clauses('NORM-PRIV XArt. 5'), [['NORM-PRIV'], ['NORM-PRIV XArt. 5']]);
+  assert.deepEqual(clauses('NORM-PRIV Art. 5, rules s. 4, MN-M1'), [['NORM-PRIV Art. 5', 'MN-M1'], []], 'another source is no clause');
+  assert.deepEqual(clauses('NORM-BARE Art. 7'), [['NORM-BARE'], []], 'no map, no clause to compare with');
   assert.deepEqual(origin('NF-KEEP4', { was: 'NORM-X; RSK-9' }).unknown, ['NORM-X', 'RSK-9']);
 });
 
@@ -314,6 +330,35 @@ test('NF-OPS30: the page opens with the overview, and each number on a page open
   }
 });
 
+test('NF-OPS30: a harm or a risk leads to the rows that guard against it, and is no requirement itself', async () => {
+  const at = open(MAP);
+  for (const [id, row] of [['MN-M1', 'F002-R1'], ['RSK-1', 'NF-KEEP2']]) {
+    const { '#detail': html } = await at(NODE.get(id).slug);
+    const stop = (name) => html.match(new RegExp(`<h4>${name}<small>\\d+</small></h4>.*?(?=<h4>|$)`, 's'))[0];
+    assert.match(stop('Need'), new RegExp(`>${id}</a>`));
+    assert.match(stop('Requirement'), new RegExp(`>${row}</a>`));
+    assert.doesNotMatch(stop('Requirement'), new RegExp(`>${id}</a>`));
+  }
+});
+
+test('NF-OPS30: the page of a row says that a norm it names is not decided, or does not apply', async () => {
+  const page = async (applies) => {
+    const nodes = MAP.nodes.map((n) => (n.id === 'NORM-WEB' ? { ...n, applies } : n));
+    return (await open({ ...MAP, nodes })(NODE.get('NF-KEEP2').slug))['#detail'];
+  };
+  assert.match(await page('open'), /NORM-WEB: not decided/);
+  assert.match(await page('no'), /NORM-WEB: does not apply/);
+  assert.doesNotMatch(await page('yes'), /NORM-WEB: /);
+});
+
+test('NF-OPS30: a decision stands under Need exactly where it gives a reason', () => {
+  for (const { nodes, links } of [MAP, traceMap(loadModel())]) {
+    const of = new Map(nodes.map((n) => [n.id, n]));
+    const wrong = links.filter((l) => l.type === 'decided_in' && of.get(l.from).reasons && !of.get(l.from).reasons.includes('business'));
+    assert.deepEqual(wrong, []);
+  }
+});
+
 test('NF-OPS30: the head names the commit, and leaves it out where there is none', async () => {
   assert.match((await open(MAP)(''))['#meta'], / · built from <a [^>]*>aaaaaaa, 2026-01-01<\/a>$/);
   assert.match((await open({ ...MAP, repo: '', commit: '', commitDate: '' })(''))['#meta'], /requirements reach code$/);
@@ -324,10 +369,10 @@ test('NF-OPS30: the overview counts reach, reasons, norms and parts; an unknown 
   const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
   assert.match(text, /Code 1 of 5, 4 missing/);
   assert.match(text, /Legal .{0,60} 2 /);
-  assert.match(text, /To settle .{0,60} 1 /);
-  assert.match(text, /It applies: 2 To decide: 1 It does not apply: 1/);
+  assert.match(text, /To settle .{0,90} 1 /);
+  assert.match(text, /It applies: 4 To decide: 1 It does not apply: 1/);
   assert.match(text, /Non-functional, area KEEP 4 n\/a complete n\/a 2 missing n\/a/);
-  for (const hash of ['list/nothing/x', 'list/reason/x', 'list/%', 'list/__proto__']) assert.equal((await at(hash))['#detail'], html, hash);
+  for (const hash of ['list/nothing/x', 'list/reason/x', 'list/%', 'list/__proto__', '__proto__', 'constructor', 'list/norms/constructor', 'list/reason/toString', 'list/clauses/x', 'list/stop/Code/x', 'list/part/F002 requirements/x']) assert.equal((await at(hash))['#detail'], html, hash);
 });
 
 test('NF-OPS30: the page of laws and norms shows each clause with its state and what answers it', async () => {

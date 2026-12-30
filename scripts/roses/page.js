@@ -69,7 +69,7 @@
     legal: ['Legal', 'a law or terms ask for it'],
     normative: ['Normative', 'a standard asks for it'],
     quality: ['Quality', 'it guards against a harm, a risk or a threat, or keeps a rule of the loop'],
-    '': ['To settle', 'its row names no source that the map knows'],
+    '': ['To settle', 'its row names no known source, or only a law or norm that nobody has said Yes to'],
   };
   const reasonsOf = (n) => (n.reasons?.length ? n.reasons : ['']);
   const why = (n) => reasonsOf(n).map((r) => REASON[r][0]).join(', ');
@@ -77,6 +77,7 @@
   const REL = {
     derives_from: ['Derives from', 'Requirements derived from it'],
     decided_in: ['Decided in', 'Decides on'],
+    touched_by: ['Touched by', 'Touches'],
     allocated_to: ['Allocated to', 'Requirements allocated to it'],
     refined_by: ['Zoom in: refined by', 'Refines (zoom out to)'],
     zoom_out: ['Zoom out to (parent)', 'Contains (zoom in to)'],
@@ -179,7 +180,7 @@
       return { needs: [n.id], reqs: uniq(asked).filter((x) => isItem(node(x))), feats: [] };
     }
     const feats = outs(n.id, 'zoom_out');
-    if (n.kind === 'need') return { needs: [n.id], reqs: ins(n.id, 'derives_from'), feats };
+    if (['need', 'harm', 'risk'].includes(n.kind)) return { needs: [n.id], reqs: ins(n.id, 'derives_from'), feats };
     const needs = [...outs(n.id, 'derives_from'), ...outs(n.id, 'decided_in')];
     return { needs, reqs: [n.id], feats };
   }
@@ -286,12 +287,19 @@
       n.kind === 'sequence' ? 'The code of its participants.' : 'Its own, and that of its parts.';
     return code.length ? section('Code', chips(code, { icons: false }, 40), hint) : '';
   }
+  /** The norms a row names that the owner has not said "Yes" to: they give no reason. */
+  function undecided(n) {
+    const norms = outs(n.id, 'derives_from').map((x) => (node(x).kind === 'clause' ? outs(x, 'zoom_out')[0] : x));
+    const open = uniq(norms).filter((x) => node(x).kind === 'norm' && node(x).applies !== 'yes');
+    return open.map((x) => `${esc(x)}: ${node(x).applies === 'no' ? 'does not apply' : 'not decided'}`).join('; ');
+  }
   function facts(n) {
     const rows = [
       ['Feature', n.feature && node(n.feature) && chip(n.feature, { icons: false })],
       ['Class', n.class && (n.class === 'F' ? 'Functional (F)' : 'Non-functional (NF)')],
       ['Area', esc(n.area)],
       ['Why', isItem(n) && `${why(n)}: ${reasonsOf(n).map((r) => REASON[r][1]).join('; ')}`],
+      ['Named, gives no reason', isItem(n) && undecided(n)],
       [n.kind === 'norm' ? 'Applies' : 'State', esc(n.said || n.state)],
       ['Level or scope', esc(n.level)],
       ['Existing cover', esc(n.cover)],
@@ -624,20 +632,24 @@
   const APPLIES = { yes: 'It applies', open: 'To decide', no: 'It does not apply' };
   const normsThat = (key) => D.nodes.filter((n) => n.kind === 'norm' && n.applies === key);
   const clausesOf = (state) => D.nodes.filter((n) => n.kind === 'clause' && n.state === state);
+  const own = (table, key) => (Object.hasOwn(table, key) ? table[key] : undefined);
+  const isStop = (name) => STOPS.some(([stop]) => stop === name);
+  const HAS = { present: 'have', missing: 'miss' };
   /** Each kind of list: the title and the nodes for the rest of the address. No title: no such list. */
   const LISTS = {
     stop: (stop, what) => [
-      STOPS.some(([name]) => name === stop) && `${stop}: requirements that ${what === 'missing' ? 'miss' : 'have'} it`,
+      isStop(stop) && own(HAS, what) && `${stop}: requirements that ${HAS[what]} it`,
       nodesIn(atStop(itemRows(), stop, what)),
     ],
     part: (part, stop) => {
       const rows = itemRows().filter((r) => partOf(r.n) === part);
-      const title = rows.length && (stop ? `${part}: ${stop} is missing` : part);
+      const known = rows.length && (stop === undefined || isStop(stop));
+      const title = known && (stop ? `${part}: ${stop} is missing` : part);
       return [title, nodesIn(stop ? atStop(rows, stop, 'missing') : rows)];
     },
-    reason: (key) => [REASON[key] && `Why: ${REASON[key][0]}`, withReason(key)],
-    norms: (key) => [APPLIES[key] && `Laws and norms: ${APPLIES[key].toLowerCase()}`, normsThat(key)],
-    clauses: (state) => [`Clauses: ${state || 'no known state'}`, clausesOf(state)],
+    reason: (key) => [own(REASON, key) && `Why: ${REASON[key][0]}`, withReason(key)],
+    norms: (key) => [own(APPLIES, key) && `Laws and norms: ${APPLIES[key].toLowerCase()}`, normsThat(key)],
+    clauses: (state) => [(!state || clausesOf(state).length) && `Clauses: ${state || 'no known state'}`, clausesOf(state)],
     of: (slug, stop) => {
       const id = SLUG.get(slug),
         [, list] = STOPS.find(([name]) => name === stop) ?? [];
@@ -911,7 +923,7 @@
     closeDrawing();
     if (SLUG.has(hash)) show(SLUG.get(hash));
     else if (hash.startsWith('list/') && list(hash.slice(5))) return;
-    else (VIEWS[hash] ?? overview)();
+    else (own(VIEWS, hash) ?? overview)();
   }
   const VIEWS = { matrix, norms, overview };
   const go = (hash) => {

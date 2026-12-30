@@ -109,7 +109,7 @@ function addNorms(g, { norms, clauses, harms, risks }) {
 function addRecords(g, m, { records }) {
   for (const { id, title, file, line, decisions, rows } of records.values()) {
     g.node(id, 'decision', title, file, { line, decisions });
-    for (const x of rows) g.link(x, 'decided_in', id);
+    for (const x of rows) g.link(x, 'touched_by', id);
   }
   for (const n of m.needs.values()) g.link(n.id, 'decided_in', records.get(n.file).id);
 }
