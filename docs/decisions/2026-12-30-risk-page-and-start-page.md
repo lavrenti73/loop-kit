@@ -1,12 +1,13 @@
 # A page for the risks, one start page, and the rule that people read pages
 
-Thread: "Add risk and cost pages". Status: asked for by the kit's owner on 2026-12-30; prepared on the coordinator's word. It takes effect with the merge of its pull request.
+Thread: "Add risk and cost pages". Status: asked for by the kit's owner on 2026-12-30; prepared on the coordinator's word. It took effect with [PR 43](https://github.com/lavrenti73/loop-kit/pull/43).
 
 ## The kit owner's words
 
 - 2026-12-30, 09:23 CET: "there is very important fact: md files in github are for threads (AI) - the html pages are for humans."
 - 2026-12-30, 11:43 CET: "ok what I miss is ecosystem (dev tools, software tools) and budget / costs and risk tables".
 - 2026-12-30, 11:43 CET: "so for a set of MD files, we have a human readable html".
+- 2026-12-30, 12:15 CET, on the card "Merge the risk page and the start page into The Loop?": "Merge it". The card said that no test copy ran, because the kit has none.
 
 The start page was the coordinator's proposal of the same minute. The owner has not commented on it.
 
