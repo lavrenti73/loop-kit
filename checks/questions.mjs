@@ -1,6 +1,6 @@
 // The testing questions (docs/verification/test-questions.md) and the table of methods (testing-strategy.md s. 1), read
 // from their files. `readQuestions` parses, `formErrors` says which rows break the form of test-questions.md s. 1 (these
-// fail `npm run check`), `notes` says what a person may want to look at (these fail nothing). NF-OPS31.
+// fail `npm run check` and `npm run trace`), `notes` says what a person may want to look at (these fail nothing). NF-OPS31.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tables } from './trace/model.mjs';
@@ -23,10 +23,12 @@ const rowsOf = (text, id) => tables(text).flatMap((t) => t.rows.map((r) => r.cel
 /** A harm is open while its proof is empty or its result is not "Noticed" (must-never-happen.md s. 1, step 6). */
 function harmsOf(text) {
   const list = text.replace(/```[\s\S]*?```/g, ''); // the examples in the text are no rows
-  return new Map(rowsOf(list, /^MN-[A-Z]\d+$/).map(([id, harm, proof = '', broken = '']) => {
-    const dropped = /\bDropped\b/.test(`${harm} ${proof} ${broken}`);
+  const rows = rowsOf(list, /^MN-[A-Z]\d+$/).map(([id, harm, proof = '', broken = '']) => {
+    const dropped = /^Dropped \d{4}-\d\d-\d\d\b/.test(plain(proof)); // step 7: the mark stands first in this cell
     return [plain(id), { harm: plain(harm), dropped, open: !dropped && (!plain(proof) || /^Empty\b/.test(plain(proof)) || !/^Noticed\b/.test(plain(broken))) }];
-  }));
+  });
+  const ids = rows.map(([id]) => id);
+  return { harms: new Map(rows), twice: [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))] };
 }
 
 /** Everything the page and the checks need. `owner` replaces the placeholder that `npm run init` fills. */
@@ -38,9 +40,12 @@ export function readQuestions(root, owner = '') {
   };
   const text = read(FILES.questions), lines = text.split('\n'), topics = [], unread = [];
   for (const t of tables(text)) {
-    if (!t.rows.some((r) => /^TQ-/.test(plain(r.cells[0])))) continue;
-    if (!isHead(t, COLUMNS)) { unread.push({ topic: t.heading, line: t.line }); continue; }
-    const start = lines.lastIndexOf(`### ${t.heading}`, t.line - 1);
+    if (!t.headers.includes('Question') && !t.rows.some((r) => /^TQ-/.test(plain(r.cells[0])))) continue;
+    const odd = (why) => unread.push({ line: t.line, why: `the table of "${t.heading}" ${why}` });
+    if (!isHead(t, COLUMNS)) { odd(`has other columns than ${COLUMNS.join(', ')}`); continue; }
+    let start = t.line - 2; // the heading above the table, whatever its level
+    while (start >= 0 && !/^#{1,6}\s/.test(lines[start])) start--;
+    if (!/^###\s/.test(lines[start] ?? '')) odd('stands under no heading of its own, "### <topic>"');
     const about = lines.slice(start + 1, t.line - 1).filter((x) => x.trim()).join(' ');
     const questions = t.rows.map(({ cells, line }) => {
       const [id, question, answer, know, missing, links] = COLUMNS.map((_, i) => (cells[i] ?? '').replace(/\\\|/g, '|'));
@@ -57,7 +62,7 @@ export function readQuestions(root, owner = '') {
       const [step, method, asks, when, blind, held, detail] = cells;
       return { step, method, asks, when, blind, held, detail };
     }),
-    harms: harmsOf(read(FILES.harms)),
+    ...harmsOf(read(FILES.harms)),
     risks: new Set(rowsOf(read(FILES.risks), /^RSK-\d+$/).map((c) => plain(c[0]))),
   };
 }
@@ -79,8 +84,9 @@ const NEEDS = {
 export function formErrors(q) {
   const out = [], seen = new Map();
   const say = (line, text) => out.push(`${FILES.questions}:${line} ${text}`);
-  for (const t of q.unread) say(t.line, `the table of "${t.topic}" has other columns than ${COLUMNS.join(', ')}`);
-  if (!q.topics.length) say(1, 'no question was found');
+  for (const t of q.unread) say(t.line, t.why);
+  for (const id of q.twice) out.push(`${FILES.harms}:1 ${id} is given twice`);
+  if (!allQuestions(q).length) say(1, 'no question was found');
   if (!q.answered) say(1, 'the line "Last answered:" is missing');
   if (!q.methods.length) out.push(`${FILES.strategy}:1 no table with the columns ${METHOD_COLUMNS.join(', ')}`);
   for (const x of allQuestions(q)) {

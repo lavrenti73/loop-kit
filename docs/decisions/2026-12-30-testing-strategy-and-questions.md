@@ -18,16 +18,17 @@ The second question-based approach, the questions of each role, is a later step 
 ## Decisions
 
 1. **One table of methods** in [testing-strategy.md](../verification/testing-strategy.md): the question of each method, its blind spot, and whether a script or only a rule holds it. Not chosen: more text in vv-method.md, which describes how to do each method.
-2. **Four methods are named as missing from the kit:** load test, attack test, forced fault and restore, people from outside. The coordinator asks the owner about each before the first live release with real users. Not chosen: leaving them out, which would read as if they were not needed.
+2. **Four methods are named as missing from the kit:** load test, attack test, forced fault and restore, people from outside. An issue opened at set-up makes the coordinator ask the owner about each before the first live release with real users. Not chosen: leaving them out, which would read as if they were not needed.
 3. **59 general questions in 13 topics** in [test-questions.md](../verification/test-questions.md), all "Not asked yet". Not chosen: the questions of the first project, because most of them ask about its own trade.
 4. **Six answers:** Proven, In part, No proof, Not built, Does not apply, Not asked yet. The first project had the first four. The kit needs the last two, because an app may lack a feature, and because a new project has looked at nothing. Not chosen: an empty cell, which does not say which of the two is meant.
-5. **The questions are a view.** The harm list stays the source. A question may not say "Proven" while a harm it names is open; `npm run check` fails then. Not chosen: a note only, because the two texts would then contradict each other in silence.
+5. **The questions are a view.** The harm list stays the source. A question may not say "Proven" while a harm it names is open; `npm run check` and `npm run trace` fail then, so the rule for a docs push covers it. Not chosen: a note only, because the two texts would then contradict each other in silence.
 6. **The page is made from the two files** by `npm run questions`. Not chosen: a page written by hand.
 7. **The reader's remarks stay in the browser** and are copied as text into the project chat. Not chosen: a page that stores or sends them, which would need an account, a store and a rule on who reads it.
 
 ## Choices beyond the decisions, to confirm
 
 - **Who answers:** a Review thread, before the first live release with real users and after each outside verification review. The monthly Method round counts.
+- **What starts the two duties before the first release:** two issues of kind `release`, opened at set-up. Rules s. 8 already asks that these are closed first.
 - **IDs:** the kit uses TQ-1 to TQ-499, a project starts at TQ-500.
 - **`scripts/page.mjs`** now holds what this page and Door of roses share. Door of roses behaves as before.
 - **Two sentences left rules.md** to make room for the pointers. "Limit: two models of one maker give partial independence" now stands in testing-strategy.md s. 5. "Stand-ins may serve the other tests" said nothing that "at least one test" does not say.

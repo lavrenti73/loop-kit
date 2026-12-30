@@ -61,7 +61,7 @@ Findings must change the lists above them. Otherwise the same estimate stays, wh
 
 ## 4. What the project adds
 
-Four methods in section 1 come without a tool or a date. They depend on the app, its users and its money. The project decides each one before its first live release with real users. The coordinator puts each row to {{OWNER}} as a card of its own, and writes the answer here. "Not needed, because ..." is a valid decision.
+Four methods in section 1 come without a tool or a date. They depend on the app, its users and its money. The project decides each one before its first live release with real users. What starts this is an issue of kind `release`, opened at set-up ([SETUP.md](../../SETUP.md) step 9). Such an issue must be closed before that release (rules s. 8). The coordinator puts each row to {{OWNER}} as a card of its own. A Method thread then writes the decision record, and links it in the last column. "Not needed, because ..." is a valid decision.
 
 | Method | Decide | Decision |
 |---|---|---|
@@ -70,15 +70,15 @@ Four methods in section 1 come without a tool or a date. They depend on the app,
 | Forced fault and restore | How much data may be lost, how long a restore may take, the date of the first rehearsal | |
 | People from outside | Which person confirms the calculation, the law and the ease of use | |
 
-Load, attack and forced faults run on a copy, never on live. A run that costs money needs {{OWNER}}'s word first ([rules.md](../rules.md) s. 2).
+Load, attack and forced faults run on a copy, never on live. A run that costs money needs {{OWNER}}'s word first ([rules.md](../rules.md) s. 3).
 
 ## 5. What no test here can show
 
 - That the requirement is the right one. Only a person outside can say so.
 - That a simulator behaves like the real service.
 - That the list of harms or of questions is complete.
-- That two models of one maker do not share a mistake. Their independence is partial ([rules.md](../rules.md) s. 8).
+- That two models of one maker do not share a mistake. Their independence is partial (RSK-11).
 
 ## 6. Who keeps this page
 
-The thread that adds, changes or drops a check changes its row in the same docs update. The monthly Method round reads the page against the workflows and the scheduled tasks, and corrects it ([pdca.md](../improvement/pdca.md) s. 8, step 10). The rows of section 1 are also on {{OWNER}}'s web page, so the names of the columns stay as they are.
+A Build, Review or Method thread that adds, changes or drops a check changes its row in the same docs update. The monthly Method round reads the page against the workflows and the scheduled tasks, and corrects it ([pdca.md](../improvement/pdca.md) s. 8, step 10). The rows of section 1 are also on {{OWNER}}'s web page, so the names of the columns stay as they are.

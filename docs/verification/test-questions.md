@@ -26,7 +26,7 @@ Last answered: never
 ## 2. Who answers, and when
 
 1. **At set-up** each question says "Not asked yet". {{OWNER}} may strike what the app does not have: "Does not apply", with the reason.
-2. **Before the first live release with real users** the coordinator starts a Review thread that answers all of them. It starts with the topics that match the sensitive areas of [must-never-happen.md](must-never-happen.md) s. 2. It did not build what it judges.
+2. **Before the first live release with real users** a Review thread answers all of them. What starts it is an issue of kind `release`, opened at set-up ([SETUP.md](../../SETUP.md) step 9). Such an issue must be closed before that release (rules s. 8). The coordinator starts the thread when {{OWNER}} names a time for the release. It starts with the topics that match the sensitive areas of [must-never-happen.md](must-never-happen.md) s. 2. It did not build what it judges.
 3. **After each outside review of the type `verification`** the thread that triages it corrects the answers.
 4. **Between these times** whoever changes the "Broken on purpose" cell of a harm corrects the questions that name it, in the same docs commit.
 5. **{{OWNER}}'s remarks** come from the web page as text. The coordinator hands them to a Review thread. That thread checks each one and changes the row, or tells {{OWNER}} why it stays.
@@ -38,10 +38,11 @@ An empty or weak answer is a result, not a repair order. {{OWNER}} decides which
 
 ## 3. New questions
 
+- An Ideation thread that adds a harm names it under a question. The monthly Method round does so for a harm that was missed.
 - An ID is given once and never reused. A question that no longer makes sense stays, with "Does not apply" and the reason.
 - The kit uses TQ-1 to TQ-499. The project's own questions start at TQ-500, so an update from the kit never meets them.
 - Ask in words that somebody outside the project understands. One question, one worry. Name no file and no code.
-- Each harm of the list should stand under a question. `npm run questions -- --notes` names those that do not.
+- Each harm of the list stands under a question: under one that fits, or else under a new one. `npm run questions -- --notes` names those that do not.
 - "Links" holds ids: `MN-`, `RSK-`, requirements, `#<issue>`.
 
 ## 4. The web page
@@ -52,7 +53,7 @@ An empty or weak answer is a result, not a repair order. {{OWNER}} decides which
 - The daily count publishes it again when one of the two files changed ([progress](../operations/progress/README.md)).
 - It shows where the app is weak. Share it only with people who may know that.
 
-`checks/questions.test.mjs` (NF-OPS31) fails when a row breaks the form of section 1, or names a harm or a risk that does not exist. It also fails when a question says "Proven" while a harm it names is still open. It cannot judge whether an answer is true. That stays with the Review thread.
+`npm run trace` and `checks/questions.test.mjs` (NF-OPS31) fail when a row breaks the form of section 1, or names a harm or a risk that does not exist. They also fail when a question says "Proven" while a harm it names is still open. They cannot judge whether an answer is true. That stays with the Review thread.
 
 ## 5. The questions
 

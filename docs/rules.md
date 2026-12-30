@@ -27,8 +27,8 @@ The repository is the authority. Project memory holds habits and style only. Fol
 | Component and NFR catalogues | `docs/architecture/components.md`, `docs/requirements/nfr.md` | Architecture |
 | Norms and clause maps | `docs/requirements/norms.md`, `docs/requirements/norms/<NORM ID>.md` | Architecture; only {{OWNER}} changes "Applies" or "Level" |
 | Review activities A1 to A17 | `docs/verification/code-checks.md` | Review |
-| V&V method; testing strategy | `docs/verification/vv-method.md`; `testing-strategy.md` | Method |
-| Harms that must never happen; testing questions | `docs/verification/must-never-happen.md`; `test-questions.md` | Ideation, Build, Review |
+| V&V method | `docs/verification/vv-method.md` | Method |
+| Harms that must never happen; testing questions and strategy | `docs/verification/must-never-happen.md`; `test-questions.md`; `testing-strategy.md` | Ideation, Build, Review, Method |
 | Trace matrix | `docs/verification/trace-matrix.md`, generated, never edited by hand | The daily count only (section 14) |
 | Validation records | `docs/validation/<F number>.md` | Review, after the review of the deployment |
 | Threat model | `docs/risk/threat-model.md` | Review |

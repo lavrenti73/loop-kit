@@ -2,7 +2,8 @@
 // the others read a small made-up project in a temporary folder, so they hold whatever this project's documents say.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { Script, createContext, runInContext } from 'node:vm';
@@ -93,12 +94,18 @@ test('NF-OPS31: "Proven" fails while a harm it names is open: not tried, not not
   assert.deepEqual(says('MN-D1'), [], 'a dropped harm is not open');
   for (const id of ['MN-M2', 'MN-A1']) assert.match(says(id)[0], new RegExp(`the harm ${id} is still open`));
   const harms = PROJECT[FILES.harms].replace('Noticed, B-01', 'Not noticed, B-01');
-  assert.match(formErrors(project(GOOD, { more: { [FILES.harms]: harms } }))[0], /MN-M1 is still open/);
+  const list = (text) => formErrors(project(GOOD, { more: { [FILES.harms]: text } }));
+  assert.match(list(harms)[0], /MN-M1 is still open/);
+  const word = PROJECT[FILES.harms].replace('| A wrong total | `orders.test.mjs` | Noticed, B-01 |', '| Dropped calls are charged | **Empty** | Not tried |');
+  assert.match(list(word)[0], /MN-M1 is still open/, 'the word in the text of a harm does not drop it');
+  assert.match(list(`${PROJECT[FILES.harms]}| MN-M2 | Again | \`x\` | Noticed | | |\n`)[0], /must-never-happen\.md:1 MN-M2 is given twice/);
 });
 
 test('NF-OPS31: a missing table, method list or date does not pass in silence', () => {
   assert.match(formErrors(project([]))[0], /no question was found/);
   assert.match(formErrors(project(GOOD, { head: HEAD.replace('What is missing', 'Gap') }))[0], /has other columns/);
+  assert.match(formErrors(project(GOOD, { head: `#### Deeper\n\n${HEAD}` }))[0], /stands under no heading of its own/);
+  assert.match(formErrors(project(['| Q-9 | A? | Yes | | | |']))[0], /"Q-9" is not of the form/);
   assert.match(formErrors(project(GOOD, { more: { [FILES.strategy]: '# Empty\n' } }))[0], /testing-strategy\.md:1 no table/);
   assert.match(formErrors(project(GOOD, { answered: '' }))[0], /"Last answered:" is missing/);
   assert.match(formErrors(project(GOOD, { answered: 'Last answered: never' }))[0], /says never/);
@@ -110,6 +117,25 @@ test('NF-OPS31: a harm under no question is reported; an example in a code block
     'MN-A1 stands under no question: The export stops',
     '1 of 6 questions are not asked yet',
   ]);
+});
+
+test('NF-OPS31: a row that breaks the form stops the page and `npm run trace`', () => {
+  const root = mkdtempSync(join(tmpdir(), 'questions-kit-')), out = join(root, 'page.html');
+  TMP.push(root);
+  const skip = /(^|[/\\])(node_modules|\.git|dist)$/;
+  cpSync(ROOT, join(root, 'kit'), { recursive: true, filter: (x) => !skip.test(x) });
+  const run = (script, ...args) => spawnSync(process.execPath, [join(root, 'kit/scripts', script), ...args], { encoding: 'utf8' });
+  assert.equal(run('questions.mjs', '--out', out).status, 0);
+  assert.ok(existsSync(out));
+  assert.equal(run('trace.mjs').status, 0);
+  rmSync(out);
+  const file = join(root, 'kit', FILES.questions);
+  writeFileSync(file, readFileSync(file, 'utf8').replace(/^(\| TQ-1 \|.*?\|).*$/m, '$1 Yes | | | |'));
+  assert.equal(run('questions.mjs', '--out', out).status, 1);
+  assert.ok(!existsSync(out), 'no page is written');
+  const trace = run('trace.mjs');
+  assert.equal(trace.status, 1);
+  assert.match(trace.stderr, /FORM docs\/verification\/test-questions\.md:\d+ TQ-1 has the answer "Yes"/);
 });
 
 /* ---------- the page ---------- */
@@ -160,7 +186,7 @@ test('NF-OPS31: every text of the project and of the reader is escaped', () => {
   const stored = JSON.stringify({ q: { [`TQ-1${evil}`]: { note: evil } }, missing: evil });
   const html = open({ topics, methods, answered }, { facts: { ...FACTS, commit: evil, commitDate: evil }, stored }).all();
   assert.ok(html.split('&#60;evil').length > 40, 'the planted text is on the page');
-  assert.doesNotMatch(html, /<evil/);
+  assert.doesNotMatch(html, /<evil|'&#60;evil|"(?:'|&#39;)&#60;evil/, 'no bracket and no quote mark of a text is left as it is');
 });
 
 test('NF-OPS31: a link goes to the file on GitHub or to https, never to a script', () => {
