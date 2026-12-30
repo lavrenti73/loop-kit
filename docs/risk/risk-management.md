@@ -149,7 +149,7 @@ What each priority asks (AIAG-VDA wording, adapted; C is this method's own addit
 - **C, Critical:** S is 10 and the harm reaches people other than {{OWNER}}. Three harms count: their personal data shown to someone who must not see it, their money lost, data they rely on gone beyond restore. The rating thread writes C whatever O and D are, over the table. Nobody accepts a C, the owner included. The part that carries the risk goes live, or stays live, only with all three:
   1. a stop: a safe state, and a switch that reaches it without a deploy;
   2. an alarm at once, not at the next daily or weekly run;
-  3. a runbook that names who does what in the first hour.
+  3. a runbook that names who does what in the first hour: [incidents.md](../operations/incidents.md), with the three points of its section 7 filled for this part.
   A treatment can end a C by changing what can happen, so that S falls. A low O never does.
 
   **Who checks the three.** The design review checks that the specification has them. Review checks in A1 that they are built, and gives no clear comment without them. The weekly step R-RSK checks a part that is already live.
