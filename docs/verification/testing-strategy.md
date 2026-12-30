@@ -1,0 +1,84 @@
+# {{APP}}: testing strategy
+
+Which method answers which question, what it cannot tell, and who holds it. Rules: [rules.md](../rules.md) s. 9. Traces: [vv-method.md](vv-method.md). The state of the proof, question by question: [test-questions.md](test-questions.md).
+
+{{OWNER}} reads both files as one web page: `npm run questions` ([test-questions.md](test-questions.md) s. 4).
+
+## 1. The role of each method
+
+Each method answers one question. None can do the work of another. A passing test says nothing about a harm that nobody named. A fast answer can still be wrong.
+
+The path runs from what we want, to what can go wrong, to what stops it, to whether that works, to who outside agrees.
+
+| Step | Method | The question it answers | When | What it cannot tell | Held by | Detail |
+|---|---|---|---|---|---|---|
+| What we want | Requirements | What must the app do, and how well? | Before a design | Whether we asked for the right thing | Script: G1, G2, G8 | [vv-method.md](vv-method.md) s. 4 |
+| What can go wrong | List of harms | Which harm must never happen, and what proves that? | With each feature, and after each outside review of the proofs | A harm that nobody thought of | Rule: Ideation, Build, Review | [must-never-happen.md](must-never-happen.md) |
+| What can go wrong | Risk register (FMEA) | How bad is it, how often, and would we notice? | With each design | Whether the rating is true, until section 3 has tested it | Rule: any thread adds or rates | [risk-management.md](../risk/risk-management.md) |
+| What can go wrong | Threat model | What would somebody do who wants to harm us? | With each new way in | An attack that nobody knows yet | Rule: Review | [threat-model.md](../risk/threat-model.md) |
+| What stops it | Protections | What stands in the way of the harm? | Designed with the feature | Whether it works. A test must show that | Rule: Architecture names it, design review checks it | [vv-method.md](vv-method.md) s. 13 |
+| Does it work | Automatic tests | Does the app do what we wrote down? | Each pull request, each night | Whether what we wrote down is right | Script: `npm run check`, G4 | [rules.md](../rules.md) s. 9 |
+| Does it work | Breaking on purpose | Would our tests notice a fault? | Each new protection, each fix | Faults of a kind that nobody tried | Rule: Build does it, Review repeats a part. Tool: `npm run mutate` | [vv-method.md](vv-method.md) s. 13 |
+| Does it work | Static rules and scans | Is there a known bad pattern, a vulnerable package or a secret? | Each pull request, each day | Faults in the logic | Script: "PR security", "Daily watch" | [code-checks.md](code-checks.md) |
+| Does it work | Copy before live | Does the change work on the real platform? | Each pull request | How real customers and partners behave | Rule: Review, activity A17 | [code-checks.md](code-checks.md) |
+| Does it work | Look at the screens | Does a person see the right thing, at each width? | Each pull request that changes a page | Whether a new user understands it | Rule: Design | [rules.md](../rules.md) s. 8 |
+| Does it work | Review by another model | What did the builder overlook? | Each pull request, after each deployment | A mistake that both models share | Rule: Review | [code-checks.md](code-checks.md) |
+| Does it work | Speed and load test | Is it fast enough, and how many people fit at once? | Before a launch, and before a busy time | Whether the answer that came fast is right | Not in the kit: the project adds it | Section 4 |
+| Does it work | Attack test | Can somebody break in? | Before the first live release with real users, then yearly | That no hole is left | Not in the kit: the project adds it | Section 4 |
+| Does it work | Forced fault and restore | Does it fail safely, and do we get the data back? | Before the first live release, then yearly | A fault that nobody forced | Not in the kit: the project adds it | Section 4 |
+| Does it work | Watching the live app | Does it still work today, and does a person hear of a fault? | Each day, each week | Faults that nobody defined as a fault | Rule: weekly run. Script: nightly check | [run-process.md](../operations/run-process.md) |
+| Who outside agrees | Review by another maker's model | What did all of us overlook? | On {{OWNER}}'s word | Whether reality agrees. It reads the same documents | Owner's word: {{OWNER}} starts it | [reviews/external/](../reviews/external/README.md) |
+| Who outside agrees | {{OWNER}}'s checks | Does the live app do what was asked for? | After each feature | Whether other people understand it too | Rule: Build opens them, {{OWNER}} closes them | [rules.md](../rules.md) s. 10 |
+| Who outside agrees | People from outside | Did we build the right thing, and read the law correctly? | Before the first live release with real users | Whether the next change keeps it so. Tests do that | Owner's word: {{OWNER}} asks them | Section 4 |
+
+**"Held by" is the honest column.** *Script* means that a program does it each time. *Rule* means that a thread must remember it, so it can be forgotten. *Owner's word* means that nothing happens until {{OWNER}} asks. *Not in the kit* means that nothing holds it until the project adds it. When a rule was forgotten, the Method round looks for a script that can hold it ([pdca.md](../improvement/pdca.md) s. 8, step 4).
+
+## 2. Which quality needs which proof
+
+A test in `npm run check` can prove what the app does. It proves how well only in part. The design names the proof of each quality requirement:
+
+| Quality | Proof | Then |
+|---|---|---|
+| Speed and load | A load test on a copy, never on live | The measured time on the live app |
+| Security | A protection, and a test that attacks it | A person or firm that did not build it |
+| Privacy | A search of logs and messages for planted, invented data | The person responsible for data protection |
+| Reliability | A forced fault, and a timed restore | A yearly rehearsal |
+| Ease of use, accessibility | An automatic check | People who have never seen the app |
+| Easy to change | The [standards](../standards/code.md), a second reader, breaking on purpose | None needed |
+| Cost | A limit in the app that refuses, and a meter | The provider's own bill |
+
+A requirement from a law or norm needs one thing more: a person who confirms that we read the text correctly. A green test shows only that the app follows our reading.
+
+## 3. How a finding travels back
+
+Findings must change the lists above them. Otherwise the same estimate stays, whatever the tests say.
+
+1. **A test misses a removed protection.** The harm's row says "Not noticed", and the detection rating of its risk gets worse ([risk-management.md](../risk/risk-management.md) s. 5.3).
+2. **A new test closes the gap.** The same two places change back.
+3. **The question** that names the harm gets its new answer ([test-questions.md](test-questions.md) s. 2).
+4. **A fault that reached live** gets a ticket and a lesson ([pdca.md](../improvement/pdca.md), trigger T2). The lesson names the method above that should have caught it.
+5. **A person from outside disagrees.** The requirement changes first, then the test, then the code.
+
+## 4. What the project adds
+
+Four methods in section 1 come without a tool or a date. They depend on the app, its users and its money. The project decides each one before its first live release with real users. The coordinator puts each row to {{OWNER}} as a card of its own, and writes the answer here. "Not needed, because ..." is a valid decision.
+
+| Method | Decide | Decision |
+|---|---|---|
+| Speed and load test | The slowest answer that is acceptable; the busiest hour expected; the tool | |
+| Attack test | Who attacks, on which copy, and which standard they follow | |
+| Forced fault and restore | How much data may be lost, how long a restore may take, the date of the first rehearsal | |
+| People from outside | Which person confirms the calculation, the law and the ease of use | |
+
+Load, attack and forced faults run on a copy, never on live. A run that costs money needs {{OWNER}}'s word first ([rules.md](../rules.md) s. 2).
+
+## 5. What no test here can show
+
+- That the requirement is the right one. Only a person outside can say so.
+- That a simulator behaves like the real service.
+- That the list of harms or of questions is complete.
+- That two models of one maker do not share a mistake. Their independence is partial ([rules.md](../rules.md) s. 8).
+
+## 6. Who keeps this page
+
+The thread that adds, changes or drops a check changes its row in the same docs update. The monthly Method round reads the page against the workflows and the scheduled tasks, and corrects it ([pdca.md](../improvement/pdca.md) s. 8, step 10). The rows of section 1 are also on {{OWNER}}'s web page, so the names of the columns stay as they are.

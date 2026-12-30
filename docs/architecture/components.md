@@ -40,6 +40,9 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.scripts/build-inputs.mjs | C1.WorkersBuilds | Which files a Preview build may read: links and bundle inputs inside the checkout | `file:packages/cloudflare/scripts/build-inputs.mjs` |
 | C3.checks/trace | C1.GitHub | The trace model, gates and matrix; the data of the trace map | `dir:checks/trace` |
 | C3.scripts/roses.mjs | C1.Threads | Writes the page "Door of roses", the clickable trace map; its page parts are in `scripts/roses/` | `file:scripts/roses.mjs` |
+| C3.scripts/questions.mjs | C1.Threads | Writes the testing questions and the role of each method as a web page; its page parts are in `scripts/questions/` | `file:scripts/questions.mjs` |
+| C3.checks/questions.mjs | C1.Threads | Reads the testing questions, the methods, the harms and the risks; says which rows break the form | `file:checks/questions.mjs` |
+| C3.scripts/page.mjs | C1.Threads | What the commands that write a web page share: the state of the repository, and the template | `file:scripts/page.mjs` |
 | C3.checks/lessons.mjs | C1.GitHub | The lessons index check | `file:checks/lessons.mjs` |
 | C3.checks/handoffs.mjs | C1.GitHub | The handoff check: fixed form and word limit of each file in `docs/handoffs/` | `file:checks/handoffs.mjs` |
 | C3.checks/records.mjs | C1.GitHub | The records check: stored files against their checksums and the register | `file:checks/records.mjs` |

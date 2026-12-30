@@ -23,6 +23,7 @@ const SCRIPTS = {
   'scripts/new-advisories.mjs': [[], 2],
   'scripts/pr-gates.mjs': [['--no-such-option'], 2],
   'scripts/reconcile.mjs': [['run'], 0],
+  'scripts/questions.mjs': [['--no-such-option'], 2],
   'scripts/roses.mjs': [['--no-such-option'], 2],
   'scripts/watch-issue.mjs': [[], 2],
 };

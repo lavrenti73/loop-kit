@@ -120,4 +120,5 @@ Beside README s. 6:
 1. The Review thread repeats each experiment that carries a finding, before it files the finding. One it cannot repeat is no evidence.
 2. The same thread writes each confirmed verdict into the row of the list: "Proof today", "Broken on purpose" and "What it does not show".
 3. Each harm of "Harms missing from the list" gets a row, or a dismissal with its reason in the review's issue.
-4. "Not proven" and "Wrong proof" on a harm with a risk row change that row's detection rating ([risk-management.md](../../risk/risk-management.md) s. 5.3).
+4. It corrects the answers of the [testing questions](../../verification/test-questions.md) that these harms and verdicts touch (section 1 there).
+5. "Not proven" and "Wrong proof" on a harm with a risk row change that row's detection rating ([risk-management.md](../../risk/risk-management.md) s. 5.3).

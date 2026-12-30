@@ -1,0 +1,380 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #101418);
+  --ink: light-dark(#101418, #f3f5f6);
+  --mute: light-dark(#545c64, #a9b2ba);
+  --line: light-dark(#d4d8db, #353c43);
+  --band: light-dark(#f3f4f5, #1a2026);
+  --yellow: #ffd84a;
+  --dark: #101418;
+  --red: #d63c1f;
+  --redink: light-dark(#a92a12, #ff9a85);
+  --focus: light-dark(#1b5cff, #8fb1ff);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.1;
+  margin: 0;
+}
+h1 {
+  font-size: clamp(32px, 5vw, 52px);
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-size: 30px;
+}
+h3 {
+  font-size: 20px;
+  margin-top: 36px;
+}
+p {
+  margin: 12px 0;
+  max-width: 68ch;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+code {
+  font:
+    0.92em ui-monospace,
+    Menlo,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.wide {
+  max-width: 1240px;
+  margin: auto;
+  padding: 44px max(16px, 3vw);
+}
+header {
+  background: var(--yellow);
+  color: var(--dark);
+}
+header .wide {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 40px;
+}
+header #app {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+nav a {
+  padding: 10px 0;
+  font-weight: 600;
+}
+#remarks,
+#reading {
+  background: var(--band);
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+header :focus-visible {
+  outline-color: var(--dark);
+}
+
+/* The map: one line per topic, one square per question. The shape says the answer, not only the colour. */
+#map button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  min-height: 34px;
+  border-top: 1px solid #10141833;
+}
+#map button:hover {
+  text-decoration: underline;
+}
+#map button:focus-visible {
+  outline: 3px solid var(--dark);
+}
+.sq {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+i {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+}
+i.a0 {
+  background: currentColor;
+}
+i.a1 {
+  background: linear-gradient(135deg, currentColor 50%, transparent 50%);
+}
+i.a2 {
+  background: var(--red);
+  border-color: var(--red);
+}
+i.a4 {
+  border-style: dotted;
+}
+i.a5 {
+  border-width: 0 0 2px;
+}
+
+#answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 8px;
+}
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+#answers button,
+.row > *,
+.say button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--mute);
+  border-radius: 0;
+  background: var(--bg);
+}
+#answers button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+button {
+  cursor: pointer;
+}
+button[aria-pressed="true"],
+button.main {
+  background: var(--ink) !important;
+  color: var(--bg);
+  border-color: var(--ink) !important;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.row select,
+.row input {
+  flex: 1 1 240px;
+}
+#said {
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+}
+#count {
+  font-weight: 600;
+}
+.about {
+  color: var(--mute);
+  margin: 4px 0 10px;
+}
+details {
+  border-top: 1px solid var(--line);
+}
+summary {
+  list-style: none;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) 128px 16px;
+  gap: 12px;
+  padding: 13px 0;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: "+";
+  font-size: 20px;
+  line-height: 1.2;
+}
+details[open] > summary::after {
+  content: "\2212";
+}
+summary small,
+summary span {
+  font-size: 14px;
+  color: var(--mute);
+  padding-top: 2px;
+}
+summary span {
+  display: flex;
+  gap: 8px;
+  color: var(--ink);
+}
+summary b {
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.35;
+}
+summary em {
+  display: block;
+  font: 400 15px/1.45 system-ui, sans-serif;
+  color: var(--mute);
+  margin-top: 4px;
+}
+summary .mine {
+  color: var(--redink);
+}
+.in {
+  padding: 2px 0 24px 74px;
+}
+dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 10px 16px;
+}
+dt {
+  color: var(--mute);
+}
+dd {
+  margin: 0;
+  max-width: 68ch;
+  overflow-wrap: break-word;
+}
+#meaning {
+  margin: 18px 0;
+}
+#meaning dt {
+  color: var(--ink);
+  font-weight: 600;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.say {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 8px;
+}
+label {
+  display: block;
+  font-weight: 600;
+  margin: 18px 0 6px;
+}
+textarea {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  padding: 10px 12px;
+  border: 1px solid var(--mute);
+  border-radius: 0;
+  background: var(--bg);
+  resize: vertical;
+}
+#remarks .row {
+  margin-top: 12px;
+}
+.step {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 4px 24px;
+  border-top: 3px solid var(--ink);
+  padding-top: 14px;
+  margin-top: 28px;
+}
+.step h3 {
+  margin: 0;
+}
+.step details:first-child {
+  border-top: 0;
+}
+.step summary {
+  grid-template-columns: minmax(0, 1fr) 16px;
+  padding: 10px 0;
+}
+.step details:first-child summary {
+  padding-top: 0;
+}
+.step .in {
+  padding: 2px 0 18px;
+}
+@media (max-width: 860px) {
+  header .wide,
+  .step {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .step {
+    gap: 8px;
+  }
+  .wide {
+    padding-block: 32px;
+  }
+}
+@media (max-width: 600px) {
+  .step summary {
+    grid-template-columns: minmax(0, 1fr) 16px;
+  }
+  summary {
+    grid-template-columns: minmax(0, 1fr) 16px;
+    gap: 2px 10px;
+  }
+  #list summary small {
+    grid-row: 2;
+  }
+  #list summary > b {
+    grid-row: 1;
+  }
+  #list summary > span {
+    grid-row: 3;
+  }
+  #list summary::after {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .in {
+    padding-left: 0;
+  }
+  dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  dd {
+    margin-bottom: 12px;
+  }
+}

@@ -27,8 +27,8 @@ The repository is the authority. Project memory holds habits and style only. Fol
 | Component and NFR catalogues | `docs/architecture/components.md`, `docs/requirements/nfr.md` | Architecture |
 | Norms and clause maps | `docs/requirements/norms.md`, `docs/requirements/norms/<NORM ID>.md` | Architecture; only {{OWNER}} changes "Applies" or "Level" |
 | Review activities A1 to A17 | `docs/verification/code-checks.md` | Review |
-| V&V method | `docs/verification/vv-method.md` | Method |
-| Harms that must never happen | `docs/verification/must-never-happen.md` | Ideation, Build, Review |
+| V&V method; testing strategy | `docs/verification/vv-method.md`; `testing-strategy.md` | Method |
+| Harms that must never happen; testing questions | `docs/verification/must-never-happen.md`; `test-questions.md` | Ideation, Build, Review |
 | Trace matrix | `docs/verification/trace-matrix.md`, generated, never edited by hand | The daily count only (section 14) |
 | Validation records | `docs/validation/<F number>.md` | Review, after the review of the deployment |
 | Threat model | `docs/risk/threat-model.md` | Review |
@@ -232,7 +232,7 @@ Every pull request goes through prelive before the merge request. Method in full
 
 The coordinator starts each step. {{OWNER}} is asked only for what section 3, "Who decides what", puts on the owner's side.
 
-- **Review on another model.** A Review thread runs on a different model from the Build thread whose work it reviews: design review, steps 2, 4 and 6, and the weekly run (IEEE 1012, technical independence). {{OWNER}} chooses the pair in a decision record; by default {{REVIEW_MODEL}} reviews and {{BUILD_MODEL}} builds. The coordinator attaches that choice to each Review brief, and the review comment names the model it ran on. If that model is not available, the review runs, says so, and the coordinator tells {{OWNER}}. Limit: two models of one maker give partial independence.
+- **Review on another model.** A Review thread runs on a different model from the Build thread whose work it reviews: design review, steps 2, 4 and 6, and the weekly run (IEEE 1012, technical independence). {{OWNER}} chooses the pair in a decision record; by default {{REVIEW_MODEL}} reviews and {{BUILD_MODEL}} builds. The coordinator attaches that choice to each Review brief, and the review comment names the model it ran on. If that model is not available, the review runs, says so, and the coordinator tells {{OWNER}}.
 
 1. When a Build thread's pull request is ready, the coordinator sends it to a Review thread.
 2. The Review thread runs the first review: A1 with A2, A16, plus A5, A6 or A10 for the areas the diff touches, and A17 on the prelive copy. It runs counter-analysis layer 1 and gives every finding a ticket.
@@ -306,7 +306,7 @@ The number is `limits.openMediumFaults` in `loop.config.json`. It starts at 10. 
 - **Mutation runs**, in both directions, for the fix of every finding and every defect. `npm run mutate` runs both and prints the block for the PR report.
   - *Remove:* the fix's source change reverted; at least one test must fail.
   - *Narrow:* the fix limited to the one input that triggered the finding; at least one test must fail. A narrow mutation that survives is a finding: add a test on a second case of the class.
-- **Real counterpart.** For each new or changed call between two of our own parts, at least one test runs the real code of the called part, and fails when the call breaks a rule of that part. Stand-ins may serve the other tests.
+- **Real counterpart.** For each new or changed call between two of our own parts, at least one test runs the real code of the called part, and fails when the call breaks a rule of that part.
 - **Visible result**, for an app with a page. For every button on a changed screen, a browser test presses it and proves that a person can see the result: it lies inside the visible window and nothing covers it. Finding the text in the page is not proof. The test runs at each width the screen supports.
 - **Four rules for proof.** The expected result never comes from the code under test. Method: [vv-method.md](verification/vv-method.md) s. 13.
   1. *Break it on purpose.* Remove each new or changed protection in a copy; at least one test must fail.

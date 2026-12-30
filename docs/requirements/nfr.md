@@ -4,7 +4,7 @@ A non-functional requirement says how well, how safely or at what cost the app w
 
 Rows that a norm requires name it in the "Was" column (`NORM-GDPR Art. 30`), from the NFR loop of [norms.md](norms.md). Areas: NF-SEC (threat rows), NF-OPS (operations and the loop's tools), NF-PRE (prelive), NF-COST, NF-DATA, NF-SAFE, NF-UI, NF-A11Y, NF-PRIV, NF-AI, NF-LIC.
 
-The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS30 and NF-PRE1 to NF-PRE5 come with the kit: they hold the loop's own tools to account. Keep them.
+The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS31 and NF-PRE1 to NF-PRE5 come with the kit: they hold the loop's own tools to account. Keep them.
 
 ## Security: the threat model's rows
 
@@ -63,6 +63,7 @@ The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS30 and NF-PRE1 to NF-PRE5 come wi
 | NF-OPS28 | rules s. 8, closed tickets | No closed review ticket is left out of the second look | `npm run closed-tickets` leaves out a closed issue with label `finding` that no verdict since its last closing calls solved, or passes over a verdict it cannot read | C3.scripts/closed-tickets.mjs | Test |
 | NF-OPS29 | packages/README.md; rules s. 12 | The technology packages of the project are named, complete, and separate from the rules | `npm run check` fails on a package without a README, a contract row without mechanism, check or gap, a listed file that is missing, an exception to an unknown standard, or a standard whose number is given twice or cited without a rule; in the template, on a platform's name in `docs/rules.md` or the core standards | C3.checks/packages.mjs | Test |
 | NF-OPS30 | vv-method s. 12, Door of roses | {{OWNER}} can follow each requirement from its need to its code on one page | `npm run check` fails when the map leaves out a need, a requirement, an NF or threat row or a component of the catalogues, holds a link that points nowhere, or misses a kind of link on the made-up project of the test | C3.scripts/roses.mjs, C3.checks/trace | Test |
+| NF-OPS31 | test-questions.md s. 1 and 4 | {{OWNER}} can read on one page what the checks prove and what they do not, and answer it | `npm run check` fails when a question has an unknown answer, no evidence for "Proven", an ID given twice, a harm or risk that does not exist, or says "Proven" while its harm is open; or when the page leaves out a question or a method, or shows a text of the project as code | C3.scripts/questions.mjs, C3.checks/questions.mjs | Test |
 
 ## Prelive
 

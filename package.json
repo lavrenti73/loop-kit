@@ -14,6 +14,7 @@
     "guard": "node packages/cloudflare/checks/prelive-guard.mjs",
     "trace": "node --disable-warning=ExperimentalWarning scripts/trace.mjs",
     "roses": "node --disable-warning=ExperimentalWarning scripts/roses.mjs",
+    "questions": "node --disable-warning=ExperimentalWarning scripts/questions.mjs",
     "mutate": "node scripts/mutate.mjs",
     "pr:gates": "node scripts/pr-gates.mjs",
     "claim": "node scripts/claim.mjs",
