@@ -24,7 +24,7 @@ Thread: "Find places for the first project's tests in The Loop". Status: prepare
 ## Choices beyond the decisions, to confirm
 
 - Only faults rated Medium or higher count as past our review. Low ones would hide them.
-- The night run counts for the day on which it started, with its first attempt. A second attempt that passes does not hide the first.
+- The row of a day holds the night run after it, which tests the state at its end. So the page of a morning shows last night. The first attempt counts. A second attempt that passes does not hide the first.
 - The start page is published again every morning, because the figures change every day.
 
 ## Not chosen

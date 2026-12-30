@@ -3,6 +3,7 @@
 // draws the page. A cell that is empty means "not counted", never 0.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { isDay } from './ecosystem.mjs';
 import { col, tables } from './trace/model.mjs';
 import { fields } from '../scripts/closed-tickets.mjs';
 
@@ -38,7 +39,7 @@ export function formErrors({ figures, daily }) {
     for (const r of rows) {
       const say = (text) => out.push(`${file}:${r.line} ${text}`);
       if (r.size !== columns.length) say(`has ${r.size} cells instead of ${columns.length}`);
-      if (!/^\d{4}-\d\d-\d\d$/.test(r.date) || Number.isNaN(Date.parse(r.date))) say(`"${r.date}" is no date`);
+      if (!isDay(r.date)) say(`"${r.date}" is no date, or lies in the future`);
       else if (r.date <= last) say(`${r.date} does not come after ${last}`);
       last = r.date;
       for (const c of columns) if (!NAMED.has(c) && !/^(\d+(\.\d+)?)?$/.test(r[c])) say(`"${r[c]}" under ${c} is no number`);
@@ -54,14 +55,15 @@ export function notes({ figures, daily }) {
   const out = [], now = figures.rows.at(-1), day = daily.rows.at(-1);
   if (day && day.date !== now?.date) out.push(`the newest day of daily.csv is ${day.date}, of figures.csv ${now?.date ?? 'none'}`);
   if (!now) return out;
-  if (now.night_run && now.night_run !== 'green') out.push(`the night run of ${now.date} ended with "${now.night_run}"`);
+  if (now.night_run && now.night_run !== 'green') out.push(`the night run after ${now.date} ended with "${now.night_run}"`);
   if (Number(now.past_unsorted)) out.push(`${now.past_unsorted} issues of outside reviews do not say whether our own review had seen the fault, or have no rating`);
   const empty = COLUMNS.filter((c) => now[c] === '');
   if (empty.length) out.push(`not counted on ${now.date}: ${empty.join(', ')}`);
   return out;
 }
 
-/** The sums that Node's test runner prints at the end of each of its runs: {tests, failed, skipped, minutes}, or null. */
+/** The sums that Node's test runner prints at the end of each of its runs: {tests, failed, skipped, minutes}, or null.
+ *  A sum that the log does not hold is null too. */
 export function testSummary(log) {
   // eslint-disable-next-line no-control-regex
   const text = log.replace(/\u001b\[[0-9;]*m/g, '');
@@ -70,7 +72,9 @@ export function testSummary(log) {
     return all.length ? all.reduce((n, m) => n + Number(m[1]), 0) : null;
   };
   const tests = sum('tests');
-  return tests === null ? null : { tests, failed: sum('fail'), skipped: sum('skipped'), minutes: (sum('duration_ms') / 6e4).toFixed(2) };
+  if (tests === null) return null;
+  const ms = sum('duration_ms');
+  return { tests, failed: sum('fail'), skipped: sum('skipped'), minutes: ms === null ? null : (ms / 6e4).toFixed(2) };
 }
 
 /** How a night run ended, from GitHub's run (undefined: there was none) and its log. */

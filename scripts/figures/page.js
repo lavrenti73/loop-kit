@@ -59,32 +59,34 @@
 
   $('#app').textContent = D.app;
   if (D.home) $('nav').insertAdjacentHTML('afterbegin', `<a href="${esc(D.home)}">All pages</a>`);
-  const night = days.findLast((d) => d.night_run), good = night?.night_run === 'green';
-  $('#title').textContent = !last ? 'No day is counted yet' : value('open') === null ? 'Day by day' : `${many(value('open'), 'issue')} ${value('open') === 1 ? 'is' : 'are'} open`;
+  /** A figure of the newest day only: null when that day has none, however good an older one is. */
+  const today = (key) => number(last?.[key]);
+  const night = last?.night_run, good = night === 'green';
+  $('#title').textContent = !last ? 'No day is counted yet' : today('open') === null ? 'Day by day' : `${many(today('open'), 'issue')} ${today('open') === 1 ? 'is' : 'are'} open`;
   $('#state').textContent = !last ? 'The first count runs in the morning after the project is set up.'
-    : `${night ? (good ? `All checks of the night of ${date(night.date)} passed.` : `The night run of ${date(night.date)} was not green: ${night.night_run}.`) : 'No night run is counted yet.'} The newest day here is ${date(last.date)}.`;
+    : `The newest day here is ${date(last.date)}. ${!night ? 'The night run after it is not counted.' : good ? 'All checks of the night after it passed.' : `The night run after it was not green: ${night}.`}`;
   $('#now').innerHTML = [
     ['fault_high', 'High or Critical faults in running code'], ['fault_medium', `Medium faults; the limit is ${D.limit}`],
     ['tests', 'tests in the night run'], ['past_own_review', 'faults got past our own review'],
-  ].map(([key, text]) => `<div><dt>${value(key) === null ? '–' : shown(value(key))}</dt><dd>${esc(text)}</dd></div>`).join('');
+  ].map(([key, text]) => `<div><dt>${value(key) === null ? '–' : shown(value(key))}</dt><dd>${esc(text)}${newest(key) && newest(key) !== last ? `, on ${date(newest(key).date)}` : ''}</dd></div>`).join('');
 
-  const high = value('fault_high'), medium = value('fault_medium');
-  $('#limit').textContent = high === null || medium === null ? `New features pause while a High fault is open, or more than ${D.limit} Medium faults. The faults are not counted yet.`
+  const high = today('fault_high'), medium = today('fault_medium');
+  $('#limit').textContent = high === null || medium === null ? `New features pause while a High fault is open, or more than ${D.limit} Medium faults. The faults of the newest day are not counted.`
     : high || medium > D.limit ? `New features pause: ${high ? `${many(high, 'High or Critical fault')} open` : `${medium} Medium faults are open, and the limit is ${D.limit}`}.`
       : `New features may go on: no High fault is open, and the Medium faults are within the limit of ${D.limit}.`;
-  const highs = days.findLast((d) => d.highs_before_live)?.highs_before_live;
+  const highs = last?.highs_before_live;
   const issue = (n) => (D.repo ? `<a href="${esc(`${D.repo}/issues/${n}`)}">#${esc(n)}</a>` : `#${esc(n)}`);
-  $('#highs').innerHTML = !highs ? 'Not counted yet.' : highs === 'none' ? 'No legal or release issue rated High is open.'
+  $('#highs').innerHTML = !highs ? 'Not counted on the newest day.' : highs === 'none' ? 'No legal or release issue rated High is open.'
     : `These issues do not count for the limit. Each must be closed before real users come: ${highs.split(' ').map(issue).join(', ')}.`;
 
-  $('#nights').innerHTML = days.map((d) => `<i class="${!d.night_run ? 'dots' : d.night_run === 'green' ? 'full' : 'red'}" title="${esc(date(d.date))}: ${esc(d.night_run || 'not counted')}"></i>`).join('');
+  $('#nights').innerHTML = days.map((d) => `<i class="${!d.night_run ? 'dots' : d.night_run === 'green' ? 'full' : 'red'}" title="after ${esc(date(d.date))}: ${esc(d.night_run || 'not counted')}"></i>`).join('');
   const bad = days.filter((d) => d.night_run && d.night_run !== 'green').reverse();
-  $('#bad').innerHTML = bad.length ? `<dl>${bad.slice(0, 10).map((d) => `<dt>${date(d.date)}</dt><dd>${esc(d.night_run)}${number(d.tests_failed) ? `, ${many(number(d.tests_failed), 'test')}` : ''}</dd>`).join('')}</dl>` : '';
-  const unsorted = value('past_unsorted');
+  $('#bad').innerHTML = bad.length ? `<dl>${bad.slice(0, 10).map((d) => `<dt>after ${date(d.date)}</dt><dd>${esc(d.night_run)}${number(d.tests_failed) ? `, ${many(number(d.tests_failed), 'test')}` : ''}</dd>`).join('')}</dl>` : '';
+  const unsorted = today('past_unsorted');
   $('#unsorted').textContent = unsorted ? `${many(unsorted, 'issue')} of outside reviews ${unsorted === 1 ? 'is' : 'are'} not sorted yet, so the number that got past us can still rise.` : '';
 
   const all = Object.values(charts).flat();
-  $('#all').innerHTML = days.length ? `<details><summary><b>Every day as a table</b></summary><div class="scroll"><table><thead><tr><th>Day</th>${all.map(([, name]) => `<th>${name}</th>`).join('')}<th>Night run</th></tr></thead>
+  $('#all').innerHTML = days.length ? `<details><summary><b>Every day as a table</b></summary><div class="scroll"><table><thead><tr><th>Day</th>${all.map(([, name]) => `<th>${name}</th>`).join('')}<th>Night run after it</th></tr></thead>
 <tbody>${[...days].reverse().map((d) => `<tr><td>${date(d.date)}</td>${all.map(([key]) => `<td>${number(d[key]) === null ? '–' : shown(number(d[key]))}</td>`).join('')}<td>${esc(d.night_run || '–')}</td></tr>`).join('')}</tbody></table></div></details>` : '';
   sourceLine([['the daily count', D.files[0]], ['the figures of the script', D.files[1]]]);
 

@@ -28,7 +28,7 @@ const NO_SERVICE = new Set(['localhost', '127.0.0.1', 'www.w3.org', 'schema.org'
 const LINK = /<a(?:\s+[\w:@.-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|\{[^{}]*\}|[^\s"'<>{}]+))?)*\s*>/gi;
 
 /** True for a day that exists and is not in the future (one day of grace for the time zone). */
-const isDay = (text) => /^\d{4}-\d\d-\d\d$/.test(text) && new Date(`${text}T00:00:00Z`).toJSON()?.slice(0, 10) === text && Date.parse(text) <= Date.now() + 864e5;
+export const isDay = (text) => /^\d{4}-\d\d-\d\d$/.test(text) && new Date(`${text}T00:00:00Z`).toJSON()?.slice(0, 10) === text && Date.parse(text) <= Date.now() + 864e5;
 
 /** True for a tool that the project works with today. */
 export const active = (tool) => tool.state === 'In use' || tool.state === 'On trial';

@@ -6,7 +6,7 @@
 //   npm run count-figures                 adds the rows
 //   npm run count-figures -- --dry-run    prints them
 //
-// The night run, its tests and the minutes are read for any day. The other figures describe this moment, so an older
+// The night run after a day, its tests and the minutes are read for any day. The other figures describe this moment, so an older
 // missing day leaves them empty. A figure that could not be read leaves its cells empty, is named, and gives exit code 1.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
@@ -17,7 +17,7 @@ import { allQuestions, readQuestions } from '../checks/questions.mjs';
 import { readRoles } from '../checks/role-questions.mjs';
 import { CONFIG, ROOT } from '../checks/config.mjs';
 
-const REPO = 'repos/{owner}/{repo}';
+const REPO = 'repos/{owner}/{repo}', DAY = 864e5;
 
 /** Every item of a list of GitHub, all pages. `key` names the list inside the answer, if it is not the answer. */
 function every(gh, path, key) {
@@ -32,9 +32,12 @@ function every(gh, path, key) {
 /** The runs that started on a day of the owner's time zone. GitHub filters by UTC days, so the days beside it are read too. */
 const runsOf = (gh, path, day, timeZone) => every(gh, `${path}?created=${f.plus(day, -1)}..${f.plus(day, 1)}`, 'workflow_runs').filter((r) => f.dayOf(r.created_at, timeZone) === day);
 
-/** The night run of a day and its tests. A run that was started again counts with its first attempt. */
-function night(gh, day, timeZone, warn) {
-  const runs = runsOf(gh, 'actions/workflows/nightly.yml/runs', day, timeZone).filter((r) => r.event === 'schedule')
+/** The night run after a day and its tests: the scheduled run that started after `from`, up to `to`. The bad one of two
+ *  counts, and a run that was started again counts with its first attempt. */
+function night(gh, { day, from, to }, warn) {
+  const utc = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const runs = every(gh, `actions/workflows/nightly.yml/runs?created=${utc(from)}..${utc(to)}`, 'workflow_runs')
+    .filter((r) => r.event === 'schedule' && Date.parse(r.created_at) > from && Date.parse(r.created_at) <= to)
     .map((r) => (r.run_attempt > 1 ? JSON.parse(gh(`${REPO}/actions/runs/${r.id}/attempts/1`)) : r));
   const run = runs.find((r) => r.conclusion !== 'success') ?? runs[0];
   if (run?.status !== 'completed') return { night_run: f.nightResult(run) };
@@ -42,11 +45,11 @@ function night(gh, day, timeZone, warn) {
   try {
     log = every(gh, `actions/runs/${run.id}/attempts/1/jobs`, 'jobs').map((j) => gh(`${REPO}/actions/jobs/${j.id}/logs`)).join('\n');
   } catch (e) {
-    warn(`the log of the night run of ${day}: ${reason(e)}`);
+    warn(`the log of the night run after ${day}: ${reason(e)}`);
     return { night_run: run.conclusion === 'success' ? 'green' : 'failed for a cause not read' };
   }
   const sum = f.testSummary(log);
-  if (!sum && run.conclusion === 'success') warn(`the night run of ${day} is green, and its log shows no number of tests`);
+  if (!sum && run.conclusion === 'success') warn(`the night run after ${day} is green, and its log shows no number of tests`);
   return { night_run: f.nightResult(run, log), ...(sum && { tests: sum.tests, tests_failed: sum.failed, tests_skipped: sum.skipped, test_minutes: sum.minutes }) };
 }
 
@@ -63,16 +66,22 @@ export function count({ root, gh, now, timeZone }) {
     try { return make(); } catch (e) { warn(`${name}: ${reason(e)}`); return {}; }
   };
   const isPrivate = last < yesterday && attempt('whether the repository is private', () => ({ is: JSON.parse(gh(REPO)).private })).is;
+  // The night of a day ends when that day is counted, on the next morning. Each night starts where the one before ended, so
+  // no run falls between two of them, however late GitHub starts it. A missing day ends at the hour of this count.
+  let from = Date.parse(read.figures.rows.at(-1)?.counted_at);
   for (let day = f.plus(last, 1); day <= yesterday; day = f.plus(day, 1)) {
+    const to = now - (Date.parse(yesterday) - Date.parse(day));
+    if (!(from < to)) from = to - DAY;
     rows.push({
       date: day, counted_at: new Date(now).toISOString().replace(/\.\d+/, ''),
-      ...attempt(`the night run of ${day}`, () => night(gh, day, timeZone, warn)),
+      ...attempt(`the night run after ${day}`, () => night(gh, { day, from, to }, warn)),
       ...(isPrivate && attempt(`the minutes of the checks of ${day}`, () => {
         const minutes = f.billedMinutes(runsOf(gh, 'actions/runs', day, timeZone).flatMap((r) => every(gh, `actions/runs/${r.id}/jobs?filter=all`, 'jobs')));
         if (minutes === null) warn(`the minutes of the checks of ${day}: a check is still running`);
         return { check_minutes: minutes ?? '' };
       })),
     });
+    from = to;
   }
   if (rows.length) {
     Object.assign(rows.at(-1), attempt('the findings', () => {

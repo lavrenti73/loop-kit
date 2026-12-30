@@ -31,6 +31,7 @@ test('NF-OPS44: the sums of the test runner are read from a log, every run of it
   assert.deepEqual(f.testSummary(SPEC), { tests: 12, failed: 2, skipped: 1, minutes: '1.50' });
   assert.deepEqual(f.testSummary(`${SPEC}# tests 3\n# fail 0\n# skipped 0\n# duration_ms 30000\n`), { tests: 15, failed: 2, skipped: 1, minutes: '2.00' });
   assert.equal(f.testSummary('\u001b[34mℹ tests 4\u001b[39m\n\u001b[34mℹ fail 0\u001b[39m\nℹ skipped 0\nℹ duration_ms 6000').tests, 4, 'with colours');
+  assert.deepEqual(f.testSummary('# tests 5\n'), { tests: 5, failed: null, skipped: null, minutes: null }, 'a sum that is not there is not 0');
   assert.equal(f.testSummary('✔ a test about "ℹ tests 5" (1ms)\nprints ℹ tests 5\nno sums'), null);
 });
 
@@ -41,6 +42,7 @@ test('NF-OPS44: only a run that ended well is green', () => {
   assert.equal(f.nightResult(run('success'), SPEC), 'green');
   assert.equal(f.nightResult(run('failure'), SPEC), 'test failed');
   assert.equal(f.nightResult(run('failure'), "##[error]The action 'npm run check' has timed out after 12 minutes."), 'cut off');
+  assert.equal(f.nightResult(run('failure'), 'The job has exceeded the maximum execution time of 15m0s'), 'cut off');
   for (const c of ['cancelled', 'timed_out']) assert.equal(f.nightResult(run(c)), 'cut off');
   assert.equal(f.nightResult(run('failure'), 'eslint: 1 problem'), 'other step failed');
 });
@@ -95,7 +97,7 @@ function github({ nights = [], runs = [], issues = [], isPrivate = false, broken
     if (/^\/actions\/runs\/\d+\/attempts\/1$/.test(p)) return JSON.stringify(nights.find((r) => p.includes(`/${r.id}/`)).first);
     if (/^\/actions\/runs\/\d+(\/attempts\/1)?\/jobs/.test(p)) return JSON.stringify({ jobs: [{ id: 5, started_at: '2026-01-02T03:00:00Z', completed_at: end, conclusion: 'success' }] });
     if (p.startsWith('/actions/jobs/5/logs')) return log;
-    if (p.startsWith('/issues?')) return JSON.stringify(cut(issues));
+    if (p.startsWith('/issues?')) return JSON.stringify(cut(issues.filter((i) => p.includes('state=all') || i.state === 'open')));
     throw new Error(`not expected: ${p}`);
   };
   return { gh, asked };
@@ -105,8 +107,8 @@ const NOW = Date.parse('2026-01-05T06:00:00Z'), timeZone = 'Europe/Warsaw';
 
 test('NF-OPS44: the first count writes yesterday; its cells come from GitHub and from the files', () => {
   const root = project({ [`${P}/findings.csv`]: 'finding,review,file,reviewer_rating,issue\nX-1,a,b,high,900\n', [`${P}/issue-kinds.csv`]: 'issue,kind\n901,release\n' });
-  const many = Array.from({ length: 120 }, (_, i) => issue(i + 1, 'Review findings: PR 1', [], { body: table('Planned') }));
-  const { gh } = github({ nights: [run(1, '2026-01-04T02:40:00Z')], issues: [...many, issue(900, 'Outside', [f.SEEN.missed, 'severity: high']), issue(901, 'Legal', ['severity: high'])] });
+  const many = Array.from({ length: 120 }, (_, i) => issue(i + 1, 'Review findings: PR 1', [], { body: table('Planned'), state: i % 2 ? 'closed' : 'open' }));
+  const { gh } = github({ nights: [run(1, '2026-01-05T02:40:00Z')], issues: [...many, issue(900, 'Outside', [f.SEEN.missed, 'severity: high']), issue(901, 'Legal', ['severity: high'])] });
   const { rows, problems } = count({ root, gh, now: NOW, timeZone });
   assert.deepEqual(problems, []);
   assert.equal(rows.length, 1);
@@ -123,7 +125,7 @@ test('NF-OPS44: the first count writes yesterday; its cells come from GitHub and
 
 test('NF-OPS44: a missing day gets its row, with what GitHub still knows of it; a day is that of the owner', () => {
   const root = project({ [f.FILE]: figures({ date: '2026-01-01' }) });
-  const { gh } = github({ nights: [run(1, '2026-01-01T23:30:00Z'), run(2, '2026-01-04T02:40:00Z', 'failure'), run(3, '2026-01-03T04:00:00Z', 'failure', { event: 'workflow_dispatch' })] });
+  const { gh } = github({ nights: [run(1, '2026-01-03T02:40:00Z'), run(2, '2026-01-05T02:40:00Z', 'failure'), run(3, '2026-01-04T04:00:00Z', 'failure', { event: 'workflow_dispatch' })] });
   const { rows } = count({ root, gh, now: NOW, timeZone });
   assert.deepEqual(rows.map((r) => [r.date, r.night_run, r.own_findings]), [['2026-01-02', 'green', undefined], ['2026-01-03', 'missing', undefined], ['2026-01-04', 'test failed', 0]]);
   assert.equal(rows[2].highs_before_live, 'none');
@@ -132,20 +134,41 @@ test('NF-OPS44: a missing day gets its row, with what GitHub still knows of it; 
   assert.match(line(rows[1]), /^2026-01-03,2026-01-05T06:00:00Z,missing,,,,,,/);
 });
 
+test('NF-OPS44: the row written in a morning holds last night, and a run that starts late is never lost', () => {
+  const nights = [run(1, '2026-01-04T02:40:00Z'), run(2, '2026-01-05T02:40:00Z', 'failure')];
+  const at = (root, runs, now = NOW, zone = timeZone) => count({ root, gh: github({ nights: runs }).gh, now, timeZone: zone }).rows.map((r) => [r.date, r.night_run]);
+  assert.deepEqual(at(project(), nights), [['2026-01-04', 'test failed']], 'the red run of this morning, not the green one of the day before');
+  // The count before was at 06:00 and the run started at 06:05: the next count, some minutes later in the day, still has it.
+  const root = project({ [f.FILE]: figures({ date: '2026-01-03', counted_at: '2026-01-04T06:00:00Z', night_run: 'missing' }) });
+  assert.deepEqual(at(root, [run(1, '2026-01-04T06:05:00Z', 'failure')], NOW + 6e5), [['2026-01-04', 'test failed']]);
+  assert.deepEqual(at(root, [run(1, '2026-01-04T05:55:00Z', 'failure')], NOW - 6e5), [['2026-01-04', 'missing']], 'a run counts for one night only');
+  const gap = project({ [f.FILE]: figures({ date: '2026-01-02', counted_at: '2026-01-03T06:00:00Z' }) });
+  assert.deepEqual(at(gap, [run(1, '2026-01-04T02:40:00Z'), run(2, '2026-01-04T20:00:00Z', 'failure')]), [['2026-01-03', 'green'], ['2026-01-04', 'test failed']], 'a later run of the same date belongs to the next night');
+  // West of UTC the run starts shortly before midnight, or late after it.
+  const west = project({ [f.FILE]: figures({ date: '2026-01-01', counted_at: '2026-01-02T10:00:00Z' }) });
+  assert.deepEqual(at(west, [run(1, '2026-01-03T02:33:00Z'), run(2, '2026-01-04T03:13:00Z'), run(3, '2026-01-05T02:33:00Z')], Date.parse('2026-01-05T10:00:00Z'), 'America/Sao_Paulo'), [['2026-01-02', 'green'], ['2026-01-03', 'green'], ['2026-01-04', 'green']]);
+  assert.deepEqual(at(project(), [], Date.parse('2026-01-04T23:30:00Z')), [['2026-01-04', 'missing']], 'yesterday is that of the owner: it is the 5th in Warsaw');
+  const running = count({ root: project(), gh: github({ nights: [run(1, '2026-01-05T02:40:00Z', null, { status: 'in_progress' })] }).gh, now: NOW, timeZone }).rows[0];
+  assert.deepEqual([running.night_run, running.tests], ['unfinished', undefined]);
+});
+
 test('NF-OPS44: a run that was started again counts with its first attempt, and a bad run is not hidden by a good one', () => {
-  const root = project(), again = run(1, '2026-01-04T02:40:00Z', 'success', { run_attempt: 2, first: run(1, '2026-01-04T02:40:00Z', 'failure') });
+  const root = project(), again = run(1, '2026-01-05T02:40:00Z', 'success', { run_attempt: 2, first: run(1, '2026-01-05T02:40:00Z', 'failure') });
   assert.equal(count({ root, gh: github({ nights: [again] }).gh, now: NOW, timeZone }).rows[0].night_run, 'test failed');
-  const two = [run(2, '2026-01-04T20:00:00Z'), run(1, '2026-01-04T02:40:00Z', 'cancelled')];
-  assert.equal(count({ root, gh: github({ nights: two, log: '' }).gh, now: NOW, timeZone }).rows[0].night_run, 'cut off');
+  const first = github({ nights: [again] });
+  count({ root, gh: first.gh, now: NOW, timeZone });
+  assert.ok(first.asked.some((p) => p.includes('/actions/runs/1/attempts/1/jobs')), 'the log is that of the first attempt');
+  const two = [run(2, '2026-01-04T20:00:00Z'), run(1, '2026-01-05T02:40:00Z', 'cancelled')];
+  for (const nights of [two, [...two].reverse()]) assert.equal(count({ root, gh: github({ nights, log: '' }).gh, now: NOW, timeZone }).rows[0].night_run, 'cut off');
 });
 
 test('NF-OPS44: what cannot be read stays empty and is named; the rest is still counted', () => {
-  const root = project(), nights = [run(1, '2026-01-04T02:40:00Z')];
+  const root = project(), nights = [run(1, '2026-01-05T02:40:00Z')];
   const at = (broken, more = {}) => count({ root, gh: github({ nights, broken, ...more }).gh, now: NOW, timeZone });
   let { rows: [row], problems } = at(['/actions/jobs']);
   assert.deepEqual([row.night_run, row.tests, row.own_findings], ['green', undefined, 0]);
-  assert.match(problems[0], /the log of the night run of 2026-01-04: gh: Gone \(HTTP 410\)/);
-  ({ rows: [row], problems } = at(['/actions/jobs'], { nights: [run(1, '2026-01-04T02:40:00Z', 'failure')] }));
+  assert.match(problems[0], /the log of the night run after 2026-01-04: gh: Gone \(HTTP 410\)/);
+  ({ rows: [row], problems } = at(['/actions/jobs'], { nights: [run(1, '2026-01-05T02:40:00Z', 'failure')] }));
   assert.equal(row.night_run, 'failed for a cause not read');
   assert.equal(problems.length, 1);
   ({ rows: [row], problems } = at([], { log: 'no sums' }));
@@ -160,12 +183,12 @@ test('NF-OPS44: what cannot be read stays empty and is named; the rest is still 
 });
 
 test('NF-OPS44: the minutes of the checks are counted for a private repository only', () => {
-  const root = project(), runs = [run(1, '2026-01-04T02:40:00Z'), run(2, '2026-01-04T10:00:00Z', 'failure', { event: 'push' }), run(3, '2026-01-03T10:00:00Z')];
+  const root = project(), runs = [run(1, '2026-01-04T02:40:00Z'), run(2, '2026-01-04T10:00:00Z', 'failure', { event: 'push' }), run(3, '2026-01-03T10:00:00Z'), run(4, '2026-01-03T23:30:00Z')];
   const open = github({ runs });
   assert.equal('check_minutes' in count({ root, gh: open.gh, now: NOW, timeZone }).rows[0], false);
   assert.ok(!open.asked.some((p) => p.includes('/actions/runs?')));
   const closed = github({ runs, isPrivate: true });
-  assert.equal(count({ root, gh: closed.gh, now: NOW, timeZone }).rows[0].check_minutes, 4);
+  assert.equal(count({ root, gh: closed.gh, now: NOW, timeZone }).rows[0].check_minutes, 6, 'three runs of the owner\'s day, one of them the day before in UTC');
   assert.ok(closed.asked.some((p) => p.includes('/actions/runs/2/jobs?filter=all')), 'every attempt is billed');
   const { rows: [row], problems } = count({ root, gh: github({ runs, isPrivate: true, end: null }).gh, now: NOW, timeZone });
   assert.equal(row.check_minutes, '');
@@ -179,7 +202,7 @@ test('NF-OPS44: a row that breaks the form is named with its line', () => {
   one({ night_run: 'fine' }, '"fine" is no result of a night run');
   one({ tests: 'many' }, '"many" under tests is no number');
   one({ highs_before_live: '#4' }, '"#4" is no list of issue numbers');
-  one({ date: '2026-13-02' }, '"2026-13-02" is no date');
+  for (const date of ['2026-13-02', '2026-02-30', '2999-01-01', 'x']) one({ date }, `"${date}" is no date, or lies in the future`);
   assert.match(errors(figures({ date: '2026-01-02' }, { date: '2026-01-02' })).join(), /:3 2026-01-02 does not come after 2026-01-02/);
   assert.match(errors(`${f.COLUMNS.join(',')}\n2026-01-02,x\n`).join(), /:2 has 2 cells instead of 17/);
   assert.match(errors('date,x\n').join(), /:1 the columns are not those/);
@@ -191,7 +214,7 @@ test('NF-OPS44: the notes name a bad night, issues that are not sorted, empty ce
   const full = Object.fromEntries(f.COLUMNS.map((c) => [c, '0']));
   const at = (row, day = row.date) => f.notes(f.readFigures(project({ [f.FILE]: figures({ ...full, night_run: 'green', ...row }), [f.DAILY]: daily({ date: day }) })));
   assert.deepEqual(at({ date: '2026-01-02' }), []);
-  assert.match(at({ date: '2026-01-02', night_run: 'missing' }).join(), /the night run of 2026-01-02 ended with "missing"/);
+  assert.match(at({ date: '2026-01-02', night_run: 'missing' }).join(), /the night run after 2026-01-02 ended with "missing"/);
   assert.match(at({ date: '2026-01-02', past_unsorted: '3' }).join(), /^3 issues of outside reviews do not say/);
   assert.match(at({ date: '2026-01-02', tests: '' }).join(), /not counted on 2026-01-02: tests$/);
   assert.match(at({ date: '2026-01-02' }, '2026-01-03').join(), /newest day of daily\.csv is 2026-01-03, of figures\.csv 2026-01-02/);
@@ -229,16 +252,16 @@ test('NF-OPS44: the page joins both files by day, and says how things stand', ()
   assert.deepEqual(days(q).map((d) => [d.date, d.open, d.tests]), [[D1, '9', '1200'], [D2, '7', undefined], [D3, '5', '1300']]);
   const at = open(q);
   assert.equal(at.text('#title'), '5 issues are open');
-  assert.match(at.text('#state'), /^All checks of the night of 3 Jan 2026 passed\. The newest day here is 3 Jan 2026/);
+  assert.match(at.text('#state'), /^The newest day here is 3 Jan 2026\. All checks of the night after it passed/);
   assert.match(at.html('#now'), /<dt>10<\/dt><dd>Medium faults; the limit is 10<[\s\S]*<dt>1,300<\/dt>[\s\S]*<dt>4<\/dt><dd>faults got past/);
   assert.match(at.text('#limit'), /^New features may go on/);
   assert.match(at.html('#highs'), /href="https:\/\/github\.com\/o\/r\/issues\/12">#12<\/a>, <a[^>]*>#15</);
   assert.equal(at.html('#nights').match(/<i /g).length, 3);
   assert.match(at.html('#nights'), /class="red"[\s\S]*class="dots"[\s\S]*class="full"/);
-  assert.match(at.html('#bad'), /1 Jan 2026<\/dt><dd>test failed, 2 tests/);
+  assert.match(at.html('#bad'), /after 1 Jan 2026<\/dt><dd>test failed, 2 tests/);
   assert.match(at.text('#unsorted'), /^1 issue of outside reviews is not sorted yet/);
   const calm = open(read([{ date: D1, night_run: 'cut off', highs_before_live: 'none' }], [{ date: D1, open: 1 }]));
-  assert.match(calm.text('#state'), /The night run of 1 Jan 2026 was not green: cut off/);
+  assert.match(calm.text('#state'), /The night run after it was not green: cut off/);
   assert.equal(calm.html('#highs'), 'No legal or release issue rated High is open.');
 });
 
@@ -246,10 +269,21 @@ test('NF-OPS44: the page pauses features above the limit, for one High, and says
   const at = (row) => open(read([], [{ date: D1, ...row }])).text('#limit');
   assert.match(at({ fault_high: 0, fault_medium: 11 }), /^New features pause: 11 Medium faults are open, and the limit is 10/);
   assert.match(at({ fault_high: 1, fault_medium: 0 }), /^New features pause: 1 High or Critical fault open/);
-  assert.match(at({}), /not counted yet/);
+  assert.match(at({}), /not counted/);
   const none = open(read([], []));
   assert.equal(none.text('#title'), 'No day is counted yet');
   assert.ok(!none.html('#open').includes('<svg') && none.html('#open').includes('Not counted yet'));
+});
+
+test('NF-OPS44: an older day never stands for the newest one', () => {
+  const at = open(read([{ date: D1, night_run: 'green', tests: 431, past_unsorted: 2, highs_before_live: '7' }], [{ date: D1, open: 4, fault_high: 0, fault_medium: 1 }, { date: D2 }]));
+  assert.match(at.text('#state'), /newest day here is 2 Jan 2026\. The night run after it is not counted/);
+  assert.equal(at.text('#title'), 'Day by day');
+  assert.match(at.html('#now'), /<dt>431<\/dt><dd>tests in the night run, on 1 Jan 2026<[\s\S]*<dt>–<\/dt><dd>faults got past our own review</);
+  assert.match(at.text('#limit'), /not counted/);
+  assert.match(open(read([], [{ date: D1, fault_high: 0, fault_medium: 1 }, { date: D2, fault_medium: 1 }])).text('#limit'), /not counted/);
+  assert.match(at.html('#highs'), /^Not counted/);
+  assert.equal(at.text('#unsorted'), '');
 });
 
 test('NF-OPS44: a gap breaks the line and is never drawn as 0', () => {
