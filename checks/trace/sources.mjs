@@ -120,22 +120,23 @@ function recordOf(m, requirement) {
   return [...m.needs.values()].find((n) => n.feature === requirement.feature)?.file;
 }
 
-/** What stands between commas after the names of clauses and other sources are taken out, and holds a number: a
- *  clause that the map does not have. */
-function strangers(rest, found) {
-  const others = /\b(?:MN-[A-Z]|RSK-|N?F[\w-]*-[A-Z]*)\d+\b|\bdecision \d+\b|[\w-]*\d{4}-\d\d-\d\d[\w-]*/gi;
-  const left = found.reduce((text, re) => text.replace(re, ''), rest);
-  return left
-    .replace(others, '')
-    .replace(new RegExp(RULE, 'g'), '')
+/** What is left, between commas, of the text after a norm's ID when its clauses and the other sources that the
+ *  project knows are taken out: clauses that the map does not have. */
+function strangers(rest, found, known) {
+  const isKnown = (word) => known.has(word) || /^(?:MN-[A-Z]|RSK-)\d+$/.test(word);
+  return found
+    .reduce((text, re) => text.replaceAll(new RegExp(re, 'g'), ''), rest)
+    .replace(/\b(?:rules s\.|decision) \d+\b/gi, '')
+    .replace(/(?:[\w.-]+\/)*([\w-]+)(?:\.md\b)?/g, (all, word) => (isKnown(word) ? '' : all))
+    .replace(/\band\b/g, ',')
     .split(',')
     .map((x) => x.trim())
-    .filter((x) => /\d/.test(x));
+    .filter((x) => /\w/.test(x));
 }
 
 /** The norms and clauses that a cell names: "NORM-GDPR Art. 30; NORM-ASVS 5.1.1". Without a clause: the norm.
  *  Where the norm has a clause map, a clause that is not in it is unknown. */
-export function normsIn(cell, { norms, clauses }) {
+export function normsIn(cell, { norms, clauses, known }) {
   const out = [],
     unknown = [];
   for (const [text, id] of plain(cell).matchAll(/(NORM-[A-Z][A-Z0-9]*)(?:(?!NORM-)[^;])*/g)) {
@@ -145,10 +146,10 @@ export function normsIn(cell, { norms, clauses }) {
       return new RegExp(`(?<![\\w.])${words}(?!\\.?\\w|\\()`);
     };
     const map = [...clauses.values()].filter((c) => c.norm === id);
-    const found = map.filter((c) => named(c).test(rest));
+    const found = map.filter((c) => named(c).test(rest)).sort((a, b) => b.clause.length - a.clause.length);
     if (found.length) out.push(...found.map((c) => c.id));
     else (norms.has(id) ? out : unknown).push(id);
-    if (map.length) unknown.push(...strangers(rest, found.map(named)).map((x) => `${id} ${x}`));
+    if (map.length) unknown.push(...strangers(rest, found.map(named), known).map((x) => `${id} ${x}`));
   }
   return { named: [...new Set(out)], unknown: [...new Set(unknown)] };
 }
@@ -218,7 +219,9 @@ export function loadSources(m) {
   const rows = [...m.requirements.values(), ...m.nfrs.values(), ...m.threats.values()];
   const harms = readDangers(m.root, HARMS, /^MN-[A-Z]\d+$/, 'Must never happen');
   const risks = readDangers(m.root, RISKS, /^RSK-\d+$/, 'Risk: cause, event, effect');
-  const base = { norms, clauses, records, harms, risks };
+  const names = [...records.values()].map((r) => r.id.replace('decision:', ''));
+  const known = new Set([...m.needs.keys(), ...rows.map((r) => r.id), ...names]);
+  const base = { norms, clauses, records, harms, risks, known };
   const origins = new Map(rows.map((r) => [r.id, originOf(m, base, r)]));
   for (const r of rows)
     for (const x of origins.get(r.id).unknown)

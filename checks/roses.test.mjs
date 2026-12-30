@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path';
 import { Script, createContext, runInContext } from 'node:vm';
 import { loadModel } from './trace/model.mjs';
 import { traceMap } from './trace/map.mjs';
+import { g1 } from './trace/gates.mjs';
 import { loadSources } from './trace/sources.mjs';
 import { blocks, entities, lineValue, realisesIds, stateDiagram, steps } from './trace/drawings.mjs';
 import { library, page } from '../scripts/roses.mjs';
@@ -308,7 +309,11 @@ test('NF-OPS30: a source is given with its file and line; a decision outside a s
   assert.deepEqual(clauses('NORM-PRIV Art. 5(1)(c)'), [['NORM-PRIV Art. 5(1)(c)'], []]);
   assert.deepEqual(clauses('NORM-PRIV Art. 5.1'), [['NORM-PRIV'], ['NORM-PRIV Art. 5.1']]);
   assert.deepEqual(clauses('NORM-PRIV XArt. 5'), [['NORM-PRIV'], ['NORM-PRIV XArt. 5']]);
-  assert.deepEqual(clauses('NORM-PRIV Art. 5, rules s. 4, MN-M1'), [['NORM-PRIV Art. 5', 'MN-M1'], []], 'another source is no clause');
+  assert.deepEqual(clauses('NORM-PRIV Art. 5, Art. 5 and MN-M1, rules s. 4, NF-SEC1, F002-N1'), [['NORM-PRIV Art. 5', 'MN-M1'], []], 'another source is no clause');
+  assert.deepEqual(clauses('NORM-PRIV (Art. 5), 2026-01-01-orders decision 2, docs/decisions/2026-01-01-orders.md')[1], []);
+  assert.deepEqual(clauses('NORM-PRIV RSK-9')[1], ['RSK-9'], 'named once');
+  for (const x of ['F-3', 'FIA-99', 'P9', 'Annex B', 'NF-GONE1', 'other.md']) assert.deepEqual(clauses(`NORM-PRIV ${x}`), [['NORM-PRIV'], [`NORM-PRIV ${x}`]]);
+  assert.deepEqual(clauses('NORM-PRIV Art. 5, annex s. 99'), [['NORM-PRIV Art. 5'], ['NORM-PRIV annex s. 99']]);
   assert.deepEqual(clauses('NORM-BARE Art. 7'), [['NORM-BARE'], []], 'no map, no clause to compare with');
   assert.deepEqual(origin('NF-KEEP4', { was: 'NORM-X; RSK-9' }).unknown, ['NORM-X', 'RSK-9']);
 });
@@ -339,6 +344,7 @@ test('NF-OPS30: a harm or a risk leads to the rows that guard against it, and is
     assert.match(stop('Requirement'), new RegExp(`>${row}</a>`));
     assert.doesNotMatch(stop('Requirement'), new RegExp(`>${id}</a>`));
   }
+  assert.match((await at(NODE.get('NF-KEEP3').slug))['#detail'], /Touched by/, 'the page of a row names the records that touch it');
 });
 
 test('NF-OPS30: the page of a row says that a norm it names is not decided, or does not apply', async () => {
@@ -357,6 +363,17 @@ test('NF-OPS30: a decision stands under Need exactly where it gives a reason', (
     const wrong = links.filter((l) => l.type === 'decided_in' && of.get(l.from).reasons && !of.get(l.from).reasons.includes('business'));
     assert.deepEqual(wrong, []);
   }
+});
+
+test('NF-OPS1: G1 fails for a row that names nothing, also when a clause map lists it, and for an unknown clause', () => {
+  const findings = (derived) => {
+    const m = loadModel(`${TMP}/`);
+    for (const s of m.specs) for (const r of s.requirements) if (r.id === 'F002-R1') r.derived = derived;
+    return g1(m, { specs: new Set() }).map((x) => x.msg).filter((x) => x.startsWith('F002-R1'));
+  };
+  assert.deepEqual(findings('NORM-PRIV Art. 5'), []);
+  assert.match(findings('nothing').join(), /^F002-R1 names no need/);
+  assert.match(findings('NORM-PRIV F-3').join(), /^F002-R1 derives from NORM-PRIV F-3, which no document defines$/);
 });
 
 test('NF-OPS30: the head names the commit, and leaves it out where there is none', async () => {
