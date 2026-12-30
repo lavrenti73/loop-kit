@@ -74,7 +74,8 @@ echo "In conflict:"; git diff --name-only --diff-filter=U
 8. **Door of roses.** Add the kit's exact version of `@mermaid-js/tiny` to the development dependencies and run `npm install`. Then run `npm run roses -- --notes`. Give each drawing it names the line `Zooms in on:` ([diagrams.md](../architecture/diagrams.md) s. 2).
 9. **Testing questions.** An update keeps the project's answers and brings new questions of the kit as "Not asked yet". Run `npm run questions`; it names each row that breaks the form. If the project has no page yet, publish it (SETUP.md, step 9). If its first two issues of kind `release` do not exist, open them as that step says: one for the questions, one for the four missing methods. An app that already has real users has passed the date that starts both. There the coordinator asks {{OWNER}} for a date for each, one card per issue, and writes it in the issue. The work starts at the latest on that date.
 10. **Role questions.** The same holds for `docs/requirements/role-questions.md`, with `npm run role-questions`, its page and its issue "Answer the questions of each role". An app that already has real users gets a date for that issue in the same way. Specifications that are approved already need no line "Questions". The next one has it.
-11. **Decision record.** Write one in `docs/decisions/`: the owner's line, the two kit commits, what was left out and why, renumbered IDs, choices to confirm.
+11. **Architecture views.** Fill DG-11 (places and lines), DG-12 (running units and calls), Table R of DG-4 and the scenarios in [views.md](../architecture/views.md) s. 4 from the code and the platform's settings. What cannot be read there is "To set", never a guess. Regions named in DG-4 move to DG-11.
+12. **Decision record.** Write one in `docs/decisions/`: the owner's line, the two kit commits, what was left out and why, renumbered IDs, choices to confirm.
 
 ### 3a. Files that the kit moved
 

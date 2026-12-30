@@ -8,7 +8,7 @@ A template repository for building an app with a Claude coordinator project and 
 |---|---|---|
 | Rules | `docs/rules.md` | Thread types, gates, the review loop on another model, the stop point, docs to `main` and code by pull request |
 | Requirements and V&V | `docs/requirements/`, `docs/verification/` | Feature register, NF catalogue, needs and requirements with "Fails if", trace method and matrix, review activities A1 to A17, list of harms with the proof against each |
-| Architecture | `docs/architecture/` | Component catalogue, diagram register DG-1 to DG-10, starter diagrams, data-flow diagram |
+| Architecture | `docs/architecture/` | Component catalogue, the five views, diagram register DG-1 to DG-12, starter diagrams, data-flow diagram |
 | Risk | `docs/risk/` | FMEA risk method (S, O, D, AIAG-VDA Action Priority), register with 20 seed risks, threat model by boundary |
 | Norms | `docs/requirements/norms.md` | Normative framework and the NFR loop NL1 to NL6 |
 | Improvement | `docs/improvement/` | PDCA cycle and lessons, with 11 inherited lessons |
