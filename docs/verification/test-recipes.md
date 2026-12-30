@@ -120,7 +120,7 @@ The question: when a part breaks, does the app fail safely?
 | Records lost without a trace | None |
 | A person hears of it | Within 15 minutes; for money or safety, within 5 |
 
-**Where it ends.** This recipe ends when the app is in its safe state. Going back to the version before, restoring data and practising both with a clock belong to the plan for incidents, `docs/operations/incidents.md`. The kit does not have that plan yet.
+**Where it ends.** This recipe ends when the app is in its safe state. Going back to the version before, restoring data and practising both with a clock belong to the plan for incidents, [incidents.md](../operations/incidents.md).
 
 **It cannot tell** anything about a fault that nobody thought of.
 

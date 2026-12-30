@@ -42,7 +42,7 @@ export function assemble(folder, data, more = {}) {
   const part = (name) => readFileSync(new URL(name, folder), 'utf8');
   const parts = {
     style: more.style ?? part('page.css'),
-    script: part('page.js'),
+    script: more.script ?? part('page.js'),
     data: JSON.stringify(data).replace(/</g, '\\u003c'),
     ...more,
   };

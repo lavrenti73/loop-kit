@@ -22,8 +22,11 @@ const folder = () => {
   return root;
 };
 
+/** The method with the owner's placeholder back in: after `npm run init` the file holds a name, and these tests bring their own. */
+const METHOD_TEXT = readFileSync(join(ROOT, METHOD), 'utf8').replace(/^(\| 9 \| ).*?('s data seen)/m, `$1{{${'OWNER'}}}$2`);
+
 /** Reads a made-up register. Each row is BASE with the given cells. */
-function register(rows = [{}], { plain = [PLAIN], names = NAMES, more = [], method = readFileSync(join(ROOT, METHOD), 'utf8') } = {}) {
+function register(rows = [{}], { plain = [PLAIN], names = NAMES, more = [], method = METHOD_TEXT } = {}) {
   const root = folder();
   const line = (r) => `| ${[...KEYS.map((k) => ({ ...BASE, ...r })[k]), ...more.map(([, text]) => text)].join(' | ')} |`;
   const head = [...names, ...more.map(([name]) => name)];
