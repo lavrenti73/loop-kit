@@ -4,13 +4,7 @@ Totals of the project's issues, one row per day. Rules: [rules.md](../../rules.m
 
 {{OWNER}}'s page with the graphs: link to add at set-up (SETUP.md, step 9).
 
-Door of roses, the trace map: link to add at set-up (SETUP.md, step 9).
-
-The testing questions: link to add at set-up (SETUP.md, step 9).
-
-The questions of each role: link to add at set-up (SETUP.md, step 9).
-
-The outside reviews: link to add at set-up (SETUP.md, step 9).
+{{OWNER}}'s start page, with every other page behind it: link to add at set-up (SETUP.md, step 9).
 
 ## Files
 
@@ -58,11 +52,8 @@ Rule: rules s. 8. The number is `limits.openMediumFaults` in `loop.config.json`.
 5. Run `npm run trace -- --write`. This is the only place that writes `docs/verification/trace-matrix.md`. When a gate fails, undo the new matrix with `git checkout -- docs/verification/trace-matrix.md` and name the gate in the morning line. The only other run is the first one at set-up (SETUP.md step 2).
 6. Commit the matrix and the three files straight to `main`, in one docs commit that holds nothing else. SETUP.md step 4 keeps such a commit from deploying.
 7. Redraw the page, a Claude Artifact, from `daily.csv` and publish it again under the same link: opened, closed and open per day; open by severity; the distance to the limit; the findings without a ticket. Beside them, list the open Highs of kind `legal` and `release` from step 1.
-8. Refresh Door of roses ([vv-method](../../verification/vv-method.md) s. 12), when anything but this folder and the trace matrix changed on `main` since the commit its page names. Run `npm run roses`, then publish `dist/door-of-roses.html` again under the same link, private to {{OWNER}}.
-9. Refresh the page of the testing questions ([test-questions.md](../../verification/test-questions.md) s. 4), when that file or `testing-strategy.md` changed since the commit its page names. Run `npm run questions`, then publish `dist/test-questions.html` again under the same link, private to {{OWNER}}. When the command names a row that breaks the form, it writes no page: name the row in the morning line.
-10. Refresh the page of the role questions ([role-questions.md](../../requirements/role-questions.md) s. 5) in the same way, when that file changed since the commit its page names. Run `npm run role-questions`, then publish `dist/role-questions.html`.
-11. Refresh the page of the outside reviews ([external reviews](../../reviews/external/README.md) s. 7) in the same way, when `docs/reviews/external/`, `docs/requirements/norms.md`, `closed-tickets.csv` or `findings.csv` changed since the commit its page names. Run `npm run outside-reviews`, then publish `dist/outside-reviews.html`.
-12. The coordinator posts one line to {{OWNER}}: issues opened, closed and still open. It adds the pause, when the limit is passed. From Tuesday on it adds "weekly run missing" when the week has no run log issue. A count that failed says so in the same line: "FAIL", with the step.
+8. Refresh {{OWNER}}'s pages ([docs/README.md](../../README.md), "Files for threads, pages for people"), when anything but this folder and the trace matrix changed on `main` since the commit that the start page names. Run `npm run pages`. Publish all files of `dist/pages/` again as one Claude Artifact under the same link, private to {{OWNER}}, with `index.html` as its first page. When the command names a row that breaks the form, it writes nothing: name the row in the morning line. A line `note: risks:` about a missing or hard plain line goes to the thread that wrote the risk, or else to the next Method thread.
+9. The coordinator posts one line to {{OWNER}}: issues opened, closed and still open. It adds the pause, when the limit is passed. From Tuesday on it adds "weekly run missing" when the week has no run log issue. A count that failed says so in the same line: "FAIL", with the step.
 
 ## Rules for the count
 
