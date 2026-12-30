@@ -23,6 +23,7 @@ flowchart LR
   end
   device ---|"LN-1 internet"| edge
   repo ---|"LN-2 internet"| build
+  device ---|"LN-3 internet"| repo
 ```
 
 ## Table P: places
@@ -41,6 +42,7 @@ The IDs of places and lines are given here, once, and never reused. DG-4 uses th
 |---|---|---|---|---|---|
 | LN-1 | PL-1, PL-2 | Internet, HTTPS | Yes | Another network of the caller | The caller sees its own error |
 | LN-2 | PL-3, PL-2 | Internet, HTTPS | Yes | None | No new version is deployed; the live app goes on |
+| LN-3 | PL-1, PL-3 | Internet, HTTPS | Yes | Another network of the caller | No new change reaches the repository; the live app goes on |
 
 ## Notes
 
