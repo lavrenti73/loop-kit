@@ -1,7 +1,8 @@
-// What the commands that write a web page for a person share (`npm run roses`, `npm run questions`): the state of the
+// What the commands that write a web page for a person share (`npm run roses`, `questions`, `role-questions`): the state of the
 // repository, and a template whose parts are filled in so that no text of the project can end the script it stands in.
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { APP, CONFIG, ROOT } from '../checks/config.mjs';
 
 /** The address of the repository on GitHub, from Git's remote or the configuration; '' if none. */
@@ -40,10 +41,42 @@ export function state() {
 export function assemble(folder, data, more = {}) {
   const part = (name) => readFileSync(new URL(name, folder), 'utf8');
   const parts = {
-    style: part('page.css'),
+    style: more.style ?? part('page.css'),
     script: part('page.js'),
     data: JSON.stringify(data).replace(/</g, '\\u003c'),
     ...more,
   };
   return part('page.html').replace(/<!--PART:(\w+)-->/g, (_, name) => parts[name]);
+}
+
+/** A page of questions: the shared style and script of scripts/page/, then the page.js of the folder. */
+export function questionPage(folder, data) {
+  const text = (name, from = import.meta.url) => readFileSync(new URL(name, from), 'utf8');
+  return assemble(folder, data, {
+    style: text('./page/questions.css'),
+    script: `${text('./page/questions.js')}\n${text('page.js', folder)}`,
+  });
+}
+
+/** The options of a command that writes a page of questions: {only, out}. An unknown one is an error. */
+function options([first, file, ...rest], name, out) {
+  if (!first) return { only: false, out: join(ROOT, 'dist', out) };
+  if (first === '--notes' && !file) return { only: true };
+  if (first === '--out' && file && !rest.length) return { only: false, out: resolve(file) };
+  console.error(`Usage: npm run ${name} [-- --notes | --out <file>]`);
+  return process.exit(2);
+}
+
+/** Runs such a command. A row that breaks the form stops it with exit code 1 before a page is written. */
+export function writeQuestions(args, { name, file, read, formErrors, notes, page, count }) {
+  const { only, out } = options(args, name, file);
+  const q = read(ROOT, CONFIG.app?.owner);
+  const errors = formErrors(q);
+  for (const x of errors) console.error(`FORM ${x}`);
+  for (const x of notes(q)) console.log(`note: ${x}`);
+  if (errors.length) process.exit(1);
+  if (only) return;
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, page(state(), q));
+  console.log(`Wrote ${out}: ${count(q)}`);
 }
