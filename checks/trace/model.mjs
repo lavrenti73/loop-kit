@@ -187,13 +187,13 @@ export function loadModel(root = ROOT) {
     m.decisions.set(file, { file, numbers: nums });
     for (const t of tables(text)) {
       if (!/needs/i.test(t.heading)) continue;
-      const [ci, cn, ca] = [col(t, 'ID'), col(t, 'Need'), col(t, 'Acceptance criterion')];
+      const [ci, cn, ca, cm] = ['ID', 'Need', 'Acceptance criterion', 'Not met if'].map((n) => col(t, n));
       if (ci < 0) continue;
       for (const r of t.rows) {
         const id = strip(r.cells[ci]);
         if (!RE.need.test(id)) { m.errors.push(`${file}:${r.line}: "${id}" is not a need ID`); continue; }
         dup(m.needs, id, `${file}:${r.line}`);
-        m.needs.set(id, { id, feature: featureOf(id), text: strip(r.cells[cn] || ''), criterion: strip(r.cells[ca] || ''), file, line: r.line, decisions: nums });
+        m.needs.set(id, { id, feature: featureOf(id), text: strip(r.cells[cn] || ''), criterion: strip(r.cells[ca] || ''), notMet: strip(r.cells[cm] || ''), file, line: r.line, decisions: nums });
       }
     }
   }

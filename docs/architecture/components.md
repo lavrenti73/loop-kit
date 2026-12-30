@@ -43,6 +43,8 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.scripts/questions.mjs | C1.Threads | Writes the testing questions and the role of each method as a web page; its page parts are in `scripts/questions/`, the shared ones in `scripts/page/` | `file:scripts/questions.mjs` |
 | C3.checks/questions.mjs | C1.Threads | Reads the testing questions, the methods, the recipes, the harms and the risks; says which rows break the form | `file:checks/questions.mjs` |
 | C3.scripts/role-questions.mjs | C1.Threads | Writes the questions of each role, the gaps and the conflicting wishes as a web page; its page parts are in `scripts/role-questions/`, the shared ones in `scripts/page/` | `file:scripts/role-questions.mjs` |
+| C3.scripts/phase-gates.mjs | C1.Threads | Prints where each feature stands between the phase gates, what the program sees against its next gate, and what each criterion found | `file:scripts/phase-gates.mjs` |
+| C3.checks/phase-gates.mjs | C1.Threads | Reads the criteria, the gate rows and the accepted uncertainties; says where a gate is missing or claims more than the documents show | `file:checks/phase-gates.mjs` |
 | C3.checks/role-questions.mjs | C1.Threads | Reads the questions of each role and compares their answers with the tests, the feature register and the specifications; says which rows break the form | `file:checks/role-questions.mjs` |
 | C3.scripts/page.mjs | C1.Threads | What the commands that write a web page share: the state of the repository, and the template | `file:scripts/page.mjs` |
 | C3.checks/lessons.mjs | C1.GitHub | The lessons index check | `file:checks/lessons.mjs` |
