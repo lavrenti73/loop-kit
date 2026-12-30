@@ -1,6 +1,6 @@
 # The tests are tested: a list of harms, four rules for proof, a verification review
 
-Thread: "Find places for the first project's tests in The Loop". Status: preparation approved on 2026-12-30, 09:17 CET, by the kit's owner. The merge needs a word of its own. It takes effect with that merge.
+Thread: "Find places for the first project's tests in The Loop". Status: preparation approved on 2026-12-30, 09:17 CET, and the merge at 09:44 CET, by the kit's owner. In effect with [PR 26](https://github.com/lavrenti73/loop-kit/pull/26).
 
 ## The kit owner's words
 
@@ -9,6 +9,8 @@ Thread: "Find places for the first project's tests in The Loop". Status: prepara
 - 2026-12-30, 09:17 CET, on the card "Start with the test of tests in The Loop?": "Yes, prepare step 1".
 
 The card said of that option: "I write one pull request: list of harms, four rules for proof, VERIFICATION review. Nothing merges until you say so separately."
+
+- 2026-12-30, 09:44 CET, on the card "Merge step 1, the test of tests, into The Loop's template?": "Merge it".
 
 ## Facts given before the question
 
