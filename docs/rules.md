@@ -28,6 +28,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 | Norms and clause maps | `docs/requirements/norms.md`, `docs/requirements/norms/<NORM ID>.md` | Architecture; only {{OWNER}} changes "Applies" or "Level" |
 | Review activities A1 to A17 | `docs/verification/code-checks.md` | Review |
 | V&V method | `docs/verification/vv-method.md` | Method |
+| Harms that must never happen | `docs/verification/must-never-happen.md` | Ideation, Build, Review |
 | Trace matrix | `docs/verification/trace-matrix.md`, generated, never edited by hand | The daily count only (section 14) |
 | Validation records | `docs/validation/<F number>.md` | Review, after the review of the deployment |
 | Threat model | `docs/risk/threat-model.md` | Review |
@@ -207,7 +208,8 @@ Method and document types: [records/README.md](records/README.md).
   - new threat rows, the cost estimate, the norm rows the feature touches;
   - the register diagrams it changes, drawn with catalogue IDs;
   - the risks are rated, and each H or M row has a treatment or a request for acceptance, each C row its three safeguards;
-  - every "Not met if" and "Fails if" cell names an observation.
+  - every "Not met if" and "Fails if" cell names an observation;
+  - the harms, the source of each expected result, the simulator limits ([vv-method.md](verification/vv-method.md) s. 13).
 - Findings pass counter-analysis layer 1, then go to the author as numbered rows of one issue per specification. The author refutes with evidence or fixes the specification in a docs commit. After one clean pass the coordinator asks {{OWNER}} for the approval word. M3 follows that word.
 
 ### Docs update
@@ -221,10 +223,10 @@ Every pull request goes through prelive before the merge request. Method in full
 
 - **Deploy to prelive.** Each push to a branch other than `main` builds a prelive copy, after `main`'s guard has passed. It uses only prelive resources and answers paid services from a mock. A thread may reset prelive data without asking.
 - **Migration on prelive first**, by the one migration owner. The PR report lists, per database: file, SHA-256, time applied, count of migrations after.
-- **Unreviewed code is untrusted**, whoever pushed it. A prelive copy gets only what hostile code may misuse within a stated bound ([prelive.md](../packages/cloudflare/prelive.md) s. 13). It reaches a paid service only through a broker deployed from `main`, with a cap that {{OWNER}} decided.
+- **Unreviewed code is untrusted**, whoever pushed it. A prelive copy gets only what hostile code may misuse within a stated bound (prelive.md s. 13). It reaches a paid service only through a broker deployed from `main`, with a cap that {{OWNER}} decided.
 - **Prelive checks.** The Review thread runs A17 on the PR head after the branch holds `main`, before step 5. A failed check is a finding.
 - **Promote to live.** The merge promotes the same code; the production deploy command runs the guard with `--production` first.
-- **Fallback** when prelive copies fail for a platform reason: the loop runs without prelive, and each skipped check is recorded (section 3; [prelive.md](../packages/cloudflare/prelive.md) s. 11).
+- **Fallback** when prelive copies fail for a platform reason: the loop runs without prelive, and each skipped check is recorded (section 3; prelive.md s. 11).
 
 ### The loop
 
@@ -262,7 +264,7 @@ The workflow "PR security" runs on each pull request that is not a draft: the st
 
 ### Outside reviews
 
-A model of another maker reviews traceability, architecture, code, security or compliance. Its instructions, with the line that starts it: [reviews/external/README.md](reviews/external/README.md).
+A model of another maker reviews traceability, architecture, code, security, compliance or the proofs. Its instructions, with the line that starts it: [reviews/external/README.md](reviews/external/README.md).
 
 - {{OWNER}} decides which maker's model may read the repository, because its text then goes to a third party. The choice is a decision record.
 - The review file is committed unchanged, except for a quoted secret or personal data (section 6 of the instructions). A Review thread triages it: counter-analysis, then one ticket per finding.
@@ -304,9 +306,14 @@ The number is `limits.openMediumFaults` in `loop.config.json`. It starts at 10. 
 - **Mutation runs**, in both directions, for the fix of every finding and every defect. `npm run mutate` runs both and prints the block for the PR report.
   - *Remove:* the fix's source change reverted; at least one test must fail.
   - *Narrow:* the fix limited to the one input that triggered the finding; at least one test must fail. A narrow mutation that survives is a finding: add a test on a second case of the class.
-- **Real counterpart.** For each new or changed call between two of our own parts, at least one test runs the real code of the called part, and fails when the call breaks a rule of that part. Stand-ins may serve the other tests. Paid and outside services keep their mocks.
+- **Real counterpart.** For each new or changed call between two of our own parts, at least one test runs the real code of the called part, and fails when the call breaks a rule of that part. Stand-ins may serve the other tests.
 - **Visible result**, for an app with a page. For every button on a changed screen, a browser test presses it and proves that a person can see the result: it lies inside the visible window and nothing covers it. Finding the text in the page is not proof. The test runs at each width the screen supports.
-- The two rules above hold for new changes; older code is covered when it is next changed. The PR report names these tests; Review checks them in round 1, and a missing one is a finding.
+- **Four rules for proof.** The expected result never comes from the code under test. Method: [vv-method.md](verification/vv-method.md) s. 13.
+  1. *Break it on purpose.* Remove each new or changed protection in a copy; at least one test must fail.
+  2. *Test the next step too:* the next message, the second file, the retry, the next day.
+  3. *Count in equals count out.* Send an alert or a job a known number of events; what does not arrive is stored or named.
+  4. *List what the simulator cannot show,* in the specification.
+- The last three bold points hold for new changes; older code is covered when it is next changed. The PR report names the tests and the changed rows of the [list of harms](verification/must-never-happen.md). Review checks them in round 1; a missing one is a finding.
 - **Start-up check.** `npm run check` bundles the app and starts it in the platform's runtime on this machine (NF-OPS19).
 - **Write protection per operation**, an option for an app with more than one role (`options.writeProtection`, off). Each write route declares its permission and a closed list of fields in one list, which the app reads. Generated tests show that each route refuses every other call and then writes nothing (`checks/write-protection.mjs`, NF-OPS21).
 - Server tests use mock servers for every paid or outside service. Browser checks run at `pr.widths`.
@@ -341,9 +348,9 @@ Method in full, with IDs and gates: [verification/vv-method.md](verification/vv-
 - **Verification** asks: does each phase's output meet the phase above? **Validation** asks: does the live app meet {{OWNER}}'s needs?
 - **IDs** for needs, requirements, interactions, NF rows and components are given once and never reused. Forms: vv-method s. 3.
 - **Falsifiable.** Each need has "Not met if", each requirement "Fails if". Both name an observation that a named check, measure or person can make.
-- **Links point up and live beside the artefact.** A requirement names its needs, its C2 components (and C3 where it is code) and its verification method. A test label starts with the IDs it verifies. The body of a `check` issue starts with `Validates:` and need IDs.
-- **Matrix.** The daily count runs `npm run trace -- --write` once a day. It may lag: the gates read the sources. "PR gates" fails a pull request that changes it.
-- **Gates.** G1 to G5 and G8 run in `npm run check` (`checks/trace.test.mjs`). They fail on a missing or broken link, on calls that differ from a sequence diagram, and on an empty "Fails if". With `options.writeProtection` on, the write protection gate of section 9 runs there too. G6 is a report: `npm run trace -- --issues`. G7 is the diagram gate of section 18.
+- **Links point up and live beside the artefact.** A requirement names its needs, its C2 components (and C3 where it is code) and its verification method. A test label starts with the IDs it verifies.
+- **Matrix.** The daily count runs `npm run trace -- --write` once a day. It may lag: the gates read the sources.
+- **Gates.** G1 to G5 and G8 run in `npm run check` (`checks/trace.test.mjs`). G6 is a report: `npm run trace -- --issues`. G7 is the diagram gate of section 18.
 - **Review.** A16, in round 1 of each PR, asks: would the named checks fail if the requirement broke? After the review of the deployment, Review writes `docs/validation/<F>.md`: each need, its evidence, Met, Partly met or Not met. Partly or Not met opens a correction slice or a new F number, {{OWNER}}'s choice.
 - **{{OWNER}}** approves the requirement table with the specification, closes `check` issues and reads the validation verdict.
 
@@ -357,7 +364,7 @@ Process in full: [operations/run-process.md](operations/run-process.md).
 - **Daily count.** Each morning a scheduled task writes the trace matrix, adds one row to `docs/operations/progress/daily.csv` and redraws {{OWNER}}'s page. Method: [operations/progress/README.md](operations/progress/README.md). In team mode it runs in {{OWNER}}'s project only.
 - **Every scheduled job says OK or FAIL each time it runs**, the app's and the loop's. Silence is a failure, and something other than the job looks for it. Method: [run-process.md](operations/run-process.md) s. 4b.
 - **Daily watch and nightly test.** Two scheduled workflows run `npm audit` and `npm run check` on `main` and only report. The coordinator starts counter-analysis and rating of a failure the same day.
-- **Overnight stall check**, an option (`options.overnightStallCheck`, off, because it uses tokens each night). Method: [operations/overnight-stall-check.md](operations/overnight-stall-check.md).
+- **Overnight stall check**, an option (`options.overnightStallCheck`, off). Method: [operations/overnight-stall-check.md](operations/overnight-stall-check.md).
 
 ## 15. Norms and the NFR loop
 
@@ -377,7 +384,6 @@ Method in full: [improvement/pdca.md](improvement/pdca.md). Lessons: [improvemen
 - **Triggers.** T1, a finding whose root cause is a process, tool or knowledge gap. T2, every escaped defect. T3, a step that failed or misled for a reason outside the code. T4, a recurrence.
 - **Who and how.** The thread that met the trigger writes the lesson the same day, status `Open`: one file and its index row, in one docs commit. The cause is a mechanism, never a thread or a person.
 - **Act.** One Method round a month acts on all `Open` lessons, records its decisions and sends {{OWNER}} a digest. Each quarter it adds a one-page management review, which {{OWNER}} confirms or redirects.
-- **Check.** `checks/lessons.test.mjs` (NF-OPS2) keeps the index and the files in line.
 
 ## 17. Risk management
 
@@ -408,7 +414,7 @@ Applies when `team.enabled` is true in `loop.config.json`; then read [team-work.
 - **Before a change outside Git** (a migration, a cloud setting) the thread runs `external`. A refusal means: do not make the change.
 - **At a gate or a review** the thread runs `wait`, which frees exclusive resources, and `resume` afterwards.
 - **Stalled claims.** Work renews a claim: a commit on its branch, or evidence recorded with `renew`. After 4 working hours without work (a thread) or 12 (a person) the next person may take it with `--reclaim`. After a change outside Git, that person first reads the state and says so with `--settled`.
-- **The gate.** The check "Claims" fails a pull request whose claim was taken over, or that changes a requirement row or an exclusive resource without a claim. `main` requires it: the one exception to P6.
+- **The gate.** The check "Claims" fails a pull request whose claim was taken over, or that changes a requirement row or an exclusive resource without a claim.
 - **Before the merge** the merging thread runs `npm run claim -- verify --pr <n>`, then merges the cleared commit id only (section 8, step 5).
 - **{{OWNER}}'s word** counts in team mode when {{OWNER}} writes it on GitHub, from their own login. {{OWNER}} decides a claim held for more than four leases, and may move any claim by word.
 - **Nothing lives in a chat.** Each person has their own Claude project, and a chat reaches nobody else. A decision, design or finding that others need is in the repository or an issue, never only in project memory or project files.
@@ -420,8 +426,6 @@ Applies when `team.enabled` is true in `loop.config.json`; then read [team-work.
 
 Template: [templates/handoff.md](templates/handoff.md). Form, reasons and special cases: [handoffs/README.md](handoffs/README.md). Check: `checks/handoffs.test.mjs` (NF-OPS17).
 
-Each turn of a thread reads its whole conversation again, so a long thread costs more and answers less reliably. A new thread starts from a short handoff instead.
-
 - **One thread, one feature slice.** A Build thread finishes all pull requests of one approved specification, with their review fixes, deploy checks, docs updates and, while it is open, corrections. It takes no other work: another feature, or a follow-up after its handoff, is a new thread.
 - **One pull request at a time.** The next one starts after the merge and deploy check of the one before. A correction found by the review of the deployment comes before the next one.
 - **A reviewer starts fresh.** A Review thread reviews at most 4 pull requests, each through all its rounds and its deployment. It may stop after 3.
@@ -429,7 +433,7 @@ Each turn of a thread reads its whole conversation again, so a long thread costs
 - **The handoff is the last step**, at most 600 words. The thread writes `docs/handoffs/<yyyy-mm-dd>-<slug>.md`, runs `node --test checks/handoffs.test.mjs`, commits the file straight to `main`, then reports. A Build thread puts it in the docs commit that sets M4.
 - **The repository holds what lasts.** {{OWNER}}'s decisions go in a decision record first, lessons in `docs/improvement/lessons/`, risks in the register; the handoff links them. Where it disagrees with a record, a specification or the code, those win.
 - **The coordinator checks it.** It reads the handoff on `main` before it calls a thread done or starts its successor. No file means the thread is not done: the coordinator asks it to write one.
-- **A successor starts from the handoff**, the first thing its brief names. It gets no transcript and no summary of the old chat. If there is no handoff, its first step is to write it, with reason `stopped`.
+- **A successor starts from the handoff**, the first thing its brief names. It gets no transcript and no summary of the old chat.
 - **Budget: about 60% of the context window, and at most 200,000 tokens**, whichever comes first. A thread that reaches it before its deliverable is done stops at the next safe point: every change committed and pushed, no migration or cloud change half applied. It writes a handoff with reason `checkpoint`. The coordinator starts a successor of the same type, on the same branch and pull request when one is open.
 - **How a thread knows.** Where the session shows its context use, the thread reads it after each long step. Where it does not, the coordinator asks for a checkpoint after one working day of the thread, or after its second review round. An automatic summary of the conversation (compaction) means the budget has passed: the thread checkpoints at once.
 - **The coordinator** keeps no state only in its chat: the queue is in project memory, everything else in GitHub (section 1). At the same budget it writes its own handoff, and {{OWNER}} starts a new project chat from it.

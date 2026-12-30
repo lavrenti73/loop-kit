@@ -163,6 +163,7 @@ The loop ships with defaults. Each is a card for the owner in the first week; un
 |---|---|---|
 | Norms that apply and their levels (NL1) | Candidates in the register, all "To set" | `docs/requirements/norms.md` s. 3 |
 | Seed risks: confirm or close each, accept H and M | RSK-1 to RSK-20, `Proposed` | `docs/risk/risk-register.md` |
+| What must never happen: up to ten harms, in the owner's words | Empty list | `docs/verification/must-never-happen.md` s. 1 |
 | Severity response times | 24 hours, 7, 14, 30 days | `docs/operations/run-process.md` s. 7 |
 | Limit on open Medium faults, above which features pause | 10 | `limits.openMediumFaults` in `loop.config.json`; rules s. 8 |
 | Reviewer and builder models | `models.review` reviews, `models.build` builds | `loop.config.json`; rules s. 8 |

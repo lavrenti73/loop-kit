@@ -35,6 +35,16 @@ Real counterpart: <for each new or changed call between two of our own parts, th
 
 Visible result: <for each button on a changed screen, the browser test that proves its result is visible; or "no changed screen">
 
+Broken on purpose: <each new or changed protection, the change that removed it, and the test that failed; name a layer that no test sees; or "no protection changed">
+
+Next step: <the test that goes one step past the event: the next message, the second file, the retry, the next day; or "no step follows">
+
+Count in, count out: <for an alert, a job or a measurement, the number sent and the number found; or "none changed">
+
+Simulator limits: <what each simulator used here cannot show, and where that is tested or open; or "no simulator">
+
+Harm rows: <the new text of each row of docs/verification/must-never-happen.md that this changes; or "none touched">
+
 ## Trace
 
 <the rows of `npm run trace` that this PR touches>

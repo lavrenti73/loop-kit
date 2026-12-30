@@ -7,13 +7,13 @@ A template repository for building an app with a Claude coordinator project and 
 | Part | Where | What it does |
 |---|---|---|
 | Rules | `docs/rules.md` | Thread types, gates, the review loop on another model, the stop point, docs to `main` and code by pull request |
-| Requirements and V&V | `docs/requirements/`, `docs/verification/` | Feature register, NF catalogue, needs and requirements with "Fails if", trace method and matrix, review activities A1 to A17 |
+| Requirements and V&V | `docs/requirements/`, `docs/verification/` | Feature register, NF catalogue, needs and requirements with "Fails if", trace method and matrix, review activities A1 to A17, list of harms with the proof against each |
 | Architecture | `docs/architecture/` | Component catalogue, diagram register DG-1 to DG-10, starter diagrams, data-flow diagram |
 | Risk | `docs/risk/` | FMEA risk method (S, O, D, AIAG-VDA Action Priority), register with 20 seed risks, threat model by boundary |
 | Norms | `docs/requirements/norms.md` | Normative framework and the NFR loop NL1 to NL6 |
 | Improvement | `docs/improvement/` | PDCA cycle and lessons, with 11 inherited lessons |
 | Operations | `docs/operations/` | The weekly run: R1 to R15, registers, V1 to V6, monthly part L. Credential inventory with four rotation dates a year. Option: overnight stall check |
-| Outside reviews | `docs/reviews/external/README.md` | Instructions for a reviewer from another maker: five types, one file form, and how its findings are triaged |
+| Outside reviews | `docs/reviews/external/README.md` | Instructions for a reviewer from another maker: six types, one of which judges the tests themselves; one file form, and how its findings are triaged |
 | Progress | `docs/operations/progress/` | Daily count of issues opened, closed and open; the limit on open faults reads it |
 | Technology packages | `packages/` | The contract of twelve requirements for a platform, and the packages Cloudflare and JavaScript, each with its answers and open gaps |
 | Standards | `docs/standards/` | Rules for code, screens and architecture, with a number each; the project's own values, rules and exceptions |
