@@ -2,15 +2,14 @@
 
 Totals of the project's issues, one row per day. Rules: [rules.md](../../rules.md) s. 8 (tickets, limit on open faults) and s. 14. The files hold numbers only; the state of each issue is on GitHub.
 
-{{OWNER}}'s page with the graphs: link to add at set-up (SETUP.md, step 9).
-
-{{OWNER}}'s start page, with every other page behind it: link to add at set-up (SETUP.md, step 9).
+{{OWNER}}'s start page, with the graphs ("Day by day") and every other page behind it: link to add at set-up (SETUP.md, step 9).
 
 ## Files
 
 | File | One row per | Columns |
 |---|---|---|
 | `daily.csv` | Day | `date, counted_at, complete, opened, closed, open, open_critical, open_high, open_medium, open_low, open_unrated, fault_high, fault_medium, fault_low, fault_unrated, findings, findings_without_issue, note` |
+| `figures.csv` | Day | `date, counted_at, night_run, tests, tests_failed, tests_skipped, test_minutes, own_findings, own_findings_open, past_own_review, past_unsorted, test_questions, test_questions_proven, role_questions, role_questions_yes, check_minutes, highs_before_live` |
 | `issue-kinds.csv` | Open issue | `issue, kind` |
 | `findings.csv` | Finding of an outside review | `finding, review, file, reviewer_rating, issue` |
 | `closed-tickets.csv` | Closed review ticket that waits for a second look | `issue, group, severity, activity, closed_at, closed_as, last_verdict, title` |
@@ -20,6 +19,26 @@ Totals of the project's issues, one row per day. Rules: [rules.md](../../rules.m
 - `opened` and `closed` cover that day. `open` and the `open_*` columns are read at `counted_at`: all open issues without pull requests. The count runs the next morning, so `open` can differ from the day before plus `opened` minus `closed`. The `fault_*` columns cover open issues of kind `fault`; `fault_high` includes Critical.
 - `findings` is the number of rows of `findings.csv`. `findings_without_issue` is the number of those rows with an empty `issue`. Both are 0 while no outside review exists.
 - `closed-tickets.csv` is written by `npm run closed-tickets`, before an outside review starts. `verifications.csv` is written by the thread that triages that review ([external reviews](../../reviews/external/README.md) s. 6). The daily count changes neither.
+
+## The figures that a script counts
+
+`npm run count-figures` writes `figures.csv`; nobody types into it. It reads GitHub and the files of the repository, and changes nothing on GitHub.
+
+| Columns | Read from | Limits |
+|---|---|---|
+| `night_run` | The scheduled run of `nightly.yml` that started on that day, its first attempt | `green`, `test failed`, `cut off`, `other step failed`, `failed for a cause not read`, `unfinished` or `missing` |
+| `tests`, `tests_failed`, `tests_skipped`, `test_minutes` | The sums that Node's test runner prints in the log of that run | Tests of another runner are not in it. GitHub deletes a log after some time (90 days unless changed) |
+| `own_findings`, `own_findings_open` | The rows of the issues "Review findings: …" ([code-checks.md](../../verification/code-checks.md), "Register"). Open: the cell "End" does not start with fixed, accepted, dismissed, refuted or unproven | A finding that nobody wrote into such a table is missing |
+| `past_own_review`, `past_unsorted` | The issues that `findings.csv` names, by their labels | See below |
+| `test_questions`, `test_questions_proven` | [test-questions.md](../../verification/test-questions.md): all questions, and those with the answer "Proven" | |
+| `role_questions`, `role_questions_yes` | [role-questions.md](../../requirements/role-questions.md): all questions, and those with "Yes" under today | |
+| `check_minutes` | The job times of every workflow run that started on that day, each job in whole minutes, rounded up | Private repositories only. Computed for the standard Linux runner, not read from the bill |
+| `highs_before_live` | The numbers of the open issues of kind `legal` or `release` rated High or Critical; `none` when there is none | Needs the kinds of the same morning |
+
+- **What got past our own review.** The triage of an outside review gives each issue one of three labels ([external reviews](../../reviews/external/README.md) s. 6, step 6). `past_own_review` counts the issues with `own review: missed` and a rating of Medium or higher. A dismissed one (`refuted`, `unproven`) does not count. `past_unsorted` counts the issues without such a label, and the missed ones without a rating.
+- **A missing day** gets its row on the next run. The night run, the tests and the minutes are read for that day. The other cells stay empty, because GitHub shows only their present state.
+- **What could not be read** leaves its cells empty. The script names it in a line "NOT COUNTED" and ends with exit code 1. The row is written all the same.
+- **To count a day again,** take the last row out and run the script again.
 
 ## Kinds
 
@@ -50,9 +69,9 @@ Rule: rules s. 8. The number is `limits.openMediumFaults` in `loop.config.json`.
 3. Compare the findings in the files of outside reviews (`docs/reviews/external/`) with `findings.csv`; add the missing rows.
 4. Add yesterday's row to `daily.csv`, and rows for days that are missing before it.
 5. Run `npm run trace -- --write`. This is the only place that writes `docs/verification/trace-matrix.md`. When a gate fails, undo the new matrix with `git checkout -- docs/verification/trace-matrix.md` and name the gate in the morning line. The only other run is the first one at set-up (SETUP.md step 2).
-6. Commit the matrix and the three files straight to `main`, in one docs commit that holds nothing else. SETUP.md step 4 keeps such a commit from deploying.
-7. Redraw the page, a Claude Artifact, from `daily.csv` and publish it again under the same link: opened, closed and open per day; open by severity; the distance to the limit; the findings without a ticket. Beside them, list the open Highs of kind `legal` and `release` from step 1.
-8. Refresh {{OWNER}}'s pages ([docs/README.md](../../README.md), "Files for threads, pages for people"), when anything but this folder and the trace matrix changed on `main` since the commit that the start page names. Run `npm run pages`. Publish all files of `dist/pages/` again as one Claude Artifact under the same link, private to {{OWNER}}, with `index.html` as its first page. When the command names a row that breaks the form, it writes nothing: name the row in the morning line. A line `note: risks:` about a missing or hard plain line goes to the thread that wrote the risk, or else to the next Method thread.
+6. Run `npm run count-figures`, after steps 2 and 3. It adds yesterday's row to `figures.csv`. A line "NOT COUNTED" goes into the morning line, and its cause is looked for the same day.
+7. Commit the matrix and the four files straight to `main`, in one docs commit that holds nothing else. SETUP.md step 4 keeps such a commit from deploying.
+8. Refresh {{OWNER}}'s pages ([docs/README.md](../../README.md), "Files for threads, pages for people"). Run `npm run pages`, which draws the graphs too. Publish all files of `dist/pages/` again as one Claude Artifact under the same link, private to {{OWNER}}, with `index.html` as its first page. When the command names a row that breaks the form, it writes nothing: name the row in the morning line. A line `note: figures:` about a night run that is not green, or about issues that are not sorted, goes into the morning line. A line `note: risks:` about a missing or hard plain line goes to the thread that wrote the risk, or else to the next Method thread.
 9. The coordinator posts one line to {{OWNER}}: issues opened, closed and still open. It adds the pause, when the limit is passed. From Tuesday on it adds "weekly run missing" when the week has no run log issue. A count that failed says so in the same line: "FAIL", with the step.
 
 ## Rules for the count

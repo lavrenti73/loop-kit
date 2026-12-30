@@ -67,9 +67,9 @@ test('NF-OPS36: one command writes all pages; each leads back; a broken file sto
 });
 
 /** Runs the start page's code on a stand-in for the browser's document, and gives its parts. */
-function open(pages, { facts = FACTS, daily = '' } = {}) {
+function open(pages, { facts = FACTS } = {}) {
   const parts = new Map(), find = (s) => parts.get(s) ?? parts.set(s, { textContent: '', innerHTML: '' }).get(s);
-  const html = startPage(facts, pages, daily), code = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
+  const html = startPage(facts, pages), code = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
   assert.doesNotMatch(html, /<!--PART:|<link|@import|<script[^>]*\ssrc=/);
   assert.equal(html.match(/<script/g).length, 2, 'the data and the code, nothing else');
   assert.doesNotThrow(() => new Script(code));
@@ -80,12 +80,11 @@ function open(pages, { facts = FACTS, daily = '' } = {}) {
 const entry = (n, ...now) => ({ page: { command: `c${n}`, file: `f${n}.html`, title: `Title ${n}`, asks: `Asks ${n}`, sources: [`docs/s${n}.md`] }, now });
 
 test('NF-OPS36: the start page links every page, counts what waits, and puts that first', () => {
-  const at = open([entry(1, 'All well', 0), entry(2, '9 open', 2, 'risk'), entry(3, '5 asked', 1, 'gap or conflict')], { daily: 'https://claude.ai/x' });
+  const at = open([entry(1, 'All well', 0), entry(2, '9 open', 2, 'risk'), entry(3, '5 asked', 1, 'gap or conflict')]);
   assert.equal(at.text('#title'), '3 points wait for your decision');
   assert.equal(at.text('#lead'), 'They stand on 2 pages, listed first.');
   assert.deepEqual([...at.html('#pages').matchAll(/href="(\w+\.html)"/g)].map((x) => x[1]), ['f2.html', 'f3.html', 'f1.html']);
   assert.match(at.html('#pages'), /2 risks to decide.*9 open[\s\S]*1 gap or conflict to decide[\s\S]*All well/);
-  assert.match(at.html('#links'), /https:\/\/claude\.ai\/x/);
   for (const n of [1, 2, 3]) assert.ok(at.html('#files').includes(`docs/s${n}.md`));
   assert.equal(open([entry(1, 'All well', 0)]).text('#title'), 'Nothing on these pages waits for you');
   assert.equal(open([entry(1, 'x', 1, 'risk')]).text('#title'), '1 point waits for your decision');
@@ -99,6 +98,8 @@ test('NF-OPS36: each page of this project says how it stands, and counts only wh
   }
   const now = (command, q) => PAGES.find((p) => p.command === command).now(q);
   assert.deepEqual(now('risks', { risks: [{ state: 'Closed' }, { state: 'Proposed', waits: true }, { state: 'Treating' }] }), ['2 open risks', 1, 'risk']);
+  assert.deepEqual(now('figures', { figures: { columns: ['date', 'night_run'], rows: [{ date: '2026-01-02', night_run: 'green' }] }, daily: { columns: ['date', 'open'], rows: [{ date: '2026-01-02', open: '3' }] } }), ['2026-01-02: 3 open issues, night run green', 0]);
+  assert.deepEqual(now('figures', { figures: { columns: [], rows: [] }, daily: { columns: [], rows: [] } }), ['No day is counted yet', 0]);
   const topics = [{ questions: [{ today: 'Yes', answer: 'Proven' }, { today: 'Not asked yet', answer: 'Not asked yet' }] }];
   assert.deepEqual(now('role-questions', { topics, gaps: [{ decision: '' }, { decision: 'No' }], wishes: [{ decision: '' }] }), ['1 of 2 questions answered, 1 not asked yet', 2, 'gap or conflict']);
   assert.deepEqual(now('questions', { topics }), ['1 of 2 questions proven, 1 not asked yet', 0]);
@@ -106,7 +107,7 @@ test('NF-OPS36: each page of this project says how it stands, and counts only wh
 
 test('NF-OPS36: every text of the start page is escaped', () => {
   const evil = `"'<evil>`, page = { command: evil, file: evil, title: evil, asks: evil, sources: [evil] };
-  const html = open([{ page, now: [evil, 2, evil] }], { facts: { ...FACTS, app: evil, commit: evil, commitDate: evil }, daily: `https://x/${evil}` }).all();
+  const html = open([{ page, now: [evil, 2, evil] }], { facts: { ...FACTS, app: evil, commit: evil, commitDate: evil } }).all();
   assert.ok(html.split('&#60;evil').length > 8);
   assert.doesNotMatch(html, /<evil|'&#60;evil|"(?:'|&#39;)&#60;evil/);
 });

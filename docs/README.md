@@ -17,14 +17,13 @@ The files under `docs/` are written for Claude's threads. {{OWNER}}, and anyone 
 
 | Page | Command for this page alone | Made from |
 |---|---|---|
+| Day by day | `npm run figures` | [daily.csv](operations/progress/daily.csv), [figures.csv](operations/progress/figures.csv) |
 | What can go wrong | `npm run risks` | [risk-register.md](risk/risk-register.md), [risk-management.md](risk/risk-management.md) |
 | What each person wants to know | `npm run role-questions` | [role-questions.md](requirements/role-questions.md) |
 | What our checks prove | `npm run questions` | [test-questions.md](verification/test-questions.md), [testing-strategy.md](verification/testing-strategy.md) |
 | Reviews by another maker's AI | `npm run outside-reviews` | [external reviews](reviews/external/README.md) |
 | What we depend on | `npm run ecosystem` | [ecosystem.md](architecture/ecosystem.md) |
 | Door of roses, the trace map | `npm run roses` | Specifications, requirements, architecture, checks |
-
-The page with the daily graphs is drawn by the daily count and has its own link.
 
 ## How the folders are cut
 

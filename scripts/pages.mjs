@@ -6,7 +6,7 @@
 //   npm run pages -- --out <folder>    writes them somewhere else
 //
 // Exit code 1 when a file breaks its form: a page would then show something wrong, so nothing is written.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { isMain } from './is-main.mjs';
 import { questionPage, state } from './page.mjs';
@@ -16,11 +16,13 @@ import * as roleQuestions from './role-questions.mjs';
 import * as reviews from './outside-reviews.mjs';
 import * as risks from './risks.mjs';
 import * as ecosystem from './ecosystem.mjs';
+import * as figures from './figures.mjs';
 import * as testing from '../checks/questions.mjs';
 import * as roles from '../checks/role-questions.mjs';
 import * as outside from '../checks/outside-reviews.mjs';
 import * as register from '../checks/risks.mjs';
 import * as landscape from '../checks/ecosystem.mjs';
+import * as progress from '../checks/figures.mjs';
 import { CONFIG, ROOT } from '../checks/config.mjs';
 import { loadModel } from '../checks/trace/model.mjs';
 import { traceMap } from '../checks/trace/map.mjs';
@@ -38,6 +40,14 @@ const notAsked = (list, answer) => list.filter((q) => q[answer] === 'Not asked y
  * now        [what the page says today, how many points wait for the owner's decision, what they are]
  */
 export const PAGES = [
+  {
+    command: 'figures', file: 'figures.html', title: 'Day by day', asks: 'How much is open, did the tests pass last night, and what got past our reviews?',
+    sources: [progress.DAILY, progress.FILE], read: progress.readFigures, errors: progress.formErrors, notes: progress.notes, html: figures.page,
+    now(q) {
+      const { date, open, night_run: night } = figures.days(q).at(-1) ?? {};
+      return [date ? `${date}: ${open ? many(Number(open), 'open issue') : 'open issues not counted'}, night run ${night || 'not counted'}` : 'No day is counted yet', 0];
+    },
+  },
   {
     command: 'risks', file: 'risks.html', title: 'What can go wrong', asks: 'Which risks do we carry, and which ones must I decide?',
     sources: [register.FILE, register.METHOD], read: register.readRisks, errors: register.formErrors, notes: register.notes, html: risks.page,
@@ -80,12 +90,9 @@ export const PAGES = [
   },
 ];
 
-/** The address of the page with the daily graphs, once its link stands in the file of the daily count. */
-const graphs = () => readFileSync(join(ROOT, 'docs/operations/progress/README.md'), 'utf8').match(/^.*page with the graphs:.*?(https:\/\/[^\s)>]+)/m)?.[1] ?? '';
-
 /** The start page: every page with what it says today, and what waits for the owner. */
-export const startPage = (facts, pages, daily = '') => questionPage(new URL('./pages/', import.meta.url), {
-  ...facts, daily,
+export const startPage = (facts, pages) => questionPage(new URL('./pages/', import.meta.url), {
+  ...facts,
   pages: pages.map(({ page: { command, file, title, asks, sources }, now: [says, waits, what = ''] }) => ({ command, file, title, asks, sources, says, waits, what })),
 });
 
@@ -102,7 +109,7 @@ function main([first, folder, ...rest]) {
   if (errors.length) process.exit(1);
   mkdirSync(out, { recursive: true });
   for (const { page, q } of all) writeFileSync(join(out, page.file), page.html({ ...facts, home: 'index.html' }, q));
-  writeFileSync(join(out, 'index.html'), startPage(facts, all.map(({ page, q }) => ({ page, now: page.now(q) })), graphs()));
+  writeFileSync(join(out, 'index.html'), startPage(facts, all.map(({ page, q }) => ({ page, now: page.now(q) }))));
   console.log(`Wrote ${out}: index.html, ${PAGES.map((p) => p.file).join(', ')}`);
 }
 

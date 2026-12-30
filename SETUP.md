@@ -37,7 +37,8 @@ Platform facts here were read in December 2026. Cloudflare and GitHub change the
 4. Create the labels the loop uses:
    ```
    labels=(finding check "run log" "ops change" refuted unproven "fix: code" "fix: dashboard"
-     "severity: critical" "severity: high" "severity: medium" "severity: low" "severity: question" "activity: run")
+     "severity: critical" "severity: high" "severity: medium" "severity: low" "severity: question" "activity: run"
+     "own review: missed" "own review: knew" "own review: not asked")
    for n in $(seq 1 17); do labels+=("activity: A$n"); done
    for l in "${labels[@]}"; do
      gh api repos/<owner>/<slug>/labels -f name="$l" -f color=ededed >/dev/null || true
@@ -46,7 +47,7 @@ Platform facts here were read in December 2026. Cloudflare and GitHub change the
    ```
 5. Commit to `main`: "Start <app> from the loop kit". This first commit holds code and docs together; from now on they are separate (rules s. 2).
 
-**Check:** `npm run check` passes; `npm run init` prints only `liveDatabaseId` and `preliveDatabaseId` as open; the read back lists all 31 labels, among them `activity: A1` to `activity: A17`, and no label `activity:` or `A1`.
+**Check:** `npm run check` passes; `npm run init` prints only `liveDatabaseId` and `preliveDatabaseId` as open; the read back lists all 34 labels, among them `activity: A1` to `activity: A17`, and no label `activity:` or `A1`.
 
 Sections 3 to 5 belong to the platform package [cloudflare](packages/cloudflare/README.md).
 
@@ -142,11 +143,10 @@ Ask the coordinator to create a scheduled task named "<app> weekly run", every M
 Then the daily count (rules s. 14; `docs/operations/progress/README.md`):
 
 1. Ask the coordinator to create a scheduled task named "<app> daily count", every morning in the owner's time zone. Its prompt: "Run the daily count: docs/operations/progress/README.md. Then post the morning line to the owner." In team mode, only in the owner's project.
-2. Ask it to make the owner's page: a private Claude Artifact with the graphs, drawn from `daily.csv`. Each count publishes it again under the same link. The page's link goes in `docs/operations/progress/README.md`.
-3. Ask it to publish the pages for people: `npm run pages`, then all files of `dist/pages/` as one private Claude Artifact, with `index.html` as its first page. Its link goes in the same file. Each count that finds changes publishes the folder again under that link.
-4. Ask it to open three issues with `severity: high`, of kind `release` in `issue-kinds.csv`. "Answer the testing questions" (`docs/verification/test-questions.md` s. 2). "Decide the four methods that the kit lacks" (`docs/verification/testing-strategy.md` s. 4). "Answer the questions of each role" (`docs/requirements/role-questions.md` s. 2). All must be closed before the first live release with real users (rules s. 8).
+2. Ask it to publish the pages for people: `npm run pages`, then all files of `dist/pages/` as one private Claude Artifact, with `index.html` as its first page. Its link goes in `docs/operations/progress/README.md`. Each count publishes the folder again under that link.
+3. Ask it to open three issues with `severity: high`, of kind `release` in `issue-kinds.csv`. "Answer the testing questions" (`docs/verification/test-questions.md` s. 2). "Decide the four methods that the kit lacks" (`docs/verification/testing-strategy.md` s. 4). "Answer the questions of each role" (`docs/requirements/role-questions.md` s. 2). All must be closed before the first live release with real users (rules s. 8).
 
-**Check:** the next morning `daily.csv` has one row, its `open` equals the number of open issues on GitHub without pull requests, the page shows the same number, and the owner got one line. The start page opens and leads to each page. A drawing in Door of roses appears as a picture. Each question on the two pages of questions says "Not asked yet". The page of the risks shows 20 risks, the page of the outside reviews names seven kinds, and the page of the tools names each supplier. The first weekly run reads each tool itself (R9), and the first monthly account check asks the owner for the rest (L9). The three `release` issues are open.
+**Check:** the next morning `daily.csv` and `figures.csv` have one row each. `open` equals the number of open issues on GitHub without pull requests, the page "Day by day" shows the same number, and the owner got one line. `night_run` is `missing` when the project was set up after 02:33 UTC of that day. The start page opens and leads to each page. A drawing in Door of roses appears as a picture. Each question on the two pages of questions says "Not asked yet". The page of the risks shows 20 risks, the page of the outside reviews names seven kinds, and the page of the tools names each supplier. The first weekly run reads each tool itself (R9), and the first monthly account check asks the owner for the rest (L9). The three `release` issues are open.
 
 Then the evening list (rules s. 3). Ask the coordinator to create a scheduled task named "<app> evening list", every evening in the owner's time zone. In team mode, only in the owner's project. Its prompt: "Send the owner the evening list: docs/operations/run-process.md, 'The evening list'. Nothing decided: say '0 decided'."
 

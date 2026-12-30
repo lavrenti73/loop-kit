@@ -20,6 +20,8 @@
     "risks": "node --disable-warning=ExperimentalWarning scripts/risks.mjs",
     "pages": "node --disable-warning=ExperimentalWarning scripts/pages.mjs",
     "phase-gates": "node --disable-warning=ExperimentalWarning scripts/phase-gates.mjs",
+    "figures": "node --disable-warning=ExperimentalWarning scripts/figures.mjs",
+    "count-figures": "node --disable-warning=ExperimentalWarning scripts/count-figures.mjs",
     "ecosystem": "node --disable-warning=ExperimentalWarning scripts/ecosystem.mjs",
     "mutate": "node scripts/mutate.mjs",
     "pr:gates": "node scripts/pr-gates.mjs",

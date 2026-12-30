@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Day by day</title>
+<meta name="claude:search" content="The daily figures of one software project: open issues, open faults against the limit, the night run of all tests, what the project's own reviews found and what got past them. A person reads it to see how the project develops.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'">
+<style>
+<!--PART:style-->
+#now { margin: 0; grid-template-columns: minmax(0, 1fr); gap: 0; }
+#now div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: baseline; border-top: 1px solid #10141833; padding: 10px 0; }
+#now dt { color: inherit; font-size: 32px; font-weight: 700; line-height: 1.1; }
+.charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 36px 40px; margin-top: 24px; }
+figure { margin: 0; }
+figure h3 { margin: 0; }
+figure p { color: var(--mute); margin: 4px 0 10px; font-size: 15px; }
+figure strong { display: block; font-size: 28px; line-height: 1.2; }
+figure output { display: block; min-height: 24px; font-size: 15px; font-variant-numeric: tabular-nums; }
+figure svg { display: block; width: 100%; height: 110px; border-bottom: 1px solid var(--mute); touch-action: pan-y; }
+figure svg * { vector-effect: non-scaling-stroke; }
+figure .line { fill: none; stroke: var(--ink); stroke-width: 2; }
+figure .dot { stroke: var(--ink); stroke-width: 8; stroke-linecap: round; }
+figure .bar { fill: var(--ink); }
+figure .top { stroke: var(--line); }
+figure .at { stroke: var(--redink); stroke-width: 2; }
+.ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--mute); }
+#nights { display: flex; flex-wrap: wrap; gap: 6px; margin: 20px 0; }
+#nights i { width: 20px; height: 20px; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.key span { display: flex; align-items: center; gap: 9px; }
+#reviews { background: var(--band); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 15px; }
+th, td { text-align: right; padding: 8px 12px 8px 0; border-top: 1px solid var(--line); vertical-align: bottom; min-width: 76px; }
+th:first-child, td:first-child { text-align: left; white-space: nowrap; }
+#know dl { margin: 18px 0; }
+#all summary { grid-template-columns: minmax(0, 1fr) 16px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wide">
+    <div>
+      <p id="app"></p>
+      <h1 id="title">Day by day</h1>
+      <p id="state"></p>
+      <nav><a href="#issues">Open issues</a><a href="#tests">The night run</a><a href="#reviews">Our reviews</a><a href="#questions">Questions</a><a href="#know">Good to know</a></nav>
+    </div>
+    <dl id="now"></dl>
+  </div>
+</header>
+<main>
+  <section id="issues" class="wide">
+    <h2>Open issues</h2>
+    <p id="limit"></p>
+    <div id="open" class="charts"></div>
+    <h3>Before the first live release</h3>
+    <p id="highs"></p>
+  </section>
+  <section id="tests" class="wide">
+    <h2>The night run</h2>
+    <p>Every night all tests run on the newest state of the code.</p>
+    <div id="nights"></div>
+    <p class="key"><span><i class="full"></i>green</span><span><i class="red"></i>not green</span><span><i class="dots"></i>not counted</span></p>
+    <div id="bad"></div>
+    <div id="runs" class="charts"></div>
+  </section>
+  <section id="reviews">
+    <div class="wide">
+      <h2>Our reviews, and what got past them</h2>
+      <p>Our own review reads each change before it is merged. An outside review, by another maker's AI, reads what is already merged. So a fault that only the outside review finds got past ours.</p>
+      <p id="unsorted"></p>
+      <div id="found" class="charts"></div>
+    </div>
+  </section>
+  <section id="questions" class="wide">
+    <h2>Questions we can answer</h2>
+    <p>Two lists of questions stand on pages of their own. Here you see how many have an answer.</p>
+    <div id="asked" class="charts"></div>
+  </section>
+  <section id="know" class="wide">
+    <h2>Good to know</h2>
+    <dl>
+      <dt>A gap in a line</dt><dd>Nobody counted on that day. A gap is never zero.</dd>
+      <dt>A fall in findings</dt><dd>It can mean better code. It can also mean less new code, or a shorter review.</dd>
+      <dt>Got past our review</dt><dd>Only faults rated Medium or higher, and none that we dismissed. A Claude thread decides for each one whether our own review had seen it.</dd>
+      <dt>Number of tests</dt><dd>Those that Node's test runner counts in the night run. More tests alone do not prove more: the page "What our checks prove" shows that.</dd>
+      <dt>Minutes of the checks</dt><dd>What GitHub bills for a private repository, each check in whole minutes. For a public one they cost nothing and are not counted.</dd>
+    </dl>
+    <div id="all"></div>
+    <p id="source"></p>
+  </section>
+</main>
+<script type="application/json" id="data"><!--PART:data--></script>
+<script>
+<!--PART:script-->
+</script>
+</body>
+</html>
