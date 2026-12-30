@@ -47,6 +47,7 @@ Rules between them:
 - **A risk that happens becomes a finding.** The row stays; its occurrence is rated again, and the review asks why its detection missed it.
 - **A lesson's failure mode can also be a risk elsewhere.** The Method round that adopts a lesson asks: "Can this cause hit another area?" If yes, it adds a risk row.
 - **Threat rows stay in the threat model.** The register holds a row for a threat whose state is "Accepted" or "Open", with a pointer to the row.
+- **A small failure of a design stays in its specification.** The failure walk rates it there. It has no row in the register while its priority is L and its severity is 7 or less. When it happens live, it gets one ([failure-walk.md](failure-walk.md) s. 5 and 9).
 - **A norm gap {{OWNER}} will not close becomes a risk row** (rules s. 15, NL6).
 - **Opportunities are features.** They get an F number from Ideation, so the register holds only risks.
 

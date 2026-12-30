@@ -7,7 +7,8 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { ROOT } from './config.mjs';
-import { COLUMNS, FILE, METHOD, REGISTER, WORDS, failures, formErrors, missing, readWalk, readsLeft, walked } from './failure-walk.mjs';
+import { FILE as REGISTER, METHOD } from './risks.mjs';
+import { COLUMNS, FILE, WORDS, failures, formErrors, missing, readWalk, readsLeft, walked } from './failure-walk.mjs';
 import { report } from '../scripts/failure-walk.mjs';
 
 const FEATURES = 'docs/requirements/feature-register.md', RECORD = 'docs/decisions/2026-01-02-cakes.md', SPEC = 'docs/specs/cakes.md', NFR = 'docs/requirements/nfr.md';
@@ -45,7 +46,8 @@ const PROJECT = {
 ${DRAWING}
 ### Failure walk\n\n${head(COLUMNS)}${[...EXAMPLE, ORDER, NEVER].join('\n')}\n`,
   'docs/risk/threat-model.md': `${head(['#', 'B', 'Threat', 'Verified by'])}| 7 | B1 | Somebody guesses a number | Test |\n`,
-  [REGISTER]: `${head(['ID', 'Risk: cause, event, effect', 'AP', 'State'])}${[22, 23, 24, 25].map((n) => `| RSK-${n} | Something | H | Treating |\n`).join('')}`,
+  'docs/operations/run-process.md': `${head(['Step', 'Does'])}| R5 | Counts failed jobs |\n| R-RSK | Reads the risks |\n`,
+  [REGISTER]: `${head(['ID', 'Source', 'S', 'O', 'D', 'AP', 'State'])}${[22, 23, 24, 25].map((n) => `| RSK-${n} | [cakes](../specs/cakes.md), F012-S1 | 8 | 8 | 8 | H | Treating |\n`).join('')}| RSK-1 | F012-S1 | 4 | 4 | 4 | L | Closed 2026-01-01 |\n| RSK-2 | F012a, F0121, XF012 | 4 | 4 | 4 | L | Accepted |\n`,
 };
 const TMP = [];
 test.after(() => TMP.forEach((d) => rmSync(d, { recursive: true, force: true })));
@@ -112,6 +114,8 @@ test('NF-OPS40: from M3 on, each step that changes something was asked all five 
   const GONE = [SPEC, `${row('late')}\n`, ''];
   passes(GONE, M2);
   fails([GONE, [FEATURES, 'High | M3', 'High | M4']], /fails: late/);
+  // Only a design that was approved already can stand on the line (issue 51, row 7).
+  for (const m of ['M1', 'M2']) fails([[FILE, 'this walk: F001', 'this walk: F001, F012'], [FEATURES, 'High | M3', `High | ${m}`]], new RegExp(`F012 is on the line "Designed before this walk:", but stands at ${m}`));
   const DROPPED = [FEATURES, 'High | M3', 'Dropped 2026-01-05 | M3'];
   passes(GONE, DROPPED);
   assert.deepEqual(walked(project(DROPPED)), []);
@@ -130,8 +134,9 @@ test('NF-OPS40: a small feature walks only the steps that leave the app', () => 
   const small = [RECORD, 'Size: sensitive', 'Size: small'];
   passes(small, [SPEC, `${ORDER}\n${NEVER}\n`, '']);
   fails([small, [SPEC, `${row('none')}\n`, '']], /fetch.post .* fails: none/);
-  for (const key of ['claude.text.write', 'ai.run', 'browser.open']) fails([small, [SPEC, 'd1.select prices', `${key} x`]], /fails: none, twice/);
-  passes(small, [SPEC, 'd1.select prices', 'r2.put a picture']);
+  // The last two are keys that the program does not know (issue 51, row 8).
+  for (const key of ['claude.text.write', 'ai.run', 'browser.open', 'mail.send', 'queue.send']) fails([small, [SPEC, 'd1.select prices', `${key} x`]], /fails: none, twice/);
+  for (const key of ['r2.put', 'd1.update', 'http.post', 'do.enqueue']) passes(small, [SPEC, 'd1.select prices', `${key} x`]);
   // Without a size, everything is asked.
   fails([[RECORD, '- Size: sensitive, because it takes money', ''], [SPEC, 'd1.select prices', 'r2.put a picture']], /r2.put a picture/);
 });
@@ -144,6 +149,11 @@ test('NF-OPS40: a row names a step that the drawing holds', () => {
   passes(change('late', '/charges', '/charges with the number'));
   // One good step does not cover a bad one beside it.
   fails([[SPEC, NEVER, NEVER.replace('; F012-S1 d1.insert lines', '; F012-X1 d1.insert lines')], M2], /names no step of the form/);
+  // A name fits one message (issue 51, row 5), and a code mark does not hide it (row 9).
+  fails([[SPEC, 'F012-S1 d1.insert orders; F012-S1 d1.insert lines | none', 'F012-S1 d1.insert | none'], M2], /names "F012-S1 d1.insert", which fits 2 messages: d1.insert orders; d1.insert lines\./);
+  passes([SPEC, 'W->>D: d1.insert lines', 'W->>D: d1.insert orders'], [SPEC, ORDER, ORDER.replace('; F012-S1 d1.insert lines', '')], [SPEC, NEVER, NEVER.replace('; F012-S1 d1.insert lines', '')]);
+  passes([SPEC, 'W->>D: d1.insert orders', 'W->>D: d1.insert `orders`']);
+  passes([SPEC, 'W->>D: d1.insert orders', 'W->>D: d1.insert `orders`'], [SPEC, ORDER, ORDER.replace('d1.insert orders', 'd1.insert `orders`')]);
   const left = real('docs/templates/spec.md').match(/^\| F0xx-S1 <start.*$/gm);
   assert.equal(left.length, 2);
   for (const x of left) fails([[SPEC, NEVER, `${NEVER}\n${x}`]], /delete the rows of the template/);
@@ -173,7 +183,7 @@ test('NF-OPS40: "Cannot" has a reason, never stands for "none", and contradicts 
 test('NF-OPS40: the priority follows from the ratings, by the table of the method', () => {
   const q = project();
   assert.deepEqual([[9, 4, 3], [9, 2, 2], [8, 3, 3], [5, 7, 3], [1, 10, 10], [10, 1, 10], [4, 8, 7], [3, 7, 10], [7, 4, 1]].map((x) => q.ap(...x)), ['H', 'L', 'L', 'M', 'L', 'L', 'H', 'L', 'M']);
-  assert.deepEqual([[0, 5, 5], [11, 5, 5], [5, 5.5, 5], [5, 5, NaN], [5, 5, 5.5]].map((x) => q.ap(...x)), ['', '', '', '', '']);
+  assert.deepEqual([[0, 5, 5], [11, 5, 5], [5, 5, NaN]].map((x) => q.ap(...x)), ['', '', '']);
   fails([change('none', '| M |', '| L |')], /has the priority "L", but .* gives M for S 5, O 7, D 3/);
   fails([change('twice', '| 10 | 5 | 8 |', '| 9 | 5 | 8 |')], /is Critical with severity 9; C needs 10/);
   passes(change('twice', '| C |', '| H |'));
@@ -185,20 +195,32 @@ test('NF-OPS40: the priority follows from the ratings, by the table of the metho
 test('NF-OPS40: a low O or D names a requirement in force', () => {
   fails([change('none', '| F012-R5 | RSK-22', '| none | RSK-22')], /claims D 3, and names no requirement/);
   fails([change('wrong', '| F012-R3 | RSK-25', '| | RSK-25')], /claims O 2 and D 2, and names no requirement/);
-  passes(change('none', '| 5 | 7 | 3 | M | F012-R5', '| 5 | 7 | 4 | M | none'));
-  passes(change('too many', '| 4 | 3 | 3 | L | F012-R5', '| 4 | 3 | 4 | L | none'));
-  fails([change('too many', '| 4 | 3 | 3 | L | F012-R5', '| 4 | 2 | 4 | L | none')], /claims O 2, and/);
+  passes(change('none', '| 5 | 7 | 3 | M | F012-R5', '| 5 | 7 | 6 | M | none'));
+  passes(change('too many', '| 4 | 3 | 3 | L | F012-R5', '| 4 | 3 | 6 | L | none'));
+  fails([change('too many', '| 4 | 3 | 3 | L | F012-R5', '| 4 | 2 | 6 | L | none')], /claims O 2, and/);
   fails([change('none', '| F012-R5 | RSK-22', '| F012-R9 | RSK-22')], /names F012-R9 under "Held by", which is no requirement in force/, /claims D 3/);
   fails([[SPEC, '| F012-R3 | Duty', '| F012-R3 | Withdrawn 2026-01-05: duty']], /names F012-R3 under "Held by"/, /claims O 2 and D 2/);
   passes(change('none', '| F012-R5 | RSK-22', '| NF-OPS1 | RSK-22'));
   passes(change('none', '| F012-R5 | RSK-22', '| NF-SEC7 | RSK-22'));
+  // D 4 or 5 says who looks (issue 51, row 2).
+  const d = (n, notice) => change('too many', 'An alarm within a day, F012-R5 | 4 | 3 | 3 | L | F012-R5', `${notice} | 4 | 3 | ${n} | L | none`);
+  for (const n of [4, 5]) for (const who of ['Somebody looks', 'Weekly run R99', 'The test of F012-R5']) fails([d(n, who)], new RegExp(`claims D ${n}, and names no step of the weekly run`));
+  for (const who of ['Weekly run R5', 'R-RSK reads it', 'The monthly `check` issue']) passes(d(5, who));
+  passes(d(6, 'Somebody looks'));
+  fails([change('too many', '| 4 | 3 | 3 | L | F012-R5', '| 4 | 3 | 5 | L | F012-R9')], /names F012-R9/, /claims D 5/);
+  passes(change('too many', '| 4 | 3 | 3 | L |', '| 4 | 3 | 5 | L |'));
   // One known name does not cover an unknown one beside it.
   fails([change('none', '| F012-R5 | RSK-22', '| F012-R5, NF-OPS2 | RSK-22')], /names NF-OPS2/);
 });
 
 test('NF-OPS40: a severe or important failure has its row in the risk register', () => {
   for (const [w, id] of [['none', 22], ['twice', 23], ['wrong', 25]]) fails([change(w, `RSK-${id}`, 'none')], /and needs a row in docs\/risk\/risk-register.md/);
-  passes([SPEC, row('wrong'), row('wrong').replace('| 9 | 2 | 2 | L | F012-R3 | RSK-25', '| 8 | 2 | 2 | L | F012-R3 | none')]);
+  const less = (s) => [SPEC, row('wrong'), row('wrong').replace('| 9 | 2 | 2 | L | F012-R3 | RSK-25', `| ${s} | 2 | 2 | L | F012-R3 | none`)];
+  passes(less(7));
+  for (const s of [8, 9]) fails([less(s)], new RegExp(`priority L and severity ${s}, and needs a row`)); // issue 51, row 1
+  // The row is open and about this feature (issue 51, row 6).
+  fails([change('twice', 'RSK-23', 'RSK-1')], /names RSK-1, which is closed/);
+  fails([change('twice', 'RSK-23', 'RSK-2')], /names RSK-2, whose "Source" does not name F012/);
   fails([[REGISTER, '| RSK-23 |', '| RSK-29 |']], /has "RSK-23" under "Risk", which is neither a row/);
   for (const bad of ['', 'later']) fails([change('too many', '| F012-R5 | none |', `| F012-R5 | ${bad} |`)], /under "Risk", which is neither/);
 });

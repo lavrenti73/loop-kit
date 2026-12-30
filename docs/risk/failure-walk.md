@@ -54,19 +54,21 @@ It stands in the specification, section 9, under the heading "Failure walk".
 
 | Column | Holds |
 |---|---|
-| Step | The diagram and the start of the message: `F012-S1 fetch.post /charges`. Take more words when two messages start alike. Steps that can only fail together stand in one cell, parted by a semicolon |
+| Step | The diagram and the start of the message: `F012-S1 fetch.post /charges`. The words fit one message only; take more of them when two messages start alike. Steps that can only fail together stand in one cell, parted by a semicolon |
 | Words | One of the five, or several with the same cause and effect |
 | How it fails | The cause. Or `Cannot: <reason>`; the cells after it are then "-". "none" can never have "Cannot" |
 | What happens then | The effect, followed to its end: a person, money, data. "The call fails" is not the end |
-| How we would notice | Who notices, by what, and how soon |
+| How we would notice | Who notices, by what, and how soon. For D 4 or 5 it names the step of the weekly run (`R5`, `R-RSK`) or the `check` issue |
 | S, O, D | The ratings of [risk-management.md](risk-management.md) s. 5.1 to 5.3, with the controls that the design has |
 | AP | The priority of s. 5.4 there; `C` when S is 10 and the harm reaches others |
 | Held by | The requirements (`F012-R4`, `NF-`) whose tests show what O and D claim, or "none" |
-| Risk | The row of the register, `RSK-21`, or "none" |
+| Risk | The row of the register, `RSK-21`, or "none". That row is open, and its "Source" names the feature |
 
-**When a row goes to the register.** Priority C, H or M does. So does every failure of severity 9 or 10, because its low priority rests on a control that can break. Other rows stay in the specification only.
+**When a row goes to the register.** Priority C, H or M does. So does every failure of severity 8 or more, because its low priority rests on a control that can break. The other failures, of priority L and severity 7 or less, stay in the specification only. [risk-management.md](risk-management.md) s. 3 holds this exception.
 
 **When "Held by" must name something.** O 1 or 2 says that a control prevents the failure. D 1 to 3 says that a check or an alarm finds it. Both are promises of the design. So a requirement states them, and its test **causes the failure** and looks whether the promise holds ([vv-method.md](../verification/vv-method.md) s. 13). Without a requirement, rate O 3 or higher and D 4 or higher.
+
+**D 4 or 5 names who looks.** The weekly run or a scheduled manual check finds the failure, so the cell says which one. When nothing is known, D is 6 or higher ([risk-management.md](risk-management.md) s. 5.3).
 
 **Two ratings of one risk.** The walk keeps the rating of the design. The register keeps today's rating, which later weeks change.
 
@@ -89,11 +91,12 @@ The two rows of priority C change the design. The app sends the number of the or
 `npm run check` and `npm run trace` fail (NF-OPS40, `checks/failure-walk.mjs`) when:
 
 - a feature at M3 or above has a step that nobody asked all five words of;
-- a row names a step that no drawing holds, for example after the drawing changed;
+- a row names a step that no drawing holds, for example after the drawing changed, or a name that fits two different messages;
 - an answer is empty, or "Cannot" has no reason, stands for "none", or contradicts another row;
 - the priority does not fit S, O and D, or C stands without severity 10;
-- O 1 or 2, or D 1 to 3, stands without a requirement in force;
-- a row that belongs in the register names no row there.
+- O 1 or 2, or D 1 to 3, stands without a requirement in force; or D 4 or 5 without the one who looks;
+- a row that belongs in the register names no row there, a closed one, or one about another feature;
+- a feature below M3 stands on the line of older designs.
 
 Before M3 the report shows the open questions, and nothing fails.
 
@@ -117,14 +120,15 @@ Designed before this walk: F001
 
 | Size | Steps that are asked |
 |---|---|
-| small | Only those that reach a system outside the app, because what has left cannot be taken back |
+| small | Only those that leave the app, because what has left cannot be taken back. Requests to the app itself, its database, its files and its Durable Objects stay inside; every other key counts as leaving |
 | normal, sensitive | All that change something |
 
 ## 9. The walk must learn
 
 When something fails live, the thread that writes the lesson looks for the failure in the walk ([pdca.md](../improvement/pdca.md) s. 6).
 
-- **It was there.** The ratings of the register are corrected: the failure was more frequent, or less visible, than we thought.
+- **It was there, with a row in the register.** The ratings of that row are corrected: the failure was more frequent, or less visible, than we thought.
+- **It was there, and stayed in the specification.** It gets its row in the register now, with today's ratings. The approved specification is a record and stays as it was.
 - **It was not there.** The row is added, and the lesson says which word would have found it. Two failures that no word would have found are a reason to change the words.
 
 ## 10. Sources

@@ -22,9 +22,9 @@ Thread: "Design quality gates between phases". Status: asked for by the kit's ow
 
 - **The step is a message of a sequence diagram.** The drawings exist already, and a changed drawing shows at once which step was not asked. Not chosen: a list of parts, which says nothing about order and repetition.
 - **Five words**, none, twice, late, wrong, too many. They are Claude's selection from the guide words of HAZOP.
-- **A low O or D names a requirement.** O 1 or 2 and D 1 to 3 are promises, so a test must show them.
-- **Low failures stay in the specification.** Rules s. 17 ask for a register row for each risk. This choice reads a failure of priority L and severity 8 or less as recorded by its row of the walk. Not chosen: every row in the register, which would fill it with failures that nobody needs to decide on.
-- **Severity 9 and 10 always go to the register**, also at priority L.
+- **A low O or D names a requirement.** O 1 or 2 and D 1 to 3 are promises, so a test must show them. D 4 or 5 names the step of the weekly run or the `check` issue.
+- **Low failures stay in the specification.** Rules s. 17 ask for a register row for each risk. This choice reads a failure of priority L and severity 7 or less as recorded by its row of the walk. It gets a register row when it happens live. Not chosen: every row in the register, which would fill it with failures that nobody needs to decide on.
+- **Severity 8 and more always goes to the register**, also at priority L. The scale of the kit rates a breached norm as 8, and before the first data of another person every such row is rated again.
 - **A small feature** walks only the steps that reach outside the app.
 - **It fails from M3 on.** Before that, the open questions are only reported.
 - **F001**, the kit's example, was designed before the walk. It only reads.
