@@ -146,9 +146,10 @@ Then the daily count (rules s. 14; `docs/operations/progress/README.md`):
 3. Ask it to publish Door of roses, the clickable trace map: `npm run roses`, then `dist/door-of-roses.html` as a private Claude Artifact. Its link goes in the same file. Each count that finds changes publishes it again under that link.
 4. Ask it to publish the testing questions: `npm run questions`, then `dist/test-questions.html` as a private Claude Artifact. Its link goes in the same file. The count publishes it again when the questions or the testing strategy changed.
 5. Ask it to publish the questions of each role in the same way: `npm run role-questions`, then `dist/role-questions.html`. The count publishes it again when `docs/requirements/role-questions.md` changed.
-6. Ask it to open three issues with `severity: high`, of kind `release` in `issue-kinds.csv`. "Answer the testing questions" (`docs/verification/test-questions.md` s. 2). "Decide the four methods that the kit lacks" (`docs/verification/testing-strategy.md` s. 4). "Answer the questions of each role" (`docs/requirements/role-questions.md` s. 2). All must be closed before the first live release with real users (rules s. 8).
+6. Ask it to publish the types of outside review in the same way: `npm run outside-reviews`, then `dist/outside-reviews.html`. The count publishes it again when a review was done or its instructions changed.
+7. Ask it to open three issues with `severity: high`, of kind `release` in `issue-kinds.csv`. "Answer the testing questions" (`docs/verification/test-questions.md` s. 2). "Decide the four methods that the kit lacks" (`docs/verification/testing-strategy.md` s. 4). "Answer the questions of each role" (`docs/requirements/role-questions.md` s. 2). All must be closed before the first live release with real users (rules s. 8).
 
-**Check:** the next morning `daily.csv` has one row, its `open` equals the number of open issues on GitHub without pull requests, the page shows the same number, and the owner got one line. Door of roses opens, and a drawing in it appears as a picture. The pages of the testing questions and of the role questions open, and each question says "Not asked yet". The three `release` issues are open.
+**Check:** the next morning `daily.csv` has one row, its `open` equals the number of open issues on GitHub without pull requests, the page shows the same number, and the owner got one line. Door of roses opens, and a drawing in it appears as a picture. The pages of the testing questions and of the role questions open, and each question says "Not asked yet". The page of the outside reviews opens and names seven kinds. The three `release` issues are open.
 
 Then the evening list (rules s. 3). Ask the coordinator to create a scheduled task named "<app> evening list", every evening in the owner's time zone. In team mode, only in the owner's project. Its prompt: "Send the owner the evening list: docs/operations/run-process.md, 'The evening list'. Nothing decided: say '0 decided'."
 
@@ -177,7 +178,7 @@ The loop ships with defaults. Each is a card for the owner in the first week; un
 | Team mode | Off: one person at the gates | Section 12; rules s. 19 |
 | Rotation dates of all credentials | 15 January, April, July, October | rules s. 2; `docs/operations/credential-inventory.md` |
 | Archive of old records | None needed in the first year; the owner chooses the place before the first record is due | `docs/records/README.md` s. 5 |
-| Outside review by a model of another maker | None until the owner names the maker | rules s. 8; `docs/reviews/external/README.md` |
+| Outside review by a model of another maker | None until the owner names the maker | rules s. 8; `docs/reviews/external/README.md` s. 6 |
 | Write protection per operation, for an app with more than one role | Off | `options.writeProtection`; rules s. 9; `checks/write-protection.mjs` |
 | Overnight stall check | Off: it uses tokens each night | `options.overnightStallCheck`; step 9 |
 | Quarterly review months | January, April, July, October | `docs/improvement/pdca.md` s. 4 |
