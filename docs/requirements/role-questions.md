@@ -22,7 +22,11 @@ Each question has two answers. "Today" is what the code on `main` can do. "With 
 | Not asked yet | Nobody has looked. In both columns | The last two cells are empty |
 
 - **An empty table counts as "Partly" at most.** So does a table that no code writes yet.
-- **A "Yes" under "Today" has a test.** The app's own code writes the rows, the test runs the query, and it compares the answer with a known one. Its title starts with the requirement and names the question, as "F007-R4: RQ-3, the receipt shows the tax". A test that is switched off, or runs under a condition only, does not count. The check does not see `t.skip()` inside a test, or options that stand in a variable; the review of the pull request does.
+- **A "Yes" under "Today" has a test.** The app's own code writes the rows, the test runs the query, and it compares the answer with a known one. Its title starts with the requirement and names the question, as "F007-R4: RQ-3, the receipt shows the tax". A test that is switched off, or runs under a condition only, does not count. The check reads only the first lines of the test itself. So these forms pass it, and the review of the pull request looks for them:
+  - a suite around the test that is switched off, as `describe.skip` or by an option;
+  - a call of `t.skip()` inside the test;
+  - options in a variable, a spread or a computed key;
+  - a block comment that starts after code on the same line.
 - **A design counts only when it names the fields.** The row names the feature, as `F007`, which stands at M3. At M4 the feature is built: "Today" then gives its answer, in the docs commit that sets M4. A drawing or a rule without fields counts as "Partly" at most.
 - When the last cell says what is still missing, it speaks of the time after the approved designs. If they answer the question in full, it stays empty.
 

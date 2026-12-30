@@ -21,8 +21,8 @@ const withoutComments = (text) => text.replace(/^[ \t]*\/\*[\s\S]*?\*\//gm, (x) 
 
 /**
  * Whether the test that starts the text runs each time. One that is switched off proves nothing: test.skip, test.todo,
- * or an option `skip` or `todo` other than false. A condition counts as off, because the test may then not run. It does
- * not see a call of t.skip() inside the test, or options that stand in a variable.
+ * or an option `skip` or `todo` other than false. A condition counts as off, because the test may then not run. The
+ * forms that it does not see, such as a suite around the test that is off, stand in role-questions.md s. 1.
  */
 function isOn(text, label) {
   const head = text.match(/^\s*(?:test|it)(?:\.only)?\(\s*['"`]/)?.[0]; // none: test.skip, test.todo, or in a comment
