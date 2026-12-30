@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What can go wrong</title>
+<meta name="claude:search" content="The risk register of one software project as a page for a person. A grid shows every risk by how bad and how often. Below, each risk stands in plain words, worst first, with those that wait for the owner's decision on top. A person can filter, open a risk to see its FMEA ratings, protection and treatment, accept it or object, and copy the remarks.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'">
+<style>
+<!--PART:style-->
+#map {
+  display: grid;
+  grid-template-columns: auto repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  font-size: 14px;
+}
+#map div {
+  min-height: 62px;
+  padding: 5px;
+  background: #ffffff66;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 4px;
+}
+#map span {
+  align-self: center;
+  padding-right: 8px;
+  font-weight: 600;
+}
+#map small {
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
+  padding-top: 4px;
+}
+#map button {
+  display: grid;
+  grid-template-columns: auto;
+  place-content: center;
+  width: 32px;
+  min-height: 32px;
+  border: 2px solid var(--dark);
+  font-weight: 700;
+}
+#map .full {
+  background: var(--dark);
+  color: #ffffff;
+}
+#map .red {
+  background: #b8301a;
+  border-color: #b8301a;
+  color: #ffffff;
+}
+#map .ring,
+i.ring {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+#map .ring {
+  margin: 0 4px;
+}
+#map button:hover {
+  text-decoration: none;
+  box-shadow: 0 0 0 2px var(--dark);
+}
+.key {
+  font-size: 14px;
+  margin: 10px 0 0;
+}
+@media (max-width: 600px) {
+  #map {
+    font-size: 13px;
+  }
+  #map div {
+    padding: 4px 1px;
+  }
+}
+</style>
+</head>
+<body class="risks">
+<header>
+  <div class="wide">
+    <div>
+      <p id="app"></p>
+      <h1 id="title">What can go wrong?</h1>
+      <p id="lead"></p>
+      <nav><a href="#questions">The risks</a><a href="#remarks">My remarks</a><a href="#reading">How to read this</a></nav>
+    </div>
+    <div>
+      <div id="map" aria-label="Every open risk by how bad and how often"></div>
+      <p class="key">Up: how bad it would be. To the right: how often it may happen. The number is the risk's number; press it to read it.</p>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="questions" class="wide">
+    <h2>The risks, worst first</h2>
+    <p>Open a risk to see what protects us today and what is planned. Say what you decide, or what is wrong.</p>
+    <div id="answers" role="group" aria-label="Show only one priority"></div>
+    <div class="row">
+      <select id="topic" aria-label="State"></select>
+      <input id="find" type="search" autocomplete="off" aria-label="Search" placeholder="Search a word or a number, such as RSK-8">
+      <button type="button" id="only" aria-pressed="false">With my remark</button>
+    </div>
+    <p id="count" aria-live="polite"></p>
+    <div id="list"></div>
+  </section>
+  <section id="remarks">
+    <div class="wide">
+      <h2>My remarks</h2>
+      <p>This page sends nothing. Your remarks stay in this browser until you copy them. Paste them into the project chat: only there does "I accept this risk" become your decision.</p>
+      <label for="missing">A risk that is missing here</label>
+      <textarea id="missing" rows="2"></textarea>
+      <label for="text">All my remarks as text</label>
+      <textarea id="text" rows="6" readonly></textarea>
+      <div class="row"><button type="button" id="copy" class="main">Copy my remarks</button><button type="button" id="clear">Clear my remarks</button><span id="said" class="said" role="status"></span></div>
+    </div>
+  </section>
+  <section id="reading" class="wide">
+    <h2>How to read this</h2>
+    <dl id="meaning"></dl>
+    <p>Each risk has three ratings from 1 to 10: how bad, how often, and how late we would notice. 10 is always the worst. The method is FMEA, and a fixed table turns the three into the priority. So a rare risk with a grave effect can rank above a frequent one that is only a nuisance.</p>
+    <p>The ratings of the first 20 risks are Claude's estimate for a new app, not measured. Correct any of them.</p>
+    <p id="source"></p>
+  </section>
+</main>
+<script type="application/json" id="data"><!--PART:data--></script>
+<script>
+<!--PART:script-->
+</script>
+</body>
+</html>

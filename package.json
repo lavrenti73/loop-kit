@@ -17,6 +17,8 @@
     "questions": "node --disable-warning=ExperimentalWarning scripts/questions.mjs",
     "role-questions": "node --disable-warning=ExperimentalWarning scripts/role-questions.mjs",
     "outside-reviews": "node --disable-warning=ExperimentalWarning scripts/outside-reviews.mjs",
+    "risks": "node --disable-warning=ExperimentalWarning scripts/risks.mjs",
+    "pages": "node --disable-warning=ExperimentalWarning scripts/pages.mjs",
     "phase-gates": "node --disable-warning=ExperimentalWarning scripts/phase-gates.mjs",
     "mutate": "node scripts/mutate.mjs",
     "pr:gates": "node scripts/pr-gates.mjs",

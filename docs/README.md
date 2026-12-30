@@ -2,6 +2,29 @@
 
 The repository is the authority for the project's rules, requirements, design, decisions, checks and risks. Rules: [rules.md](rules.md). {{OWNER}}'s open checks are GitHub issues with label `check`.
 
+## Files for threads, pages for people
+
+The files under `docs/` are written for Claude's threads. {{OWNER}}, and anyone else who decides or reviews, reads web pages.
+
+- **The files are the source.** A command makes each page from them. Nobody edits a page by hand, so a page and its files cannot say different things.
+- **Each set of files that a person should read or decide on has a page.** A thread that adds such a set adds its page in the same pull request: a row of `PAGES` in `scripts/pages.mjs`, and a check of the form of the files.
+- **A page speaks the person's language.** It opens with the result and what waits for a decision. IDs, file names and commits stand below.
+- **A thread that needs a decision links the page**, never only an md file.
+- **A remark on a page is not yet a decision.** It becomes one when {{OWNER}} pastes it into the project chat.
+- **What has no page:** the working rules, the method files and the templates. A thread explains them in chat when {{OWNER}} asks.
+
+`npm run pages` writes them all into `dist/pages/`, which Git ignores, with `index.html` as the start page. The start page says how many points of each page wait for {{OWNER}}. The daily count publishes the folder as one private Claude Artifact, so {{OWNER}} keeps one link ([progress](operations/progress/README.md)).
+
+| Page | Command for this page alone | Made from |
+|---|---|---|
+| What can go wrong | `npm run risks` | [risk-register.md](risk/risk-register.md), [risk-management.md](risk/risk-management.md) |
+| What each person wants to know | `npm run role-questions` | [role-questions.md](requirements/role-questions.md) |
+| What our checks prove | `npm run questions` | [test-questions.md](verification/test-questions.md), [testing-strategy.md](verification/testing-strategy.md), [test-recipes.md](verification/test-recipes.md) |
+| Reviews by another maker's AI | `npm run outside-reviews` | [external reviews](reviews/external/README.md) |
+| Door of roses, the trace map | `npm run roses` | Specifications, requirements, architecture, checks |
+
+The page with the daily graphs is drawn by the daily count and has its own link.
+
 ## How the folders are cut
 
 One folder per life cycle process of ISO/IEC/IEEE 12207:2017. A file goes to the folder of the process that produces it. File names follow the information items of ISO/IEC/IEEE 15289:2019 (requirements specification, architecture description, design description, verification and validation records, risk records, decision records, review records, lessons learned). Inside `architecture/`, the arc42 template orders the views.
