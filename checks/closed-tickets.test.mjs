@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { closedFindings, COLUMNS, fields, toCsv, verdicts, VERDICTS, waiting } from '../scripts/closed-tickets.mjs';
+import { closedFindings, COLUMNS, fields, readBacks, toCsv, verdicts, VERDICTS, waiting } from '../scripts/closed-tickets.mjs';
 import { ROOT } from './config.mjs';
 
 const HEAD = 'issue,checked_at,commit,verdict,evidence,our_result,decided\n';
@@ -14,7 +14,7 @@ test('NF-OPS28: a ticket waits until a verdict after its last closing says that 
   const v = (day, verdict, result = 'confirmed', n = 5) => `${n},2026-01-${day}T00:00:00Z,abc,${verdict},"path, line",${result},\n`;
   const list = (rows) => ids(waiting([issue(5, 'low')], verdicts(HEAD + rows)));
   assert.deepEqual(list(''), [5]);
-  for (const good of ['Verified fixed', 'Justifiably closed']) {
+  for (const good of ['Verified fixed', 'Fixed by our read-back', 'Justifiably closed']) {
     for (const r of ['confirmed', 'not repeated']) assert.deepEqual(list(v(11, good, r)), [], `${good}, ${r}`);
     assert.deepEqual(list(v(11, good, 'refuted')), [5], `${good}, but our own check refuted it`);
   }
@@ -45,6 +45,12 @@ test('NF-OPS28: the groups put the serious tickets first; open issues and pull r
   assert.equal(got[3].severity, 'unrated');
   const two = issue(1, 'low', { state_reason: null }); two.labels.push({ name: 'severity: high' }, { name: 'activity: A16' });
   assert.deepEqual(waiting([two], new Map()).map((r) => [r.severity, r.activity, r.closed_as]), [['high', 'A1 A16', 'completed']]);
+});
+
+test('NF-OPS28: a waiting ticket about a cloud setting is named for a read-back; another one, or one that no longer waits, is not', () => {
+  const cloud = (n) => { const i = issue(n, 'low'); i.labels.push({ name: 'fix: dashboard' }); return i; };
+  const issues = [cloud(5), cloud(6), issue(7, 'low')], seen = verdicts(`${HEAD}6,2026-01-11T00:00:00Z,abc,Fixed by our read-back,"read at 09:00",confirmed,\n`);
+  assert.deepEqual(readBacks(issues, waiting(issues, seen)), [5]);
 });
 
 test('NF-OPS28: a title with a comma, a quote or a line break stays one field of one line', () => {

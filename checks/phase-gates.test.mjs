@@ -191,7 +191,7 @@ test('NF-OPS34: an uncertainty passes only when it is rated, accepted by the rig
   fails([[RISKS, RISK, '| M | | Accepted |']], /is accepted by nobody/);
   for (const ap of ['H', 'M']) fails([[RISKS, RISK, `| ${ap} | Review thread | Accepted |`]], /which only the owner accepts/);
   // The name of the owner stands first (issue 42, row 8).
-  for (const by of ['Build thread, as Dana was away', 'Danaher, 2026-01-03']) fails([[RISKS, RISK, `| M | ${by} | Accepted |`]], /which only the owner accepts/);
+  for (const by of ['Build thread, as Dana was away', 'Team, Dana', 'Danaher, 2026-01-03']) fails([[RISKS, RISK, `| M | ${by} | Accepted |`]], /which only the owner accepts/);
   const nobody = readGates(project().root, '');
   assert.match(formErrors(nobody).join(), /loop\.config\.json names no owner/);
   fails([[RISKS, OPEN, `${OPEN}\n| RSK-21 | F002 B3 | Whether |`]], /RSK-21 has 3 cells, not 6/);

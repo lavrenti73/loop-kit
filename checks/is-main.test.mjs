@@ -21,6 +21,7 @@ const SCRIPTS = {
   'scripts/jitter.mjs': [['--no-such-option'], 2],
   'scripts/mutate.mjs': [['--no-such-option'], 2],
   'scripts/new-advisories.mjs': [[], 2],
+  'scripts/outside-reviews.mjs': [['--no-such-option'], 2],
   'scripts/phase-gates.mjs': [['--no-such-option'], 2],
   'scripts/pr-gates.mjs': [['--no-such-option'], 2],
   'scripts/reconcile.mjs': [['run'], 0],
