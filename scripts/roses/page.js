@@ -1003,8 +1003,8 @@
     document.title = `Door of roses: ${D.app}`;
     $('#meta').innerHTML =
       `${esc(D.app)} · ${D.nodes.length} items, ${D.links.length} links, ` +
-      `${D.views.length} drawings · ${reach.length} of ${rows.length} requirements reach code · built from ` +
-      `${built}${D.changed ? ', with changes not committed' : ''}`;
+      `${D.views.length} drawings · ${reach.length} of ${rows.length} requirements reach code` +
+      `${D.commit ? ` · built from ${built}` : ''}${D.changed ? ', with changes not committed' : ''}`;
     drawList();
     route();
   }

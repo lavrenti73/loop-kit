@@ -314,6 +314,11 @@ test('NF-OPS30: the page opens with the overview, and each number on a page open
   }
 });
 
+test('NF-OPS30: the head names the commit, and leaves it out where there is none', async () => {
+  assert.match((await open(MAP)(''))['#meta'], / · built from <a [^>]*>aaaaaaa, 2026-01-01<\/a>$/);
+  assert.match((await open({ ...MAP, repo: '', commit: '', commitDate: '' })(''))['#meta'], /requirements reach code$/);
+});
+
 test('NF-OPS30: the overview counts reach, reasons, norms and parts; an unknown address shows it too', async () => {
   const at = open(MAP), { '#detail': html } = await at('overview');
   const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
