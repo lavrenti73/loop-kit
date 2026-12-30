@@ -4,6 +4,7 @@ Owner: Review (A13)
 Last checked against code: kit template, 15 Dec 2026 (re-check after the first slice)
 Redraw when: a boundary, an outside system, a store or a route family changes
 Decisions: [adopt the loop](../decisions/2026-12-15-adopt-the-loop.md)
+Zooms in on: C1.App
 
 Basis: Microsoft SDL threat modelling. Each flow that crosses a boundary has threat rows in [../risk/threat-model.md](../risk/threat-model.md).
 

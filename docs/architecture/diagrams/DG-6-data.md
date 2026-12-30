@@ -4,6 +4,7 @@ Owner: Architecture
 Last checked against code: kit template, 15 Dec 2026 (re-check after the first slice)
 Redraw when: a migration adds, drops or changes a table or column
 Decisions: [adopt the loop](../../decisions/2026-12-15-adopt-the-loop.md)
+Zooms in on: C2.D1
 
 Personal data: none in the kit's tables. Mark each personal column with `PD` in its comment, and give its retention and deletion path in the table below.
 

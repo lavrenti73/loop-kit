@@ -71,7 +71,8 @@ echo "In conflict:"; git diff --name-only --diff-filter=U
 5. **Settings.** Keep every value in `loop.config.json` that the project set. New options keep the kit's default. Team mode stays as it is. If it is on, copy `docs/templates/claims.yml` and `docs/templates/reconciler.yml` over their copies in `.github/workflows/`, and keep the project's cron.
 6. **Moved files.** Follow section 3a.
 7. **Record the state.** Set `"kit": { "commit": "<the full id after 'to' in the script's output>" }` at the top level of `loop.config.json`. The next update starts there.
-8. **Decision record.** Write one in `docs/decisions/`: the owner's line, the two kit commits, what was left out and why, renumbered IDs, choices to confirm.
+8. **Door of roses.** Add the kit's exact version of `@mermaid-js/tiny` to the development dependencies and run `npm install`. Then run `npm run roses -- --notes`. Give each drawing it names the line `Zooms in on:` ([diagrams.md](../architecture/diagrams.md) s. 2).
+9. **Decision record.** Write one in `docs/decisions/`: the owner's line, the two kit commits, what was left out and why, renumbered IDs, choices to confirm.
 
 ### 3a. Files that the kit moved
 

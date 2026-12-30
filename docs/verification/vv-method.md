@@ -141,3 +141,42 @@ The gates above skip detailed design, except for the order of calls (G5). The fu
 - **G10 chain complete.** Every requirement reaches a design diagram or is marked as needing none; every design diagram names requirements.
 - Basis: ISO/IEC/IEEE 42010 (correspondences between views); ISO/IEC/IEEE 12207:2017, 6.4.5; ECSS-E-ST-40C, 5.5.2; CMMI bidirectional traceability.
 - The first project of the loop built G9 and G10 as `checks/trace/chain.mjs`, with app-specific keys for its outside systems. Port it by pull request; keep frozen lists empty in a new project.
+
+## 12. Door of roses: the clickable trace map
+
+One page that shows every requirement with its whole chain: need, requirement, architecture, design, code and checks. The name joins DOORS and Rational Rose, two tools that kept such links. `npm run roses` writes it to `dist/door-of-roses.html`, one file that Git ignores. The daily count publishes it for {{OWNER}} ([progress](../operations/progress/README.md)).
+
+**Where it comes from.** `checks/trace/map.mjs` reads the same model as the gates, and every Mermaid drawing under `docs/architecture/`. Nothing is written for the map alone, except one line per drawing. The browser turns the Mermaid text into pictures. The page carries the library for this, `@mermaid-js/tiny`, an exact development dependency, so a drawing needs no other address. The page itself asks no other address either: it uses the reader's own fonts, and its policy refuses pictures and styles from outside. That library draws no mindmap, no architecture diagram and no KaTeX formula. If a drawing's text has an error, the page names the error.
+
+**What a project's files must hold:**
+
+| On the map | Read from |
+|---|---|
+| Features | `docs/requirements/feature-register.md`: a row starts with the ID, then the title |
+| Needs, requirements, NF rows, threat rows, components | The tables of section 4, and the threat model |
+| Code | Anchors `file:` and `dir:` of `components.md`; every file of `src/` |
+| Checks | The IDs at the start of a test label |
+| Sequences | `F0xx-Sn` in specifications; headings `DG-7-<flow>-<n>` in files `DG-7-*.md` |
+| State machines | Files `DG-8-*.md`: per machine a heading, a line `ID: DG-8-<name>` and the diagram. A table and column in the heading, as `orders.status`, links the machine to its table |
+| Activities | Files `DG-9-<process>.md`; a box "`<step>: ...`" is a step |
+| Tables | Every `erDiagram` |
+| Other drawings | Any file with a Mermaid block. Its line `Zooms in on:` names the component it opens |
+| Requirement to drawing | The line `Realises:` of a drawing or of its section |
+
+**How far a row reaches,** the last column of the page's matrix:
+
+| Word | Meaning |
+|---|---|
+| full | A drawing names it, and a C3 component it is allocated to has code |
+| code | A C3 component it is allocated to has code |
+| container | Its components have anchors, and none is a C3 with code |
+| person | No component has an anchor; it is verified by Inspection, Demonstration or Analysis |
+| none | None of these |
+
+A red cell of the matrix is a missing link. The buttons above it keep only the rows that break at one stop. The Code column counts by the same rule: the files of C3 components. A row that stops at a container shows the container's file on its own page, marked as weaker.
+
+`npm run roses -- --notes` lists what the map cannot place, such as a drawing without `Zooms in on:`. It reports and blocks nothing.
+
+**What it does not show.** A link on the map says that the documents name it, not that it is right: that stays with the gates, G9 and A16. For a sequence the page shows the code of its participants, not the code of each call.
+
+**Who may see it.** The page holds the texts of requirements, risks and drawings. Share it only with people who may read the repository.
