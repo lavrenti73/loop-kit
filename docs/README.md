@@ -18,6 +18,7 @@ The files under `docs/` are written for Claude's threads. {{OWNER}}, and anyone 
 | Page | Command for this page alone | Made from |
 |---|---|---|
 | What can go wrong | `npm run risks` | [risk-register.md](risk/risk-register.md), [risk-management.md](risk/risk-management.md) |
+| How good the app has to be | `npm run quality` | [quality-map.md](requirements/quality-map.md), and the rows it names |
 | What it costs | `npm run budget` | [budget.md](operations/budget.md) |
 | What each person wants to know | `npm run role-questions` | [role-questions.md](requirements/role-questions.md) |
 | What our checks prove | `npm run questions` | [test-questions.md](verification/test-questions.md), [testing-strategy.md](verification/testing-strategy.md), [test-recipes.md](verification/test-recipes.md) |
@@ -39,7 +40,7 @@ One folder per life cycle process of ISO/IEC/IEEE 12207:2017. A file goes to the
 | [rules.md](rules.md) | Life cycle model management | Working rules of the coordinator project, thread types, gates |
 | [team-work.md](team-work.md) | Life cycle model management; configuration management | Team mode: who holds which requirement, and when a stalled claim ends |
 | [team-guide.md](team-guide.md) | Life cycle model management | Guide for each person in team mode: daily steps, stalled claims, messages |
-| [requirements/](requirements/) | Stakeholder needs and requirements definition | Functional: [feature-register.md](requirements/feature-register.md). Normative: [norms.md](requirements/norms.md) and clause maps in `requirements/norms/`. Quality: [nfr.md](requirements/nfr.md). What each role wants to know, and whether the data answers it: [role-questions.md](requirements/role-questions.md). Shaping notes in [shaping/](requirements/shaping/) |
+| [requirements/](requirements/) | Stakeholder needs and requirements definition | Functional: [feature-register.md](requirements/feature-register.md). Normative: [norms.md](requirements/norms.md) and clause maps in `requirements/norms/`. Quality: [nfr.md](requirements/nfr.md), and which qualities the app needs at all: [quality-map.md](requirements/quality-map.md). What each role wants to know, and whether the data answers it: [role-questions.md](requirements/role-questions.md). Shaping notes in [shaping/](requirements/shaping/) |
 | [specs/](specs/) | Requirements and design definition, per slice | Slice specifications with requirements, sequence diagrams, tests. Only specifications go here: the trace gates read every file. The prelive pattern belongs to the platform package: [prelive.md](../packages/cloudflare/prelive.md) |
 | [standards/](standards/) | Design definition; quality management | Rules for code ([code.md](standards/code.md)), screens ([design.md](standards/design.md)) and architecture ([architecture.md](standards/architecture.md)). The project's own rules and exceptions: [project.md](standards/project.md). Rules of the platform and the language: [packages/](../packages/README.md) |
 | [architecture/](architecture/) | Architecture definition; design definition | Components ([components.md](architecture/components.md)), diagram register ([diagrams.md](architecture/diagrams.md)), DFD ([dfd.md](architecture/dfd.md)); detailed design in `design/` |

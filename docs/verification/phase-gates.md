@@ -90,6 +90,8 @@ Not everything can be known at a gate. A point may pass open when somebody accep
 3. **Name it** in the row of the gate: `B3: RSK-21`.
 4. **Settle it.** The points are `Gate B`, `Gate C`, `Build` (maturity M3) and `Live` (M4). At that point the answer is in the row, or the work stops. A later point needs a new acceptance by the same authority.
 
+A line of the map of qualities may stay open in the same way ([quality-map.md](../requirements/quality-map.md) s. 1). It belongs to the whole app, so "Passed" names the line, `QM-20`, and no gate row names it. It is settled before `Build`, `Live` or a date that lies ahead. Once a feature is at M4, only {{OWNER}} can accept it.
+
 If the work runs on a default meanwhile, the default is a row of the [provisional register](../decisions/provisional-register.md), and the risk row links to it.
 
 **What nobody can accept.** "As a risk" says "Never" for six criteria. They are an aim, a need or a requirement that nothing could show wrong (A1, B2, C2), a sentence with two meanings (B4), a contradiction (B6), and a need that was lost (C1). More time does not settle them; only another sentence does.
@@ -138,7 +140,7 @@ The monthly Method round runs `npm run phase-gates -- --counts`. It shows how of
 
 - ISO/IEC/IEEE 29148:2018, requirements engineering: characteristics of a requirement and of a set. A third edition is in ballot; compare the clauses when it is out.
 - INCOSE, *Guide to Writing Requirements*, version 4: characteristics C1 to C15.
-- ISO/IEC 25010:2023, product quality model: the nine characteristics of B1.
+- ISO/IEC 25010:2023, product quality model: the nine characteristics of B1. Their 40 parts are answered once per app in [quality-map.md](../requirements/quality-map.md).
 - Alpern and Schneider, "Defining liveness", *Information Processing Letters* 21 (1985): a promise without a time cannot be shown broken at any moment. It is the ground of C3.
 - NASA, *Systems Engineering Handbook*, appendix C: an open value has an owner and a reason.
 

@@ -25,7 +25,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 | Platform and data architecture; detailed design | `docs/architecture/` (arc42 order); `docs/architecture/design/` | Architecture |
 | Diagrams DG-1 to DG-12 and their register | `docs/architecture/diagrams.md`; `diagrams/`; `dfd.md` | Method keeps the register; each diagram's owner keeps it |
 | Component and NFR catalogues | `docs/architecture/components.md`, `docs/requirements/nfr.md` | Architecture |
-| Norms and clause maps | `docs/requirements/norms.md`, `norms/<NORM ID>.md` | Architecture; only {{OWNER}} changes "Applies" or "Level" |
+| Norms, clause maps, quality map | `docs/requirements/norms.md`, `norms/<NORM ID>.md`, `quality-map.md` | Architecture; only {{OWNER}} changes "Applies" or "Level" |
 | Review activities A1 to A17 | `docs/verification/code-checks.md` | Review |
 | V&V method | `docs/verification/vv-method.md` | Method |
 | Harms that must never happen; testing questions and strategy | `docs/verification/must-never-happen.md`; `test-questions.md`; `testing-strategy.md` | Ideation, Build, Review, Method |
@@ -211,7 +211,7 @@ Method and document types: [records/README.md](records/README.md).
   - each sequence diagram uses catalogue IDs and matches `docs/architecture/` and the code it touches;
   - tables and migrations fit the live schema; the design meets [architecture.md](standards/architecture.md);
   - no new field without a question, a legal duty or a need of the program ([role-questions.md](requirements/role-questions.md) s. 3);
-  - new threat rows, the cost estimate, the norm rows the feature touches;
+  - new threat rows, the cost estimate, the norm rows and [qualities](requirements/quality-map.md) the feature touches;
   - the register diagrams it changes, with catalogue IDs, by [views.md](architecture/views.md) s. 3;
   - the [failure walk](risk/failure-walk.md) and the risks are rated; each H or M row has a treatment or a request for acceptance, each C row its three safeguards;
   - the harms, the source of each expected result, the simulator limits ([vv-method.md](verification/vv-method.md) s. 13).
@@ -373,9 +373,9 @@ Process in full: [run-process.md](operations/run-process.md).
 
 ## 15. Norms and the NFR loop
 
-Method in full, with the steps NL1 to NL6: [requirements/norms.md](requirements/norms.md).
+Method: [norms.md](requirements/norms.md).
 
-- The register lists every law, standard and set of terms the app must meet. A project fills it before its first specification (NL1), and reviews it quarterly and on triggers (NL6).
+- The register lists every law, standard and set of terms the app must meet. A project fills it before its first specification (NL1), reviews it quarterly and on triggers (NL6).
 - {{OWNER}} decides "Applies" and "Level" (a gate). The Architecture thread keeps the register and the clause maps. Review checks security (A13) and privacy (A12).
 - Each gap becomes an NF row with a source clause and a measure that can be shown false. A new row enters `main` with the verification it has today and components that exist. The Build thread switches it to Test, and adds C3 rows, in the docs commit after the merge.
 - The Ideation record lists the norm rows a feature touches; the design review checks that the specification covers them.
