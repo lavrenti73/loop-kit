@@ -16,7 +16,7 @@ Thread: "Find places for the first project's tests in The Loop". Status: prepare
 ## Decisions
 
 - **Five figures more,** in a file of their own, `figures.csv`: the tests of the night with their minutes, the result of the night run, the findings of our own reviews, what got past them, and the questions that have an answer.
-- **A script counts them** (`npm run count-figures`, NF-OPS42). The same day then gives the same numbers, whoever runs it. A figure that it cannot read stays empty and is named; it is never 0.
+- **A script counts them** (`npm run count-figures`, NF-OPS44). The same day then gives the same numbers, whoever runs it. A figure that it cannot read stays empty and is named; it is never 0.
 - **Minutes of the checks at GitHub** are counted for a private repository only, because a public one pays nothing. The price stays in the budget.
 - **"Got past our own review" is a label.** The triage of an outside review decides it once per issue, with one of three labels. The script only counts.
 - **The page is made by a command** (`npm run figures`, "Day by day"). It replaces the page that was drawn by hand and stands behind the start page.

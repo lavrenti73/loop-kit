@@ -1,4 +1,4 @@
-// The files of the daily figures (docs/operations/progress/README.md; NF-OPS42): their form, what each figure is read
+// The files of the daily figures (docs/operations/progress/README.md; NF-OPS44): their form, what each figure is read
 // from, and what a person should look at. `npm run count-figures` reads GitHub with these functions, `npm run figures`
 // draws the page. A cell that is empty means "not counted", never 0.
 import { readFileSync } from 'node:fs';

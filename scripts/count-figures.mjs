@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // npm run count-figures: adds yesterday's row to docs/operations/progress/figures.csv, and rows for the days that are
-// missing before it (docs/operations/progress/README.md, "The figures that a script counts"; NF-OPS42). The daily count
+// missing before it (docs/operations/progress/README.md, "The figures that a script counts"; NF-OPS44). The daily count
 // runs it. It reads GitHub through `gh api` and the files of the repository, and changes nothing on GitHub.
 //
 //   npm run count-figures                 adds the rows
