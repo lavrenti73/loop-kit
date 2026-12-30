@@ -1,11 +1,12 @@
 # A map of the product's qualities, after ISO/IEC 25010:2023
 
-Thread: "Use the ISO 25010 quality model". Status: asked for by the kit's owner on 2026-12-30. It takes effect with [PR 52](https://github.com/lavrenti73/loop-kit/pull/52), which waits for the owner's own word.
+Thread: "Use the ISO 25010 quality model". Status: asked for by the kit's owner on 2026-12-30. It took effect with [PR 52](https://github.com/lavrenti73/loop-kit/pull/52).
 
 ## The kit owner's words
 
 - 2026-12-30, 11:50 CET, with a picture of the quality model: "i love it".
 - 2026-12-30, 11:57 CET, on the card "Prepare the quality map for The Loop as one pull request?": "Yes, prepare the map". The card said: 40 qualities answered once per app, nine per feature, and nothing merged without a second word.
+- 2026-12-30, 19:31 CET, on the card "Merge the quality map (PR 52) into The Loop?": "Merge it, skip the prelive check". The card named two strict rules: an overdue open quality fails the check, and once an app is live only the owner can leave a quality open.
 
 ## Facts given before
 
