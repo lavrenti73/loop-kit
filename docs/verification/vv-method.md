@@ -177,7 +177,7 @@ One page that shows every requirement with its whole chain: its reason, need, re
 | Quality | A harm, a risk, a threat row, or a rule of the loop |
 | To settle | None of these. "Claude's choice" alone, an empty cell and free text give no reason |
 
-A norm applies when {{OWNER}} has said "Yes" in the register. A norm with "To set" or "No" gives no reason. The page of the row names it as not decided or not applying. A clause that the norm's map does not hold is an unknown source: a note, and in a specification a failure of G1. Gate G1 reads only what the row itself names, not "Existing cover".
+A norm applies when {{OWNER}} has said "Yes" in the register. A norm with "To set" or "No" gives no reason. The page of the row names it as not decided or not applying. Sources are parted by a semicolon. Where a norm has a clause map, all text between its ID and the semicolon is compared with it. What is neither a clause of the map nor another source of the project is an unknown source: a note, and in a specification a failure of G1. Where the norm has no map yet, nothing is compared. Gate G1 reads only what the row itself names, not "Existing cover".
 
 A record can list rows under "Norms and risks touched". The page shows it there as "Touched by". It is no source and gives no reason.
 
