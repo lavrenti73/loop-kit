@@ -146,7 +146,7 @@ The gates above skip detailed design, except for the order of calls (G5). The fu
 
 One page that shows every requirement with its whole chain: need, requirement, architecture, design, code and checks. The name joins DOORS and Rational Rose, two tools that kept such links. `npm run roses` writes it to `dist/door-of-roses.html`, one file that Git ignores. The daily count publishes it for {{OWNER}} ([progress](../operations/progress/README.md)).
 
-**Where it comes from.** `checks/trace/map.mjs` reads the same model as the gates, and every Mermaid drawing under `docs/architecture/`. Nothing is written for the map alone, except one line per drawing. The browser turns the Mermaid text into pictures, with a library loaded from a public address, exact in version and checked by its hash. Without that address the page shows the text of the drawing.
+**Where it comes from.** `checks/trace/map.mjs` reads the same model as the gates, and every Mermaid drawing under `docs/architecture/`. Nothing is written for the map alone, except one line per drawing. The browser turns the Mermaid text into pictures. The page carries the library for this, `@mermaid-js/tiny`, an exact development dependency, so a drawing needs no other address. That library draws no mindmap, no architecture diagram and no KaTeX formula. If a drawing's text has an error, the page names the error.
 
 **What a project's files must hold:**
 

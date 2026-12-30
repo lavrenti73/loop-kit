@@ -19,7 +19,7 @@ Thread: "Build door of roses for any project". Status: asked for by the kit's ow
 ## Choices beyond the decisions, to confirm
 
 - **One new line, `Zooms in on:`,** in the head of a drawing names the component it opens. The first map had these places written in its code.
-- **Pictures are drawn in the browser.** The first map stored one picture file per drawing, which needs a browser on the machine that builds it. The price: the page loads one library from a public address, with a fixed version and hash.
+- **Pictures are drawn in the browser.** The first map stored one picture file per drawing, which needs a browser on the machine that builds it. The price: the page carries the drawing library and is about 3 MB. The first build loaded it from a public address. The kit's owner then saw the text of a drawing instead of the picture.
 - **The page is not stored in the repository.** It names its commit, so each build differs. The daily count publishes it as a private page, and only when something changed.
 - **Gates G9 and G10 are not part of this.** The first map also showed the code behind each call of a sequence, which came from G9. The kit's map shows the code of the participants instead.
 - **It reports and never blocks.** What the map cannot place is a list, not a failure.
@@ -27,4 +27,4 @@ Thread: "Build door of roses for any project". Status: asked for by the kit's ow
 
 ## Norms and risks touched
 
-NF-OPS30 (new). NF-OPS1 (same links, no change). Threat 6: the library is fixed by version and hash.
+NF-OPS30 (new). NF-OPS1 (same links, no change). Threat 6: the library is a development dependency, fixed by version, and by hash in `package-lock.json`.
