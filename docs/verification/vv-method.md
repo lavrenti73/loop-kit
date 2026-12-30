@@ -84,7 +84,7 @@ Limits:
 | Step | Thread | Adds |
 |---|---|---|
 | Shape, M2 | Ideation | Section "Needs", with acceptance criterion and "Not met if". Phase gate A ([phase-gates.md](phase-gates.md)) |
-| Specify, M3 | Architecture | Phase gate B first, C before the drawings. Section "Requirements" with "Fails if"; sequence diagrams; new components. G1, G2, G8 pass on the docs commit |
+| Specify, M3 | Architecture | Phase gate B first, C before the drawings. Section "Requirements" with "Fails if"; sequence diagrams and their failure walk ([failure-walk.md](../risk/failure-walk.md)); new components. G1, G2, G8 pass on the docs commit |
 | Approve | {{OWNER}} | Reads the requirement table |
 | Build | Build | Test labels with IDs. G3, G4, G5 pass. PR report "Trace" section: the generated rows |
 | Review round 1 | Review | A16; counter-analysis of every candidate finding |

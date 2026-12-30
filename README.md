@@ -59,6 +59,7 @@ Change the loop here first, by pull request. Apps made earlier do not follow on 
 | `npm run outside-reviews` | Writes what each outside review answers, when it was last done, and the words that start it, as a web page, `dist/outside-reviews.html`; `-- --notes` lists the types never done |
 | `npm run role-questions` | Writes the questions of each role, and whether the data answers them, as a web page, `dist/role-questions.html`; `-- --notes` lists what to look at |
 | `npm run phase-gates` | Prints where each feature stands between business needs, product needs, system requirements and architecture, and what the program sees against its next gate (`docs/verification/phase-gates.md`); `-- --counts` shows what each criterion found |
+| `npm run failure-walk` | Prints how each step of a design can fail, what happens then and how we would notice, the worst first, and what nobody asked yet (`docs/risk/failure-walk.md`) |
 | `npm run pr:gates -- --pr <n>` | Runs the PR gates on one pull request |
 | `npm run claim -- status` | Team mode: lists who holds what; `take`, `wait`, `release` and the others are in `docs/team-work.md` section 4 |
 | `npm run reconcile -- changes --since <commit>` | Team mode: what changed on `main` since a sync, grouped by who must be told; `run`, `report` and the others are in `docs/team-work.md` section 10 |

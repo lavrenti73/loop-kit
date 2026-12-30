@@ -4,7 +4,7 @@ A non-functional requirement says how well, how safely or at what cost the app w
 
 The "Was" column names where a row comes from. Rows that a norm requires name it there (`NORM-GDPR Art. 30`), from the NFR loop of [norms.md](norms.md). It can also name a harm (`MN-M1`), a risk (`RSK-4`), a rule (`rules s. 13`) or a decision. A decision needs the file name of its record: `2026-01-01-orders decision 2`. Areas: NF-SEC (threat rows), NF-OPS (operations and the loop's tools), NF-PRE (prelive), NF-COST, NF-DATA, NF-SAFE, NF-UI, NF-A11Y, NF-PRIV, NF-AI, NF-LIC.
 
-The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS34 and NF-PRE1 to NF-PRE5 come with the kit: they hold the loop's own tools to account. Keep them.
+The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS34, NF-OPS40 and NF-PRE1 to NF-PRE5 come with the kit: they hold the loop's own tools to account. Keep them.
 
 ## Security: the threat model's rows
 
@@ -67,6 +67,7 @@ The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS34 and NF-PRE1 to NF-PRE5 come wi
 | NF-OPS32 | role-questions.md s. 1, 3 and 5 | {{OWNER}} can read on one page which questions of each role the data answers, today and with the approved designs, and take them into a talk | `npm run check` and `npm run trace` fail when a question says "Yes" for today and no running test names it, when a design counts whose feature is not at M3, when an answer lacks its field or its reason, or when a gap or a specification names a question that does not exist; or when the page leaves out a question, a gap or a conflict, shows a text of the project as code, or puts an answer on the interview sheet | C3.scripts/role-questions.mjs, C3.checks/role-questions.mjs | Test |
 | NF-OPS33 | external/README.md s. 2 and 7 | {{OWNER}} can read on one page what each outside review answers, and start it with words that name its subject | `npm run check` and `npm run trace` fail when a type has no file, a head row is missing or empty, two types share a letter, or a file belongs to no type; or when the page leaves out a type or a review done, gives words to copy while the subject is missing, or shows a text of the project as code | C3.scripts/outside-reviews.mjs, C3.checks/outside-reviews.mjs | Test |
 | NF-OPS34 | phase-gates.md s. 7 | No phase of a feature starts while the phase above is not good enough, unless somebody accepted the open point knowingly | `npm run check` and `npm run trace` fail when a feature went on without its gate; when a gate row lacks a cell or claims more than "Aim", the needs, the qualities or the requirements show; when an open mark or a promise without a time names no accepted uncertainty; or when an uncertainty has no rating, no acceptance, or is past its point | C3.scripts/phase-gates.mjs, C3.checks/phase-gates.mjs | Test |
+| NF-OPS40 | failure-walk.md s. 7 | No design is approved before somebody asked of each step that changes something how it can fail, what happens then, and how we would notice | `npm run check` and `npm run trace` fail when a feature at M3 has such a step without all five words; when a row names a step that no drawing holds; when a priority does not fit its ratings; when a low O or D names no requirement; or when a severe or important failure has no row in the risk register | C3.scripts/failure-walk.mjs, C3.checks/failure-walk.mjs | Test |
 
 ## Prelive
 

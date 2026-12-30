@@ -69,6 +69,7 @@ A trigger that repeats a lesson already written (same failure mode, same cause, 
 - Review threads write lessons for T1 and T2. This is the one document Review writes beyond its own (rules s. 5).
 - Build and run threads write lessons for T3 in their own work.
 - The coordinator writes no file. When {{OWNER}} reports a defect in chat, it tells the thread that handles the fix to write the lesson.
+- For a failure of the live app, the thread looks for it in the failure walk of the feature, and says in the lesson whether it was there ([failure-walk.md](../risk/failure-walk.md) s. 9).
 - A thread writes the lesson with status `Open`. It does not change rules. That is the Act step's job.
 
 ## 7. What a lesson holds
