@@ -46,6 +46,7 @@
       if (x.state === 'Ended') return ['Explain this'];
       if (x.why === 'loose') return ['Set the cap that I write below', 'I accept it without a cap', 'Explain this'];
       if (x.waits && x.plan === null) return ['I write the amount below', 'Do we need this?', 'Explain this'];
+      if (x.why === 'new' && x.grows === 'Variable' && x.cap === null) return ['I approve it with the cap that I write below', 'I approve it without a cap', 'Look for something cheaper', 'Do we need this?', 'Explain this'];
       return x.waits ? ['I approve this amount', 'Look for something cheaper', 'Do we need this?', 'Explain this'] : ['Look for something cheaper', 'Do we need this?', 'Explain this'];
     },
     facts: (x) => (x.kind === 'limit' ? [

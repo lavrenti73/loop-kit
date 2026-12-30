@@ -31,7 +31,8 @@ Thread: "Add risk and cost pages". Status: asked for by the kit's owner on 2026-
 
 - **The file and its five costs** are Claude's: the Claude plan, Cloudflare, GitHub, the free programs, the app's calls to Claude.
 - **The daily count and the weekly run are RUN.** The owner's "yes" covered hosting, repairs and yearly checks; these two follow the same question.
-- **The Claude plan starts as DEV** and is split at the first live release. The kit gives no percentage.
+- **The Claude plan starts as DEV.** At the first live release its row ends and a split one follows. The kit gives no percentage.
+- **A split changes by a new row,** so past months keep their numbers. Not chosen: a share with a first month, because one cell would then hold two rules.
 - **The words `no cap accepted`** in "Decided" end the wait of a variable cost without a cap.
 - **The limits hold for DEV and RUN together.**
 - **The currency is US dollars,** because all five sellers name their prices in it. A project changes one line.

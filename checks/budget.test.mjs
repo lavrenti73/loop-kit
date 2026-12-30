@@ -10,6 +10,7 @@ import { Script, createContext, runInContext } from 'node:vm';
 import { ROOT } from './config.mjs';
 import { COST, FILE, LIMIT, PAYMENT, TOOLS, formErrors as check, notes, readBudget, waiting } from './budget.mjs';
 import { groups, page } from '../scripts/budget.mjs';
+import { PAGES } from '../scripts/pages.mjs';
 
 const BASE = { id: 'COST-1', name: 'The cloud', gives: 'The app runs', side: 'RUN', tools: 'TOOL-1', paid: 'Each month', planned: '5', most: '20', kind: 'Fixed', stop: 'A cap in the account', basis: 'List price: [seller](https://x.example/p)', read: '2027-01-02', state: 'Approved', decided: '2027-01-03' };
 const MONTH = { id: 'LIM-1', on: 'Each month', amount: '25', covers: 'All that repeats', decided: '2027-01-03' };
@@ -278,8 +279,24 @@ test('NF-OPS37: only an amount that is known and waits can be approved', async (
   const loose = open(budget([{ kind: 'Variable', most: 'No cap' }])).find('#list').innerHTML;
   assert.match(loose, /It can grow, and nothing stops it/);
   assert.match(loose, /data-view="Set the cap that I write below"/);
+  const fresh = open(budget([{ kind: 'Variable', most: 'No cap', state: 'Proposed', decided: '' }])).find('#list').innerHTML;
+  assert.match(fresh, /data-view="I approve it with the cap that I write below".*data-view="I approve it without a cap"/, 'one answer settles the amount and the cap');
+  assert.doesNotMatch(fresh, /data-view="I approve this amount"/);
   await at.press({ q: 'COST-6', view: 'I approve this amount' });
   assert.equal(at.find('#text').value, 'My decisions on the budget of Shop, page of commit aaaaaaa:\n- COST-6 ($300 once, DEV, fixed) The phone\n  I approve this amount');
+});
+
+test('NF-OPS37: a new split starts with a new row, and the months before keep theirs', () => {
+  const q = budget([{ side: 'DEV', state: 'Ended' }, { id: 'COST-2', side: 'DEV 60 %, RUN 40 %' }], { paid: [{}, { cost: 'COST-2', month: '2027-02' }] });
+  assert.deepEqual(q.months, [{ month: '2027-02', cents: 500, DEV: 300, RUN: 200 }, { month: '2027-01', cents: 500, DEV: 500, RUN: 0 }]);
+});
+
+test('NF-OPS37: the start page gives DEV and RUN their own sums, and calls no unknown price 0', () => {
+  const now = (costs) => PAGES.find((p) => p.command === 'budget').now(budget(costs))[0];
+  const open = { planned: 'Not known', most: 'Not known', state: 'Proposed', decided: '' };
+  assert.equal(now([{}, { id: 'COST-2', side: 'DEV', planned: '7' }]), '12 USD a month planned (DEV 7 USD, RUN 5 USD), limit 25 USD');
+  assert.equal(now([{}, { id: 'COST-2', side: 'DEV', ...open }]), 'At least 5 USD a month planned (DEV not known, RUN 5 USD), limit 25 USD');
+  assert.equal(now([{}, { id: 'COST-2', ...open }]), 'At least 5 USD a month planned (DEV 0 USD, RUN at least 5 USD), limit 25 USD');
 });
 
 test('NF-OPS37: every text of the project is escaped', () => {

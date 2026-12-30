@@ -49,7 +49,11 @@ export const PAGES = [
     now(q) {
       const { sum, unknown } = q.plans['Each month'], limit = q.limits.find((l) => l.on === 'Each month').cents;
       const amount = (cents) => `${(cents / 100).toFixed(cents % 100 ? 2 : 0)} ${q.currency}`;
-      return [`${unknown ? 'At least ' : ''}${amount(sum)} a month planned (DEV ${amount(q.sides['Each month'].DEV.sum)}, RUN ${amount(q.sides['Each month'].RUN.sum)}), ${limit === null ? 'no limit set' : `limit ${amount(limit)}`}`, money.waiting(q).length, 'limit or cost'];
+      const part = (side) => {
+        const own = q.sides['Each month'][side];
+        return `${side} ${own.unknown && !own.sum ? 'not known' : `${own.unknown ? 'at least ' : ''}${amount(own.sum)}`}`;
+      };
+      return [`${unknown ? 'At least ' : ''}${amount(sum)} a month planned (${part('DEV')}, ${part('RUN')}), ${limit === null ? 'no limit set' : `limit ${amount(limit)}`}`, money.waiting(q).length, 'limit or cost'];
     },
   },
   {
