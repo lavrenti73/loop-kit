@@ -24,6 +24,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@mermaid-js/tiny": "12.4.1",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "wrangler": "^4.171.0"

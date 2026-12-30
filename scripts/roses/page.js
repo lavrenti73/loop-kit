@@ -498,31 +498,14 @@
   }
 
   /* ---------- a drawing ---------- */
-  let mermaidReady = null;
-  /** Loads the drawing library once, when the first drawing opens. The hash pins its exact bytes. */
+  /** Starts the drawing library once, when the first drawing opens. The page holds it as plain text. */
   function loadMermaid() {
-    mermaidReady ??= new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      Object.assign(script, {
-        src: D.mermaid.src,
-        integrity: D.mermaid.integrity,
-        crossOrigin: 'anonymous',
-      });
-      script.onload = () => {
-        window.mermaid.initialize({
-          startOnLoad: false,
-          securityLevel: 'strict',
-          theme: 'default',
-        });
-        resolve(window.mermaid);
-      };
-      script.onerror = () => {
-        mermaidReady = null;
-        reject(new Error('the drawing library could not be loaded'));
-      };
-      document.head.append(script);
-    });
-    return mermaidReady;
+    if (window.mermaid) return window.mermaid;
+    const script = document.createElement('script');
+    script.textContent = $('#library').textContent;
+    document.head.append(script);
+    window.mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'default' });
+    return window.mermaid;
   }
   let shown = null,
     scale = 1,
@@ -537,8 +520,7 @@
     const canvas = $('#canvas');
     canvas.innerHTML = empty('Drawing…');
     try {
-      const mermaid = await loadMermaid();
-      const { svg: picture } = await mermaid.render(`drawing-${renders++}`, view.source);
+      const { svg: picture } = await loadMermaid().render(`drawing-${renders++}`, view.source);
       if (shown !== mine) return;
       canvas.innerHTML = picture;
       linkBoxes(canvas.querySelector('svg'), id);
@@ -546,8 +528,8 @@
     } catch (error) {
       if (shown !== mine) return;
       canvas.innerHTML =
-        `${empty(`This drawing cannot be shown as a picture: ${esc(error.message)}. Its text:`)}` +
-        `<pre>${esc(view.source)}</pre>`;
+        `${empty(`This drawing cannot be shown as a picture: ${esc(error.message)}`)}` +
+        `<details><summary>Text of the drawing</summary><pre>${esc(view.source)}</pre></details>`;
     }
   }
   function drawFrame(n, view, index) {

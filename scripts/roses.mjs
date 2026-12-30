@@ -7,18 +7,21 @@
 //   npm run roses -- --notes         only lists what the map cannot place; writes nothing
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { isMain } from './is-main.mjs';
 import { APP, CONFIG, ROOT } from '../checks/config.mjs';
 import { loadModel } from '../checks/trace/model.mjs';
 import { traceMap } from '../checks/trace/map.mjs';
 
-/** The library that draws the pictures in the browser: an exact version, and the hash of its file.
- *  To change it: `npm pack mermaid@<version>`, then the SHA-384 of package/dist/mermaid.min.js. */
-export const MERMAID = {
-  src: 'https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js',
-  integrity: 'sha384-z0cuOi4jvuyyFKlaE/uufTDT1IuX+FasUgwIYWcQpTQbzihEruzZs4waB7YMxREO',
-};
+/** Mermaid, the library that draws the pictures, with its licence. The page carries it, so a drawing
+ *  needs no other address. `<` is written as \x3c where HTML could read a tag or a comment. */
+export function library() {
+  const file = createRequire(import.meta.url).resolve('@mermaid-js/tiny');
+  const licence = readFileSync(join(dirname(file), '../LICENSE'), 'utf8');
+  const code = readFileSync(file, 'utf8').replace(/<(?=!--|\/?script)/gi, '\\x3c');
+  return `/*\n${licence}*/\n${code}`;
+}
 
 const part = (name) => readFileSync(new URL(`./roses/${name}`, import.meta.url), 'utf8');
 
@@ -33,6 +36,7 @@ export function repoUrl(remote, github) {
 export function page(data) {
   const parts = {
     style: part('page.css'),
+    library: library(),
     script: part('page.js'),
     data: JSON.stringify(data).replace(/</g, '\\u003c'),
   };
@@ -60,7 +64,6 @@ function state() {
     commit,
     commitDate: git('show', '-s', '--format=%cI', 'HEAD'),
     changed: git('status', '--porcelain') !== '',
-    mermaid: MERMAID,
   };
 }
 

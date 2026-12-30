@@ -9,7 +9,7 @@ import { Script } from 'node:vm';
 import { loadModel } from './trace/model.mjs';
 import { traceMap } from './trace/map.mjs';
 import { blocks, entities, lineValue, realisesIds, stateDiagram, steps } from './trace/drawings.mjs';
-import { MERMAID, page, repoUrl } from '../scripts/roses.mjs';
+import { library, page, repoUrl } from '../scripts/roses.mjs';
 
 const FENCE = '```';
 const drawing = (...lines) => [`${FENCE}mermaid`, ...lines, FENCE].join('\n');
@@ -130,15 +130,19 @@ test('NF-OPS30: the page is one file, and no text of the project can end its scr
   const evil = "</script><script>alert(1)</script> $& $' <!--PART:script-->";
   const html = page({ app: evil, ...MAP });
   assert.equal(JSON.parse(dataOf(html)).app, evil);
-  assert.equal(html.match(/<script/g).length, 2, 'the data and the code, nothing else');
+  assert.equal(html.match(/<script/g).length, 3, 'the data, the library and the code, nothing else');
   assert.doesNotMatch(html, /<!--PART:/);
   const code = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
   assert.doesNotThrow(() => new Script(code));
 });
 
-test('NF-OPS30: the drawing library has an exact version and a hash', () => {
-  assert.match(MERMAID.src, /^https:\/\/cdn\.jsdelivr\.net\/npm\/mermaid@\d+\.\d+\.\d+\//);
-  assert.match(MERMAID.integrity, /^sha384-[A-Za-z0-9+/]{64}$/);
+test('NF-OPS30: the page carries the drawing library, whole and with its licence, and loads no script', () => {
+  const html = page({ ...MAP });
+  const text = html.match(/<script type="text\/plain" id="library">([\s\S]*?)<\/script>/)[1];
+  assert.equal(text, library(), 'nothing in the library ends its own tag');
+  assert.match(text, /^\/\*\nThe MIT License/);
+  assert.doesNotThrow(() => new Script(text));
+  assert.doesNotMatch(html, /<script[^>]*\ssrc=/);
 });
 
 test('NF-OPS30: links go to the GitHub repository of the remote, else of the configuration, else nowhere', () => {
