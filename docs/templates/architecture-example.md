@@ -52,6 +52,8 @@ stateDiagram-v2
   open --> unclear: no answer in 8 s
   unclear --> paid: provider says charged
   unclear --> cancelled: provider says not charged
+  unclear --> paid: baker settles after 30 min
+  unclear --> cancelled: baker settles after 30 min
   open --> cancelled: charge refused
   paid --> ready: baked
   ready --> collected: handed over
@@ -84,23 +86,32 @@ flowchart LR
   jobs -->|"K-7 waits"| db
   jobs -->|"K-4 waits"| pay
   jobs -->|"K-5 waits"| mail
+  db -->|"K-8 does not wait"| standby[("standby of C2.Db")]
+  screen -->|"K-9 waits"| req
 ```
 
-| Unit | Container | Starts when | How many at once | Two at the same time on one record |
+| Unit or store | Container | Starts when | How many at once | Two at the same time on one record |
 |---|---|---|---|---|
 | requests | C2.Shop | A request arrives | Up to 50 | The last free place of a day: the database counts and stores in one transaction, so the second order is refused |
 | jobs | C2.Shop | Each minute | One | A second run finds the lock and stops |
 | screen | C2.Kitchen | The tablet is on | One per tablet | Two tablets mark one cake ready: the version number refuses the second |
+| database, standby | C2.Db | Always there | One takes writes | Each write is a transaction |
 
 | No. | From, to | Waits | Time limit | Repeated | When it fails or is late |
 |---|---|---|---|---|---|
 | K-1 | C1.Customer, C2.Shop | Yes | 15 s | Yes, one key per opened form | The page says "We do not know yet, do not order again", and asks for the state |
 | K-2 | requests, C2.Db | Yes | 2 s | No | Nothing is stored; the page says "Not ordered" |
 | K-3 | requests, C1.Pay | Yes | 8 s | No, K-4 asks instead | The order becomes `unclear` |
-| K-4 | jobs, C1.Pay | Yes | 8 s | Each minute for 30 minutes | The baker gets the order on a list "Call the customer" |
+| K-4 | jobs, C1.Pay | Yes | 8 s | Each minute for 30 minutes | The baker gets the order on a list "Call the customer" and settles it as paid or cancelled |
 | K-5 | jobs, C1.Mail | Yes, but the customer does not | 10 s | 5 times in one hour | The order page still shows the confirmation |
 | K-6 | screen, requests | Yes | 5 s | Every 30 s | The screen keeps the last list and shows its age |
 | K-7 | jobs, C2.Db | Yes | 2 s | With the next run | After 10 minutes without a run, the watch reports it |
+| K-8 | C2.Db, its standby | No | None | By itself | The standby falls behind. The watch reports more than one minute |
+| K-9 | screen, requests | Yes | 10 s | By the baker | The version loaded before stays open |
+
+The arrow from the baker to the kitchen screen in DG-2 has no number: a person reads a screen, and no program calls another.
+
+When data centre A is lost, the standby takes over within about one minute. Until then K-2, K-6 and K-7 fail as the table says.
 
 The customer waits for the payment, but not for the mail. The order is stored first with the mark "mail to send", then K-5 sends it.
 
@@ -117,6 +128,8 @@ flowchart LR
   subgraph application[Application]
     order["C3.src/place-order.js"]
     settle["C3.src/settle-payment.js"]
+    confirm["C3.src/send-confirmation.js"]
+    today["C3.src/todays-list.js"]
   end
   subgraph domain[Domain]
     rules["C3.src/order.js<br/>price, free places, states"]
@@ -124,14 +137,19 @@ flowchart LR
   subgraph adapters[Adapters]
     store["C3.src/store.js"]
     provider["C3.src/pay.js"]
+    post["C3.src/mail.js"]
   end
+  list["C3.kitchen/list.js<br/>in C2.Kitchen, keeps the last list"]
   routes --> order
   timer --> settle
   order --> rules
   settle --> rules
-  store -->|"fulfils the interface of"| order
-  provider -->|"fulfils the interface of"| order
-  provider -->|"fulfils the interface of"| settle
+  timer --> confirm
+  routes --> today
+  today --> rules
+  confirm --> rules
+  adapters -->|"fulfil the interfaces of"| application
+  list -.->|"K-6, K-9"| routes
 ```
 
 A check fails when `order.js` imports anything outside the domain (STD-A3, STD-A4).
@@ -147,7 +165,8 @@ flowchart LR
     direction TB
     shopt["C2.Shop, new version"]
     dbt[("C2.Db, made-up orders")]
-    payt["Simulator of C1.Pay"]
+    payt["Simulators of C1.Pay and C1.Mail"]
+    tabt["C2.Kitchen, on the test tablet"]
   end
   subgraph live[Live]
     direction TB
@@ -164,11 +183,15 @@ flowchart LR
 |---|---|---|---|---|---|
 | C2.Shop | Test | One small server | PL-2 | A push to a branch | Push again |
 | C2.Db | Test | A small database | PL-2 | A migration | Load the made-up orders again |
+| C2.Kitchen | Test | The browser of a second, older tablet | PL-3 | The screen loads it from the Test copy of C2.Shop (K-9) | Open the page again |
 | C2.Shop | Live | Two copies, one per data centre | PL-2 | A merge to `main`, one copy after the other | The version before, in 2 minutes |
 | C2.Db | Live | A database and a standby | PL-2 | A migration that the old version also understands | A new migration; a backup of each night |
-| C2.Kitchen | Live | The browser of the tablet | PL-3 | The screen loads it from C2.Shop on Monday, before the shop opens | Open the page again after C2.Shop went back |
+| C2.Kitchen | Live | The browser of the tablet | PL-3 | The screen loads it from C2.Shop (K-9) on Monday, before the shop opens | Open the page again after C2.Shop went back |
+| C2.Shop, its order page | Live | The browser of the customer | PL-1 | With each visit | With C2.Shop |
 
-**How the environments differ.** Test has a payment simulator, one copy and no standby. So the real refusal codes and the switch to the standby are seen only in a planned exercise.
+The repository stands in PL-6. The simulators run beside the Test copy of C2.Shop, in PL-2.
+
+**How the environments differ.** Test has simulators for payment and mail, one copy and no standby. So the real refusal codes and the switch to the standby are seen only in a planned exercise.
 
 ## Physical view
 
@@ -191,38 +214,48 @@ flowchart LR
     tablet["Tablet<br/>C2.Kitchen"]
     tablet ---|"LN-3 Wi-Fi"| router
   end
-  subgraph pl4["PL-4 Providers"]
-    direction TB
+  subgraph pl4["PL-4 Payment provider"]
     pay["C1.Pay"]
+  end
+  subgraph pl5["PL-5 Mail provider"]
     mail["C1.Mail"]
+  end
+  subgraph pl6["PL-6 Code host"]
+    repo["Repository"]
   end
   phone ---|"LN-1 mobile"| pl2
   router ---|"LN-2 internet"| pl2
   pl2 ---|"LN-4 internet"| pl4
+  pl2 ---|"LN-6 internet"| pl5
+  pl2 ---|"LN-7 internet"| pl6
 ```
 
 | ID | Place | Whose | Country or jurisdiction | Runs or holds | Limit known | Fails together | What still works without it |
 |---|---|---|---|---|---|---|---|
 | PL-1 | The customer's phone | Customer | Any | The order page | None | One customer | Everything for the others |
-| PL-2 | Cloud, two data centres | Cloud provider | Germany | C2.Shop, C2.Db | 200 orders a minute | One centre: nothing stops. Both: the shop | The kitchen screen, with its last list |
-| PL-3 | The kitchen | The shop | Germany | The tablet, the router | One tablet | Power or internet of the building | Customers still order |
-| PL-4 | Payment and mail | Two companies | Ireland; Germany | C1.Pay, C1.Mail | 20 charges a minute | Each alone | Without mail: all. Without payment: the kitchen |
+| PL-2 | Cloud, two data centres | Cloud provider | Germany | C2.Shop, C2.Db, all of Test but its tablet | 200 orders a minute | One centre: orders pause for about a minute. Both: the shop | The kitchen screen, with its last list |
+| PL-3 | The kitchen | The shop | Germany | C2.Kitchen on the tablet, the test tablet, the router | One live tablet | Power or internet of the building | Customers still order |
+| PL-4 | Payment provider | A company | Ireland | C1.Pay | 20 charges a minute | All charges | The kitchen; orders become `unclear` or are refused |
+| PL-5 | Mail provider | A company | Germany | C1.Mail | None reached | All mails | Everything; the order page confirms |
+| PL-6 | Code host | A company | United States | The repository | None | Releases | The live shop, at its present version |
 
 | ID | Between | Kind | Encrypted | Second way | When it is gone |
 |---|---|---|---|---|---|
 | LN-1 | PL-1, PL-2 | Mobile or Wi-Fi | Yes | The customer's other network | K-1 is late |
-| LN-2 | PL-3, PL-2 | The shop's internet line | Yes | None: a finding, see SC-3 | K-6 fails |
-| LN-3 | Tablet, router | Wi-Fi in the kitchen | Yes | None | K-6 fails |
-| LN-4 | PL-2, PL-4 | Internet | Yes | The provider's | K-3, K-4, K-5 fail |
-| LN-5 | Both data centres | The provider's own line | Yes | The provider's | The standby falls behind |
+| LN-2 | PL-3, PL-2 | The shop's internet line | Yes | None: a finding, see SC-3 | K-6 and K-9 fail |
+| LN-3 | Tablet, router | Wi-Fi in the kitchen | Yes | None | K-6 and K-9 fail |
+| LN-4 | PL-2, PL-4 | Internet | Yes | The provider's | K-3 and K-4 fail |
+| LN-5 | Both data centres | The provider's own line | Yes | The provider's | K-8 fails: the standby falls behind |
+| LN-6 | PL-2, PL-5 | Internet | Yes | The provider's | K-5 fails |
+| LN-7 | PL-6, PL-2 | Internet | Yes | None | No new version is deployed |
 
 ## Scenarios
 
 | ID | Scenario | Logical | Process | Development | Deployment | Physical | Sequence | What it found |
 |---|---|---|---|---|---|---|---|---|
-| SC-1 | A customer orders a cake (the most used) | open, paid | K-1, K-2, K-3, K-5 | place-order.js | Live: C2.Shop, C2.Db | PL-1, LN-1, PL-2, LN-4, PL-4 | F002-S1 | The shop can take 200 orders a minute, but the payment provider takes 20 charges |
-| SC-2 | The payment answer gets lost (the worst harm: a customer pays twice) | open, unclear, paid | K-3, K-4 | settle-payment.js | Test: the simulator drops the answer | LN-4 | F002-S2 | The state `unclear` was missing |
-| SC-3 | The kitchen's internet fails on a Saturday (a line is lost) | paid, ready | K-6 | C2.Kitchen's stored list | Live: C2.Kitchen | LN-2, PL-3 | F003-S1 | A new order for the same day stays unseen. Decision: a SIM card in the router, or no orders for the same day |
-| SC-4 | A bad version is taken back (a release) | none | requests of two versions at once | store.js | Live: C2.Shop, C2.Db | PL-2 | Written with the release steps | A migration must fit the old and the new version |
+| SC-1 | A customer orders a cake (the most used) | open, paid | K-1, K-2, K-3, K-7, K-5 | C3.src/place-order.js, C3.src/send-confirmation.js | Live: C2.Shop, C2.Db | PL-1, LN-1, PL-2, LN-4, PL-4, LN-6, PL-5 | F002-S1 | The shop can take 200 orders a minute, but the payment provider takes 20 charges |
+| SC-2 | The payment answer gets lost (the worst harm: a customer pays twice) | open, unclear, paid | K-3, K-7, K-4 | C3.src/settle-payment.js | Test: the simulator drops the answer | LN-4, PL-4 | F002-S2 | The state `unclear` was missing |
+| SC-3 | The kitchen's internet fails on a Saturday (a line is lost) | paid, ready | K-6 | C3.kitchen/list.js | Live: C2.Kitchen | LN-2, PL-3 | F003-S1 | A new order for the same day stays unseen. Decision: a SIM card in the router, or no orders for the same day |
+| SC-4 | A bad version is taken back (a release) | Stays as it is: the customer should notice nothing | K-2, from two versions at once | C3.src/store.js | Live: C2.Shop, C2.Db | PL-2 | Written with the release steps | A migration must fit the old and the new version |
 
 No single view shows the finding of SC-1. The limits are in the physical view, the waiting is in the process view, and only the scenario joins them.

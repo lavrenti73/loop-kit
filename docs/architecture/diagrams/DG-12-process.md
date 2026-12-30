@@ -17,20 +17,24 @@ flowchart LR
   req -->|"K-2 waits"| d1
 ```
 
-## Table U: running units
+## Table U: running units and stores
 
-| Unit | Container | Starts when | How many at once | Two at the same time on one record |
+| Unit or store | Container | Starts when | How many at once | Two at the same time on one record |
 |---|---|---|---|---|
-| requests | C2.Worker | A request arrives | Many | No write yet |
+| requests | C2.Worker; on prelive C2.Preview | A request arrives | Many | No write yet |
+| database | C2.D1; on prelive C2.D1prelive, shared by all Previews | Always there | One | No write yet |
+| files | C2.R2; on prelive C2.R2prelive | Always there | One | No call yet |
 
 ## Table K: calls
 
-One row per arrow of DG-2 that is a call, and per call to an outside system. A number is given once and never reused. "Waits" means that the caller stops until the answer comes.
+One row per arrow of DG-2 that is a call, per call of a person, and per call to an outside system. A number is given once and never reused. "Waits" means that the caller stops until the answer comes.
 
 | No. | From, to | Waits | Time limit | Repeated | When it fails or is late |
 |---|---|---|---|---|---|
 | K-1 | C1.Owner or C1.Threads, C2.Worker | Yes | To set | Yes, it only reads | The caller sees its own error |
 | K-2 | C2.Worker, C2.D1 | Yes | To set | No | The answer still says `ok: true`; only `migrations` is null |
+
+The binding FILES of DG-2 has no row, because no code calls C2.R2 yet. The arrows of prelive are the same calls, made by C2.Preview.
 
 ## Notes
 

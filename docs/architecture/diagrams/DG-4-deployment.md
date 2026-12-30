@@ -19,12 +19,12 @@ flowchart LR
     subgraph liveenv[Live]
       worker["Worker {{slug}}"]
       d1["D1 {{liveDatabase}}"]
-      r2["R2 {{liveBucket}}<br/>jurisdiction eu"]
+      r2["R2 {{liveBucket}}"]
     end
     subgraph pre[Prelive]
       previews["Worker Previews"]
       d1p["D1 {{preliveDatabase}}"]
-      r2p["R2 {{preliveBucket}}<br/>jurisdiction eu"]
+      r2p["R2 {{preliveBucket}}"]
     end
     access["Access apps:<br/>worker (live), preview_worker (Previews)"]
   end
@@ -42,7 +42,7 @@ flowchart LR
 
 ## Table R: what runs where
 
-One row per container and environment. "Place" is an ID of [DG-11](DG-11-physical.md), which holds regions, machines and lines.
+One row per container; here each container belongs to one environment. A container that runs in several environments gets a row for each. GitHub stands in PL-3; Workers Builds and Access stand in PL-2. "Place" is an ID of [DG-11](DG-11-physical.md), which holds regions, machines and lines.
 
 | Container | Environment | Runs on | Place | How a version gets there | Way back |
 |---|---|---|---|---|---|

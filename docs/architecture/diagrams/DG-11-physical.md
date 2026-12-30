@@ -13,11 +13,16 @@ flowchart LR
   end
   subgraph pl2["PL-2 Platform provider"]
     direction TB
-    edge["Provider's network<br/>runs C2.Worker"]
-    store["Data location<br/>holds C2.D1, C2.R2"]
+    edge["Provider's network<br/>Access, C2.Worker, C2.Preview"]
+    store["Data location<br/>D1 and R2, live and prelive"]
+    build["Workers Builds"]
     edge --- store
   end
+  subgraph pl3["PL-3 GitHub"]
+    repo["Repository<br/>main and branches"]
+  end
   device ---|"LN-1 internet"| edge
+  repo ---|"LN-2 internet"| build
 ```
 
 ## Table P: places
@@ -27,13 +32,15 @@ The IDs of places and lines are given here, once, and never reused. DG-4 uses th
 | ID | Place | Whose | Country or jurisdiction | Runs or holds | Limit known | Fails together | What still works without it |
 |---|---|---|---|---|---|---|---|
 | PL-1 | The caller | {{OWNER}}, or the provider of the threads | Any | The browser, or a thread | None | One caller | Everything for the others |
-| PL-2 | Platform provider | Provider | R2: `eu`. D1: to set | C2.Worker, C2.D1, C2.R2 | Fill in from `platform.md` | The whole app | Nothing |
+| PL-2 | Platform provider | Provider | R2: `eu`. D1: to set | C2.Worker, C2.D1, C2.R2, C2.Preview, C2.D1prelive, C2.R2prelive; Workers Builds; Access | Fill in from `platform.md` | The whole app | Nothing |
+| PL-3 | GitHub | Provider | To set | The repository, its issues and workflows | None | Changes and releases | The live app, at its present version |
 
 ## Table L: lines
 
 | ID | Between | Kind | Encrypted | Second way | When it is gone |
 |---|---|---|---|---|---|
 | LN-1 | PL-1, PL-2 | Internet, HTTPS | Yes | Another network of the caller | The caller sees its own error |
+| LN-2 | PL-3, PL-2 | Internet, HTTPS | Yes | None | No new version is deployed; the live app goes on |
 
 ## Notes
 
