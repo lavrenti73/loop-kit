@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Door of roses</title>
+<meta name="claude:search" content="A clickable traceability map of one software project, in the spirit of DOORS and Rational Rose. Search and filter requirements, then follow each one through architecture elements and drawings down to code files and checks. Drawings open in place, with a way in to sub-diagrams and a way out to the parent element.">
+<meta http-equiv="Content-Security-Policy" content="style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'">
+<style>
+<!--PART:style-->
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-seq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 3v18M19 3v18"/><path d="M5 8h12m-3-3 3 3-3 3"/><path d="M19 16H7m3-3-3 3 3 3"/></symbol>
+ <symbol id="i-state" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="7" r="4"/><circle cx="18" cy="17" r="4"/><path d="M10 7h4a4 4 0 0 1 4 4v2m-2-2 2 2 2-2"/></symbol>
+ <symbol id="i-act" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="3" r="2"/><rect x="6" y="7" width="12" height="4" rx="2"/><path d="M12 11v2m-5 2 5-2 5 2-5 2zm5 2v3"/><circle cx="12" cy="22" r="1.5"/></symbol>
+ <symbol id="i-dia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="8" height="6" rx="1"/><rect x="14" y="3" width="8" height="6" rx="1"/><rect x="8" y="15" width="8" height="6" rx="1"/><path d="M6 9v3h12V9M12 12v3"/></symbol>
+ <symbol id="i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7M7 10h6"/></symbol>
+ <symbol id="i-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7M7 10h6M10 7v6"/></symbol>
+ <symbol id="i-gh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3 3 12l5 9M16 3l5 9-5 9M14 4l-4 16"/></symbol>
+</svg>
+<header>
+  <div class="top">
+    <h1>Door of roses</h1>
+    <div class="meta" id="meta">Reading the map…</div>
+  </div>
+  <nav class="line" id="line" aria-label="Layers of the chain"></nav>
+  <div class="search">
+    <input id="q" type="search" autocomplete="off" aria-label="Search"
+      placeholder="Search requirements, components, drawings, code (press /)">
+  </div>
+</header>
+<main>
+  <aside id="list" aria-label="Items">
+    <div class="chips" id="chips"></div>
+    <div id="items"></div>
+  </aside>
+  <article id="detail">
+    <div class="tip">
+      <b>How to read this map.</b> Pick a requirement on the left, or search. Its trace line shows every step from need to check.
+      <ul>
+        <li>The six stops in the green band are the layers. Under them, tabs narrow the list, and the trace matrix shows every requirement at once. Its buttons keep only the rows that break at one stop.</li>
+        <li>Click any element to open it and see the requirements it carries.</li>
+        <li>A green icon beside an element opens its drawing. A grey magnifier with a minus goes back up to the parent element.</li>
+        <li>Inside a drawing, click a participant, box or table to go to that element.</li>
+      </ul>
+    </div>
+    <div id="notes"></div>
+  </article>
+</main>
+<div id="diag" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+  <div class="bar">
+    <h2 id="dtitle"></h2>
+    <span id="dzo"></span>
+    <button class="btn" id="zm" aria-label="Smaller">−</button>
+    <button class="btn" id="zp" aria-label="Larger">+</button>
+    <button class="btn" id="zf">Fit</button>
+    <a class="btn" id="dgh" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Source</a>
+    <button class="btn" id="dclose">Close</button>
+  </div>
+  <div class="tabs" id="dtabs"></div>
+  <div class="note" id="dnote"></div>
+  <div id="canvas"></div>
+  <div class="msgs" id="dmsgs"></div>
+</div>
+<script type="application/json" id="data"><!--PART:data--></script>
+<script type="text/plain" id="library"><!--PART:library--></script>
+<script>
+<!--PART:script-->
+</script>
+</body>
+</html>

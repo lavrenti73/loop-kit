@@ -4,6 +4,8 @@ Totals of the project's issues, one row per day. Rules: [rules.md](../../rules.m
 
 {{OWNER}}'s page with the graphs: link to add at set-up (SETUP.md, step 9).
 
+Door of roses, the trace map: link to add at set-up (SETUP.md, step 9).
+
 ## Files
 
 | File | One row per | Columns |
@@ -50,7 +52,8 @@ Rule: rules s. 8. The number is `limits.openMediumFaults` in `loop.config.json`.
 5. Run `npm run trace -- --write`. This is the only place that writes `docs/verification/trace-matrix.md`. When a gate fails, undo the new matrix with `git checkout -- docs/verification/trace-matrix.md` and name the gate in the morning line. The only other run is the first one at set-up (SETUP.md step 2).
 6. Commit the matrix and the three files straight to `main`, in one docs commit that holds nothing else. SETUP.md step 4 keeps such a commit from deploying.
 7. Redraw the page, a Claude Artifact, from `daily.csv` and publish it again under the same link: opened, closed and open per day; open by severity; the distance to the limit; the findings without a ticket. Beside them, list the open Highs of kind `legal` and `release` from step 1.
-8. The coordinator posts one line to {{OWNER}}: issues opened, closed and still open. It adds the pause, when the limit is passed. From Tuesday on it adds "weekly run missing" when the week has no run log issue. A count that failed says so in the same line: "FAIL", with the step.
+8. Refresh Door of roses ([vv-method](../../verification/vv-method.md) s. 12), when anything but this folder and the trace matrix changed on `main` since the commit its page names. Run `npm run roses`, then publish `dist/door-of-roses.html` again under the same link, private to {{OWNER}}.
+9. The coordinator posts one line to {{OWNER}}: issues opened, closed and still open. It adds the pause, when the limit is passed. From Tuesday on it adds "weekly run missing" when the week has no run log issue. A count that failed says so in the same line: "FAIL", with the step.
 
 ## Rules for the count
 
