@@ -2,10 +2,10 @@
 // others read a small made-up project in a temporary folder, so they hold whatever this project's documents say.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { Script } from 'node:vm';
+import { Script, createContext, runInContext } from 'node:vm';
 import { loadModel } from './trace/model.mjs';
 import { traceMap } from './trace/map.mjs';
 import { blocks, entities, lineValue, realisesIds, stateDiagram, steps } from './trace/drawings.mjs';
@@ -23,7 +23,7 @@ const PROJECT = {
 ### F002-S1: a customer orders\n\nRealises: F002-R1\n\n${drawing('sequenceDiagram', '  participant O as C1.Owner', '  participant S as C2.Shop', '  O->>S: http.post /orders', '  S->>S: store.update orders status open')}\n`,
   'docs/requirements/nfr.md': '| Boundary | Components |\n|---|---|\n| B1 | C2.Shop |\n| B6 | None in the code. Verified by Inspection |\n',
   'docs/risk/threat-model.md': '| # | B | Threat | Verified by |\n|---|---|---|---|\n| 1 | B1 | A stranger orders | A6 |\n| 2 | B6 | A package is replaced | A8 |\n',
-  'docs/architecture/components.md': '| ID | Container | Duty | Anchor |\n|---|---|---|---|\n| C1.Owner | | Owns | `none` |\n| C1.App | | The system | `none` |\n| C2.Shop | | Sells | `none` |\n| C2.Store | | Keeps | `binding:DB` |\n| C3.src/orders.js | C2.Shop | Orders | `file:src/orders.js` |\n',
+  'docs/architecture/components.md': '| ID | Container | Duty | Anchor |\n|---|---|---|---|\n| C1.Owner | | Owns | `none` |\n| C1.App | | The system | `none` |\n| C2.Shop | | Sells | `none` |\n| C2.Store | | Keeps | `file:src/store.js` |\n| C3.src/orders.js | C2.Shop | Orders | `file:src/orders.js` |\n',
   'docs/architecture/dfd.md': `# DG-5: Flows\n\nZooms in on: C1.App\n\n${drawing('flowchart LR', '  a["E1 Owner"] --> b["P1 Shop"]')}\n\n| DFD element | Catalogue ID |\n|---|---|\n| E1 | C1.Owner |\n| P1 | C2.Shop |\n`,
   'docs/architecture/diagrams/DG-1-context.md': `# DG-1: Context\n\n${drawing('flowchart LR', '  a["C1.Owner"] --> b["C1.App"]')}\n`,
   'docs/architecture/diagrams/DG-2-containers.md': `# DG-2: Containers\n\nZooms in on: C1.App\n\n${drawing('flowchart LR', '  a["C2.Shop"]')}\n`,
@@ -33,6 +33,7 @@ const PROJECT = {
   'docs/architecture/diagrams/DG-9-close.md': `# DG-9: Close the day\n\n${drawing('flowchart TB', '  A["count: add up<br/>the orders"] -->|"none: stop"| B["send: write to the owner"]')}\n`,
   'src/orders.js': 'export {};\n',
   'src/loose.js': 'export {};\n',
+  'src/store.js': 'export {};\n',
   'checks/orders.test.mjs': "test('F002-R1 F002-S1: an order is stored', () => {});\n",
 };
 
@@ -123,6 +124,12 @@ test('NF-OPS30: the readers of Mermaid text find blocks, lines, states, tables a
   assert.deepEqual(steps('A(["go: now"])'), [{ name: 'go', title: 'now' }]);
 });
 
+test('NF-OPS30: only a box is a step: not the label of an arrow in either form, nor the title of a subgraph', () => {
+  const names = (source) => steps(source).map((x) => x.name);
+  assert.deepEqual(names('A["count: up"] -- "none: stop" --> B["send: it"]\n subgraph L["lane: the owner"]\n end'), ['count', 'send']);
+  assert.deepEqual(names('A[count: up] -->|none: stop| B{"ask: ok?"} -->|"(no: stop)"| C("end: x (or: y)") -- "f(no: stop)" --> D'), ['count', 'ask', 'end']);
+});
+
 /* ---------- the page ---------- */
 const dataOf = (html) => html.match(/<script type="application\/json" id="data">([\s\S]*?)<\/script>/)[1];
 
@@ -141,8 +148,115 @@ test('NF-OPS30: the page carries the drawing library, whole and with its licence
   const text = html.match(/<script type="text\/plain" id="library">([\s\S]*?)<\/script>/)[1];
   assert.equal(text, library(), 'nothing in the library ends its own tag');
   assert.match(text, /^\/\*\nThe MIT License/);
+  const notices = readFileSync(new URL('../node_modules/@mermaid-js/tiny/THIRD_PARTY_NOTICES', import.meta.url), 'utf8');
+  assert.ok(text.includes(notices), 'the notices of the code inside the library');
   assert.doesNotThrow(() => new Script(text));
   assert.doesNotMatch(html, /<script[^>]*\ssrc=/);
+});
+
+test('NF-OPS30: the page asks no other address, and lets no drawing ask one', () => {
+  const html = page({ ...MAP }), head = html.slice(0, html.indexOf('</head>'));
+  assert.doesNotMatch(head, /<link|@import|url\(/);
+  const policy = head.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/)?.[1] ?? '';
+  const rules = new Map(policy.split(';').map((x) => x.trim().split(' ')).map(([name, ...from]) => [name, from.join(' ')]));
+  for (const name of ['img-src', 'font-src']) assert.equal(rules.get(name), 'data:');
+  for (const name of ['media-src', 'object-src', 'frame-src']) assert.equal(rules.get(name), "'none'");
+  assert.equal(rules.get('style-src'), "'unsafe-inline'");
+});
+
+/* ---------- the page's own code, on a stand-in for the browser's document ---------- */
+const STATE = { app: 'Shop', repo: 'https://github.com/o/r', commit: 'a'.repeat(40), commitDate: '2026-01-01', changed: false };
+
+/** Runs page.js on a map. `at(hash)` goes to an address and returns the HTML of each part of the page. */
+function open(map, render = async () => ({ svg: '<svg></svg>' })) {
+  const parts = new Map(), listeners = {};
+  const element = (textContent = '') => ({
+    textContent, innerHTML: '', value: '', style: {}, dataset: {}, offsetTop: 0,
+    classList: { add() {}, remove() {}, contains: () => false },
+    addEventListener() {}, setAttribute() {}, focus() {}, querySelectorAll: () => [], querySelector: () => element(),
+  });
+  parts.set('#data', element(JSON.stringify({ ...STATE, ...map })));
+  const find = (s) => {
+    if (s.includes('>')) return null;
+    if (!parts.has(s)) parts.set(s, element());
+    return parts.get(s);
+  };
+  const location = { hash: '' };
+  const window = { scrollY: 0, scrollTo() {}, addEventListener: (name, f) => (listeners[name] = f), mermaid: { render } };
+  const document = { querySelector: find, querySelectorAll: () => [], addEventListener: (name, f) => (listeners[name] = f) };
+  const code = readFileSync(new URL('../scripts/roses/page.js', import.meta.url), 'utf8');
+  runInContext(code, createContext({ document, window, location }));
+  const at = async (hash) => {
+    location.hash = `#${hash}`;
+    listeners.hashchange();
+    await new Promise(setImmediate);
+    return Object.fromEntries([...parts].map(([s, x]) => [s, x.innerHTML]));
+  };
+  at.click = (dataset) => {
+    const target = { dataset, closest: (s) => (s === 'a[href]' ? null : target) };
+    listeners.click({ target });
+    return find('#detail').innerHTML;
+  };
+  return at;
+}
+
+/** The matrix: the row's ID to its cells need, architecture, drawings, code, checks and chain. */
+async function matrixOf(map) {
+  const { '#detail': html } = await open(map)('matrix');
+  const rows = html.match(/<tr data-go[\s\S]*?<\/tr>/g).map((r) => r.match(/<td[\s\S]*?<\/td>/g).map((c) => c.replace(/<[^>]*>/g, '')));
+  return new Map(rows.map(([id, , ...cells]) => [id, cells]));
+}
+
+test('NF-OPS30: the page escapes every text of the project, on every page, in the list and beside a drawing', async () => {
+  const evil = `"'<evil>`, keep = new Set(['kind', 'chain', 'class', 'slug', 'type']);
+  const plant = (x, key) => {
+    if (typeof x === 'string') return keep.has(key) ? x : x + evil;
+    if (Array.isArray(x)) return x.map((y) => plant(y, key));
+    return x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, plant(y, k)])) : x;
+  };
+  const map = plant({ ...STATE, ...MAP });
+  const fail = async () => { throw new Error(evil); };
+  const pages = [];
+  for (const at of [open(map), open(map, fail)]) {
+    for (const { slug } of map.nodes) pages.push(await at(slug), await at(`d-${slug}`));
+    pages.push(await at('matrix'));
+  }
+  const html = pages.flatMap((x) => Object.values(x)).join('\n');
+  assert.ok(html.split('&quot;&#39;&lt;evil&gt;').length > 1000, 'the planted text is on the pages');
+  assert.deepEqual([...new Set(html.match(/.{0,30}(?:["']&lt;|<)evil/g))], []);
+});
+
+test('NF-OPS30: the matrix counts what each stop of a row holds', async () => {
+  const rows = await matrixOf(MAP);
+  assert.deepEqual(rows.get('F002-R1'), ['1', '2', '1', '1', '1', 'full']);
+  assert.deepEqual(rows.get('F002-R3'), ['1', '1', '0', '0', '0', 'container']);
+});
+
+test('NF-OPS30: a button of the matrix keeps only the rows that break at one stop, and says how many', async () => {
+  const at = open(MAP), all = (await at('matrix'))['#detail'];
+  const ids = (html) => [...html.matchAll(/<tr data-go.*?<b>(.*?)<\/b>/g)].map((x) => x[1]);
+  assert.equal(ids(all).length, 5);
+  assert.match(all, /data-only="Code" aria-pressed="false">Red in Code \(2\)</);
+  assert.deepEqual(ids(at.click({ only: 'Code' })), ['F002-R3', 'NF-SEC1']);
+  assert.deepEqual(ids(at.click({ only: '' })), ids(all));
+});
+
+test('NF-OPS30: a row counts code exactly when its chain reaches code; the file of a container is named as weaker', async () => {
+  for (const map of [MAP, traceMap(loadModel())]) {
+    const wrong = [...(await matrixOf(map))].filter(([, c]) => /^[1-9]/.test(c[3]) !== ['full', 'code'].includes(c[5]));
+    assert.deepEqual(wrong, []);
+  }
+  const { '#detail': html } = await open(MAP)(NODE.get('F002-R3').slug);
+  assert.match(html, /<h4>Code<small>0<\/small><\/h4>.*No code reached.*The file of its container \(weaker\):.*src\/store\.js/s);
+});
+
+test('NF-OPS30: a drawing opens as a picture; one with an error names the error and folds its text away', async () => {
+  const slug = `d-${NODE.get('DG-2').slug}`;
+  assert.equal((await open(MAP)(slug))['#canvas'], '<svg></svg>');
+  const fail = async () => { throw new Error('line 2 is wrong'); };
+  const { '#canvas': html } = await open(MAP, fail)(slug);
+  assert.match(html, /cannot be shown as a picture: line 2 is wrong/);
+  assert.match(html, /<details><summary>Text of the drawing<\/summary><pre>flowchart LR/);
 });
 
 test('NF-OPS30: links go to the GitHub repository of the remote, else of the configuration, else nowhere', () => {

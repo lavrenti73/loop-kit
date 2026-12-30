@@ -1,6 +1,7 @@
 // The page of Door of roses (vv-method s. 12). scripts/roses.mjs puts this file, page.css and the
 // data of checks/trace/map.mjs into page.html, so that the result is one file. Every text of the
-// project passes through esc() before it becomes HTML.
+// project passes through esc() before it becomes HTML. The text of a drawing goes to Mermaid, which
+// removes scripts; the policy in page.html keeps it from loading a picture or a style from outside.
 {
   const $ = (s) => document.querySelector(s);
   const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -39,7 +40,8 @@
     Requirement: ['requirement', 'nfr'],
     Architecture: ['component.c1', 'component.c2', 'component.c3'],
     Design: ['sequence', 'state_machine', 'diagram', 'activity_step', 'table'],
-    Code: ['code', 'check'],
+    Code: ['code'],
+    Checks: ['check'],
   };
   const layerOf = (n) => Object.keys(LAYERS).find((l) => LAYERS[l].includes(n.kind));
   const ICON = {
@@ -156,6 +158,12 @@
     if (n.kind === 'need') return { needs: [n.id], reqs: ins(n.id, 'derives_from'), feats };
     return { needs: outs(n.id, 'derives_from'), reqs: [n.id], feats };
   }
+  /** The code of components: a row reaches the files of its C3 components, as "chain" in map.mjs. */
+  function codeOf(arch) {
+    const files = (test) => uniq(arch.filter(test).flatMap((a) => ins(a, 'implements')));
+    const isModule = (a) => node(a).kind === 'component.c3';
+    return { code: files(isModule), codeOfContainer: files((a) => !isModule(a)) };
+  }
   /** Everything a need, requirement or feature reaches, one list per stop. */
   function traceOf(id) {
     const n = node(id),
@@ -169,9 +177,9 @@
     const around = arch.flatMap((a) => [a, ...ancestors(a)]);
     const weak = uniq(around.flatMap((a) => outs(a, 'refined_by')));
     const byPart = weak.filter((x) => !named.includes(x) && !byFeature.includes(x));
-    const code = uniq(arch.flatMap((a) => ins(a, 'implements')));
+    const { code, codeOfContainer } = codeOf(arch);
     const checks = uniq(reqs.flatMap((r) => ins(r, 'verifies')));
-    return { needs, reqs, feats, arch, named, byFeature, byPart, code, checks };
+    return { needs, reqs, feats, arch, named, byFeature, byPart, code, codeOfContainer, checks };
   }
   /** Which stops a reader may expect: an NF row has no need and no drawing of its own. */
   function expects(n) {
@@ -194,22 +202,29 @@
       list('Shows one of its elements (weaker):', t.byPart)
     );
   }
+  const weaker = (title, ids) =>
+    ids.length ? empty(title) + chips(ids, { icons: false, weak: true }, 8) : '';
+  function codeStop(t, expected) {
+    if (t.code.length) return chips(t.code, { icons: false });
+    const none = expected ? gap('No code reached') : empty('None expected for this row.');
+    return none + weaker('The file of its container (weaker):', t.codeOfContainer);
+  }
   function traceLine(n) {
     const t = traceOf(n.id),
-      want = isItem(n) ? expects(n) : { need: true, design: true, arch: true, code: true };
+      want = isItem(n) ? expects(n) : { need: true, design: true, arch: true, code: true, checks: true };
     const missing = (wanted, text) => (wanted ? gap(text) : empty('None expected for this row.'));
     const stop = (title, count, body) =>
       `<div><h4>${title}<small>${count}</small></h4>${body}</div>`;
     const plain = { icons: false },
       needs = [...t.feats, ...t.needs];
-    const checks = `<div class="checks"><b>Verified by</b> ${chips(t.checks, plain)}</div>`;
     return `<div class="trace"><h3>Trace line</h3><div class="tl">
       ${stop('Need', needs.length, chips(needs, plain) || missing(want.need, 'No need recorded'))}
       ${stop('Requirement', t.reqs.length, chips(t.reqs, plain) || gap('No requirement yet'))}
       ${stop('Architecture', t.arch.length, chips(t.arch) || missing(want.arch, 'Not allocated'))}
       ${stop('Design', t.named.length + t.byFeature.length + t.byPart.length, designStop(t, want.design))}
-      ${stop('Code', t.code.length, chips(t.code, plain) || missing(want.code, 'No code reached'))}
-      </div>${t.checks.length ? checks : ''}</div>`;
+      ${stop('Code', t.code.length, codeStop(t, want.code))}
+      ${stop('Checks', t.checks.length, chips(t.checks, plain) || missing(want.checks, 'Named by no check'))}
+      </div></div>`;
   }
 
   /* ---------- the page of one element ---------- */
@@ -370,7 +385,8 @@
       table: ['Tables', kindIs('table')],
       draw: ['Drawings', kindIs('diagram', 'activity_step')],
     },
-    Code: { all: ['All'], code: ['Code', kindIs('code')], check: ['Checks', kindIs('check')] },
+    Code: { all: ['All'] },
+    Checks: { all: ['All'] },
   };
   let layer = 'Requirement',
     tab = 'all';
@@ -457,18 +473,47 @@
   }
 
   /* ---------- the trace matrix ---------- */
-  function matrixRow(n) {
+  /** The stops of a row: the heading, the list in traceOf(), and the name in expects(). */
+  const STOPS = [
+    ['Need', 'needs', 'need'],
+    ['Architecture', 'arch', 'arch'],
+    ['Drawings', 'named', 'design'],
+    ['Code', 'code', 'code'],
+    ['Checks', 'checks', 'checks'],
+  ];
+  /** A row with the length of each list, and the headings where the chain breaks. */
+  function countsOf(n) {
     const t = traceOf(n.id),
       want = expects(n);
-    const cell = (ids, wanted) => {
-      if (ids.length || !wanted)
-        return `<td>${ids.length || '<span class="empty">n/a</span>'}</td>`;
-      return '<td class="mgap">0</td>';
-    };
+    const cells = STOPS.map(([name, list, key]) => ({
+      name,
+      count: t[list].length,
+      broken: want[key] && !t[list].length,
+    }));
+    return { n, cells, breaks: cells.filter((c) => c.broken).map((c) => c.name) };
+  }
+  function matrixCell({ count, broken }) {
+    if (broken) return '<td class="mgap">0</td>';
+    return `<td>${count || '<span class="empty">n/a</span>'}</td>`;
+  }
+  function matrixRow({ n, cells }) {
     return `<tr data-go="${esc(n.slug)}"><td><a href="#${esc(n.slug)}"><b>${esc(n.id)}</b></a></td>
-      <td class="mt">${esc(n.title)}</td>${cell(t.needs, want.need)}${cell(t.arch, want.arch)}
-      ${cell(t.named, want.design)}${cell(t.code, want.code)}${cell(t.checks, want.checks)}
+      <td class="mt">${esc(n.title)}</td>${cells.map(matrixCell).join('')}
       <td title="${esc(CHAIN[n.chain][1])}">${chainDot(n)}${CHAIN[n.chain][0]}</td></tr>`;
+  }
+  /** The stop whose breaks the matrix shows; '' shows every row. */
+  let only = '';
+  function breakFilter(rows) {
+    const button = (key, text, count) =>
+      `<button class="chip" data-only="${key}" aria-pressed="${key === only}">${text} (${count})</button>`;
+    const breaks = STOPS.map(([name]) => [name, rows.filter((r) => r.breaks.includes(name))]);
+    const found = breaks.filter(([name, broken]) => broken.length || name === only);
+    return (
+      `<div class="filter" role="group" aria-label="Show only the rows that break at a stop">` +
+      button('', 'Every row', rows.length) +
+      found.map(([name, broken]) => button(name, `Red in ${name}`, broken.length)).join('') +
+      '</div>'
+    );
   }
   function matrix() {
     current = null;
@@ -477,23 +522,17 @@
       tab = 'all';
       drawList();
     }
-    const heads = [
-      'ID',
-      'Requirement',
-      'Need',
-      'Architecture',
-      'Drawings',
-      'Code',
-      'Checks',
-      'Chain',
-    ];
+    const heads = ['ID', 'Requirement', ...STOPS.map(([name]) => name), 'Chain'];
+    const rows = D.nodes.filter(isItem).map(countsOf);
+    const chosen = rows.filter((r) => !only || r.breaks.includes(only));
     const legend = Object.values(CHAIN).map(([word, text]) => `${word}: ${text.toLowerCase()}`);
     $('#detail').innerHTML =
       `<div class="kind"><span class="pill">Requirement</span>Trace matrix</div>
       <h2>Every requirement, stop by stop</h2>
       <p class="title">A red cell is where the chain breaks. Numbers count linked items; click a row to open it. The last column says how far the row reaches. ${legend.join('. ')}.</p>
+      ${breakFilter(rows)}
       <div class="scroll"><table class="mtx"><thead><tr>${heads.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
-      <tbody>${D.nodes.filter(isItem).map(matrixRow).join('')}</tbody></table></div>`;
+      <tbody>${chosen.map(matrixRow).join('')}</tbody></table></div>`;
     markCurrent();
   }
 
@@ -663,6 +702,10 @@
       tab = name;
       drawList();
     },
+    only: (name) => {
+      only = name;
+      matrix();
+    },
     index: (i) => openDrawing(shown.id, Number(i)),
   };
   document.addEventListener('click', (e) => {
@@ -679,7 +722,8 @@
       $('#q').focus();
     }
     if (e.key === 'Escape') leaveDrawing();
-    if (e.key === 'Enter' && e.target.classList.contains('hit')) go(e.target.dataset.go);
+    const { classList, dataset } = e.target;
+    if (e.key === 'Enter' && classList.contains('hit')) go(dataset.go);
   });
   $('#items').addEventListener(
     'toggle',

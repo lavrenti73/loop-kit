@@ -83,11 +83,19 @@ export function entities(source) {
   return [...out];
 }
 
+/** A label between bars, a box with a quoted label, a box with a bare one, or other quoted text.
+ *  Reading all four in order keeps the label of an arrow apart from the label of a box. */
+const LABELS =
+  /\|[^|\n]*\||\w[[({]+[/\\]?"(?<quoted>[^"]*)"|\w[[({]+(?<bare>[^"\])}\n]+)|"[^"]*"/g;
+
 /** The steps of an activity: boxes whose label starts with "<step>:". */
 export function steps(source) {
-  const out = new Map();
-  for (const x of source.matchAll(/(?<!\|)["[(]"?([a-z][\w-]*):\s+([^"\])]+)/g)) {
-    if (!out.has(x[1])) out.set(x[1], x[2].replace(/<br\s*\/?>/g, ' ').trim());
+  const out = new Map(),
+    boxes = source.replace(/^\s*subgraph\b.*$/gm, '');
+  for (const { groups } of boxes.matchAll(LABELS)) {
+    const label = groups.quoted ?? groups.bare ?? '';
+    const [, name, title] = label.match(/^\s*([a-z][\w-]*):\s+([\s\S]+)$/) ?? [];
+    if (name && !out.has(name)) out.set(name, title.replace(/<br\s*\/?>/g, ' ').trim());
   }
   return [...out].map(([name, title]) => ({ name, title }));
 }

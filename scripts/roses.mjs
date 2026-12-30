@@ -14,13 +14,13 @@ import { APP, CONFIG, ROOT } from '../checks/config.mjs';
 import { loadModel } from '../checks/trace/model.mjs';
 import { traceMap } from '../checks/trace/map.mjs';
 
-/** Mermaid, the library that draws the pictures, with its licence. The page carries it, so a drawing
+/** Mermaid, the library that draws the pictures, with its licence and notices. The page carries it, so a drawing
  *  needs no other address. `<` is written as \x3c where HTML could read a tag or a comment. */
 export function library() {
   const file = createRequire(import.meta.url).resolve('@mermaid-js/tiny');
-  const licence = readFileSync(join(dirname(file), '../LICENSE'), 'utf8');
+  const text = (name) => readFileSync(join(dirname(file), '..', name), 'utf8');
   const code = readFileSync(file, 'utf8').replace(/<(?=!--|\/?script)/gi, '\\x3c');
-  return `/*\n${licence}*/\n${code}`;
+  return `/*\n${text('LICENSE')}\n${text('THIRD_PARTY_NOTICES')}*/\n${code}`;
 }
 
 const part = (name) => readFileSync(new URL(`./roses/${name}`, import.meta.url), 'utf8');

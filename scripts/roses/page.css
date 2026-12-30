@@ -38,15 +38,14 @@ body {
   background: var(--bg);
   color: var(--ink);
   font:
-    16px/1.55 Inter,
-    system-ui,
+    16px/1.55 system-ui,
     sans-serif;
   overflow-x: clip;
 }
 h1,
 h2,
 h3 {
-  font-family: "Inter Tight", Inter, sans-serif;
+  font-family: system-ui, sans-serif;
   line-height: 1.1;
   margin: 0;
 }
@@ -148,7 +147,7 @@ header .meta a {
 }
 .stop span {
   font:
-    600 14px "Inter Tight",
+    600 14px system-ui,
     sans-serif;
 }
 .stop small {
@@ -306,7 +305,7 @@ summary.grp span:first-child {
 }
 .grp {
   font:
-    600 13px Inter,
+    600 13px system-ui,
     sans-serif;
   color: var(--mute);
   padding: 12px 16px 6px;
@@ -476,19 +475,20 @@ summary.grp span:first-child {
 }
 .tl {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .tl > div {
   padding: 12px 12px 14px;
+  border-top: 1px solid var(--line);
   border-left: 1px solid var(--line);
 }
-.tl > div:first-child {
+.tl > div:nth-child(3n + 1) {
   border-left: 0;
 }
 .tl h4 {
   margin: 0 0 8px;
   font:
-    600 14px "Inter Tight",
+    600 14px system-ui,
     sans-serif;
   display: flex;
   justify-content: space-between;
@@ -496,7 +496,9 @@ summary.grp span:first-child {
 }
 .tl h4 small {
   color: var(--mute);
-  font: 400 13px Inter;
+  font:
+    400 13px system-ui,
+    sans-serif;
 }
 .tl .gap {
   background: var(--coralsoft);
@@ -712,10 +714,6 @@ th {
   }
   .tl > div {
     border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-  .tl > div:first-child {
-    border-top: 0;
   }
 }
 @media (max-width: 600px) {
@@ -759,10 +757,11 @@ th {
 .dot.person {
   background: var(--mute);
 }
-.trace .checks {
-  padding: 10px 16px;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
 }
 #canvas pre {
   margin: 16px;
