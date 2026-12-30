@@ -28,7 +28,8 @@ The start page was the coordinator's proposal of the same minute. The owner has 
 
 ## Choices beyond the decisions, to confirm
 
-- **The plain words of the 20 seed risks** are Claude's.
+- **The plain words of the 20 seed risks** are Claude's: title, effect, today's protection and plan.
+- **The control of RSK-2 follows rules s. 3.** It said that a merge without the last test needs the owner's word. The rules give that choice to the coordinator, who names it in the evening list.
 - **"I accept this risk" on the page is only a text to copy.** It becomes a decision when the owner pastes it into the project chat.
 - **A gap or a conflict of the role questions counts as waiting** while its cell "Decision" is empty. So a new project starts with six.
 - **What has no page:** the working rules, the method files and the templates.
