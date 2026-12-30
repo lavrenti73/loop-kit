@@ -1,12 +1,13 @@
 # Official test names, and recipes for the load, stress, attack and fault tests
 
-Thread: "Add load, stress and pentest recipes". Status: asked for by the kit's owner on 2026-12-30; it takes effect with the merge of its pull request.
+Thread: "Add load, stress and pentest recipes". Status: asked for by the kit's owner on 2026-12-30; it took effect with [PR 48](https://github.com/lavrenti73/loop-kit/pull/48).
 
 ## The kit owner's words
 
 - 2026-12-30, 11:54 CET: "and we have testing strategy somewhere, right? (V&V, mutation, pentest, load, stress et al)?"
 - 2026-12-30, 11:56 CET, on the offer to prepare recipes for load, stress and pentest: "nice - can we just make sure the "official" names of these tests are in brackets somewhere 🙂 engineers will want to see that".
 - 2026-12-30, 11:56 CET, on forced fault and restore, and on stress: "necessary".
+- 2026-12-30, 14:03 CET, on the card "Merge the official test names and the four test recipes into The Loop?": "Merge it, skip the prelive check". The card named the reading of "nice" and the starting values.
 
 "Nice" was read as a yes to preparing the recipes. That is Claude's reading.
 
