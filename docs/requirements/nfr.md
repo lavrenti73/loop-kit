@@ -4,7 +4,7 @@ A non-functional requirement says how well, how safely or at what cost the app w
 
 The "Was" column names where a row comes from. Rows that a norm requires name it there (`NORM-GDPR Art. 30`), from the NFR loop of [norms.md](norms.md). It can also name a harm (`MN-M1`), a risk (`RSK-4`), a rule (`rules s. 13`) or a decision. A decision needs the file name of its record: `2026-01-01-orders decision 2`. Areas: NF-SEC (threat rows), NF-OPS (operations and the loop's tools), NF-PRE (prelive), NF-COST, NF-DATA, NF-SAFE, NF-UI, NF-A11Y, NF-PRIV, NF-AI, NF-LIC.
 
-The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS36 and NF-PRE1 to NF-PRE5 come with the kit: they hold the loop's own tools to account. Keep them.
+The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS36, NF-OPS38 and NF-PRE1 to NF-PRE5 come with the kit: they hold the loop's own tools to account. Keep them.
 
 ## Security: the threat model's rows
 
@@ -69,6 +69,7 @@ The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS36 and NF-PRE1 to NF-PRE5 come wi
 | NF-OPS34 | phase-gates.md s. 7 | No phase of a feature starts while the phase above is not good enough, unless somebody accepted the open point knowingly | `npm run check` and `npm run trace` fail when a feature went on without its gate; when a gate row lacks a cell or claims more than "Aim", the needs, the qualities or the requirements show; when an open mark or a promise without a time names no accepted uncertainty; or when an uncertainty has no rating, no acceptance, or is past its point | C3.scripts/phase-gates.mjs, C3.checks/phase-gates.mjs | Test |
 | NF-OPS35 | risk-management.md s. 9; risk-register.md | {{OWNER}} can read on one page, in plain words, what can go wrong, which risks wait for a decision, and what protects the app today | `npm run check` and `npm run trace` fail when a row has an ID given twice, a rating outside 1 to 10, a priority that differs from the table of the method, an unknown state, an acceptance without a name or an accepted C; or when the page leaves out a risk, puts one that waits for {{OWNER}} elsewhere, or shows a text of the project as code | C3.scripts/risks.mjs, C3.checks/risks.mjs | Test |
 | NF-OPS36 | docs/README.md, Files for threads, pages for people | {{OWNER}} finds every page behind one link, and sees there what waits for a decision | `npm run check` fails when a folder of `scripts/` with a page has no row in `PAGES`, a row names a command or a source that does not exist, the start page leaves out a page or a count, a page does not lead back, or one file that breaks its form does not stop all pages | C3.scripts/pages.mjs | Test |
+| NF-OPS38 | ecosystem.md s. 1 and 5 | {{OWNER}} can read on one page what the project depends on, what each tool can reach, and what happens without its supplier | `npm run check` and `npm run trace` fail when the repository uses a package, an action, a fetched program, a kind of binding or a written address in `src/` or the page folder that no tool in use names, when such a sign is gone, when a supplier in use has no row for its end, when a row names an unknown credential or risk, or holds an amount with a common currency sign, code or name; or when the page leaves out a tool or a supplier, or shows a text of the project as code | C3.scripts/ecosystem.mjs, C3.checks/ecosystem.mjs | Test |
 
 ## Prelive
 
