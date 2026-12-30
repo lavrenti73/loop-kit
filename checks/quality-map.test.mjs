@@ -7,7 +7,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { Script, createContext, runInContext } from 'node:vm';
-import { ROOT } from './config.mjs';
+import { CONFIG, ROOT } from './config.mjs';
 import { QUALITIES, formErrors as gateErrors, readGates } from './phase-gates.mjs';
 import { FILE, LINES, coverIds, formErrors as errorsOn, notes, readMap } from './quality-map.mjs';
 import { allQuestions } from './questions.mjs';
@@ -123,6 +123,7 @@ test('NF-OPS41: a needed line names a row that exists and has a measure', () => 
   fails([[THREATS, '| Another member gets the address |', '| |']], /names NF-SEC21, which has no measure/);
   passes(answer('QM-2', 'Needed', 'NF-FUN1', 'A second shed opens'));
   passes(answer('QM-2', 'Needed', '`NF-FUN1`, NF-FUN2 and STD-A3.', ''));
+  for (const ids of ['STD-A1, STD-A16', 'STD-A16, STD-A1', 'STD-A1, STD-A1']) passes(answer('QM-2', 'Needed', ids, ''));
   fails([answer('QM-2', 'Needed', 'Not covered by NF-FUN1 yet', '')], /says more than IDs in the cell of its cover/);
   fails([[NFR, 'Two requests for one tool and one day, sent at the same moment, are both accepted', 'TBD']], /names NF-FUN2, which has no measure/);
   for (const state of ['Open until the check is there', 'Not applicable until the app calls a model']) fails([[THREATS, 'Test | Holds', `Test | ${state}`]], /names NF-SEC21, whose state is "/);
@@ -181,6 +182,9 @@ test('NF-OPS41: once a feature is live, only the owner accepts an open line', ()
   fails([...live, at('M4')], /RSK-21 is open although a feature has reached "Live", so only the owner can accept it/);
   fails([...live, at('M4'), by('Review thread, as Mira was away')], /only the owner can accept it/);
   passes(...live, at('M4'), by('Mira, 2026-01-30'));
+  const { root } = project(...live, at('M4'), by('Mira, 2026-01-30')), configured = (owner) => formErrors(readMap(root, '', { ...CONFIG, app: { ...CONFIG.app, owner } }));
+  assert.deepEqual(configured('Mira'), [], '`npm run trace` names no owner, so the configuration does');
+  assert.match(configured('Noor').join(), /only the owner can accept it/);
 });
 
 test('NF-OPS41: the check of the phase gates takes a line of the map as an uncertainty, with a point of its own', () => {

@@ -1,6 +1,6 @@
 # {{APP}}: map of qualities
 
-How good the app has to be, answered once for the whole app. Rules: [rules.md](../rules.md) s. 15. Example: [templates/quality-map-example.md](../templates/quality-map-example.md).
+How good the app has to be, answered once for the whole app. Rules: [rules.md](../rules.md) s. 1 and 8. Example: [templates/quality-map-example.md](../templates/quality-map-example.md).
 
 A forgotten quality and a rejected one look the same later: there is no requirement. This map makes the difference visible. It has one line for each of the 40 parts of the product quality model ISO/IEC 25010:2023, and four lines for what that model leaves out.
 

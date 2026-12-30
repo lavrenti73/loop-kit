@@ -52,14 +52,14 @@ function coversOf(root, model, config) {
 export const coverIds = (text) => [...new Set([...idsIn(text).filter((x) => RE.req.test(x) || RE.nf.test(x)), ...(text.match(/\b(?:STD-[A-Z]+|APP-)\d+\b/g) ?? [])])];
 
 /** What a cover cell says besides its IDs. A sentence could deny the cover, so only separators may stand there. */
-const besides = (text) => coverIds(text).reduce((s, id) => s.replaceAll(id, ''), text).replace(/\band\b|[\s,;.`]/g, '');
+const besides = (text) => coverIds(text).reduce((s, id) => s.replace(new RegExp(`\\b${id}\\b`, 'g'), ''), text).replace(/\band\b|[\s,;.`]/g, '');
 
 /** Everything the page and the checks need. `owner` replaces the placeholder that `npm run init` fills. */
 export function readMap(root, owner = '', config = CONFIG) {
   const raw = existsSync(join(root, FILE)) ? readFileSync(join(root, FILE), 'utf8') : '';
   const text = owner ? raw.replaceAll('{{' + 'OWNER}}', owner) : raw;
   const { topics, unread } = topicsOf(text, { columns: COLUMNS, keys: ['id', 'quality', 'question', 'answer', 'why', 'when'], prefix: 'QM' });
-  const gates = readGates(root, owner || undefined), covers = coversOf(root, gates.model, config);
+  const gates = readGates(root, owner || (config.app?.owner ?? '')), covers = coversOf(root, gates.model, config);
   const tested = new Set(runningLabels(root, gates.model.labels).flatMap((l) => l.ids));
   for (const x of topics.flatMap((t) => t.questions)) {
     x.quality = plain(x.quality);
