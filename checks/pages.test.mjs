@@ -25,6 +25,24 @@ test('NF-OPS36: every folder of scripts/ with a page has a row, and every row na
   assert.equal(new Set(PAGES.map((p) => p.file)).size, PAGES.length);
 });
 
+/** The HTML that a page draws when it opens, on a stand-in for the browser that answers every call with itself. */
+function drawn(html) {
+  const out = [], parts = new Map();
+  const any = (own = {}) => new Proxy(function () {}, {
+    get: (_, key) => (key in own ? own[key] : key === Symbol.toPrimitive ? () => '' : key === Symbol.iterator ? [][Symbol.iterator].bind([]) : key === 'length' ? 0 : any()),
+    set: (_, key, value) => { if (key === 'innerHTML') out.push(value); own[key] = value; return true; },
+    apply: () => any(),
+    construct: () => any(),
+  });
+  const element = () => any({ innerHTML: '', value: '', textContent: '', dataset: {}, insertAdjacentHTML: (_, x) => out.push(x) });
+  const find = (s) => parts.get(s) ?? parts.set(s, element()).get(s);
+  find('#data').textContent = html.match(/id="data">([\s\S]*?)<\/script>/)[1];
+  const document = any({ querySelector: find, getElementById: (id) => find(`#${id}`), querySelectorAll: () => [], addEventListener() {} });
+  const world = { document, window: any({ claude: undefined, addEventListener() {} }), navigator: any(), location: { hash: '', search: '', href: 'https://x/' }, history: any(), localStorage: { getItem: () => null, setItem() {} }, matchMedia: () => any(), addEventListener() {}, URL, URLSearchParams, setTimeout() {}, requestAnimationFrame() {}, mermaid: any() };
+  runInContext(html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>')), createContext(world));
+  return out.join('\n');
+}
+
 test('NF-OPS36: one command writes all pages; each leads back; a broken file stops them all', () => {
   const root = mkdtempSync(join(tmpdir(), 'pages-')), out = join(root, 'out'), kit = join(root, 'kit');
   try {
@@ -34,7 +52,8 @@ test('NF-OPS36: one command writes all pages; each leads back; a broken file sto
     const made = run();
     assert.equal(made.status, 0, made.stderr);
     assert.deepEqual(readdirSync(out).sort(), ['index.html', ...PAGES.map((p) => p.file)].sort());
-    for (const p of PAGES) assert.match(readFileSync(join(out, p.file), 'utf8'), /"home":"index\.html"/, p.file);
+    for (const p of PAGES) assert.match(drawn(readFileSync(join(out, p.file), 'utf8')), /<a href="index\.html">All pages<\/a>/, `${p.file} leads back`);
+    assert.match(made.stdout, /^note: risks: \d+ wait for the owner's decision/m, 'what to look at is printed for each page');
     rmSync(out, { recursive: true });
     const file = join(kit, RISKS);
     writeFileSync(file, readFileSync(file, 'utf8').replaceAll('| Proposed |', '| Perhaps |').replaceAll('| Treating |', '| Perhaps |').replaceAll('| Accepted |', '| Perhaps |'));

@@ -15,7 +15,8 @@ export const COLUMNS = {
   'How we would notice': 'notice', 'Controls in place': 'controls', 'Treatment: option, action, owner, due': 'treatment',
   'Accepted by': 'by', Review: 'interval', 'Triggers for an early review': 'triggers', 'Last review': 'last', 'Next review': 'next', State: 'state',
 };
-export const PLAIN_COLUMNS = ['ID', 'In plain words', 'What it would mean'];
+export const PLAIN = { ID: 'id', 'In plain words': 'title', 'What it would mean': 'means', 'What protects us today': 'guard', 'What is planned': 'plan' };
+const WORDS = 20;
 const has = (t, names) => names.every((x) => col(t, x) >= 0);
 
 /** The policy of risk-management.md: ap(s, o, d) from its table, and the words of each scale. */
@@ -54,16 +55,16 @@ export function readRisks(root, owner = '') {
     return owner ? text.replaceAll('{{' + 'OWNER}}', owner) : text;
   };
   const text = read(FILE), all = tables(text), policy = policyOf(read(METHOD));
-  const register = all.find((t) => has(t, ['ID', 'S', 'O', 'D', 'AP'])), words = all.find((t) => has(t, PLAIN_COLUMNS));
+  const register = all.find((t) => has(t, ['ID', 'S', 'O', 'D', 'AP'])), words = all.find((t) => has(t, Object.keys(PLAIN)));
   const missing = Object.keys(COLUMNS).filter((name) => !register || col(register, name) < 0);
-  const simple = (words?.rows ?? []).map(({ cells, line }) => ({ id: plain(cells[0]), title: cells[1] ?? '', means: cells[2] ?? '', line }));
+  const simple = (words?.rows ?? []).map(({ cells, line }) => ({ ...Object.fromEntries(Object.entries(PLAIN).map(([name, key]) => [key, plain(cells[col(words, name)] ?? '')])), line }));
   const risks = (register?.rows ?? []).map(({ cells, line }) => {
     const r = Object.fromEntries(Object.entries(COLUMNS).map(([name, key]) => [key, cells[col(register, name)] ?? '']));
     const more = register.headers.flatMap((h, i) => (h in COLUMNS || !cells[i] ? [] : [[h, cells[i]]]));
     const id = plain(r.id), ap = plain(r.ap), state = plain(r.state).match(/^\w*/)[0], objectives = r.objectives.match(/\bO\d+\b/g) ?? [];
-    const { title = '', means = '' } = simple.find((x) => x.id === id) ?? {};
+    const { title = '', means = '', guard = '', plan = '' } = simple.find((x) => x.id === id) ?? {};
     return {
-      ...r, id, ap, state, stateText: r.state, s: Number(plain(r.s)), o: Number(plain(r.o)), d: Number(plain(r.d)), title, means, more, line,
+      ...r, id, ap, state, stateText: r.state, s: Number(plain(r.s)), o: Number(plain(r.o)), d: Number(plain(r.d)), title, means, guard, plan, more, line,
       cells: cells.length, waits: state === 'Proposed' && ['C', 'H', 'M'].includes(ap),
       effect: policy.effect(Number(plain(r.s)), objectives), often: policy.often.get(Number(plain(r.o))) ?? '', noticed: policy.noticed.get(Number(plain(r.d))) ?? '',
       category: policy.categories.get(plain(r.cat)) ?? plain(r.cat), harms: objectives.map((o) => policy.objectives.get(o) || o),
@@ -103,18 +104,20 @@ export function formErrors({ risks, missing, width, simple, policy }) {
     if (!seen.has(x.id)) say(x.line, `"In plain words" names ${x.id}, which is not in the register`);
     if (twice.has(x.id)) say(x.line, `"In plain words" names ${x.id} twice`);
     twice.add(x.id);
-    if (!x.title || !x.means) say(x.line, `"In plain words" has an empty cell for ${x.id}`);
+    if (Object.values(PLAIN).some((key) => !x[key])) say(x.line, `"In plain words" has an empty cell for ${x.id}`);
   }
   return out;
 }
 
 /** What a person may want to look at. It fails nothing. */
-export function notes({ risks }, today = new Date().toISOString().slice(0, 10)) {
+export function notes({ risks, simple }, today = new Date().toISOString().slice(0, 10)) {
   const open = risks.filter((r) => r.state !== 'Closed'), ids = (list) => list.map((r) => r.id).join(', ');
   const late = open.filter((r) => r.next && r.next < today), waits = open.filter((r) => r.waits), dark = open.filter((r) => !r.title);
+  const hard = simple.filter((x) => Object.values(PLAIN).slice(1).some((key) => x[key].split(/\s+/).length > WORDS || /`|\b[A-Z]+-[A-Z]*\d|\.(md|mjs|js|json)\b/.test(x[key])));
   return [
     waits.length && `${waits.length} wait for the owner's decision: ${ids(waits)}`,
     late.length && `past the date of their review: ${ids(late)}`,
     dark.length && `not in the table "In plain words", so the page shows the text of the register: ${ids(dark)}`,
+    hard.length && `a plain line has more than ${WORDS} words in a cell, a file name or an ID: ${ids(hard)}`,
   ].filter(Boolean);
 }

@@ -13,12 +13,18 @@ import { FILE, METHOD, formErrors, notes, readRisks, worstFirst } from '../check
 
 /** The groups of the list, in the order in which a person needs them. Each open or closed row belongs to one. */
 const GROUPS = [
-  ['Waiting for your decision', 'You accept the risk as it is, or you ask for the treatment. Nobody else may decide these.', (r) => r.waits],
+  ['Critical: first of all', 'Nobody may accept these, you neither. That part of the app stays off until it has a stop, an alarm and a plan for the first hour.', (r) => r.waits && r.ap === 'C'],
+  ['Waiting for your decision', 'You accept the risk as it is, or you ask for the treatment. Nobody else may decide these.', (r) => r.waits && r.ap !== 'C'],
   ['Being treated', 'Somebody works on these, or they have a date.', (r) => r.state === 'Treating'],
   ['Low, not accepted yet', 'A thread may accept these and tells you once a month. You can object at any time.', (r) => r.state === 'Proposed' && !r.waits],
   ['Accepted', 'The risk stays, and somebody said yes to that.', (r) => r.state === 'Accepted'],
   ['Closed', 'Gone, or held by a check that works.', (r) => r.state === 'Closed'],
 ];
+/** The bands of the grid. Each starts at a rating of the method's scale; a test compares them with the method's tables. */
+export const BANDS = {
+  bad: [[9, 'Grave'], [7, 'Serious'], [4, 'Noticeable'], [1, 'Small']],
+  often: [[1, 'Ruled out'], [2, 'Under 5 % a year'], [4, '5 to 25 % a year'], [6, 'Over 25 % a year'], [8, 'Several times a year or more']],
+};
 /** The Markdown of a cell as plain text, for a line that holds no links. */
 const bare = (text) => text.replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1').replace(/[`*]/g, '');
 
@@ -28,7 +34,7 @@ export const groups = ({ risks }) => GROUPS.map(([name, about, belongs]) => ({
 })).filter((g) => g.questions.length);
 
 /** The page as one HTML text. No text of the project can end the script it stands in. */
-export const page = (facts, q) => questionPage(new URL('./risks/', import.meta.url), { ...facts, file: FILE, method: METHOD, topics: groups(q) });
+export const page = (facts, q) => questionPage(new URL('./risks/', import.meta.url), { ...facts, file: FILE, method: METHOD, bands: BANDS, topics: groups(q) });
 
 if (isMain(import.meta.url)) {
   writeQuestions(process.argv.slice(2), {

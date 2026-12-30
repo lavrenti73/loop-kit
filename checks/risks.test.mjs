@@ -9,11 +9,11 @@ import { dirname, join } from 'node:path';
 import { Script, createContext, runInContext } from 'node:vm';
 import { ROOT } from './config.mjs';
 import { COLUMNS, FILE, METHOD, formErrors, notes, readRisks, worstFirst } from './risks.mjs';
-import { groups, page } from '../scripts/risks.mjs';
+import { BANDS, groups, page } from '../scripts/risks.mjs';
 
 const NAMES = Object.keys(COLUMNS), KEYS = Object.values(COLUMNS);
 const BASE = { id: 'RSK-1', cat: 'SEC', risk: 'Because of X, Y may happen', source: '[plan](../plan.md)', objectives: 'O2, O3', s: 9, o: 4, d: 4, ap: 'H', notice: 'An alarm', controls: 'A lock on `main`', treatment: 'Buy a key', by: '', interval: '1 month', triggers: 'A new door', last: '', next: '', state: 'Proposed' };
-const PLAIN = '| RSK-1 | The door is open | Anyone can walk in |';
+const PLAIN = '| RSK-1 | The door is open | Anyone can walk in | A lock | Buy a key |';
 const TMP = [];
 test.after(() => TMP.forEach((d) => rmSync(d, { recursive: true, force: true })));
 const folder = () => {
@@ -27,7 +27,7 @@ function register(rows = [{}], { plain = [PLAIN], names = NAMES, more = [], meth
   const root = folder();
   const line = (r) => `| ${[...KEYS.map((k) => ({ ...BASE, ...r })[k]), ...more.map(([, text]) => text)].join(' | ')} |`;
   const head = [...names, ...more.map(([name]) => name)];
-  const text = `# Risks of {{${'OWNER'}}}\n\n## In plain words\n\n| ID | In plain words | What it would mean |\n|---|---|---|\n${plain.join('\n')}\n
+  const text = `# Risks of {{${'OWNER'}}}\n\n## In plain words\n\n| ID | In plain words | What it would mean | What protects us today | What is planned |\n|---|---|---|---|---|\n${plain.join('\n')}\n
 ## Register\n\n| ${head.join(' | ')} |\n|${'---|'.repeat(head.length)}\n${rows.map(line).join('\n')}\n
 ## Uncertainties\n\n| Risk | Passed | What we do not know |\n|---|---|---|\n| RSK-1 | F001 B3 | The weather |\n`;
   for (const [path, x] of [[FILE, text], [METHOD, method]]) {
@@ -97,7 +97,7 @@ test('NF-OPS35: a missing column, method table or plain line does not pass in si
   const words = (...plain) => formErrors(register([{}], { plain })).join();
   assert.match(words(PLAIN, PLAIN.replace('RSK-1', 'RSK-7')), /names RSK-7, which is not in the register/);
   assert.match(words(PLAIN, PLAIN), /names RSK-1 twice/);
-  assert.match(words('| RSK-1 | The door is open | |'), /empty cell for RSK-1/);
+  assert.match(words('| RSK-1 | The door is open | Anyone can walk in | | Buy a key |'), /empty cell for RSK-1/);
 });
 
 test('NF-OPS35: what to look at: a decision that waits, a late review, no plain words; a closed row is quiet', () => {
@@ -108,6 +108,29 @@ test('NF-OPS35: what to look at: a decision that waits, a late review, no plain 
     'not in the table "In plain words", so the page shows the text of the register: RSK-2',
   ]);
   assert.equal(notes(register(rows), '2027-01-31').length, 2, 'the day itself is not late');
+});
+
+test('NF-OPS35: a plain line that is long, or names a file or an ID, is reported', () => {
+  const hard = (cell) => notes(register([{}], { plain: [`| RSK-1 | ${cell} | It means | A lock | A key |`] }), '2027-02-01').some((x) => /more than 20 words in a cell, a file name or an ID: RSK-1/.test(x));
+  assert.ok(!hard(Array(20).fill('word').join(' ')));
+  for (const cell of [Array(21).fill('word').join(' '), 'See rules.md', 'As NF-PRE5 says', 'Run `npm`']) assert.ok(hard(cell), cell);
+  assert.ok(!notes(readRisks(ROOT)).some((x) => /more than 20 words|not in the table/.test(x)), 'the lines of this register keep the rule');
+});
+
+test('NF-OPS35: the bands of the grid are those of the method', () => {
+  const { policy } = readRisks(ROOT), lows = (list) => list.map(([n]) => n).sort((a, b) => a - b);
+  // A band may join rows of the priority table, never split one: within a row all ratings have the same priorities.
+  const same = (a, b, at) => [...Array(10).keys()].every((x) => [...Array(10).keys()].every((d) => at(a, x + 1, d + 1) === at(b, x + 1, d + 1)));
+  const starts = (at) => [...Array(9).keys()].map((n) => n + 2).filter((n) => !same(n, n - 1, at));
+  for (const n of lows(BANDS.bad).slice(1)) assert.ok(starts((s, o, d) => policy.ap(s, o, d)).includes(n), `severity ${n}`);
+  assert.deepEqual(lows(BANDS.often).slice(1), starts((o, s, d) => policy.ap(s, o, d)));
+  // The names of the bands repeat the words of the scale at their edges.
+  const often = Object.fromEntries(BANDS.often);
+  assert.match(policy.often.get(1), /^Prevented/);
+  assert.match(policy.often.get(3), new RegExp(` to ${often[2].match(/\d+/)[0]} % a year$`));
+  assert.ok(policy.often.get(4).startsWith(often[4].match(/\d+/)[0]) && policy.often.get(5).endsWith(often[4].replace(/^5/, '10')));
+  assert.match(policy.often.get(6), new RegExp(`\\(${often[6].match(/\d+/)[0]} to `));
+  assert.ok(often[8].startsWith(policy.often.get(8)));
 });
 
 test('NF-OPS35: a row that breaks the form stops the page and `npm run trace`', () => {
@@ -139,7 +162,8 @@ test('NF-OPS35: each risk stands in one group; those that wait for the owner com
   const q = register(MIXED);
   assert.deepEqual(formErrors(q), []);
   assert.deepEqual(groups(q).map((g) => [g.name, g.questions.map((r) => r.id)]), [
-    ['Waiting for your decision', ['RSK-4', 'RSK-2', 'RSK-1']],
+    ['Critical: first of all', ['RSK-4']],
+    ['Waiting for your decision', ['RSK-2', 'RSK-1']],
     ['Being treated', ['RSK-8', 'RSK-9', 'RSK-5']],
     ['Low, not accepted yet', ['RSK-3']],
     ['Accepted', ['RSK-6']],
@@ -177,7 +201,7 @@ function open(q, facts = FACTS) {
 test('NF-OPS35: the page holds every risk with its ratings in words, and the grid every open one', () => {
   const at = open(register(MIXED)), list = at.find('#list').innerHTML, grid = at.find('#map').innerHTML;
   assert.equal(at.find('#title').textContent, '3 risks wait for your decision');
-  assert.equal(at.find('#lead').textContent, '2 of them are high: start there. 8 risks are open in all.');
+  assert.equal(at.find('#lead').textContent, '1 of them is critical, and nobody may accept it. 1 is high. 8 risks are open in all.');
   for (const { id } of MIXED) assert.ok(list.includes(`id="${id}"`), id);
   assert.match(list, /The door is open<em>Anyone can walk in<\/em>/);
   assert.match(list, /<b>9 of 10\.<\/b> On this scale, 9 means: Dana&#39;s data seen/);
@@ -187,6 +211,7 @@ test('NF-OPS35: the page holds every risk with its ratings in words, and the gri
   assert.match(cells[2], /RSK-2/, 'S 9, O 4: first row, third column');
   assert.match(cells[13], /RSK-1/, 'S 4, O 6: third row, fourth column');
   assert.match(cells[16], /RSK-3/, 'S 2, O 2: last row, second column');
+  assert.equal(open(register()).find('#lead').textContent, '1 of them is high: start there. 1 risk is open in all.');
   assert.equal(open(register([{ state: 'Treating' }])).find('#title').textContent, 'No risk waits for your decision');
 });
 
@@ -195,13 +220,19 @@ test('NF-OPS35: only a risk that waits for the owner can be accepted, never a Cr
   const views = (id) => [...list.split(`id="${id}"`)[1].split('</details>')[0].matchAll(/data-view="([^"]+)"/g)].map((x) => x[1]);
   assert.ok(views('RSK-2').includes('I accept this risk') && views('RSK-1').includes('I accept this risk'));
   for (const id of ['RSK-3', 'RSK-4', 'RSK-5', 'RSK-6', 'RSK-7', 'RSK-8']) assert.ok(!views(id).includes('I accept this risk'), id);
+  assert.ok(views('RSK-2').includes('Do what is planned'));
+  for (const treatment of ['Accept. Option: a bell', 'Detection built (R1)']) {
+    const other = open(register([{ treatment }])).find('#list').innerHTML;
+    assert.match(other, /data-view="I want more protection"/, treatment);
+    assert.doesNotMatch(other, /Do what is planned/, 'the plan is to accept');
+  }
   await at.press({ q: 'RSK-2', view: 'I accept this risk' });
   assert.equal(at.find('#text').value, 'My remarks on the risks of Shop, page of commit aaaaaaa:\n- RSK-2 (High) Because of X, Y may happen\n  I accept this risk');
 });
 
 test('NF-OPS35: every text of the project is escaped', () => {
   const evil = `"'<evil>`, texts = Object.fromEntries(['risk', 'source', 'notice', 'controls', 'treatment', 'by', 'interval', 'triggers'].map((k) => [k, `${BASE[k]}${evil}`]));
-  const q = register([{ ...texts, cat: evil }], { plain: [`| RSK-1 | A${evil} | B${evil} |`], more: [[`New${evil}`, evil]] });
+  const q = register([{ ...texts, cat: evil }], { plain: [`| RSK-1 | A${evil} | B${evil} | C${evil} | D${evil} |`], more: [[`New${evil}`, evil]] });
   const html = open(q, { ...FACTS, app: evil, commit: evil, commitDate: evil }).all();
   assert.ok(html.split('&#60;evil').length > 12, 'the planted text is on the page');
   assert.doesNotMatch(html, /<evil|'&#60;evil|"(?:'|&#39;)&#60;evil/, 'no bracket and no quote mark of a text is left as it is');

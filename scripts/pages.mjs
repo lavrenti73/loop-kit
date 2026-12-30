@@ -34,13 +34,13 @@ const notAsked = (list, answer) => list.filter((q) => q[answer] === 'Not asked y
  * file       its name in the folder
  * title, asks  its name, and the question that it answers
  * sources    the files that it is made from: a person changes these, never the page
- * read, errors, html   the data, what breaks its form, and the page
+ * read, errors, notes, html   the data, what breaks its form, what to look at, and the page
  * now        [what the page says today, how many points wait for the owner's decision, what they are]
  */
 export const PAGES = [
   {
     command: 'risks', file: 'risks.html', title: 'What can go wrong', asks: 'Which risks do we carry, and which ones must I decide?',
-    sources: [register.FILE, register.METHOD], read: register.readRisks, errors: register.formErrors, html: risks.page,
+    sources: [register.FILE, register.METHOD], read: register.readRisks, errors: register.formErrors, notes: register.notes, html: risks.page,
     now: ({ risks: all }) => [`${many(all.filter((r) => r.state !== 'Closed').length, 'open risk')}`, all.filter((r) => r.waits).length, 'risk'],
   },
   {
@@ -54,7 +54,7 @@ export const PAGES = [
   },
   {
     command: 'role-questions', file: 'role-questions.html', title: 'What each person wants to know', asks: 'Can our data answer what a user, support, finance or an auditor asks?',
-    sources: [roles.FILE], read: roles.readRoles, errors: roles.formErrors, html: roleQuestions.page,
+    sources: [roles.FILE], read: roles.readRoles, errors: roles.formErrors, notes: roles.notes, html: roleQuestions.page,
     now(q) {
       const all = testing.allQuestions(q), open = [...q.gaps, ...q.wishes].filter((x) => !x.decision).length;
       return [`${all.filter((x) => x.today === 'Yes').length} of ${many(all.length, 'question')} answered, ${notAsked(all, 'today')} not asked yet`, open, 'gap or conflict'];
@@ -62,7 +62,7 @@ export const PAGES = [
   },
   {
     command: 'questions', file: 'test-questions.html', title: 'What our checks prove', asks: 'What is tested, what is not, and how do we know?',
-    sources: [testing.FILES.questions, testing.FILES.strategy], read: testing.readQuestions, errors: testing.formErrors, html: questions.page,
+    sources: [testing.FILES.questions, testing.FILES.strategy], read: testing.readQuestions, errors: testing.formErrors, notes: testing.notes, html: questions.page,
     now(q) {
       const all = testing.allQuestions(q);
       return [`${all.filter((x) => x.answer === 'Proven').length} of ${many(all.length, 'question')} proven, ${notAsked(all, 'answer')} not asked yet`, 0];
@@ -70,12 +70,12 @@ export const PAGES = [
   },
   {
     command: 'outside-reviews', file: 'outside-reviews.html', title: 'Reviews by another maker\'s AI', asks: 'What could an AI of another company check for us, and when did it last do so?',
-    sources: [outside.DIR], read: outside.readReviews, errors: outside.formErrors, html: reviews.page,
+    sources: [outside.DIR], read: outside.readReviews, errors: outside.formErrors, notes: outside.notes, html: reviews.page,
     now: ({ types }) => [`${types.filter((t) => t.done.length).length} of ${many(types.length, 'kind')} of review done at least once`, 0],
   },
   {
     command: 'roses', file: 'door-of-roses.html', title: 'Door of roses', asks: 'Why does each part exist: from the need to the code and its check?',
-    sources: ['docs/specs', 'docs/requirements', 'docs/architecture'], read: () => traceMap(loadModel()), errors: () => [],
+    sources: ['docs/specs', 'docs/requirements', 'docs/architecture'], read: () => traceMap(loadModel()), errors: () => [], notes: (map) => map.notes,
     html: (facts, map) => roses.page({ ...facts, ...map }),
     now: ({ nodes, views }) => [`${many(nodes.length, 'item')} and ${many(views.length, 'drawing')} linked`, 0],
   },
@@ -99,6 +99,7 @@ function main([first, folder, ...rest]) {
   const all = PAGES.map((page) => ({ page, q: page.read(ROOT, CONFIG.app?.owner) }));
   const errors = all.flatMap(({ page, q }) => page.errors(q));
   for (const x of errors) console.error(`FORM ${x}`);
+  for (const { page, q } of all) for (const x of page.notes(q)) console.log(`note: ${page.command}: ${x}`);
   if (errors.length) process.exit(1);
   mkdirSync(out, { recursive: true });
   for (const { page, q } of all) writeFileSync(join(out, page.file), page.html({ ...facts, home: 'index.html' }, q));
