@@ -45,4 +45,4 @@ Thread: "Add risk and cost pages". Status: asked for by the kit's owner on 2026-
 
 ## Norms and risks touched
 
-NF-OPS37 (new). RSK-7 (repeated paid calls, or a higher price): the monthly comparison is a further way to notice it; its rating stays. RSK-10: the rules file stays under 50,000 bytes. Harms: none; the kit has no app.
+NF-OPS42 (new). RSK-7 (repeated paid calls, or a higher price): the monthly comparison is a further way to notice it; its rating stays. RSK-10: the rules file stays under 50,000 bytes. Harms: none; the kit has no app.

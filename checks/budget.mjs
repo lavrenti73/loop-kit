@@ -1,6 +1,6 @@
 // The budget (docs/operations/budget.md): `readBudget` parses limits, costs and payments and adds them up, `formErrors`
 // says which rows break the form (these fail `npm run check` and `npm run trace`), `notes` says what a person may want
-// to look at. Tools are compared with docs/architecture/ecosystem.md where the project has that file. NF-OPS37.
+// to look at. Tools are compared with docs/architecture/ecosystem.md where the project has that file. NF-OPS42.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { col, tables } from './trace/model.mjs';

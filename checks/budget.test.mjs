@@ -1,4 +1,4 @@
-// The budget and its web page (docs/operations/budget.md, NF-OPS37). The first test reads this repository; the others
+// The budget and its web page (docs/operations/budget.md, NF-OPS42). The first test reads this repository; the others
 // read a small made-up budget in a temporary folder.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -44,7 +44,7 @@ const only = (errors, wanted, what) => {
   assert.match(errors[0], /^docs\/operations\/budget\.md:\d+ /);
 };
 
-test('NF-OPS37: this project\'s budget keeps the form; what to look at is reported', (t) => {
+test('NF-OPS42: this project\'s budget keeps the form; what to look at is reported', (t) => {
   const q = readBudget(ROOT), text = readFileSync(join(ROOT, FILE), 'utf8');
   assert.deepEqual(check(q), []);
   assert.equal(q.costs.length, text.match(/^\| \**COST-/gm).length, 'every cost is read');
@@ -52,7 +52,7 @@ test('NF-OPS37: this project\'s budget keeps the form; what to look at is report
   for (const x of notes(q)) t.diagnostic(`report ${x}`);
 });
 
-test('NF-OPS37: the plan adds up: a year counts as a twelfth, what is bought once apart, what ended not at all', () => {
+test('NF-OPS42: the plan adds up: a year counts as a twelfth, what is bought once apart, what ended not at all', () => {
   const q = budget([
     { planned: '5.10' }, { id: 'COST-2', planned: '0.20' }, { id: 'COST-3', paid: 'Each year', planned: '120', most: '240' },
     { id: 'COST-4', paid: 'One time', planned: '300', most: '300' }, { id: 'COST-5', state: 'Ended', planned: '999', most: 'No cap' },
@@ -64,7 +64,7 @@ test('NF-OPS37: the plan adds up: a year counts as a twelfth, what is bought onc
   assert.deepEqual(open, { count: 2, sum: 500, unknown: 1 }, 'an unknown price is counted');
 });
 
-test('NF-OPS37: DEV and RUN have a sum each, and a split cost counts in both without losing a cent', () => {
+test('NF-OPS42: DEV and RUN have a sum each, and a split cost counts in both without losing a cent', () => {
   const q = budget([
     { side: 'DEV', planned: '7' }, { id: 'COST-2', planned: '0.33', kind: 'Variable', side: 'DEV 50 %, RUN 50 %' }, { id: 'COST-3', planned: 'Not known', most: 'Not known', state: 'Proposed', decided: '', side: 'DEV 80 %, RUN 20 %' },
     { id: 'COST-4', paid: 'Each year', planned: '120', most: '120' }, { id: 'COST-5', paid: 'One time', planned: '300', most: '300', side: 'DEV' }, { id: 'COST-6', state: 'Ended', planned: '99', most: '99', side: 'DEV' },
@@ -76,7 +76,7 @@ test('NF-OPS37: DEV and RUN have a sum each, and a split cost counts in both wit
   assert.deepEqual(q.months, [{ month: '2027-01', cents: 1833, DEV: 817, RUN: 1016 }]);
 });
 
-test('NF-OPS37: the bill counts before the ledger, and a yearly payment lasts twelve months', () => {
+test('NF-OPS42: the bill counts before the ledger, and a yearly payment lasts twelve months', () => {
   const q = budget([{ most: 'No cap' }, { id: 'COST-2', paid: 'Each year', planned: '120', most: '120' }, { id: 'COST-3', paid: 'One time', planned: '50', most: '50' }], {
     paid: [
       { month: '2027-12', amount: '4' }, { month: '2028-01', amount: '3' }, { month: '2027-01', amount: '9.50', how: 'Measured' }, { month: '2027-01', amount: '5' },
@@ -89,7 +89,7 @@ test('NF-OPS37: the bill counts before the ledger, and a yearly payment lasts tw
   assert.deepEqual(q.limits.map((l) => l.took), [300, 4000]);
 });
 
-test('NF-OPS37: what waits for the owner: a limit not set or passed, a cost proposed or dearer than planned', () => {
+test('NF-OPS42: what waits for the owner: a limit not set or passed, a cost proposed or dearer than planned', () => {
   const ids = (...x) => waiting(budget(...x)).map((w) => `${w.id} ${w.why ?? ''}`.trim());
   const set = (amount) => ({ limits: [{ ...MONTH, amount }, ONCE] });
   assert.deepEqual(ids(), []);
@@ -120,7 +120,7 @@ test('NF-OPS37: what waits for the owner: a limit not set or passed, a cost prop
   assert.deepEqual(ids([{ state: 'Ended' }], { paid: [{ amount: '9' }] }), []);
 });
 
-test('NF-OPS37: a row that breaks the form is named, with its line', () => {
+test('NF-OPS42: a row that breaks the form is named, with its line', () => {
   const cases = [
     [{ id: 'COST-01' }, /COST-01 is not of the form/], [{ name: '' }, /nothing under "Cost"/], [{ gives: '' }, /nothing under "What we get/], [{ stop: '' }, /nothing under "What stops it"/],
     [{ paid: 'Weekly' }, /is paid "Weekly"/], [{ planned: 'about 5' }, /planned with "about 5"/], [{ planned: '$5' }, /planned with/], [{ planned: '5.123' }, /planned with/],
@@ -144,7 +144,7 @@ test('NF-OPS37: a row that breaks the form is named, with its line', () => {
   assert.deepEqual(formErrors(budget([{}], { paid: [{}, { how: 'Measured' }] })), [], 'bill and ledger may stand side by side');
 });
 
-test('NF-OPS37: a limit without a day, a missing limit, table, column or currency does not pass in silence', () => {
+test('NF-OPS42: a limit without a day, a missing limit, table, column or currency does not pass in silence', () => {
   const limits = (...x) => formErrors(budget([{}], { limits: x }));
   only(limits({ ...MONTH, decided: '' }, ONCE), /LIM-1 has an amount that somebody decided, but no real day/, 'day');
   only(limits({ ...MONTH, amount: 'some' }, ONCE), /amount "some"/, 'amount');
@@ -157,7 +157,7 @@ test('NF-OPS37: a limit without a day, a missing limit, table, column or currenc
   assert.equal(formErrors(readBudget(folder())).length, 3, 'an empty project lacks all three tables');
 });
 
-test('NF-OPS37: each tool in use has a cost, also a free one; a project without a list of tools is not asked', () => {
+test('NF-OPS42: each tool in use has a cost, also a free one; a project without a list of tools is not asked', () => {
   const tools = [['TOOL-1', 'In use'], ['TOOL-2', 'On trial'], ['TOOL-3', 'Planned'], ['TOOL-4', 'Ended']];
   only(formErrors(budget([{}], { tools })), /has no cost that names TOOL-2 \(Name of TOOL-2\)/, 'missing');
   assert.deepEqual(formErrors(budget([{ tools: 'TOOL-1, TOOL-2' }], { tools })), []);
@@ -168,14 +168,14 @@ test('NF-OPS37: each tool in use has a cost, also a free one; a project without 
   assert.deepEqual(budget([{ tools: 'TOOL-1' }]).costs[0].uses, [], 'without a list of tools the page shows no bare number');
 });
 
-test('NF-OPS37: what to look at: old prices, months without a payment, spending without a stop', () => {
+test('NF-OPS42: what to look at: old prices, months without a payment, spending without a stop', () => {
   const q = budget([{ most: 'No cap' }, { id: 'COST-2', basis: 'Contract: signed', state: 'Proposed', decided: '' }, { id: 'COST-3', state: 'Ended', most: 'No cap' }], { paid: [{ month: '2027-06' }] });
   assert.deepEqual(notes(q, '2027-07-01'), ["1 wait for the owner's decision: COST-2", 'nothing stops the spending: COST-1'], '180 days are not yet old');
   assert.deepEqual(notes(q, '2027-08-05'), ["1 wait for the owner's decision: COST-2", 'list price read more than 180 days ago: COST-1', 'no amount paid in 2027-07: COST-1', 'nothing stops the spending: COST-1']);
   assert.match(notes(budget(), '2027-01-31').join(), /no amount paid in 2026-12/, 'the month before January is December');
 });
 
-test('NF-OPS37: a row that breaks the form stops the page and `npm run trace`', () => {
+test('NF-OPS42: a row that breaks the form stops the page and `npm run trace`', () => {
   const root = folder(), out = join(root, 'page.html'), skip = /(^|[/\\])(node_modules|\.git|dist)$/;
   cpSync(ROOT, join(root, 'kit'), { recursive: true, filter: (x) => !skip.test(x) });
   const run = (script, ...args) => spawnSync(process.execPath, [join(root, 'kit/scripts', script), ...args], { encoding: 'utf8' });
@@ -200,7 +200,7 @@ const MIXED = [
 ];
 const PAID = { paid: [{ amount: '5' }, { how: 'Measured', amount: '4.50' }, { cost: 'COST-7', amount: '3' }] };
 
-test('NF-OPS37: each limit and each cost stands in one group, and those that wait for the owner come first', () => {
+test('NF-OPS42: each limit and each cost stands in one group, and those that wait for the owner come first', () => {
   const q = budget(MIXED, PAID);
   assert.deepEqual(formErrors(q), []);
   assert.deepEqual(groups(q).map((g) => [g.name, g.questions.map((x) => x.id)]), [
@@ -210,7 +210,7 @@ test('NF-OPS37: each limit and each cost stands in one group, and those that wai
   assert.equal(groups(real).flatMap((g) => g.questions).length, real.costs.length + real.limits.length);
 });
 
-test('NF-OPS37: the page is one file, asks no other address, and no text of the project can end its script', () => {
+test('NF-OPS42: the page is one file, asks no other address, and no text of the project can end its script', () => {
   const evil = "</script><script>alert(1)</script> $& $' <!--PART:script-->";
   const html = page({ ...FACTS, app: evil }, budget());
   assert.equal(JSON.parse(html.match(/id="data">([\s\S]*?)<\/script>/)[1]).app, evil);
@@ -234,7 +234,7 @@ function open(q, facts = FACTS) {
   return { find, press, all: () => [...parts.values()].map((x) => x.innerHTML).join('\n') };
 }
 
-test('NF-OPS37: the page says the plan, the limit and what waits, and draws both against one scale', () => {
+test('NF-OPS42: the page says the plan, the limit and what waits, and draws both against one scale', () => {
   const at = open(budget(MIXED, PAID)), list = at.find('#list').innerHTML, map = at.find('#map').innerHTML;
   assert.equal(at.find('#title').textContent, 'The plan is at least $8 a month');
   assert.equal(open(budget()).find('#title').textContent, 'The plan is $5 a month');
@@ -266,7 +266,7 @@ test('NF-OPS37: the page says the plan, the limit and what waits, and draws both
   assert.equal(open(budget()).find('#lead').textContent, 'DEV, to build something new: $0 a month. RUN, to keep the app live: $5 a month. Your limit is $25. Nothing waits for your decision.');
 });
 
-test('NF-OPS37: only an amount that is known and waits can be approved', async () => {
+test('NF-OPS42: only an amount that is known and waits can be approved', async () => {
   const at = open(budget(MIXED, PAID)), list = at.find('#list').innerHTML;
   const views = (id) => [...list.split(`id="${id}"`)[1].split('</details>')[0].matchAll(/data-view="([^"]+)"/g)].map((x) => x[1]);
   for (const id of ['COST-6', 'COST-7']) assert.ok(views(id).includes('I approve this amount'), id);
@@ -289,12 +289,12 @@ test('NF-OPS37: only an amount that is known and waits can be approved', async (
   assert.equal(at.find('#text').value, 'My decisions on the budget of Shop, page of commit aaaaaaa:\n- COST-6 ($300 once, DEV, fixed) The phone\n  I approve this amount');
 });
 
-test('NF-OPS37: a new split starts with a new row, and the months before keep theirs', () => {
+test('NF-OPS42: a new split starts with a new row, and the months before keep theirs', () => {
   const q = budget([{ side: 'DEV', state: 'Ended' }, { id: 'COST-2', side: 'DEV 60 %, RUN 40 %' }], { paid: [{}, { cost: 'COST-2', month: '2027-02' }] });
   assert.deepEqual(q.months, [{ month: '2027-02', cents: 500, DEV: 300, RUN: 200 }, { month: '2027-01', cents: 500, DEV: 500, RUN: 0 }]);
 });
 
-test('NF-OPS37: the start page gives DEV and RUN their own sums, and calls no unknown price 0', () => {
+test('NF-OPS42: the start page gives DEV and RUN their own sums, and calls no unknown price 0', () => {
   const now = (costs) => PAGES.find((p) => p.command === 'budget').now(budget(costs))[0];
   const open = { planned: 'Not known', most: 'Not known', state: 'Proposed', decided: '' };
   assert.equal(now([{}, { id: 'COST-2', side: 'DEV', planned: '7' }]), '12 USD a month planned (DEV 7 USD, RUN 5 USD), limit 25 USD');
@@ -302,7 +302,7 @@ test('NF-OPS37: the start page gives DEV and RUN their own sums, and calls no un
   assert.equal(now([{}, { id: 'COST-2', ...open }]), 'At least 5 USD a month planned (DEV 0 USD, RUN at least 5 USD), limit 25 USD');
 });
 
-test('NF-OPS37: every text of the project is escaped', () => {
+test('NF-OPS42: every text of the project is escaped', () => {
   const evil = `"'<evil>`, texts = Object.fromEntries(['name', 'gives', 'stop', 'basis', 'read', 'decided', 'paid', 'state', 'side'].map((k) => [k, `${BASE[k]}${evil}`]));
   const q = budget([{ ...texts, state: 'Approved' }], { paid: [{ where: evil }], limits: [{ ...MONTH, covers: evil, decided: evil }, ONCE], tools: [['TOOL-1', 'In use']] });
   const html = open(q, { ...FACTS, app: evil, commit: evil, commitDate: evil }).all();
