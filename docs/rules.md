@@ -142,7 +142,7 @@ A thread ends with its handoff on `main` (section 20). Its report gives the resu
 
 A thread without a type in its brief is Ideation: no code. A request outside the type gets one line that names the right type.
 
-- **Ideation.** Records a new idea in the register with the next F number, at M0. Shapes it: mechanism, options, cost, data sent to a third party, new secrets, threat rows, norm rows (section 15), risks (section 17). Asks {{OWNER}}, records the answers, sets M2. The record's section "Needs" (`F0xx-Nn`) gives each need an acceptance criterion and "Not met if" (section 13).
+- **Ideation.** Records a new idea in the register with the next F number, at M0. Shapes it: mechanism, options, cost, data sent to a third party, new secrets, threat rows, norm rows (section 15), risks (section 17). Asks {{OWNER}}, records the answers, sets M2.
 - **Architecture.** Writes the M3 specification from the decision record: tables, settings with defaults, routes, placement, tests, cost estimate. It also has "Requirements" with "Fails if", a sequence diagram per interaction across containers, new components in `docs/architecture/components.md`, the register diagrams it changes, and "Risks". Another thread reviews the design (section 8); then {{OWNER}} approves by word in chat, before a build starts.
 - **Design.** Measures the page first, then states principles, placement rules and measurable checks (contrast, line length, centring). A design question that changes what the app does goes to {{OWNER}} and becomes a decision record.
 - **Build.** Section 7.
@@ -153,6 +153,7 @@ A thread without a type in its brief is Ideation: no code. A request outside the
 
 - Every feature has an F number, a priority and a maturity in the feature register. Numbers are given once and never reused. A lettered part (F002a) gets its own row and rating.
 - Maturity runs from M0 Raised, M1 Shaped, M2 Decided and M3 Specified to M4 Built. The [register](requirements/feature-register.md) defines each.
+- **Phase gates.** Gate A comes before M2, B before the requirement table, C before the drawings. What is unknown passes only as an accepted risk, to be settled by a set point: [phase-gates.md](verification/phase-gates.md).
 - Code starts only at M3, after {{OWNER}}'s word in chat approves the specification.
 - Parked and Dropped are decisions. The priority cell carries the date and the owner's words.
 
@@ -202,14 +203,13 @@ Method and document types: [records/README.md](records/README.md).
 
 - It comes between the specification and {{OWNER}}'s approval word. A Review thread, or an Architecture thread that did not write the specification, does it once.
 - It checks:
-  - every requirement has a need, a C2 component and a verification method (G1, G2 pass);
+  - gate C and G2 are passed; every requirement has a verification method;
   - each sequence diagram uses catalogue IDs and matches `docs/architecture/` and the code it touches;
   - tables and migrations fit the live schema; the design meets [architecture.md](standards/architecture.md);
-  - the line "Questions": no field without a question, a legal duty or a need of the program ([role-questions.md](requirements/role-questions.md) s. 3);
+  - no new field without a question, a legal duty or a need of the program ([role-questions.md](requirements/role-questions.md) s. 3);
   - new threat rows, the cost estimate, the norm rows the feature touches;
   - the register diagrams it changes, drawn with catalogue IDs;
   - the risks are rated, and each H or M row has a treatment or a request for acceptance, each C row its three safeguards;
-  - every "Not met if" and "Fails if" cell names an observation;
   - the harms, the source of each expected result, the simulator limits ([vv-method.md](verification/vv-method.md) s. 13).
 - Findings pass counter-analysis layer 1, then go to the author as numbered rows of one issue per specification. The author refutes with evidence or fixes the specification in a docs commit. After one clean pass the coordinator asks {{OWNER}} for the approval word. M3 follows that word.
 

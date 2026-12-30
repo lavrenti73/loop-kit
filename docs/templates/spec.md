@@ -30,6 +30,15 @@ Rules of the [architecture standard](../standards/architecture.md) that do not a
 
 Kind: F or NF. "Derived from": need IDs, "decision n", or "Claude's choice". "Verified by": Test, Inspection, Analysis or Demonstration, with where. Every cell of "Fails if" names an observation (gate G8).
 
+### Gates
+
+B before this table is written, C before the drawings ([phase-gates.md](../verification/phase-gates.md)). A row is written when its gate is passed.
+
+| Gate | Passed | Read by | Sent back | False alarms | Accepted as risk | Does not apply |
+|---|---|---|---|---|---|---|
+| F0xx B | <yyyy-mm-dd> | <thread, model> | <criteria, or none> | <criteria, or none> | <B3: RSK-n, or none> | <B7: reason, or none> |
+| F0xx C | <yyyy-mm-dd> | <another thread, model> | none | none | none | none |
+
 ## 5. Components
 
 New or changed rows of `docs/architecture/components.md`.
