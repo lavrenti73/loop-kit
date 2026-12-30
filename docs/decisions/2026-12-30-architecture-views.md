@@ -1,10 +1,11 @@
 # The architecture has five views: C4 with Kruchten's 4+1
 
-Thread: "Create C4 and 4+1 architecture template". Status: asked for by the kit's owner on 2026-12-30. The merge waits for the owner's word.
+Thread: "Create C4 and 4+1 architecture template". Status: asked for by the kit's owner on 2026-12-30. It took effect with [PR 36](https://github.com/lavrenti73/loop-kit/pull/36).
 
 ## The kit owner's words
 
 - 2026-12-30, 11:34 CET: "we also need a template for the C4 (mixed with Kruchter's 4+1, because Ilike the deployment and physical views in Kruchten, which are missig in C4)".
+- 2026-12-30, 12:04 CET, on the card "Merge PR 36, so the architecture template becomes part of The Loop?": "Merge it".
 
 ## Facts given before the question
 
@@ -18,6 +19,8 @@ Thread: "Create C4 and 4+1 architecture template". Status: asked for by the kit'
 1. **The kit gets an architecture template that joins C4 with the 4+1 views,** deployment and physical included. Method: [views.md](../architecture/views.md). Example: [architecture-example.md](../templates/architecture-example.md). Not chosen: none; the owner asked for this one.
 
 ## Choices beyond the decisions, to confirm
+
+The owner allowed the merge on the card above, which did not name these choices one by one. The owner may still correct any of them.
 
 - **Deployment and physical are two views.** A new environment, resource or release step changes the first. A new site, region, line or provider changes the second.
 - **A process view is added** (DG-12), with one numbered row per call: who waits, the time limit, the repetition, the failure.
