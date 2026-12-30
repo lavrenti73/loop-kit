@@ -23,7 +23,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 | Slice specifications | `docs/specs/<slice>.md` | Architecture, or Design when {{OWNER}} assigns it |
 | Shaping notes (M1: the need and the options) | `docs/requirements/shaping/` | Ideation |
 | Platform and data architecture; detailed design | `docs/architecture/` (arc42 order); `docs/architecture/design/` | Architecture |
-| Diagrams DG-1 to DG-10 and their register | `docs/architecture/diagrams.md`; `docs/architecture/diagrams/`; `docs/architecture/dfd.md` | Method keeps the register; each diagram's owner keeps it |
+| Diagrams DG-1 to DG-12 and their register | `docs/architecture/diagrams.md`; `docs/architecture/diagrams/`; `docs/architecture/dfd.md` | Method keeps the register; each diagram's owner keeps it |
 | Component and NFR catalogues | `docs/architecture/components.md`, `docs/requirements/nfr.md` | Architecture |
 | Norms and clause maps | `docs/requirements/norms.md`, `docs/requirements/norms/<NORM ID>.md` | Architecture; only {{OWNER}} changes "Applies" or "Level" |
 | Review activities A1 to A17 | `docs/verification/code-checks.md` | Review |
@@ -207,7 +207,7 @@ Method and document types: [records/README.md](records/README.md).
   - tables and migrations fit the live schema; the design meets [architecture.md](standards/architecture.md);
   - the line "Questions": no field without a question, a legal duty or a need of the program ([role-questions.md](requirements/role-questions.md) s. 3);
   - new threat rows, the cost estimate, the norm rows the feature touches;
-  - the register diagrams it changes, drawn with catalogue IDs;
+  - the register diagrams it changes, with catalogue IDs, by [views.md](architecture/views.md) s. 3;
   - the risks are rated, and each H or M row has a treatment or a request for acceptance, each C row its three safeguards;
   - every "Not met if" and "Fails if" cell names an observation;
   - the harms, the source of each expected result, the simulator limits ([vv-method.md](verification/vv-method.md) s. 13).
@@ -398,7 +398,7 @@ Method in full: [risk/risk-management.md](risk/risk-management.md). Register: [r
 
 ## 18. Mandatory diagrams
 
-Register in full, DG-1 to DG-10, with form and redraw triggers: [architecture/diagrams.md](architecture/diagrams.md).
+Register with form and redraw triggers: [architecture/diagrams.md](architecture/diagrams.md).
 
 - The design review, the docs update after each merge and the weekly step R-DGM keep them current.
 - **Gate G7**, in the workflow "PR gates" (section 7). It covers a PR that changes a binding, a stateful class, a cron, or an outside host or route family of `src/`, or adds a migration. Such a PR changes the matching diagram, or states "Diagrams not affected:" with a reason of three words or more.

@@ -108,6 +108,14 @@ npm run check
 
 All must pass, except what section 1 found failing before. Never skip or weaken a test to get there. No conflict marker may remain: `git diff --check HEAD | grep conflict` prints nothing.
 
+### 3b. The views of the architecture
+
+From the kit of 2026-12-30 on, the drawings belong to five views ([views.md](../architecture/views.md)). A project that has no DG-11 and DG-12 yet does this in the update's pull request:
+
+1. Fill DG-11 (places and lines), DG-12 (units, stores and calls), Table R of DG-4, and the scenarios of views.md s. 4.
+2. Read them from the code and from the platform's settings. What cannot be read there is "To set", never a guess.
+3. Move each region and jurisdiction that DG-4 names to DG-11.
+
 ## 4. What lies outside the repository
 
 Read these two differences, with the two ids that the script printed:
