@@ -13,6 +13,7 @@ The path runs from what we want, to what can go wrong, to what stops it, to whet
 | Step | Method | The question it answers | When | What it cannot tell | Held by | Detail |
 |---|---|---|---|---|---|---|
 | What we want | Requirements | What must the app do, and how well? | Before a design | Whether we asked for the right thing | Script: G1, G2, G8 | [vv-method.md](vv-method.md) s. 4 |
+| What we want | Questions of each role | Can our data answer what each person wants to know? | With each design, and when a slice first writes the rows | Whether the right people were asked | Script: a "Yes" for today has a test. Rule: design review | [role-questions.md](../requirements/role-questions.md) |
 | What can go wrong | List of harms | Which harm must never happen, and what proves that? | With each feature, and after each outside review of the proofs | A harm that nobody thought of | Rule: Ideation, Build, Review | [must-never-happen.md](must-never-happen.md) |
 | What can go wrong | Risk register (FMEA) | How bad is it, how often, and would we notice? | With each design | Whether the rating is true, until section 3 has tested it | Rule: any thread adds or rates | [risk-management.md](../risk/risk-management.md) |
 | What can go wrong | Threat model | What would somebody do who wants to harm us? | With each new way in | An attack that nobody knows yet | Rule: Review | [threat-model.md](../risk/threat-model.md) |

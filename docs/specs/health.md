@@ -6,6 +6,8 @@ Status: an example shipped with the loop kit. Decision record: [2026-12-15-healt
 
 `GET /api/health` answers JSON: `ok`, `env` (`live` or `prelive`) and `migrations`, the row count of `d1_migrations`. Left out: any sign-in check of its own.
 
+**Questions** ([role-questions.md](../requirements/role-questions.md) s. 3). Answers: none. Leaves open: none. New fields without a question: none, the slice stores nothing.
+
 ## 2. Requirements
 
 | ID | Requirement | Kind | Derived from | Allocated to | Verified by | Fails if |

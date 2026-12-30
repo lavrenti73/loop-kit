@@ -145,9 +145,10 @@ Then the daily count (rules s. 14; `docs/operations/progress/README.md`):
 2. Ask it to make the owner's page: a private Claude Artifact with the graphs, drawn from `daily.csv`. Each count publishes it again under the same link. The page's link goes in `docs/operations/progress/README.md`.
 3. Ask it to publish Door of roses, the clickable trace map: `npm run roses`, then `dist/door-of-roses.html` as a private Claude Artifact. Its link goes in the same file. Each count that finds changes publishes it again under that link.
 4. Ask it to publish the testing questions: `npm run questions`, then `dist/test-questions.html` as a private Claude Artifact. Its link goes in the same file. The count publishes it again when the questions or the testing strategy changed.
-5. Ask it to open two issues with `severity: high`, of kind `release` in `issue-kinds.csv`. "Answer the testing questions" (`docs/verification/test-questions.md` s. 2). "Decide the four methods that the kit lacks" (`docs/verification/testing-strategy.md` s. 4). Both must be closed before the first live release with real users (rules s. 8).
+5. Ask it to publish the questions of each role in the same way: `npm run role-questions`, then `dist/role-questions.html`. The count publishes it again when `docs/requirements/role-questions.md` changed.
+6. Ask it to open three issues with `severity: high`, of kind `release` in `issue-kinds.csv`. "Answer the testing questions" (`docs/verification/test-questions.md` s. 2). "Decide the four methods that the kit lacks" (`docs/verification/testing-strategy.md` s. 4). "Answer the questions of each role" (`docs/requirements/role-questions.md` s. 2). All must be closed before the first live release with real users (rules s. 8).
 
-**Check:** the next morning `daily.csv` has one row, its `open` equals the number of open issues on GitHub without pull requests, the page shows the same number, and the owner got one line. Door of roses opens, and a drawing in it appears as a picture. The page of the testing questions opens, and each question says "Not asked yet". The two `release` issues are open.
+**Check:** the next morning `daily.csv` has one row, its `open` equals the number of open issues on GitHub without pull requests, the page shows the same number, and the owner got one line. Door of roses opens, and a drawing in it appears as a picture. The pages of the testing questions and of the role questions open, and each question says "Not asked yet". The three `release` issues are open.
 
 Then the evening list (rules s. 3). Ask the coordinator to create a scheduled task named "<app> evening list", every evening in the owner's time zone. In team mode, only in the owner's project. Its prompt: "Send the owner the evening list: docs/operations/run-process.md, 'The evening list'. Nothing decided: say '0 decided'."
 
@@ -167,6 +168,7 @@ The loop ships with defaults. Each is a card for the owner in the first week; un
 | Seed risks: confirm or close each, accept H and M | RSK-1 to RSK-20, `Proposed` | `docs/risk/risk-register.md` |
 | What must never happen: up to ten harms, in the owner's words | Empty list | `docs/verification/must-never-happen.md` s. 1 |
 | Testing questions that do not fit the app | All 59 are open, "Not asked yet" | The page of step 9; `docs/verification/test-questions.md` s. 2 |
+| Roles that the app does not have, and questions they do not ask | All 8 roles with 62 questions are open, "Not asked yet" | The page of step 9; `docs/requirements/role-questions.md` s. 4 |
 | Severity response times | 24 hours, 7, 14, 30 days | `docs/operations/run-process.md` s. 7 |
 | Limit on open Medium faults, above which features pause | 10 | `limits.openMediumFaults` in `loop.config.json`; rules s. 8 |
 | Reviewer and builder models | `models.review` reviews, `models.build` builds | `loop.config.json`; rules s. 8 |

@@ -6,6 +6,8 @@ Status: draft by an Architecture thread on <date>. Decision record: [<record>](.
 
 Plain words, then what is left out.
 
+**Questions** ([role-questions.md](../requirements/role-questions.md) s. 3). Answers: <RQ IDs that the tables answer, or "none">. Leaves open: <RQ IDs of this subject, each with the reason, or "none">. New fields without a question: <field, with its legal duty or the need of the program; or "none">.
+
 Pull requests, in order: <one line each: what it delivers, and why it can go live alone>. One Build thread builds them all (rules s. 20).
 
 Approved mockup, for a page change: <the record in `docs/records/pages/<id>/`, the link, and {{OWNER}}'s word with its time>. The screen check compares with the stored files, not with the link (rules s. 8).
@@ -69,6 +71,8 @@ Harms (`MN` rows of `docs/verification/must-never-happen.md`) that the slice can
 The truth table, and the checks each requirement names.
 
 Source of the expected results: <for each calculation, decision or text, where the right answer comes from outside the code>.
+
+Questions that become "Yes": <for each ID above, the test that writes the rows with the app's own code, runs the query and compares the answer; or "none">.
 
 What the simulators cannot show: <per simulator or stand-in in a sensitive area, each point, and where it is tested on the real engine or "open before live"; or "none used">.
 
