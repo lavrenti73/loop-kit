@@ -21,7 +21,7 @@ The card said of that option: "I write one pull request: list of harms, four rul
 ## Decisions
 
 1. **A list of harms** in [must-never-happen.md](../verification/must-never-happen.md), empty in the kit, with the way to read it and the form of each result.
-2. **Four rules for proof** in rules s. 9, with the method in [vv-method.md](../verification/vv-method.md) s. 12.
+2. **Four rules for proof** in rules s. 9, with the method in [vv-method.md](../verification/vv-method.md) s. 13.
 3. **A sixth outside review type,** `verification`, with a file of its own: [verification.md](../reviews/external/verification.md).
 
 ## Choices beyond the decisions, to confirm

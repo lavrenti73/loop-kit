@@ -307,7 +307,7 @@ The number is `limits.openMediumFaults` in `loop.config.json`. It starts at 10. 
   - *Narrow:* the fix limited to the one input that triggered the finding; at least one test must fail. A narrow mutation that survives is a finding: add a test on a second case of the class.
 - **Real counterpart.** For each new or changed call between two of our own parts, at least one test runs the real code of the called part, and fails when the call breaks a rule of that part. Stand-ins may serve the other tests. Paid and outside services keep their mocks.
 - **Visible result**, for an app with a page. For every button on a changed screen, a browser test presses it and proves that a person can see the result: it lies inside the visible window and nothing covers it. Finding the text in the page is not proof. The test runs at each width the screen supports.
-- **Four rules for proof.** The expected result never comes from the code under test. Method: [vv-method.md](verification/vv-method.md) s. 12.
+- **Four rules for proof.** The expected result never comes from the code under test. Method: [vv-method.md](verification/vv-method.md) s. 13.
   1. *Break it on purpose.* Remove each new or changed protection in a copy; at least one test must fail.
   2. *Test the next step too:* the next message, the second file, the retry, the next day.
   3. *Count in equals count out.* Send an alert or a job a known number of events; what does not arrive is stored or named.

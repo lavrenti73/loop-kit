@@ -115,7 +115,7 @@ Full FMEA rating: severity, occurrence and detection, each on 1 to 10, with the 
 | 9 | Seen only by chance |
 | 10 | Cannot be seen |
 
-**A test counts only when it notices.** D 2 rests on a test that fails when the control is gone. When a control was removed on purpose and no test failed, that test gives no detection. D is then rated by the next control that would notice, and is 6 when none is known. The same thread rates the row again in the same docs commit, and again once a test fails. Method: [vv-method.md](../verification/vv-method.md) s. 12.
+**A test counts only when it notices.** D 2 rests on a test that fails when the control is gone. When a control was removed on purpose and no test failed, that test gives no detection. D is then rated by the next control that would notice, and is 6 when none is known. The same thread rates the row again in the same docs commit, and again once a test fails. Method: [vv-method.md](../verification/vv-method.md) s. 13.
 
 ### 5.4 Action Priority (AP)
 

@@ -2,7 +2,7 @@
 
 One row per harm. Each row names what proves today that the harm cannot happen, or says that nothing does. The list starts from the damage, not from the code or the requirements. So it can show a harm that nobody wrote a requirement for.
 
-Rules: [rules.md](../rules.md) s. 9. Method of the proofs: [vv-method.md](vv-method.md) s. 12. The outside review type `verification` starts here: [its instructions](../reviews/external/verification.md).
+Rules: [rules.md](../rules.md) s. 9. Method of the proofs: [vv-method.md](vv-method.md) s. 13. The outside review type `verification` starts here: [its instructions](../reviews/external/verification.md).
 
 ## 1. How to start and keep the list
 

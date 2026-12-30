@@ -11,7 +11,7 @@ One type of outside review. The rules for every type stand in [README.md](README
 1. [must-never-happen.md](../../verification/must-never-happen.md): the harms, the proof claimed for each, and the empty cells.
 2. For each harm you take: the requirement, decision or norm that says what must be true. Write down the result you expect.
 3. Only then the named test, and after it the code. If you read the code first, say so in the row.
-4. [vv-method.md](../../verification/vv-method.md) s. 12, section 9 of [rules.md](../../rules.md), and each simulator and stand-in of `checks/`.
+4. [vv-method.md](../../verification/vv-method.md) s. 13, section 9 of [rules.md](../../rules.md), and each simulator and stand-in of `checks/`.
 
 If the list has no row, or fewer than five, say so first. Then propose the harms you would expect for this app. That is the most useful result of such a review.
 
