@@ -34,7 +34,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 | Validation records | `docs/validation/<F number>.md` | Review, after the review of the deployment |
 | Threat model | `docs/risk/threat-model.md` | Review |
 | Risk method and register | `docs/risk/risk-management.md`; `risk-register.md`, `RSK-<n>` | Method keeps the method; any thread adds or rates a row |
-| Approved versions, kept as evidence; document types and who approves each | `docs/records/register.md`; `README.md` | The thread that writes the approval down |
+| Approved versions, kept as evidence; document types and who approves each | `docs/records/register.md`; `docs/records/README.md` | The thread that writes the approval down |
 | Review records (architecture, screens, cost) | `docs/reviews/` | The thread that ran the review |
 | Outside reviews: instructions, and each review unchanged | `docs/reviews/external/` | Method keeps the instructions; Review commits and triages |
 | Weekly run (Operate) | `docs/operations/run-process.md` | Method; Review runs it |

@@ -23,13 +23,13 @@ const GROUPS = [
 export const groups = ({ limits, costs }) => [
   { name: 'Your limits', about: 'The line at which you are asked. Only you set it.', questions: limits.map((l) => ({ ...l, kind: 'limit', question: l.on === 'One time' ? 'What we may buy once' : 'What we may spend each month' })) },
   ...GROUPS.map(([name, about, belongs]) => ({
-    name, about, questions: costs.filter(belongs).sort((a, b) => (b.plan ?? Infinity) - (a.plan ?? Infinity) || 0).map((c) => ({ ...c, kind: 'cost', question: c.name })),
+    name, about, questions: costs.filter(belongs).sort((a, b) => (b.plan ?? Infinity) - (a.plan ?? Infinity) || 0).map((c) => ({ ...c, grows: c.kind, kind: 'cost', question: c.name })),
   })),
 ].filter((g) => g.questions.length);
 
 /** The page as one HTML text. No text of the project can end the script it stands in. */
 export const page = (facts, q) => questionPage(new URL('./budget/', import.meta.url), {
-  ...facts, file: FILE, currency: q.currency, plans: q.plans, months: q.months, topics: groups(q),
+  ...facts, file: FILE, currency: q.currency, plans: q.plans, sides: q.sides, months: q.months, topics: groups(q),
 });
 
 if (isMain(import.meta.url)) {

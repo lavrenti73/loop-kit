@@ -9,17 +9,31 @@ import { plain } from './questions.mjs';
 export const FILE = 'docs/operations/budget.md', TOOLS = 'docs/architecture/ecosystem.md';
 export const LIMIT = { ID: 'id', 'Limit on': 'on', Amount: 'amount', 'What it covers': 'covers', Decided: 'decided' };
 export const COST = {
-  ID: 'id', Cost: 'name', 'What we get for it': 'gives', Tools: 'tools', Paid: 'paid', Planned: 'planned', 'At most': 'most',
+  ID: 'id', Cost: 'name', 'What we get for it': 'gives', 'DEV or RUN': 'side', Tools: 'tools', Paid: 'paid', Planned: 'planned', 'At most': 'most', 'Fixed or variable': 'kind',
   'What stops it': 'stop', Basis: 'basis', Read: 'read', State: 'state', Decided: 'decided',
 };
 export const PAYMENT = { Month: 'month', Cost: 'cost', Amount: 'amount', 'How we know': 'how', 'Where it was read': 'where' };
-export const STATES = ['Proposed', 'Approved', 'Free', 'Ended'], PAID = ['Each month', 'Each year', 'One time'];
+export const SIDES = ['DEV', 'RUN'], STATES = ['Proposed', 'Approved', 'Free', 'Ended'], PAID = ['Each month', 'Each year', 'One time'];
 const LIMITS = ['Each month', 'One time'], BASIS = /^(List price|Estimate|Contract|Invoice)\b/, OLD = 180;
 
 /** An amount as whole cents, so that sums are exact; null when the cell holds no amount. */
 const cents = (cell) => (/^\d+(\.\d\d?)?$/.test(cell) ? Math.round(Number(cell) * 100) : null);
+/** The share of DEV in percent: 100, 0, or the first part of "DEV 80 %, RUN 20 %"; null when the cell says neither. */
+const devShare = (cell) => {
+  const [, dev, run] = cell.match(/^DEV (\d{1,2}) %, RUN (\d{1,2}) %$/)?.map(Number) ?? [];
+  return cell === 'DEV' ? 100 : cell === 'RUN' ? 0 : dev > 0 && run > 0 && dev + run === 100 ? dev : null;
+};
+/** An amount cut into DEV and RUN. The two parts always give the whole. */
+const cut = (amount, dev) => {
+  const part = Math.round((amount * (dev ?? 0)) / 100);
+  return { DEV: part, RUN: amount - part };
+};
 const sum = (list) => list.reduce((a, b) => a + b, 0);
-const isDay = (x) => /^\d{4}-\d\d-\d\d$/.test(x) && !Number.isNaN(Date.parse(x));
+const isDay = (x) => /^\d{4}-\d\d-\d\d$/.test(x) && !Number.isNaN(Date.parse(x)) && new Date(x).toISOString().startsWith(x);
+/** The month of the last decision in a cell, or ''. A payment waits until the owner decides in a later month. */
+const decidedIn = (cell) => (cell.match(/\b\d{4}-\d\d-\d\d\b/g) ?? []).filter(isDay).sort().at(-1)?.slice(0, 7) ?? '';
+/** The newest month above an amount that the owner has not answered yet; undefined when there is none. */
+const above = (months, amount, decided) => months.find((m) => m.cents > amount && m.month >= decidedIn(decided));
 
 /** The rows of the table with these columns, and the columns that it lacks. */
 function rowsOf(all, columns) {
@@ -50,23 +64,30 @@ export function readBudget(root, owner = '') {
   };
   const rows = costs.rows.map((c) => {
     const months = [...new Set(paid.filter((p) => p.cost === c.id).map((p) => p.month))].sort().reverse().map((m) => spent(c.id, m));
-    const planned = cents(c.planned), took = c.paid === 'One time' ? sum(months.map((m) => m.cents)) : months[0]?.cents ?? 0;
-    const over = c.state !== 'Ended' && planned !== null && took > planned ? took : 0;
+    const planned = cents(c.planned), all = { month: months[0]?.month ?? '', cents: sum(months.map((m) => m.cents)) };
+    const over = c.state === 'Ended' || planned === null ? undefined : above(c.paid === 'One time' ? [all] : months, planned, c.decided);
     const ids = c.tools.match(/\bTOOL-\d+\b/g) ?? [];
+    const loose = c.state !== 'Ended' && c.kind === 'Variable' && cents(c.most) === null && !/\bno cap accepted\b/i.test(c.decided);
+    const why = c.state === 'Proposed' ? 'new' : over ? 'paid' : loose ? 'loose' : '';
     return {
-      ...c, plan: planned, cap: cents(c.most), ids, months, over, waits: c.state === 'Proposed' || over > 0,
-      uses: ids.map((id) => tools?.find((t) => t.id === id)?.name ?? id),
+      ...c, plan: planned, cap: cents(c.most), dev: devShare(c.side), ids, months, over: over && { month: over.month, cents: over.cents }, why, waits: why !== '',
+      uses: ids.flatMap((id) => tools?.find((t) => t.id === id)?.name ?? []),
     };
   });
   const live = rows.filter((c) => c.state !== 'Ended'), each = live.filter((c) => c.paid !== 'One time'), once = live.filter((c) => c.paid === 'One time');
   const share = (c, amount) => (c.paid === 'Each year' ? Math.round(amount / 12) : amount);
-  /** The plan of some costs: the sum, how many have no amount, and the highest sum, or null when nothing bounds it. */
+  /** The plan of some costs: the sum, and how many have no amount. */
   const planOf = (list) => ({
     count: list.length,
     sum: sum(list.map((c) => share(c, c.plan ?? 0))),
     unknown: list.filter((c) => c.plan === null).length,
-    most: list.every((c) => c.cap !== null) ? sum(list.map((c) => share(c, c.cap))) : null,
   });
+  /** The same plan for DEV or RUN alone: a split cost counts in both, each time with its part. */
+  const sideOf = (list, side) => {
+    const own = list.filter((c) => (side === 'DEV' ? c.dev > 0 : c.dev !== 100));
+    const total = (some) => sum(some.map((c) => cut(share(c, c.plan ?? 0), c.dev)[side]));
+    return { count: own.length, sum: total(own), variable: total(own.filter((c) => c.kind === 'Variable')), unknown: own.filter((c) => c.plan === null).length };
+  };
   const number = (month) => Number(month.slice(0, 4)) * 12 + Number(month.slice(5));
   /** What a repeated cost adds to one month. A yearly payment counts as a twelfth in its month and the 11 that follow. */
   const adds = (c, month) => {
@@ -75,23 +96,30 @@ export function readBudget(root, owner = '') {
     return Math.round(sum(inYear.map((m) => m.cents)) / 12);
   };
   const months = [...new Set(paid.map((p) => p.month))].sort().reverse()
-    .map((month) => ({ month, cents: sum(rows.filter((c) => c.paid !== 'One time').map((c) => adds(c, month))) }));
+    .map((month) => {
+      const parts = rows.filter((c) => c.paid !== 'One time').map((c) => cut(adds(c, month), c.dev)), [DEV, RUN] = SIDES.map((side) => sum(parts.map((x) => x[side])));
+      return { month, cents: DEV + RUN, DEV, RUN };
+    });
   const plans = { 'Each month': planOf(each), 'One time': planOf(once) };
+  const sides = Object.fromEntries([['Each month', each], ['One time', once]].map(([on, list]) => [on, Object.fromEntries(SIDES.map((side) => [side, sideOf(list, side)]))]));
   const bounds = limits.rows.map((l) => {
-    const plan = plans[l.on] ?? planOf([]), amount = cents(l.amount);
-    const took = l.on === 'One time' ? sum(once.flatMap((c) => c.months.map((m) => m.cents))) : months[0]?.cents ?? 0;
-    const why = !plan.count ? '' : amount === null ? 'unset' : plan.sum > amount ? 'plan' : took > amount ? 'paid' : '';
-    return { ...l, cents: amount, plan, took, why, waits: why !== '' };
+    const plan = plans[l.on] ?? planOf([]), amount = cents(l.amount), single = l.on === 'One time';
+    // Money paid once stays spent: what an ended purchase took still counts against the limit.
+    const spentOf = (state) => sum(rows.filter((c) => c.paid === 'One time' && (c.state === 'Ended') === state).flatMap((c) => c.months.map((m) => m.cents)));
+    const gone = single ? spentOf(true) : 0, took = single ? gone + spentOf(false) : months[0]?.cents ?? 0;
+    const over = amount === null ? undefined : single ? (took > amount ? { month: '', cents: took } : undefined) : above(months, amount, l.decided);
+    const why = !plan.count && !took ? '' : amount === null ? 'unset' : plan.sum + gone > amount ? 'plan' : over ? 'paid' : '';
+    return { ...l, cents: amount, plan, gone, took, over: over && { month: over.month, cents: over.cents }, why, waits: why !== '' };
   });
   const missing = [['limits', limits], ['costs', costs], ['payments', payments]].filter(([, t]) => t.missing.length).map(([name, t]) => `the table of the ${name} lacks the columns ${t.missing.join(', ')}`);
-  return { currency: text.match(/^Currency: ([A-Z]{3})$/m)?.[1] ?? '', limits: bounds, costs: rows, payments: paid, plans, months, tools, missing };
+  return { currency: text.match(/^Currency: ([A-Z]{3})$/m)?.[1] ?? '', limits: bounds, costs: rows, payments: paid, plans, sides, months, tools, missing };
 }
 
 /** Every point that waits for the owner: a limit or a cost. */
 export const waiting = (q) => [...q.limits, ...q.costs].filter((x) => x.waits);
 
 /** The rows that break the form: one sentence each, with file and line. An empty list is a pass. */
-export function formErrors({ currency, limits, costs, payments, tools, missing }) {
+export function formErrors({ currency, limits, costs, payments, tools, missing }, today = new Date().toISOString().slice(0, 10)) {
   if (missing.length) return missing.map((x) => `${FILE}:1 ${x}`);
   const out = currency ? [] : [`${FILE}:1 has no line "Currency: " with a code of three letters, such as USD`], seen = new Map();
   const say = (x, text) => out.push(`${FILE}:${x.line} ${x.id ?? `${x.month} ${x.cost}`} ${text}`);
@@ -99,7 +127,7 @@ export function formErrors({ currency, limits, costs, payments, tools, missing }
     if (seen.has(key)) say(x, `is given twice, first in line ${seen.get(key)}`);
     else seen.set(key, x.line);
   };
-  const day = (x) => { if (!/\b\d{4}-\d\d-\d\d\b/.test(x.decided)) say(x, 'has an amount that somebody decided, but no day under "Decided"'); };
+  const day = (x) => { if (!decidedIn(x.decided)) say(x, 'has an amount that somebody decided, but no real day under "Decided"'); };
   const whole = (x) => { if (x.broken) say(x, 'has too many or too few cells'); return !x.broken; };
   for (const l of limits.filter(whole)) {
     once(l, l.id);
@@ -115,6 +143,8 @@ export function formErrors({ currency, limits, costs, payments, tools, missing }
     if (!/^COST-[1-9]\d*$/.test(c.id)) say(c, 'is not of the form COST-<number>');
     for (const [name, key] of [['Cost', 'name'], ['What we get for it', 'gives'], ['What stops it', 'stop']]) if (!c[key]) say(c, `has nothing under "${name}"`);
     if (!PAID.includes(c.paid)) say(c, `is paid "${c.paid}", which is none of: ${PAID.join(', ')}`);
+    if (c.dev === null) say(c, `counts as "${c.side}", which is neither DEV, RUN nor a split such as "DEV 80 %, RUN 20 %" that gives 100`);
+    if (!['Fixed', 'Variable'].includes(c.kind)) say(c, `is "${c.kind}", which is neither Fixed nor Variable`);
     if (!STATES.includes(c.state)) say(c, `has the state "${c.state}", which is none of: ${STATES.join(', ')}`);
     if (c.plan === null && c.planned !== 'Not known') say(c, `is planned with "${c.planned}", which is neither a number such as 25 or 25.50 nor "Not known"`);
     if (c.cap === null && !['No cap', 'Not known'].includes(c.most)) say(c, `has "${c.most}" under "At most", which is neither a number, "No cap" nor "Not known"`);
@@ -132,6 +162,7 @@ export function formErrors({ currency, limits, costs, payments, tools, missing }
   for (const p of payments.filter(whole)) {
     once(p, `${p.month} ${p.cost} ${p.how}`);
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(p.month)) say(p, 'has a month that is not of the form 2027-01');
+    else if (p.month > today.slice(0, 7)) say(p, 'was paid in a month that has not begun');
     if (!costs.some((c) => c.id === p.cost)) say(p, 'names a cost that has no row');
     if (p.cents === null) say(p, `has the amount "${p.amount}", which is no number such as 25 or 25.50`);
     if (!['Billed', 'Measured'].includes(p.how)) say(p, `is known as "${p.how}", which is neither Billed nor Measured`);
