@@ -12,7 +12,7 @@ import { questionPage, writeQuestions } from './page.mjs';
 import { FILES, allQuestions, formErrors, notes, readQuestions } from '../checks/questions.mjs';
 
 /** The page as one HTML text. No text of the project can end the script it stands in. */
-export const page = (facts, { answered, topics, methods }) => questionPage(new URL('./questions/', import.meta.url), { ...facts, files: FILES, answered, topics, methods });
+export const page = (facts, { answered, topics, methods, recipes }) => questionPage(new URL('./questions/', import.meta.url), { ...facts, files: FILES, answered, topics, methods, recipes });
 
 if (isMain(import.meta.url)) {
   writeQuestions(process.argv.slice(2), {
@@ -22,6 +22,6 @@ if (isMain(import.meta.url)) {
     formErrors,
     notes,
     page,
-    count: (q) => `${allQuestions(q).length} questions in ${q.topics.length} topics, ${q.methods.length} methods`,
+    count: (q) => `${allQuestions(q).length} questions in ${q.topics.length} topics, ${q.methods.length} methods, ${q.recipes.length} recipes`,
   });
 }

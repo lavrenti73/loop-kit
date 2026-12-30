@@ -41,7 +41,7 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.checks/trace | C1.GitHub | The trace model, gates and matrix; the data of the trace map | `dir:checks/trace` |
 | C3.scripts/roses.mjs | C1.Threads | Writes the page "Door of roses", the clickable trace map; its page parts are in `scripts/roses/` | `file:scripts/roses.mjs` |
 | C3.scripts/questions.mjs | C1.Threads | Writes the testing questions and the role of each method as a web page; its page parts are in `scripts/questions/`, the shared ones in `scripts/page/` | `file:scripts/questions.mjs` |
-| C3.checks/questions.mjs | C1.Threads | Reads the testing questions, the methods, the harms and the risks; says which rows break the form | `file:checks/questions.mjs` |
+| C3.checks/questions.mjs | C1.Threads | Reads the testing questions, the methods, the recipes, the harms and the risks; says which rows break the form | `file:checks/questions.mjs` |
 | C3.scripts/role-questions.mjs | C1.Threads | Writes the questions of each role, the gaps and the conflicting wishes as a web page; its page parts are in `scripts/role-questions/`, the shared ones in `scripts/page/` | `file:scripts/role-questions.mjs` |
 | C3.scripts/phase-gates.mjs | C1.Threads | Prints where each feature stands between the phase gates, what the program sees against its next gate, and what each criterion found | `file:scripts/phase-gates.mjs` |
 | C3.checks/phase-gates.mjs | C1.Threads | Reads the criteria, the gate rows and the accepted uncertainties; says where a gate is missing or claims more than the documents show | `file:checks/phase-gates.mjs` |
@@ -78,6 +78,7 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.workflows/pr-gates.yml | C1.GitHub | Workflow "PR gates" | `file:.github/workflows/pr-gates.yml` |
 | C3.workflows/pr-security.yml | C1.GitHub | Workflow "PR security": static rules, new advisories, secrets in commits | `file:.github/workflows/pr-security.yml` |
 | C3.docs/templates/claims.yml | C1.GitHub | Workflow "Claims", installed and required on `main` in team mode | `file:docs/templates/claims.yml` |
+| C3.docs/templates/load-test.js | C1.Threads | Load test and stress test for k6; a project copies it and names its own calls. Refuses any address that does not say it is prelive | `file:docs/templates/load-test.js` |
 | C3.checks/reconcile.mjs | C1.GitHub | Decides what the Great Reconciler reports: claim pings, conflicts, the issue plan, the log | `file:checks/reconcile.mjs` |
 | C3.scripts/reconcile.mjs | C1.GitHub | The `reconcile` command: one run on GitHub issues, contradiction reports, the sync list of changes | `file:scripts/reconcile.mjs` |
 | C3.docs/templates/reconciler.yml | C1.GitHub | Workflow "Reconciler", installed in team mode; three runs per working day | `file:docs/templates/reconciler.yml` |

@@ -36,6 +36,8 @@ Whoever brings in, changes or drops a tool changes its row **in the same change*
 | TOOL-19 | PyPI, the Python registry | Python Software Foundation | In use | Delivers Semgrep and the 60 or more packages that it needs, anew on each run | No | Every machine that runs the checks | The names of what we fetch. No code, no data | None | None | `none` | Not read yet |
 | TOOL-20 | globals, a list of known names | globals project | In use | Tells ESLint which names a browser, a Worker and Node.js know | No | The machine that runs the checks | None | None | None | `package:globals` | Not read yet |
 | TOOL-18 | A model of another maker, for outside reviews | Not chosen | Planned | Reviews the repository, on {{OWNER}}'s word | No | It reads the repository and changes nothing | All of the repository. With the supplier that {{OWNER}} chooses | None | RSK-19 | `none` | Not read yet |
+| TOOL-21 | k6 | Grafana Labs | Planned | Sends the calls of the load and stress tests ([test-recipes.md](../verification/test-recipes.md) s. 3 and 4) | No | The prelive copy. Our script refuses any other address | Prelive data, on the machine that sends | CR-2 | None | `none` | Not read yet |
+| TOOL-22 | ZAP | ZAP project | Planned | Looks for known holes before an attack test ([test-recipes.md](../verification/test-recipes.md) s. 5) | No | The address it is given. Only a rule keeps it on the prelive copy | Prelive data, on the machine that scans | CR-2 | None | `none` | Not read yet |
 
 ### 2.2 Used by the app
 

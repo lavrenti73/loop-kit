@@ -70,7 +70,7 @@ export const PAGES = [
   },
   {
     command: 'questions', file: 'test-questions.html', title: 'What our checks prove', asks: 'What is tested, what is not, and how do we know?',
-    sources: [testing.FILES.questions, testing.FILES.strategy], read: testing.readQuestions, errors: testing.formErrors, notes: testing.notes, html: questions.page,
+    sources: [testing.FILES.questions, testing.FILES.strategy, testing.FILES.recipes], read: testing.readQuestions, errors: testing.formErrors, notes: testing.notes, html: questions.page,
     now(q) {
       const all = testing.allQuestions(q);
       return [`${all.filter((x) => x.answer === 'Proven').length} of ${many(all.length, 'question')} proven, ${notAsked(all, 'answer')} not asked yet`, 0];
