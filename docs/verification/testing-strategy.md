@@ -101,12 +101,12 @@ The plain names are for {{OWNER}}, the names in brackets for engineers. Each off
 | Component, integration and system testing; technical review; static analysis; user acceptance testing; usability testing | ISTQB, Foundation Level syllabus 4.0, chapters 2 and 3 |
 | Fault injection testing; backup and restore testing | ISTQB, Advanced Level Technical Test Analyst syllabus 4.0, s. 4.4.4 and 4.4.5 |
 | Penetration testing | NIST SP 800-115, in the NIST glossary |
-| Vulnerability scanning | ISTQB, Security Test Analyst syllabus 1.0, s. 4.1.1, from the ISTQB glossary |
-| Smoke testing | The k6 documentation, for a short run under little load. Here it means a short look at the main pages |
+| Vulnerability scanning | ISTQB, [Security Test Analyst syllabus 1.0](https://istqb.org/wp-content/uploads/2026/11/ISTQB_CT_STA_Syllabus_v1.0.pdf), s. 4.1.1, from the ISTQB glossary |
+| Smoke testing | ISTQB, [glossary 2.4](https://astqb.org/assets/documents/ISTQB_glossary_of_testing_terms_2.4.pdf), an older edition: "smoke test", a part of the test cases that covers the main functionality. The k6 documentation uses the word for something else, a short run under little load |
 | Mutation testing | Research, not a standard we found: "mutation analysis" (DeMillo, Lipton and Sayward, 1978) |
 | Failure mode and effects analysis | [risk-management.md](../risk/risk-management.md) |
 | Threat modelling, by STRIDE | [threat-model.md](../risk/threat-model.md) |
 
 - **Without a bracket:** requirements, phase gates, questions of each role, list of harms, protections, look at the screens, watching the live app, review by another maker's model. They are no kind of test, or they are this loop's own.
-- **The glossary of ISTQB itself** could not be opened from a thread. Its terms were read in the syllabi. The ISO text was read in the publisher's preview, not in the bought standard.
+- **The current glossary of ISTQB** could not be opened from a thread. Its terms were read in the syllabi, and "smoke test" in the older edition. The ISO text was read in the publisher's preview, not in the bought standard.
 - **A name in brackets is no claim of conformity.** The app is not certified against any of these texts.

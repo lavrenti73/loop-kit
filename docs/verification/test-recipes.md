@@ -15,8 +15,8 @@ How to run the four tests that `npm run check` cannot replace. What each method 
 
 ## 2. Rules for all four
 
-1. **Never on the live app.** They run on a prelive copy with made-up data. The script of recipes 1 and 2 asks the copy first, and sends nothing unless it answers "prelive" (NF-OPS39). For recipes 3 and 4 this is a rule that a person or thread must keep.
-2. **{{OWNER}}'s word first** when a run costs money, and always before an attack test (rules s. 3). The card names the most calls the run may send, and the most it may cost.
+1. **Never on the live app.** They run on a prelive copy with made-up data. The script of recipes 1 and 2 asks the copy first, and sends nothing unless it answers "prelive" (NF-OPS39). It also stops when k6 is told to skip that question, or to follow another plan. For recipes 3 and 4 this is a rule that a person or thread must keep.
+2. **{{OWNER}}'s word first** when a run costs money, and always before an attack test. Three gates of rules s. 3 carry it: a spending limit, the Access policy for the tester, and a step that no tool reaches: {{OWNER}}'s signature (section 5, step 2). The card names the most calls the run may send, and the most it may cost.
 3. **Paid and outside services stay simulated.** Nobody may load or attack a company that did not agree to it.
 4. **The copy is free.** All pull requests may share one prelive database. No other check and no migration runs on it at the same time. Afterwards it is reset.
 5. **The copy is like live where it matters.** It holds as many made-up rows as live will hold in a year. A simulator answers as slowly as the real service does.
@@ -30,15 +30,17 @@ The question: is the app fast enough in the busiest hour we expect?
 
 1. **Agree on three numbers** with {{OWNER}}: the calls per second in the busiest hour, the slowest acceptable answer, and the most calls of one run. Without real figures, take the expected users of that hour, times the calls of one visit, divided by 3600.
 2. **Copy** [load-test.js](../templates/load-test.js) to `checks/load/`. Replace its list of calls by the app's three to five main ones, with their shares. Say for each what a right answer holds, taken from the requirement.
-3. **Install [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/)** on the machine that sends. It is no package of the app. The first use of k6 or ZAP sets its row in [ecosystem.md](../architecture/ecosystem.md) to "In use" and adds its supplier there.
-4. **Run it** with `KIND=load`. It takes 35 minutes: 5 at half the rate, then 30 at the full rate.
-5. **Count.** `accepted_writes` in the summary equals the new rows in the copy's database.
-6. **Read the summary.** Exit code 0 means that every limit held. If `dropped_iterations` fails, the sending machine was too weak. The run then says nothing about the app.
+3. **Install [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/)** on the machine that sends. It is no package of the app. In a thread, the environment must allow `github.com` with its release files, or `dl.k6.io`. Where neither is allowed, k6 is built from its source: `git clone https://github.com/grafana/k6`, then `GOFLAGS=-mod=vendor go build`. The first use of k6 or ZAP sets its row in [ecosystem.md](../architecture/ecosystem.md) to "In use" and adds its supplier there.
+4. **Try it with `RATE=1`** for five minutes, then stop it by hand. This shows whether the calls arrive at all. In a thread they pass the environment's proxy, which has a speed and limits of its own. Nobody has measured them yet. When the figures of a run went through a proxy, the result says so.
+5. **Run it** with `KIND=load`. It takes 35 minutes: 5 at half the rate, then 30 at the full rate. An app with few calls needs longer: each measured step holds at least 300 calls, and the script lengthens it. With fewer, one failed call would decide the result.
+6. **Add no other options.** With `--no-thresholds`, k6 checks no limit and does not stop at a wrong answer. Such a run does not count.
+7. **Count.** `accepted_writes` in the summary equals the new rows in the copy's database.
+8. **Read the summary.** Exit code 0 means that every limit held. If `dropped_iterations` fails, the sending machine was too weak. The run then says nothing about the app.
 
 | Limit | Starting value |
 |---|---|
 | 95 of 100 answers | Within 1 second |
-| Answers that fail or are refused | Fewer than 1 in 100 |
+| Answers that fail or are refused, both together | Fewer than 1 in 100 |
 | Wrong answers | None |
 | Accepted writes that are missing in the database | None |
 
@@ -50,8 +52,8 @@ The question: where does the app break, and does it break safely? It runs only a
 
 ISO/IEC/IEEE 29119-1 names two ways to stress an app: more load than expected, and fewer resources than needed. This recipe does the first. The second is a row of recipe 4.
 
-1. **Run the same script** with `KIND=stress`. It goes to 2, 3, 4, 6, 8 and 10 times the busiest hour, two minutes each. Then it rests for 5 minutes and sends the normal rate again, also for 5 minutes.
-2. **Find the breaking point:** the first step whose line in the summary passes the time limit, or where 1 in 100 answers is refused or broken. "Not reached at 10 times" is a result too.
+1. **Run the same script** with `KIND=stress`. It goes to 2, 3, 4, 6, 8 and 10 times the busiest hour, two minutes each, or longer for an app with few calls (recipe 1, step 5). Then it rests for 5 minutes and sends the normal rate again, also for 5 minutes.
+2. **Find the breaking point:** the first step whose line in the summary passes the time limit, or where 1 in 100 answers is refused or broken (`refused_or_broken`). "Not reached at 10 times" is a result too.
 3. **Name the part that gave way first:** the database, a limit of the platform, or an outside service. The copy's logs show it.
 4. **Check how it broke.** *Refused* is a clear "not now" (status 429 or 503). *Broken* is an error or no answer within 10 seconds.
 5. **Count in equals count out.** `accepted_writes` equals the new rows. No task is left half done, and none was done twice.
@@ -76,7 +78,7 @@ The question: can somebody break in who really tries?
 
 **Who.** A person or a firm that did not build the app. A thread or a scanner prepares, and does not replace this person.
 
-1. **Prepare, by a Review thread.** Activities A6, A13 and A15 are done, and their findings have an end. The passive scan of [ZAP](https://www.zaproxy.org/docs/docker/baseline-scan/) runs on the copy. Its active scan attacks: it comes under the same rules as the person.
+1. **Prepare, by a Review thread.** Activities A6, A12, A13 and A15 are done, and their findings have an end. The passive scan of [ZAP](https://www.zaproxy.org/docs/docker/baseline-scan/) runs on the copy. Its active scan attacks: it comes under the same rules as the person.
 2. **Write the rules of engagement,** the agreement that NIST SP 800-115 asks for before a test. {{OWNER}} and the tester sign it; no thread does. It holds:
    - the address of the copy, the days and hours, and the tester's own addresses;
    - what is allowed, and what is not: no flood of calls, no tricks on people, no other customer of the platform, no live app;

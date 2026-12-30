@@ -6,6 +6,8 @@
 //
 // RATE is the number of calls per second in the busiest hour. MAX_REQUESTS is the most calls this run may send.
 // It asks /api/health first and sends nothing else unless the answer is "prelive". Exit code 0 means that every limit held.
+// Give k6 no other options: without its question (--no-setup) or with another plan (--vus, --duration) the script stops,
+// and with --no-thresholds the exit code says nothing.
 import http from 'k6/http';
 import { check } from 'k6';
 import exec from 'k6/execution';
@@ -16,7 +18,8 @@ import { Counter, Rate } from 'k6/metrics';
 const CALLS = [
   { share: 1, method: 'GET', path: '/api/health', body: null, right: (r) => r.json('env') === 'prelive' },
 ];
-const STEPS = [1, 2, 3, 4, 6, 8, 10]; // the stress test: times RATE, two minutes each
+const STEPS = [1, 2, 3, 4, 6, 8, 10]; // the stress test: times RATE, two minutes each, or longer (LEAST)
+const LEAST = 300; // calls in each measured step: with fewer, one failed call decides whether "1 in 100" holds
 
 const number = (name) => {
   const n = Number(__ENV[name]);
@@ -25,12 +28,16 @@ const number = (name) => {
 };
 const KIND = __ENV.KIND, BASE = (__ENV.BASE || '').replace(/\/+$/, '');
 if (!['load', 'stress'].includes(KIND)) throw new Error('KIND is load or stress');
-if (!/^https?:\/\/[^/]+$/.test(BASE)) throw new Error('BASE is the address of the prelive copy, without a path');
+if (!/^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(BASE)) throw new Error('BASE is the address of the prelive copy: https, host and perhaps port, nothing else');
+// The path follows BASE directly, so "@other.example" or ".other.example" would be another host.
+for (const c of CALLS) if (!c.path.startsWith('/')) throw new Error(`the path "${c.path}" must start with /`);
 const RATE = number('RATE'), LIMIT_MS = number('LIMIT_MS'), MAX_REQUESTS = number('MAX_REQUESTS');
 
+const perMinute = (times) => Math.ceil(RATE * times * 60);
+const atLeast = (minutes, times) => Math.max(minutes, Math.ceil(LEAST / perMinute(times)));
 const step = (times, startMinute, minutes) => ({
   executor: 'constant-arrival-rate', // sends at this rate however slowly the app answers
-  rate: Math.ceil(RATE * times * 60),
+  rate: perMinute(times),
   timeUnit: '1m',
   startTime: `${startMinute}m`,
   duration: `${minutes}m`,
@@ -41,10 +48,14 @@ const step = (times, startMinute, minutes) => ({
 const scenarios = {};
 if (KIND === 'load') {
   scenarios.warm_up = step(0.5, 0, 5);
-  scenarios.busy = step(1, 5, 30);
+  scenarios.busy = step(1, 5, atLeast(30, 1));
 } else {
-  STEPS.forEach((times, i) => (scenarios[`x${times}`] = step(times, i * 2, 2)));
-  scenarios.after = step(1, STEPS.length * 2 + 5, 5); // five minutes of rest, then the normal rate again
+  let start = 0;
+  for (const times of STEPS) {
+    scenarios[`x${times}`] = step(times, start, atLeast(2, times));
+    start += atLeast(2, times);
+  }
+  scenarios.after = step(1, start + 5, atLeast(5, 1)); // five minutes of rest, then the normal rate again
 }
 const planned = Object.values(scenarios).reduce((sum, s) => sum + s.rate * parseInt(s.duration, 10), 0);
 if (planned > MAX_REQUESTS) throw new Error(`this run would send ${planned} calls, more than MAX_REQUESTS (${MAX_REQUESTS})`);
@@ -52,6 +63,7 @@ if (planned > MAX_REQUESTS) throw new Error(`this run would send ${planned} call
 const wrong = new Counter('wrong_answers'); // the app said yes, and the answer was not right
 const refused = new Rate('refused'); // the app said clearly "not now": 429 or 503
 const broken = new Rate('broken'); // no answer in time, or an error that is no clear refusal
+const noYes = new Rate('refused_or_broken'); // both together: this is the one with the limit
 const accepted = new Counter('accepted_writes'); // compare it with the rows in the database after the run
 
 const thresholds = {
@@ -63,8 +75,8 @@ for (const name of Object.keys(scenarios)) {
   // Every step gets its line in the summary. Only the steps in `held` have a limit that can fail.
   const holds = held.includes(name);
   thresholds[`http_req_duration{scenario:${name}}`] = [holds ? `p(95)<${LIMIT_MS}` : 'p(95)>=0'];
-  thresholds[`refused{scenario:${name}}`] = [holds ? 'rate<0.01' : 'rate>=0'];
-  thresholds[`broken{scenario:${name}}`] = [holds ? 'rate<0.01' : 'rate>=0'];
+  thresholds[`refused_or_broken{scenario:${name}}`] = [holds ? 'rate<0.01' : 'rate>=0'];
+  for (const kind of ['refused', 'broken']) thresholds[`${kind}{scenario:${name}}`] = ['rate>=0'];
 }
 export const options = { scenarios, thresholds, setupTimeout: '30s', summaryTrendStats: ['med', 'p(95)', 'p(99)', 'max'] };
 
@@ -76,6 +88,7 @@ export function setup() {
     env = r.json('env');
   } catch { /* no JSON: not an answer of the app */ }
   if (r.status !== 200 || env !== 'prelive') exec.test.abort(`${BASE} does not say that it is prelive (status ${r.status}, env "${env}"). Nothing was sent.`);
+  return { env };
 }
 
 const total = CALLS.reduce((sum, c) => sum + c.share, 0);
@@ -84,7 +97,10 @@ const pick = () => {
   return CALLS.find((c) => (x -= c.share) < 0) || CALLS[0];
 };
 
-export default function () {
+export default function (data) {
+  // k6 can be told to skip setup() or to follow another plan, by a flag or by an environment setting. Then nothing is sent.
+  if (data?.env !== 'prelive') exec.test.abort('nobody asked whether this is prelive (--no-setup or K6_NO_SETUP). Nothing was sent.');
+  if (!scenarios[exec.scenario.name]) exec.test.abort('another plan than the agreed one (--vus, --duration, --iterations or K6_...). No call of the plan was sent.');
   const c = pick();
   const r = http.request(c.method, `${BASE}${c.path}`, c.body && JSON.stringify(c.body), {
     headers: { 'content-type': 'application/json' },
@@ -95,6 +111,7 @@ export default function () {
   const no = r.status === 429 || r.status === 503, yes = r.status >= 200 && r.status < 300;
   refused.add(no);
   broken.add(!no && !yes);
+  noYes.add(!yes);
   if (!yes) return;
   if (c.method !== 'GET') accepted.add(1);
   let right = false;
