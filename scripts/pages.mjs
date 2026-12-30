@@ -45,7 +45,7 @@ export const PAGES = [
   },
   {
     command: 'budget', file: 'budget.html', title: 'What it costs', asks: 'What do we pay, what may it rise to, and what must I approve?',
-    sources: [money.FILE], read: money.readBudget, errors: money.formErrors, html: budget.page,
+    sources: [money.FILE], read: money.readBudget, errors: money.formErrors, notes: money.notes, html: budget.page,
     now(q) {
       const { sum, unknown } = q.plans['Each month'], limit = q.limits.find((l) => l.on === 'Each month').cents;
       const amount = (cents) => `${(cents / 100).toFixed(cents % 100 ? 2 : 0)} ${q.currency}`;

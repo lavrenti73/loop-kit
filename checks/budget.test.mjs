@@ -202,7 +202,8 @@ function open(q, facts = FACTS) {
 
 test('NF-OPS37: the page says the plan, the limit and what waits, and draws both against one scale', () => {
   const at = open(budget(MIXED, PAID)), list = at.find('#list').innerHTML, map = at.find('#map').innerHTML;
-  assert.equal(at.find('#title').textContent, 'The plan is $8 a month');
+  assert.equal(at.find('#title').textContent, 'The plan is at least $8 a month');
+  assert.equal(open(budget()).find('#title').textContent, 'The plan is $5 a month');
   assert.equal(at.find('#lead').textContent, '1 price is missing in that sum. Your limit is $25. One-time costs: $300 in all. 4 points wait for your decision.');
   for (const { id = 'COST-1' } of MIXED) assert.ok(list.includes(`id="${id}"`), id);
   assert.deepEqual([...map.matchAll(/data-go="(COST-\d)"/g)].map((x) => x[1]), ['COST-2', 'COST-7', 'COST-3', 'COST-1'], 'only what is paid again and again');

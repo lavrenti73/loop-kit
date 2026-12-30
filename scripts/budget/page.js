@@ -59,7 +59,7 @@
     empty: () => '',
     head({ ALL }) {
       const waits = ALL.filter((x) => x.waits).length, plan = D.plans['Each month'], once = D.plans['One time'];
-      $('#title').textContent = plan.sum || !plan.unknown ? `The plan is ${money(plan.sum)} a month` : 'No price is known yet';
+      $('#title').textContent = plan.sum || !plan.unknown ? `The plan is ${plan.unknown ? 'at least ' : ''}${money(plan.sum)} a month` : 'No price is known yet';
       const limit = ALL.find((x) => x.kind === 'limit' && x.on === 'Each month');
       $('#lead').textContent = [
         plan.sum && plan.unknown ? `${many(plan.unknown, 'price')} ${plan.unknown === 1 ? 'is' : 'are'} missing in that sum.` : '',

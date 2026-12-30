@@ -9,6 +9,7 @@ Currency: USD
 - **One row per cost**, in section 3. A cost is anything that somebody pays, or would pay without a free plan: a subscription, a cloud service, calls to a model, a device, an audit by a person.
 - **Prices stand only here.** The list of tools names no price. The column "Tools" names the tools by their ID (`TOOL-n` of `docs/architecture/ecosystem.md`), or `none`. Each tool in use or on trial stands in at least one row, also when it is free.
 - **Paid.** `Each month`, `Each year` or `One time`. A yearly amount counts as one twelfth in the monthly plan.
+- **One bill for several projects.** Write the share of this project, and say under "Basis" how the bill was cut. Otherwise each project counts the whole bill.
 - **Planned.** The amount that we expect, for one payment. `Not known` is an honest answer; `0` means free.
 - **At most.** The amount at which something stops the spending by itself. `No cap` when nothing does. "What stops it" says what that is.
 - **Basis.** Where the planned amount comes from. It starts with `List price`, `Estimate`, `Contract` or `Invoice`. An estimate says whose it is. List prices are without tax.
