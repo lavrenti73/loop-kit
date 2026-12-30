@@ -71,7 +71,7 @@ echo "In conflict:"; git diff --name-only --diff-filter=U
 5. **Settings.** Keep every value in `loop.config.json` that the project set. New options keep the kit's default. Team mode stays as it is. If it is on, copy `docs/templates/claims.yml` and `docs/templates/reconciler.yml` over their copies in `.github/workflows/`, and keep the project's cron.
 6. **Moved files.** Follow section 3a.
 7. **Record the state.** Set `"kit": { "commit": "<the full id after 'to' in the script's output>" }` at the top level of `loop.config.json`. The next update starts there.
-8. **Door of roses.** Add the kit's exact version of `@mermaid-js/tiny` to the development dependencies and run `npm install`. Then run `npm run roses -- --notes`. Give each drawing it names the line `Zooms in on:` ([diagrams.md](../architecture/diagrams.md) s. 2).
+8. **Door of roses.** Add the kit's exact version of `@mermaid-js/tiny` to the development dependencies and run `npm install`. Then run `npm run roses -- --notes`. Give each drawing it names the line `Zooms in on:` ([diagrams.md](../architecture/diagrams.md) s. 2). A norm that applies and has no clause map is work for step NL2 of `norms.md`, not for the update. Gate G1 also fails for a norm, harm or risk that a specification names and no document defines. Correct the name, or add the row.
 9. **Testing questions.** An update keeps the project's answers and brings new questions of the kit as "Not asked yet". Run `npm run questions`; it names each row that breaks the form. If the project has no page yet, publish it (SETUP.md, step 9). If its first two issues of kind `release` do not exist, open them as that step says: one for the questions, one for the six methods of testing-strategy.md s. 4. An older issue names four: add the stress test, and split "Forced fault and restore" into its two rows. A decision already made stays. An app that already has real users has passed the date that starts both. There the coordinator asks {{OWNER}} for a date for each, one card per issue, and writes it in the issue. The work starts at the latest on that date.
 10. **Role questions.** The same holds for `docs/requirements/role-questions.md`, with `npm run role-questions`, its page and its issue "Answer the questions of each role". An app that already has real users gets a date for that issue in the same way. Specifications that are approved already need no line "Questions". The next one has it.
 11. **Outside reviews.** Publish the page of the types, once (SETUP.md, step 9). Reviews that are done keep their files and ids. A file in `docs/reviews/external/` must be a type, or start with a date and a type. `npm run outside-reviews` names each one that does not. A project with a type of its own gives it a row and a file with the head (README s. 7 there). The next review then starts with a read-back for the tickets about cloud settings (README s. 6, step 3).
@@ -107,6 +107,14 @@ npm run check
 ```
 
 All must pass, except what section 1 found failing before. Never skip or weaken a test to get there. No conflict marker may remain: `git diff --check HEAD | grep conflict` prints nothing.
+
+### 3b. The views of the architecture
+
+From the kit of 2026-12-30 on, the drawings belong to five views ([views.md](../architecture/views.md)). A project that has no DG-11 and DG-12 yet does this in the update's pull request:
+
+1. Fill DG-11 (places and lines), DG-12 (units, stores and calls), Table R of DG-4, and the scenarios of views.md s. 4.
+2. Read them from the code and from the platform's settings. What cannot be read there is "To set", never a guess.
+3. Move each region and jurisdiction that DG-4 names to DG-11.
 
 ## 4. What lies outside the repository
 

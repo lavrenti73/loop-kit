@@ -10,6 +10,7 @@ import { loadModel, idsIn, labelIds, labelsOf, diagrams, tables, ROOT } from './
 import { g1, g2, g3, g4, g5, g8, ratchet, split } from './trace/gates.mjs';
 import { FROZEN_SPECS, FROZEN_UNLABELLED, FROZEN_NOT_TRACED } from './trace/frozen.mjs';
 import { legacy, LEGACY_SPECS, LEGACY_CHECKS } from './trace/legacy.mjs';
+import { loadSources } from './trace/sources.mjs';
 import { matrix } from './trace/matrix.mjs';
 import { conformance, sqlOp, fetchOp } from './trace/recorder.mjs';
 import { opOf } from './trace/ops.mjs';
@@ -80,6 +81,12 @@ test('NF-OPS1: G1 fails for a requirement with no need, an unknown need, an unkn
   fails(g1(withReq(M, { derived: 'nothing' }), LG), /F001-R1 names no need/);
   fails(g1(withReq(M, { derived: 'F001-N99' }), LG), /F001-N99, which no decision record/);
   fails(g1(withReq(M, { derived: 'decision 9' }), LG), /decision 9, which F001's record/);
+  fails(g1(withReq(M, { derived: 'NORM-NOWHERE Art. 1' }), LG), /NORM-NOWHERE, which no document defines/);
+  const [norm] = loadSources(M).norms.keys();
+  assert.deepEqual(g1(withReq(M, { derived: norm }), LG).filter((x) => x.msg.includes(REQ)), [], 'a norm of the register is a source');
+  const { origins } = loadSources(M);
+  origins.get(REQ).sources = [{ kind: 'clause', id: `${norm} Art. 1`, file: '', line: 1, named: false }];
+  fails(g1(withReq(M, { derived: 'nothing' }), LG, { origins }), /F001-R1 names no need/);
   const c = copy(M); c.specs.push({ file: 'docs/specs/new-feature.md', requirements: [], diagrams: [], hasTable: false });
   fails(g1(c, LG), /no "Requirements" table/);
   const d = copy(M); d.needs.set('F001-N2', { ...M.needs.get('F001-N1'), id: 'F001-N2' });

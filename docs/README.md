@@ -28,4 +28,4 @@ One folder per life cycle process of ISO/IEC/IEEE 12207:2017. A file goes to the
 
 GitHub issues hold what changes daily: `check` ({{OWNER}}'s checks), `finding` (review findings, dismissed ones included), `run log` (weekly run), `ops change` (cloud settings).
 
-Templates for new files: [templates/](templates/) (decision record, specification, diagram, lesson, validation record, handoff, the load test, and the claim workflow of team mode).
+Templates for new files: [templates/](templates/) (decision record, specification, diagram, lesson, validation record, handoff, the load test, and the claim workflow of team mode). The five views of the architecture: [views.md](architecture/views.md), with a filled-in example, [architecture-example.md](templates/architecture-example.md).
