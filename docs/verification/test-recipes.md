@@ -30,7 +30,7 @@ The question: is the app fast enough in the busiest hour we expect?
 
 1. **Agree on three numbers** with {{OWNER}}: the calls per second in the busiest hour, the slowest acceptable answer, and the most calls of one run. Without real figures, take the expected users of that hour, times the calls of one visit, divided by 3600.
 2. **Copy** [load-test.js](../templates/load-test.js) to `checks/load/`. Replace its list of calls by the app's three to five main ones, with their shares. Say for each what a right answer holds, taken from the requirement.
-3. **Install [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/)** on the machine that sends. It is no package of the app.
+3. **Install [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/)** on the machine that sends. It is no package of the app. The first use of k6 or ZAP sets its row in [ecosystem.md](../architecture/ecosystem.md) to "In use" and adds its supplier there.
 4. **Run it** with `KIND=load`. It takes 35 minutes: 5 at half the rate, then 30 at the full rate.
 5. **Count.** `accepted_writes` in the summary equals the new rows in the copy's database.
 6. **Read the summary.** Exit code 0 means that every limit held. If `dropped_iterations` fails, the sending machine was too weak. The run then says nothing about the app.
