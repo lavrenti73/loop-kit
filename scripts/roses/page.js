@@ -771,8 +771,9 @@
       ? `<a target="_blank" rel="noopener" href="${esc(`${D.repo}/commit/${D.commit}`)}">${commit}</a>`
       : commit;
     document.title = `Door of roses: ${D.app}`;
+    const home = D.home ? `<a href="${esc(D.home)}">All pages</a> · ` : '';
     $('#meta').innerHTML =
-      `${esc(D.app)} · ${D.nodes.length} items, ${D.links.length} links, ` +
+      `${home}${esc(D.app)} · ${D.nodes.length} items, ${D.links.length} links, ` +
       `${D.views.length} drawings · ${reach.length} of ${rows.length} requirements reach code · built from ` +
       `${built}${D.changed ? ', with changes not committed' : ''}`;
     if (D.notes.length) {

@@ -13,6 +13,37 @@ Method in full: [risk-management.md](risk-management.md); short form: rules sect
 - **Changes.** A thread updates ratings, controls, "Last review" and "Next review" in a docs-only commit to `main`. Only the accepting authority changes "Accepted by".
 - **States.** `Proposed` (rated, no decision), `Treating` (an action is open), `Accepted` (residual accepted), `Closed` (with date and reason).
 
+## In plain words
+
+{{OWNER}} reads the register as one web page: `npm run risks`, or with all pages `npm run pages` ([README.md](../README.md), "Files for threads, pages for people"). The page shows these sentences first and the row of the register below them.
+
+- The thread that adds a risk adds its line here, in the same commit. At most 20 words a cell, no file name and no ID.
+- "What it would mean" says what {{OWNER}} or a user would notice, not which part fails.
+- A change of a row that changes its meaning changes its line too.
+
+| ID | In plain words | What it would mean |
+|---|---|---|
+| RSK-1 | Timed jobs cannot be tried out before they go live | A nightly job runs late or not at all, and we see it within a week |
+| RSK-2 | The test copies of the app stop working for a reason at the hosting company | Changes go live without the last test, unless you say no |
+| RSK-3 | Code that nobody has read yet runs while a test copy is built | It could copy a key and change the live app |
+| RSK-4 | Your accounts open with a password alone | Someone with a stolen password could change the app, read or delete its data, or spend your credit |
+| RSK-5 | The guest list of the app is wider than you think | A person you invited for something else can also open the app |
+| RSK-6 | The maker of the AI model withdraws the version that the app uses | The AI functions stop until someone picks a newer version |
+| RSK-7 | The app pays for the same thing again and again, or a price goes up | You spend more than you agreed to before anyone sees it |
+| RSK-8 | Data is lost, and nobody notices for a month | It cannot be brought back, because no copy exists outside the hosting company |
+| RSK-9 | You are the only person who can decide, pay and sign in | When you are away, work waits, and paid functions stop when the credit is used up |
+| RSK-10 | There are so many working rules that a Claude thread overlooks one | A check is skipped, and nobody knows |
+| RSK-11 | The AI that builds and the AI that checks come from the same maker | Both may overlook the same mistake, and it goes live |
+| RSK-12 | Tests use a stand-in for the AI, never the real one | You see an odd or empty answer of the AI in the live app first |
+| RSK-13 | The drawings of the system no longer match what was built | People and threads decide from a wrong picture |
+| RSK-14 | Claude threads can write to the live system | A mistake, or a trick hidden in a text they read, could delete or change real data |
+| RSK-15 | Two people of the team work under one name, or take work from each other | Work is done twice, or thrown away |
+| RSK-16 | The lock against double work in the team is not switched on | Two versions of the same requirement go live together |
+| RSK-17 | The helper that looks for conflicts in the team cries wolf, or stops unnoticed | A real conflict between two people's texts is overlooked |
+| RSK-18 | A thread hands its work on in a short note, and something is missing from it | The next thread repeats work, or breaks a choice it cannot see |
+| RSK-19 | An AI of another maker reads the project for a review | Its maker could keep or pass on what it read |
+| RSK-20 | The coordinator approves a change that was yours to decide | A screen, a price rule or a permission goes live without your word |
+
 ## Register
 
 | ID | Cat | Risk: cause, event, effect | Source | Obj. | S | O | D | AP | How we would notice | Controls in place | Treatment: option, action, owner, due | Accepted by | Review | Triggers for an early review | Last review | Next review | State |

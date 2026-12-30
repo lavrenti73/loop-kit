@@ -44,6 +44,9 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.checks/questions.mjs | C1.Threads | Reads the testing questions, the methods, the harms and the risks; says which rows break the form | `file:checks/questions.mjs` |
 | C3.scripts/role-questions.mjs | C1.Threads | Writes the questions of each role, the gaps and the conflicting wishes as a web page; its page parts are in `scripts/role-questions/`, the shared ones in `scripts/page/` | `file:scripts/role-questions.mjs` |
 | C3.checks/role-questions.mjs | C1.Threads | Reads the questions of each role and compares their answers with the tests, the feature register and the specifications; says which rows break the form | `file:checks/role-questions.mjs` |
+| C3.scripts/risks.mjs | C1.Threads | Writes the risk register as a web page; its page parts are in `scripts/risks/`, the shared ones in `scripts/page/` | `file:scripts/risks.mjs` |
+| C3.checks/risks.mjs | C1.Threads | Reads the risk register with the scales and the priority table of its method; says which rows break the form | `file:checks/risks.mjs` |
+| C3.scripts/pages.mjs | C1.Threads | The list of all pages for people; writes them and their start page into one folder; the parts of the start page are in `scripts/pages/` | `file:scripts/pages.mjs` |
 | C3.scripts/page.mjs | C1.Threads | What the commands that write a web page share: the state of the repository, and the template | `file:scripts/page.mjs` |
 | C3.checks/lessons.mjs | C1.GitHub | The lessons index check | `file:checks/lessons.mjs` |
 | C3.checks/handoffs.mjs | C1.GitHub | The handoff check: fixed form and word limit of each file in `docs/handoffs/` | `file:checks/handoffs.mjs` |

@@ -16,6 +16,8 @@
     "roses": "node --disable-warning=ExperimentalWarning scripts/roses.mjs",
     "questions": "node --disable-warning=ExperimentalWarning scripts/questions.mjs",
     "role-questions": "node --disable-warning=ExperimentalWarning scripts/role-questions.mjs",
+    "risks": "node --disable-warning=ExperimentalWarning scripts/risks.mjs",
+    "pages": "node --disable-warning=ExperimentalWarning scripts/pages.mjs",
     "mutate": "node scripts/mutate.mjs",
     "pr:gates": "node scripts/pr-gates.mjs",
     "claim": "node scripts/claim.mjs",

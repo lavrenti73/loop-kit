@@ -4,7 +4,7 @@ A non-functional requirement says how well, how safely or at what cost the app w
 
 Rows that a norm requires name it in the "Was" column (`NORM-GDPR Art. 30`), from the NFR loop of [norms.md](norms.md). Areas: NF-SEC (threat rows), NF-OPS (operations and the loop's tools), NF-PRE (prelive), NF-COST, NF-DATA, NF-SAFE, NF-UI, NF-A11Y, NF-PRIV, NF-AI, NF-LIC.
 
-The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS32 and NF-PRE1 to NF-PRE5 come with the kit: they hold the loop's own tools to account. Keep them.
+The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS32, NF-OPS35, NF-OPS36 and NF-PRE1 to NF-PRE5 come with the kit: they hold the loop's own tools to account. Keep them.
 
 ## Security: the threat model's rows
 
@@ -65,6 +65,8 @@ The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS32 and NF-PRE1 to NF-PRE5 come wi
 | NF-OPS30 | vv-method s. 12, Door of roses | {{OWNER}} can follow each requirement from its need to its code on one page | `npm run check` fails when the map leaves out a need, a requirement, an NF or threat row or a component of the catalogues, holds a link that points nowhere, or misses a kind of link on the made-up project of the test | C3.scripts/roses.mjs, C3.checks/trace | Test |
 | NF-OPS31 | test-questions.md s. 1 and 4 | {{OWNER}} can read on one page what the checks prove and what they do not, and answer it | `npm run check` and `npm run trace` fail when a question has an unknown answer, no evidence for "Proven", an ID given twice, a harm or risk that does not exist, or says "Proven" while its harm is open; or when the page leaves out a question or a method, or shows a text of the project as code | C3.scripts/questions.mjs, C3.checks/questions.mjs | Test |
 | NF-OPS32 | role-questions.md s. 1, 3 and 5 | {{OWNER}} can read on one page which questions of each role the data answers, today and with the approved designs, and take them into a talk | `npm run check` and `npm run trace` fail when a question says "Yes" for today and no running test names it, when a design counts whose feature is not at M3, when an answer lacks its field or its reason, or when a gap or a specification names a question that does not exist; or when the page leaves out a question, a gap or a conflict, shows a text of the project as code, or puts an answer on the interview sheet | C3.scripts/role-questions.mjs, C3.checks/role-questions.mjs | Test |
+| NF-OPS35 | risk-management.md s. 9; risk-register.md | {{OWNER}} can read on one page, in plain words, what can go wrong, which risks wait for a decision, and what protects the app today | `npm run check` and `npm run trace` fail when a row has an ID given twice, a rating outside 1 to 10, a priority that differs from the table of the method, an unknown state, an acceptance without a name or an accepted C; or when the page leaves out a risk, puts one that waits for {{OWNER}} elsewhere, or shows a text of the project as code | C3.scripts/risks.mjs, C3.checks/risks.mjs | Test |
+| NF-OPS36 | docs/README.md, Files for threads, pages for people | {{OWNER}} finds every page behind one link, and sees there what waits for a decision | `npm run check` fails when a folder of `scripts/` with a page has no row in `PAGES`, a row names a command or a source that does not exist, the start page leaves out a page or a count, a page does not lead back, or one file that breaks its form does not stop all pages | C3.scripts/pages.mjs | Test |
 
 ## Prelive
 

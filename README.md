@@ -20,6 +20,7 @@ A template repository for building an app with a Claude coordinator project and 
 | Prelive (Cloudflare) | `packages/cloudflare/prelive.md`, `prelive/`, `packages/cloudflare/checks/prelive-*.mjs` | Worker Previews bound to prelive D1 and R2 in the EU, guarded from `main` |
 | Checks | `checks/`, `scripts/` | Trace gates G1 to G8, PR gates (report and G7 diagram gate), lessons index check, two-way mutation, jitter runner, Semgrep rules, start-up check in Cloudflare's runtime. Option: write protection per operation |
 | Door of roses | `scripts/roses.mjs`, `scripts/roses/`, `checks/trace/map.mjs` | A clickable map of every requirement: need, architecture, drawings, code and checks, on one page made from the project's own files |
+| Pages for people | `scripts/pages.mjs`, `scripts/risks/`, `scripts/questions/`, `scripts/role-questions/` | The owner's start page with every page behind it: what can go wrong, what each person wants to know, what the checks prove, Door of roses. Made from the files of `docs/`, never edited by hand |
 | Workflows | `.github/workflows/` | Check (by hand), PR gates, PR security, daily advisory watch, nightly check |
 | Team mode (off by default) | `docs/team-guide.md`, `docs/team-work.md`, `scripts/claim.mjs`, `checks/claims.mjs`, `docs/templates/claims.yml` | One holder per requirement and per resource that Git cannot merge; stalled claims can be taken over; a holder that lost its claim cannot merge |
 | Great Reconciler and sync (team mode) | `docs/team-work.md` s. 9 and 10, `scripts/reconcile.mjs`, `checks/reconcile.mjs`, `docs/templates/reconciler.yml` | Three times per working day: pings holders of stalled claims and reports conflicts in issues, which go to the owner only when the people cannot solve them; tells each coordinator what changed since its last sync |
@@ -57,6 +58,8 @@ Change the loop here first, by pull request. Apps made earlier do not follow on 
 | `npm run roses` | Writes Door of roses, the clickable trace map, to `dist/door-of-roses.html`; `-- --notes` lists what it cannot place |
 | `npm run questions` | Writes the testing questions and the role of each method as a web page, `dist/test-questions.html`; `-- --notes` lists what to look at |
 | `npm run role-questions` | Writes the questions of each role, and whether the data answers them, as a web page, `dist/role-questions.html`; `-- --notes` lists what to look at |
+| `npm run risks` | Writes the risk register as a web page, `dist/risks.html`; `-- --notes` lists what waits for the owner and which reviews are late |
+| `npm run pages` | Writes all pages for people, with their start page, to `dist/pages/` |
 | `npm run pr:gates -- --pr <n>` | Runs the PR gates on one pull request |
 | `npm run claim -- status` | Team mode: lists who holds what; `take`, `wait`, `release` and the others are in `docs/team-work.md` section 4 |
 | `npm run reconcile -- changes --since <commit>` | Team mode: what changed on `main` since a sync, grouped by who must be told; `run`, `report` and the others are in `docs/team-work.md` section 10 |

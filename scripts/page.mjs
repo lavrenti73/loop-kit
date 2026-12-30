@@ -1,4 +1,4 @@
-// What the commands that write a web page for a person share (`npm run roses`, `questions`, `role-questions`): the state of the
+// What the commands that write a web page for a person share (`npm run pages` names them): the state of the
 // repository, and a template whose parts are filled in so that no text of the project can end the script it stands in.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -49,7 +49,7 @@ export function assemble(folder, data, more = {}) {
   return part('page.html').replace(/<!--PART:(\w+)-->/g, (_, name) => parts[name]);
 }
 
-/** A page of questions: the shared style and script of scripts/page/, then the page.js of the folder. */
+/** A page with a list: the shared style and script of scripts/page/, then the page.js of the folder. */
 export function questionPage(folder, data) {
   const text = (name, from = import.meta.url) => readFileSync(new URL(name, from), 'utf8');
   return assemble(folder, data, {
