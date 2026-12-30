@@ -9,7 +9,7 @@
 // The night run after a day, its tests and the minutes are read for any day. The other figures describe this moment, so an older
 // missing day leaves them empty. A figure that could not be read leaves its cells empty, is named, and gives exit code 1.
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isMain } from './is-main.mjs';
 import * as f from '../checks/figures.mjs';
@@ -55,7 +55,8 @@ function night(gh, { day, from, to }, warn) {
 
 const reason = (e) => String(e.stderr || e.message).trim().split('\n').at(-1);
 
-/** The new rows for figures.csv, oldest first, and what could not be read. `gh(path)` gives the text of an address. */
+/** The new rows for figures.csv, oldest first; the older rows whose night run was still going and has ended since; and what
+ *  could not be read. `gh(path)` gives the text of an address. */
 export function count({ root, gh, now, timeZone }) {
   const problems = [], warn = (text) => problems.push(text), read = f.readFigures(root), yesterday = f.plus(f.dayOf(now, timeZone), -1);
   const errors = f.formErrors(read);
@@ -68,20 +69,26 @@ export function count({ root, gh, now, timeZone }) {
   const isPrivate = last < yesterday && attempt('whether the repository is private', () => ({ is: JSON.parse(gh(REPO)).private })).is;
   // The night of a day ends when that day is counted, on the next morning. Each night starts where the one before ended, so
   // no run falls between two of them, however late GitHub starts it. A missing day ends at the hour of this count.
-  let from = Date.parse(read.figures.rows.at(-1)?.counted_at);
+  const end = (row) => (row?.counted_at ? Date.parse(row.counted_at) - (Date.parse(f.plus(f.dayOf(row.counted_at, timeZone), -1)) - Date.parse(row.date)) : NaN);
+  const start = (before, to) => (before < to ? before : to - DAY);
+  const mended = read.figures.rows.flatMap((row, i, all) => {
+    if (row.night_run !== 'unfinished') return [];
+    const to = end(row), cells = attempt(`the night run after ${row.date}`, () => night(gh, { day: row.date, from: start(end(all[i - 1]), to), to }, warn));
+    return cells.night_run && cells.night_run !== 'unfinished' ? [{ ...row, ...cells }] : [];
+  });
+  let before = end(read.figures.rows.at(-1));
   for (let day = f.plus(last, 1); day <= yesterday; day = f.plus(day, 1)) {
     const to = now - (Date.parse(yesterday) - Date.parse(day));
-    if (!(from < to)) from = to - DAY;
     rows.push({
       date: day, counted_at: new Date(now).toISOString().replace(/\.\d+/, ''),
-      ...attempt(`the night run after ${day}`, () => night(gh, { day, from, to }, warn)),
+      ...attempt(`the night run after ${day}`, () => night(gh, { day, from: start(before, to), to }, warn)),
       ...(isPrivate && attempt(`the minutes of the checks of ${day}`, () => {
         const minutes = f.billedMinutes(runsOf(gh, 'actions/runs', day, timeZone).flatMap((r) => every(gh, `actions/runs/${r.id}/jobs?filter=all`, 'jobs')));
         if (minutes === null) warn(`the minutes of the checks of ${day}: a check is still running`);
         return { check_minutes: minutes ?? '' };
       })),
     });
-    from = to;
+    before = to;
   }
   if (rows.length) {
     Object.assign(rows.at(-1), attempt('the findings', () => {
@@ -101,19 +108,27 @@ export function count({ root, gh, now, timeZone }) {
       };
     }));
   }
-  return { rows, problems };
+  return { rows, mended, problems };
 }
 
 /** One row as a line of the file. */
 export const line = (row) => f.COLUMNS.map((c) => row[c] ?? '').join(',');
 
+/** The file with the mended rows in their places and the new ones at its end. */
+export function merged(text, mended, rows) {
+  const lines = text.trimEnd().split('\n');
+  for (const r of mended) lines[r.line - 1] = line(r);
+  return `${[...lines, ...rows.map(line)].join('\n')}\n`;
+}
+
 if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args.some((a) => a !== '--dry-run')) { console.error('usage: npm run count-figures [-- --dry-run]'); process.exit(2); }
   const gh = (path) => execFileSync('gh', ['api', path], { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 << 20, stdio: ['ignore', 'pipe', 'pipe'] });
-  const { rows, problems } = count({ root: ROOT, gh, now: Date.now(), timeZone: CONFIG.app.timeZone });
-  const text = rows.map((r) => `${line(r)}\n`).join('');
-  if (args.length) process.stdout.write(text); else if (text) appendFileSync(join(ROOT, f.FILE), (readFileSync(join(ROOT, f.FILE), 'utf8').endsWith('\n') ? '' : '\n') + text);
+  const { rows, mended, problems } = count({ root: ROOT, gh, now: Date.now(), timeZone: CONFIG.app.timeZone });
+  if (args.length) process.stdout.write([...mended, ...rows].map((r) => `${line(r)}\n`).join(''));
+  else writeFileSync(join(ROOT, f.FILE), merged(readFileSync(join(ROOT, f.FILE), 'utf8'), mended, rows));
+  for (const r of mended) console.error(`the night run after ${r.date} has ended since: ${r.night_run}`);
   console.error(rows.length ? `${rows.length === 1 ? 'one day' : `${rows.length} days`} counted, up to ${rows.at(-1).date}` : 'yesterday is counted already; to count it again, take its row out first');
   for (const p of problems) console.error(`NOT COUNTED ${p}`);
   if (problems.length) process.exitCode = 1;

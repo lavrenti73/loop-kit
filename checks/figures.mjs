@@ -43,6 +43,7 @@ export function formErrors({ figures, daily }) {
       else if (r.date <= last) say(`${r.date} does not come after ${last}`);
       last = r.date;
       for (const c of columns) if (!NAMED.has(c) && !/^(\d+(\.\d+)?)?$/.test(r[c])) say(`"${r[c]}" under ${c} is no number`);
+      if (file === FILE && r.counted_at && Number.isNaN(Date.parse(r.counted_at))) say(`"${r.counted_at}" under counted_at is no time`);
       if (file === FILE && r.night_run && !NIGHT.includes(r.night_run)) say(`"${r.night_run}" is no result of a night run`);
       if (file === FILE && !/^((none|\d+( \d+)*))?$/.test(r.highs_before_live)) say(`"${r.highs_before_live}" is no list of issue numbers`);
     }

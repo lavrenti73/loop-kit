@@ -26,7 +26,7 @@ Totals of the project's issues, one row per day. Rules: [rules.md](../../rules.m
 
 | Columns | Read from | Limits |
 |---|---|---|
-| `night_run` | The scheduled run of `nightly.yml` in the night after that day: started after the count before, up to this count. Its first attempt; of two runs, the bad one | `green`, `test failed`, `cut off`, `other step failed`, `failed for a cause not read`, `unfinished` (still running at the count) or `missing` |
+| `night_run` | The scheduled run of `nightly.yml` in the night after that day: started after the count before, up to this count. Its first attempt; of two runs, the bad one | `green`, `test failed`, `cut off`, `other step failed`, `failed for a cause not read`, `unfinished` (still running at the count; the next count reads it again) or `missing`. A count made before the hour of the night run finds none and writes `missing`; that run then belongs to the next row |
 | `tests`, `tests_failed`, `tests_skipped`, `test_minutes` | The sums that Node's test runner prints in the log of that run | Tests of another runner are not in it. GitHub deletes a log after some time (90 days unless changed) |
 | `own_findings`, `own_findings_open` | The rows of the issues "Review findings: …" ([code-checks.md](../../verification/code-checks.md), "Register"). Open: the cell "End" does not start with fixed, accepted, dismissed, refuted or unproven | A finding that nobody wrote into such a table is missing |
 | `past_own_review`, `past_unsorted` | The issues that `findings.csv` names, by their labels | See below |
