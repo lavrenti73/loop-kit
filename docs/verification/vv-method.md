@@ -146,7 +146,7 @@ The gates above skip detailed design, except for the order of calls (G5). The fu
 
 One page that shows every requirement with its whole chain: need, requirement, architecture, design, code and checks. The name joins DOORS and Rational Rose, two tools that kept such links. `npm run roses` writes it to `dist/door-of-roses.html`, one file that Git ignores. The daily count publishes it for {{OWNER}} ([progress](../operations/progress/README.md)).
 
-**Where it comes from.** `checks/trace/map.mjs` reads the same model as the gates, and every Mermaid drawing under `docs/architecture/`. Nothing is written for the map alone, except one line per drawing. The browser turns the Mermaid text into pictures. The page carries the library for this, `@mermaid-js/tiny`, an exact development dependency, so a drawing needs no other address. That library draws no mindmap, no architecture diagram and no KaTeX formula. If a drawing's text has an error, the page names the error.
+**Where it comes from.** `checks/trace/map.mjs` reads the same model as the gates, and every Mermaid drawing under `docs/architecture/`. Nothing is written for the map alone, except one line per drawing. The browser turns the Mermaid text into pictures. The page carries the library for this, `@mermaid-js/tiny`, an exact development dependency, so a drawing needs no other address. The page itself asks no other address either: it uses the reader's own fonts, and its policy refuses pictures and styles from outside. That library draws no mindmap, no architecture diagram and no KaTeX formula. If a drawing's text has an error, the page names the error.
 
 **What a project's files must hold:**
 
@@ -172,6 +172,8 @@ One page that shows every requirement with its whole chain: need, requirement, a
 | container | Its components have anchors, and none is a C3 with code |
 | person | No component has an anchor; it is verified by Inspection, Demonstration or Analysis |
 | none | None of these |
+
+A red cell of the matrix is a missing link. The buttons above it keep only the rows that break at one stop. The Code column counts by the same rule: the files of C3 components. A row that stops at a container shows the container's file on its own page, marked as weaker.
 
 `npm run roses -- --notes` lists what the map cannot place, such as a drawing without `Zooms in on:`. It reports and blocks nothing.
 
