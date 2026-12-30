@@ -1,11 +1,12 @@
 # The questions of each role, answered by the data, with one page for a person
 
-Thread: "Find places for the tests in The Loop". Status: asked for by the kit's owner on 2026-12-30; prepared on the coordinator's word. It takes effect with the merge of its pull request.
+Thread: "Find places for the tests in The Loop". Status: asked for by the kit's owner on 2026-12-30; prepared on the coordinator's word. It took effect with [PR 31](https://github.com/lavrenti73/loop-kit/pull/31).
 
 ## The kit owner's words
 
 - 2026-12-30, 09:07 CET, on what the kit should take from the first project of the loop: "the two question-based approaches (including the nice HTML pages for humans)". The first of the two: "Every role's questions: Can our data answer what a customer, an agent, finance or the DPO wants to know?"
 - 2026-12-30, 09:23 CET: "md files in github are for threads (AI) - the html pages are for humans."
+- 2026-12-30, 11:20 CET, on the card "Merge step 3, so every new project gets the questions of each role?": "Merge it".
 
 The second approach, the testing questions, came with [PR 29](https://github.com/lavrenti73/loop-kit/pull/29).
 
@@ -25,6 +26,8 @@ The second approach, the testing questions, came with [PR 29](https://github.com
 6. **The page is made from the file** by `npm run role-questions`. It gives the questions of one role as an interview sheet, without the answers. Not chosen: a page written by hand.
 
 ## Choices beyond the decisions, to confirm
+
+The card did not name these choices one by one. The owner may still correct any of them.
 
 - **Eight roles and 62 questions** as the start: User, Owner, Support, Product, Finance, Data protection, Security and operations, Auditor. A role that the app does not have is struck with one line.
 - **Six conflicts of wishes** come with the kit, each with a proposal. They are Claude's and no legal advice.
