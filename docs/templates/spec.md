@@ -34,6 +34,8 @@ Kind: F or NF. "Derived from": need IDs, "decision n", or "Claude's choice". "Ve
 
 New or changed rows of `docs/architecture/components.md`.
 
+New or ended tools and suppliers: rows of `docs/architecture/ecosystem.md`, or "none".
+
 ## 6. Sequence diagrams
 
 One per interaction that crosses two or more containers or an outside system. Participants are catalogue IDs. Each message starts with an operation key of `checks/trace/ops.mjs`.

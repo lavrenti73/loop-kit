@@ -17,6 +17,7 @@
     "questions": "node --disable-warning=ExperimentalWarning scripts/questions.mjs",
     "role-questions": "node --disable-warning=ExperimentalWarning scripts/role-questions.mjs",
     "outside-reviews": "node --disable-warning=ExperimentalWarning scripts/outside-reviews.mjs",
+    "ecosystem": "node --disable-warning=ExperimentalWarning scripts/ecosystem.mjs",
     "mutate": "node scripts/mutate.mjs",
     "pr:gates": "node scripts/pr-gates.mjs",
     "claim": "node scripts/claim.mjs",

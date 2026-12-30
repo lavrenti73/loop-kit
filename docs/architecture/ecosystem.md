@@ -1,0 +1,83 @@
+# {{APP}}: ecosystem of tools and suppliers
+
+Every tool that builds {{APP}} and every service it runs on, once, with what it can reach. Then, per supplier, what happens if it closes, gets too expensive or changes its terms. Threads read this file. {{OWNER}} reads the page that `npm run ecosystem` makes from it (section 6).
+
+## 1. How to read and change it
+
+- **One row per tool.** A tool is anything outside this repository that the work or the app cannot do without: a program, a package, a service, a connection.
+- **State.** `In use`, `On trial`, `Planned` or `Ended`. A row stays when its tool ends; its number is never given again.
+- **Can change live.** `Yes` when the tool, or somebody who controls it, could change the live app or its data.
+- **Found as.** What names the tool in the repository: `package:<name>`, `action:<owner/name>`, `uvx:<name>`, `npx:<name>`, `download:<owner/name>`, `binding:<kind>` or `host:<name>`. `none` means that no file names it. Only the weekly run then finds out that it is missing or gone (section 5). The app's own address goes in the row of the tool that runs the app.
+- **Read.** The date on which somebody last compared the row with the tool itself: its settings, its rights, its supplier. `Not read yet` is an honest answer.
+- **No price.** Prices, plans and accounts of people do not stand here. They go in the project's budget, which names the tool by its ID.
+- **Credentials** are rows of the [inventory](../operations/credential-inventory.md); **risks** are rows of the [register](../risk/risk-register.md). This file only names them.
+
+Whoever brings in, changes or drops a tool changes its row **in the same change**. For a tool that code brings, that is the pull request of the code. For a service or a connection, it is a commit of documents on the day it is connected. A new supplier also gets its row in section 3.
+
+## 2. Tools
+
+### 2.1 Used to build
+
+| ID | Tool | Supplier | State | What for | Can change live | What it can reach | Data it sees, and where it lies | Credentials | Risks | Found as | Read |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| TOOL-1 | Claude project: threads, memory, files, pages | Anthropic | In use | Plans, writes, reviews and records the work; runs the scheduled tasks | Yes | The repository, and through TOOL-11 the cloud account | All of the repository, the chats, prelive data; live data when a thread reads it. With the supplier | CR-2, CR-4, CR-5 | RSK-9, RSK-10, RSK-11, RSK-14, RSK-18 | `none` | Not read yet |
+| TOOL-2 | GitHub: repository, issues, workflows | GitHub | In use | Keeps the code, the documents, the tickets and the run logs; runs the checks | Yes | `main`, which deploys the live app | All of the repository and its issues; no app data. With the supplier | CR-5, CR-6 | RSK-4, RSK-14 | `none` | Not read yet |
+| TOOL-3 | GitHub's own actions: checkout, setup-node | GitHub | In use | Put the code and Node.js on the machine that runs a check | No | The machine of one run, and the token of that run | The repository, for the length of a run | CR-6 | None | `action:actions/checkout`, `action:actions/setup-node` | 2026-12-30 |
+| TOOL-4 | uv, and its action setup-uv | Astral | In use | Downloads and starts Semgrep | No | The machine that runs the checks | The repository, for the length of a run | CR-6 | None | `action:astral-sh/setup-uv` | 2026-12-30 |
+| TOOL-5 | npm registry | GitHub | In use | Delivers the packages; publishes the advisories that the daily watch reads | Yes | Every machine that installs. The lockfile holds a checksum of each package | The names of our packages. No code, no data | None | None | `none` | 2026-12-30 |
+| TOOL-6 | ESLint, with its list of known names | ESLint project | In use | Reads the code for mistakes, in `npm run check` | No | The machine that runs the checks | The code, on that machine | None | None | `package:eslint`, `package:@eslint/js`, `package:globals` | 2026-12-30 |
+| TOOL-7 | Mermaid, small edition | Mermaid project | In use | Draws the diagrams inside the page Door of roses | No | The browser that shows the page | The text of the diagrams, in that browser | None | None | `package:@mermaid-js/tiny` | 2026-12-30 |
+| TOOL-8 | Semgrep | Semgrep | In use | Runs the static security rules; its counters are switched off | No | The machine that runs the checks | The code, on that machine. The program itself comes from the Python registry PyPI | None | None | `uvx:semgrep` | 2026-12-30 |
+| TOOL-9 | Gitleaks | Gitleaks project | In use | Searches the commits of each pull request for secrets | No | The machine of one run | The commits, on that machine | None | None | `download:gitleaks/gitleaks` | 2026-12-30 |
+| TOOL-10 | Wrangler | Cloudflare | In use | Starts the app on a test machine and puts it live | Yes | The cloud account, with the token of the build | The code. No app data in a build | CR-1 | RSK-3 | `package:wrangler` | 2026-12-30 |
+| TOOL-11 | Cloudflare connector | Cloudflare | In use | Lets the threads read and change the cloud settings | Yes | Everything its grant allows (SETUP.md, step 6) | Settings, logs, prelive and live data | CR-4 | RSK-14 | `none` | Not read yet |
+| TOOL-12 | Workers Builds and Previews | Cloudflare | In use | Builds `main` and puts it live; makes a test copy of each branch | Yes | The Worker, with its own token | The code and the prelive data | CR-1, CR-2 | RSK-1, RSK-2, RSK-3 | `none` | Not read yet |
+| TOOL-18 | A model of another maker, for outside reviews | Not chosen | Planned | Reviews the repository, on {{OWNER}}'s word | No | It reads the repository and changes nothing | All of the repository. With the supplier that {{OWNER}} chooses | None | RSK-19 | `none` | Not read yet |
+
+### 2.2 Used by the app
+
+| ID | Tool | Supplier | State | What for | Can change live | What it can reach | Data it sees, and where it lies | Credentials | Risks | Found as | Read |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| TOOL-13 | Workers | Cloudflare | In use | Runs the app | Yes | The database and the files of the app | Everything that passes through the app. Machines near the caller, in many countries | None | RSK-1 | `none` | Not read yet |
+| TOOL-14 | D1 database | Cloudflare | In use | Keeps the rows of the app | Yes | Its own rows | All stored rows. The supplier can restore the last 30 days on a paid plan, 7 days on the free one | None | RSK-8 | `binding:d1_databases` | Not read yet |
+| TOOL-15 | R2 bucket | Cloudflare | In use | Keeps the files of the app | Yes | Its own files | All stored files. In the EU, by the setting `jurisdiction` | None | RSK-8 | `binding:r2_buckets` | Not read yet |
+| TOOL-16 | Access | Cloudflare | In use | Asks for a sign-in before the app answers | Yes | The door of the app and of its test copies | Email addresses and times of the people who sign in | CR-2 | RSK-5 | `none` | Not read yet |
+| TOOL-17 | Claude API | Anthropic | Planned | Answers the app's calls to a model, once it makes any | No | Only what a call sends | The text of each call. With the supplier | CR-3 | RSK-6, RSK-7, RSK-12 | `none` | Not read yet |
+
+## 3. Suppliers: what if
+
+One row per supplier of a tool that is in use or on trial. "Tried" is the date on which somebody last walked the way out, or a part of it. `Never` means that the way out is an idea.
+
+| Supplier | If it closes | If it gets too expensive | If it changes its terms | What we keep outside it | Way out | Tried |
+|---|---|---|---|---|---|---|
+| Anthropic | The work stops. The live app runs on, except where it calls the Claude API | Fewer threads at a time; a smaller model for simple work | It could limit what threads may do, or how long it keeps the chats | Rules, decisions, code and records, in the repository. Chats, project memory and pages lie only there | Another coding assistant reads `docs/rules.md`. Scheduled tasks, connections and pages are made again. If the app calls the API, its calls are rewritten for another model | Never |
+| Cloudflare | The app is gone: program, data and sign-in lie with one supplier | The app has no second place to run. We pay, or move | It could forbid a use, or change where data lies | The code and the shape of the database, in the repository. The data has no copy outside (RSK-8) | Export the database as SQL and copy the files over the S3 interface. Rewrite the parts of the code that call the platform. Set up another sign-in | Never |
+| GitHub | No merge, no check and no deploy. The live app runs on | Run fewer checks on its machines, or run them on our own | It could limit private repositories, or what outside programs may read | Each clone holds the whole history of code and documents. Issues, pull requests and run logs lie only there | Push a clone to another Git host. Write the workflows again. Connect the build to the new host. Export the issues first | Never |
+| Astral | A new machine cannot fetch uv; the static rules do not run there | It costs nothing today. We would install Semgrep without it | A new licence would reach us at once. The action is pinned, but uv itself is not: each run takes the newest | Nothing is stored there | Install Semgrep with `pip`; change the workflows and two commands of `package.json` | Never |
+| Semgrep | The pinned version runs on. New faults in it stay | It costs nothing today. We would use another scanner | A new licence holds for new versions; ours is pinned | Our own rules, in `checks/rules.yaml` | Write the rules again for another scanner | Never |
+| ESLint project | The locked version runs on. New faults in it stay | It costs nothing | A new licence holds for new versions; the lockfile holds ours | The settings, in `eslint.config.js` | Another linter, with the same rules switched on | Never |
+| Mermaid project | The locked version runs on | It costs nothing | A new licence holds for new versions; the lockfile holds ours | The diagrams, as text in the documents | Draw the same text with another program, or show it as text | Never |
+| Gitleaks project | The pinned version runs on, and learns no new kind of secret | It costs nothing | A new licence holds for new versions; ours is pinned with its checksum | Nothing is stored there | Another scanner of the same kind, in one step of one workflow | Never |
+
+## 4. News about suppliers
+
+What was read and matters for the rows above. Newest first. "What we do" is an answer, not a wish.
+
+| Date read | Supplier | What happened | What we do | Source |
+|---|---|---|---|---|
+| 2026-12-30 | Gitleaks project | Its author calls it complete. It gets security fixes only; new work goes into a successor, Betterleaks | Keep it: the pinned version does its work. A Method round compares the successor | [Its README](https://github.com/gitleaks/gitleaks) |
+| 2026-12-30 | Astral | OpenAI announced on 2026-03-19 that it buys Astral, and plans to support its open-source tools. We did not check whether the sale is complete | Keep it: the way out is short, and uv only starts Semgrep | [The announcement](https://openai.com/index/openai-to-acquire-astral) |
+
+## 5. What keeps this true
+
+| When | Who | What |
+|---|---|---|
+| Each change of code | `npm run check` and `npm run trace` | They fail when the repository uses something that no row in use or on trial names: a package of `package.json`, an action, a program started by `uvx` or `npx`, a download from a GitHub release, a kind of binding, an address in `src/`. They also fail on a row in use whose sign is gone from the repository |
+| Each week | Weekly run, step R9 | Compares the rows with the services, connections and GitHub apps in use. Reads each row in use that says `Not read yet`, or was read more than 180 days ago, and writes the date |
+| Each month | Method round ([pdca.md](../improvement/pdca.md) s. 8) | Reads the news of one supplier, and names the way out that is worth trying |
+
+**What the check cannot see.** A service that is only connected in a setting. An address that the code puts together while it runs, or reads from a table. A package that another package brings: the lockfile and the daily watch look after those. Whether a row tells the truth: only reading it against the tool shows that.
+
+## 6. The page for people
+
+`npm run ecosystem` writes `dist/ecosystem.html`: the suppliers, what happens without each one, and every tool with its reach. It is published as a private Claude Artifact; the link is in [progress/README.md](../operations/progress/README.md). `npm run ecosystem -- --notes` lists what to look at and writes nothing. A row that breaks the form stops the command before it writes a page.

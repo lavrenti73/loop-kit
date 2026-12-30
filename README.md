@@ -15,6 +15,7 @@ A template repository for building an app with a Claude coordinator project and 
 | Operations | `docs/operations/` | The weekly run: R1 to R15, registers, V1 to V6, monthly part L. Credential inventory with four rotation dates a year. Option: overnight stall check |
 | Outside reviews | `docs/reviews/external/README.md` | Instructions for a reviewer from another maker: seven types with one file each, how closed tickets are checked again, and how the findings are triaged |
 | Progress | `docs/operations/progress/` | Daily count of issues opened, closed and open; the limit on open faults reads it |
+| Ecosystem | `docs/architecture/ecosystem.md` | Every tool and supplier, what it can reach, and what happens if it closes, gets too expensive or changes its terms; a check compares it with the code |
 | Technology packages | `packages/` | The contract of twelve requirements for a platform, and the packages Cloudflare and JavaScript, each with its answers and open gaps |
 | Standards | `docs/standards/` | Rules for code, screens and architecture, with a number each; the project's own values, rules and exceptions |
 | Prelive (Cloudflare) | `packages/cloudflare/prelive.md`, `prelive/`, `packages/cloudflare/checks/prelive-*.mjs` | Worker Previews bound to prelive D1 and R2 in the EU, guarded from `main` |
@@ -57,6 +58,7 @@ Change the loop here first, by pull request. Apps made earlier do not follow on 
 | `npm run roses` | Writes Door of roses, the clickable trace map, to `dist/door-of-roses.html`; `-- --notes` lists what it cannot place |
 | `npm run questions` | Writes the testing questions and the role of each method as a web page, `dist/test-questions.html`; `-- --notes` lists what to look at |
 | `npm run outside-reviews` | Writes what each outside review answers, when it was last done, and the words that start it, as a web page, `dist/outside-reviews.html`; `-- --notes` lists the types never done |
+| `npm run ecosystem` | Writes the tools and suppliers, and what happens without each one, as a web page, `dist/ecosystem.html`; `-- --notes` lists what to look at |
 | `npm run role-questions` | Writes the questions of each role, and whether the data answers them, as a web page, `dist/role-questions.html`; `-- --notes` lists what to look at |
 | `npm run pr:gates -- --pr <n>` | Runs the PR gates on one pull request |
 | `npm run claim -- status` | Team mode: lists who holds what; `take`, `wait`, `release` and the others are in `docs/team-work.md` section 4 |
