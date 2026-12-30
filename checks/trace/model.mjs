@@ -246,7 +246,7 @@ export function loadModel(root = ROOT) {
         const n = strip(r.cells[0]);
         if (!/^\d+$/.test(n)) continue;
         const id = `NF-SEC${n}`;
-        m.threats.set(id, { id, boundary: strip(r.cells[col(t, 'B')]), text: strip(r.cells[col(t, 'Threat')] || ''), file: 'docs/risk/threat-model.md', line: r.line });
+        m.threats.set(id, { id, boundary: strip(r.cells[col(t, 'B')]), text: strip(r.cells[col(t, 'Threat')] || ''), verified: r.cells[col(t, 'Verified by')] || '', file: 'docs/risk/threat-model.md', line: r.line });
       }
     }
   }

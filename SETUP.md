@@ -143,8 +143,9 @@ Then the daily count (rules s. 14; `docs/operations/progress/README.md`):
 
 1. Ask the coordinator to create a scheduled task named "<app> daily count", every morning in the owner's time zone. Its prompt: "Run the daily count: docs/operations/progress/README.md. Then post the morning line to the owner." In team mode, only in the owner's project.
 2. Ask it to make the owner's page: a private Claude Artifact with the graphs, drawn from `daily.csv`. Each count publishes it again under the same link. The page's link goes in `docs/operations/progress/README.md`.
+3. Ask it to publish Door of roses, the clickable trace map: `npm run roses`, then `dist/door-of-roses.html` as a private Claude Artifact. Its link goes in the same file. Each count that finds changes publishes it again under that link.
 
-**Check:** the next morning `daily.csv` has one row, its `open` equals the number of open issues on GitHub without pull requests, the page shows the same number, and the owner got one line.
+**Check:** the next morning `daily.csv` has one row, its `open` equals the number of open issues on GitHub without pull requests, the page shows the same number, and the owner got one line. Door of roses opens, and a drawing in it appears as a picture.
 
 Then the evening list (rules s. 3). Ask the coordinator to create a scheduled task named "<app> evening list", every evening in the owner's time zone. In team mode, only in the owner's project. Its prompt: "Send the owner the evening list: docs/operations/run-process.md, 'The evening list'. Nothing decided: say '0 decided'."
 
