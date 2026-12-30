@@ -1,6 +1,6 @@
 # Deeper outside reviews: one file per type, a calculation review, two additions for closed tickets
 
-Thread: "Find places for the first project's tests in The Loop". Status: prepared on the coordinator's word of 2026-12-30, 11:21 CET. The merge waits for the kit owner's word.
+Thread: "Find places for the first project's tests in The Loop". Status: prepared on the coordinator's word of 2026-12-30, 11:21 CET. It took effect with [PR 33](https://github.com/lavrenti73/loop-kit/pull/33).
 
 ## The kit owner's words
 
@@ -8,7 +8,7 @@ Thread: "Find places for the first project's tests in The Loop". Status: prepare
 - 2026-12-30: the kit owner named the first project's outside reviews first in the list of what The Loop should take.
 - 2026-12-30: "md files in github are for threads (AI) - the html pages are for humans."
 
-The coordinator decided to prepare this step, because it can still be changed or dropped. The merge is the kit owner's own decision.
+The coordinator decided to prepare this step, because it can still be changed or dropped. The merge is the kit owner's own decision: "Merge it", 2026-12-30, 11:53 CET, on the card in the project thread, for commit 7c652ca57e419057ecc86e6ad6853c309f451299.
 
 ## Facts given before the question
 
