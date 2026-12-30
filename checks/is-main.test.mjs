@@ -20,6 +20,7 @@ const SCRIPTS = {
   'scripts/closed-tickets.mjs': [['--no-such-option'], 2],
   'scripts/incident-card.mjs': [['--no-such-option'], 2],
   'scripts/init.mjs': [['--dry-run'], 0],
+  'scripts/ecosystem.mjs': [['--no-such-option'], 2],
   'scripts/jitter.mjs': [['--no-such-option'], 2],
   'scripts/mutate.mjs': [['--no-such-option'], 2],
   'scripts/new-advisories.mjs': [[], 2],

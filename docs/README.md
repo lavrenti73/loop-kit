@@ -22,6 +22,7 @@ The files under `docs/` are written for Claude's threads. {{OWNER}}, and anyone 
 | What our checks prove | `npm run questions` | [test-questions.md](verification/test-questions.md), [testing-strategy.md](verification/testing-strategy.md) |
 | Reviews by another maker's AI | `npm run outside-reviews` | [external reviews](reviews/external/README.md) |
 | When something goes wrong live | `npm run incident-card` | [incidents.md](operations/incidents.md), `recovery.md` of the platform package |
+| What we depend on | `npm run ecosystem` | [ecosystem.md](architecture/ecosystem.md) |
 | Door of roses, the trace map | `npm run roses` | Specifications, requirements, architecture, checks |
 
 The page with the daily graphs is drawn by the daily count and has its own link.
