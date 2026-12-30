@@ -22,6 +22,7 @@ Nothing by this thread: it read, ran and reported. Through its findings the pull
 - Cleared `2623b15421c61e51ed819518c56d1c552f5c1759`; merged as `ef2f3d31776aae8495f43f6395a44d14e656466c`.
 - Each merge of `main` was checked by comparing the pull request's own changes before and after, because two of the three joins were settled by hand.
 - The builder's counts of breaks were not taken over. I broke the check myself each round, and each time some breaks went unnoticed that its count called noticed.
+- Step 6, after the merge: clear. The tree of the merge commit equals the automatic merge of its parents `086318a` and `2623b15`. No deploy exists for the kit. On `main` at `bff9b79`: 413 tests, 409 pass, 0 fail, 4 skipped; lint, sast and trace exit 0.
 
 ## Options rejected
 
@@ -40,10 +41,6 @@ Nothing by this thread: it read, ran and reported. Through its findings the pull
 
 - RSK-10: `docs/rules.md` is at 49,988 bytes of 50,000. The next rule needs a cut first.
 - The check of the tools still has blind spots, listed in `docs/architecture/ecosystem.md` s. 5; activity A8 and the steps R9 and L9 cover them by hand.
-
-## Step 6, after the merge
-
-No deploy exists for the kit, so A9 has nothing to compare. The merge commit has the two parents `086318a` and `2623b15`, and its tree equals the automatic merge of the two. It differs from the cleared commit by one decision record of another pull request. On `main` at `bff9b79`: 413 tests, 409 pass, 0 fail, 4 skipped; lint, sast and trace exit 0.
 
 ## Pointers
 
