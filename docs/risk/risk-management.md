@@ -47,6 +47,7 @@ Rules between them:
 - **A risk that happens becomes a finding.** The row stays; its occurrence is rated again, and the review asks why its detection missed it.
 - **A lesson's failure mode can also be a risk elsewhere.** The Method round that adopts a lesson asks: "Can this cause hit another area?" If yes, it adds a risk row.
 - **Threat rows stay in the threat model.** The register holds a row for a threat whose state is "Accepted" or "Open", with a pointer to the row.
+- **A small failure of a design stays in its specification.** The failure walk rates it there. It has no row in the register while its priority is L and its severity is 7 or less. When it happens live, it gets one ([failure-walk.md](failure-walk.md) s. 5 and 9).
 - **A norm gap {{OWNER}} will not close becomes a risk row** (rules s. 15, NL6).
 - **Opportunities are features.** They get an F number from Ideation, so the register holds only risks.
 
@@ -149,7 +150,7 @@ What each priority asks (AIAG-VDA wording, adapted; C is this method's own addit
 - **C, Critical:** S is 10 and the harm reaches people other than {{OWNER}}. Three harms count: their personal data shown to someone who must not see it, their money lost, data they rely on gone beyond restore. The rating thread writes C whatever O and D are, over the table. Nobody accepts a C, the owner included. The part that carries the risk goes live, or stays live, only with all three:
   1. a stop: a safe state, and a switch that reaches it without a deploy;
   2. an alarm at once, not at the next daily or weekly run;
-  3. a runbook that names who does what in the first hour.
+  3. a runbook that names who does what in the first hour: [incidents.md](../operations/incidents.md), with the three points of its section 7 filled for this part.
   A treatment can end a C by changing what can happen, so that S falls. A low O never does.
 
   **Who checks the three.** The design review checks that the specification has them. Review checks in A1 that they are built, and gives no clear comment without them. The weekly step R-RSK checks a part that is already live.
@@ -193,6 +194,7 @@ States: `Proposed` (rated, no decision yet), `Treating` (an action is open), `Ac
 
 - **Ideation.** The decision record lists the risks the feature adds or changes, beside its threat and norm rows (rules s. 5). It also names the harms the feature can cause ([must-never-happen.md](../verification/must-never-happen.md)).
 - **Architecture.** The specification has a section "Risks": each new or changed row, with its treatment. Residual risks of a spec go into the register when the spec is approved.
+- **Failure walk.** The specification asks of each step how it can fail, what happens then, and how we would notice. This is the design FMEA: [failure-walk.md](failure-walk.md).
 - **Design review.** It checks that the spec's risks are rated, and that each H or M row has a treatment or a request for acceptance, and that each C row has its stop, alarm and runbook (rules s. 8).
 - **Review.** A finding that shows a wider exposure than its own fix adds a risk row. A finding that is the event of an existing row raises its O and asks why D missed it (section 3).
 - **Weekly run.** A failure that did not repeat, or a platform change, may raise a row's occurrence (R-RSK).

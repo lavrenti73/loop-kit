@@ -9,10 +9,11 @@ A template repository for building an app with a Claude coordinator project and 
 | Rules | `docs/rules.md` | Thread types, gates, the review loop on another model, the stop point, docs to `main` and code by pull request |
 | Requirements and V&V | `docs/requirements/`, `docs/verification/` | Feature register, NF catalogue, needs and requirements with "Fails if", trace method and matrix, review activities A1 to A17, list of harms with the proof against each |
 | Architecture | `docs/architecture/` | Component catalogue, the five views, diagram register DG-1 to DG-12, starter diagrams, data-flow diagram |
-| Risk | `docs/risk/` | FMEA risk method (S, O, D, AIAG-VDA Action Priority), register with 20 seed risks, threat model by boundary |
+| Risk | `docs/risk/` | FMEA risk method (S, O, D, AIAG-VDA Action Priority), register with 21 seed risks, threat model by boundary |
 | Norms | `docs/requirements/norms.md` | Normative framework and the NFR loop NL1 to NL6 |
 | Improvement | `docs/improvement/` | PDCA cycle and lessons, with 11 inherited lessons |
 | Operations | `docs/operations/` | The weekly run: R1 to R15, registers, V1 to V6, monthly part L. Credential inventory with four rotation dates a year. Option: overnight stall check |
+| Incidents and recovery | `docs/operations/incidents.md`, `packages/cloudflare/recovery.md` | Five steps when something goes wrong live, who decides each, how to go back to the previous version and restore data, and the owner's card. The steps are read from documentation; nobody has rehearsed them |
 | Outside reviews | `docs/reviews/external/README.md` | Instructions for a reviewer from another maker: seven types with one file each, how closed tickets are checked again, and how the findings are triaged |
 | Progress | `docs/operations/progress/` | Daily count of issues opened, closed and open; the limit on open faults reads it |
 | Ecosystem | `docs/architecture/ecosystem.md` | Every tool and supplier, what it can reach, and what happens if it closes, gets too expensive or changes its terms; a check compares it with the code |
@@ -59,12 +60,14 @@ Change the loop here first, by pull request. Apps made earlier do not follow on 
 | `npm run roses` | Writes Door of roses, the clickable trace map, to `dist/door-of-roses.html`; `-- --notes` lists what it cannot place |
 | `npm run questions` | Writes the testing questions and the role of each method as a web page, `dist/test-questions.html`; `-- --notes` lists what to look at |
 | `npm run outside-reviews` | Writes what each outside review answers, when it was last done, and the words that start it, as a web page, `dist/outside-reviews.html`; `-- --notes` lists the types never done |
+| `npm run incident-card` | Writes what the owner does when something goes wrong live as one page to print, `dist/incident-card.html`; `-- --notes` lists what to look at |
 | `npm run ecosystem` | Writes the tools and suppliers, and what happens without each one, as a web page, `dist/ecosystem.html`; `-- --notes` lists what to look at |
 | `npm run role-questions` | Writes the questions of each role, and whether the data answers them, as a web page, `dist/role-questions.html`; `-- --notes` lists what to look at |
 | `npm run budget` | Writes the budget as a web page, `dist/budget.html`; `-- --notes` lists what waits for the owner, old prices and months without a payment |
 | `npm run risks` | Writes the risk register as a web page, `dist/risks.html`; `-- --notes` lists what waits for the owner and which reviews are late |
 | `npm run pages` | Writes all pages for people, with their start page, to `dist/pages/` |
 | `npm run phase-gates` | Prints where each feature stands between business needs, product needs, system requirements and architecture, and what the program sees against its next gate (`docs/verification/phase-gates.md`); `-- --counts` shows what each criterion found |
+| `npm run failure-walk` | Prints how each step of a design can fail, what happens then and how we would notice, the worst first, and what nobody asked yet (`docs/risk/failure-walk.md`) |
 | `npm run pr:gates -- --pr <n>` | Runs the PR gates on one pull request |
 | `npm run claim -- status` | Team mode: lists who holds what; `take`, `wait`, `release` and the others are in `docs/team-work.md` section 4 |
 | `npm run reconcile -- changes --since <commit>` | Team mode: what changed on `main` since a sync, grouped by who must be told; `run`, `report` and the others are in `docs/team-work.md` section 10 |
