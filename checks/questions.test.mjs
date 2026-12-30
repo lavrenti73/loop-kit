@@ -152,7 +152,7 @@ test('NF-OPS31: the page is one file, asks no other address, and no text of the 
   assert.doesNotThrow(() => new Script(code));
 });
 
-/** Runs page.js on a stand-in for the browser's document. Gives the parts of the page and its listeners. */
+/** Runs the page's code on a stand-in for the browser's document. Gives the parts of the page and its listeners. */
 function open(q, { facts = FACTS, stored = null } = {}) {
   const parts = new Map(), on = {}, store = new Map(stored ? [[`test-questions:${facts.app}`, stored]] : []);
   const element = (text = '') => ({ textContent: text, innerHTML: '', value: '', dataset: {}, setAttribute() {}, scrollIntoView() {}, select() {} });
@@ -161,7 +161,7 @@ function open(q, { facts = FACTS, stored = null } = {}) {
   find('#data').textContent = html.match(/id="data">([\s\S]*?)<\/script>/)[1];
   const document = { querySelector: find, querySelectorAll: () => [], addEventListener: (name, f) => (on[name] = f) };
   const localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
-  const code = readFileSync(new URL('../scripts/questions/page.js', import.meta.url), 'utf8');
+  const code = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
   runInContext(code, createContext({ document, window: {}, localStorage, URL }));
   const press = (dataset, id = '') => on.click({ target: { closest: () => ({ dataset, id }) } });
   return { find, on, press, store, all: () => [...parts.values()].map((x) => x.innerHTML).join('\n') };

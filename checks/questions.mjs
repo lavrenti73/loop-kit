@@ -14,8 +14,8 @@ export const FILES = {
   harms: 'docs/verification/must-never-happen.md',
   risks: 'docs/risk/risk-register.md',
 };
-const plain = (cell) => cell.replace(/\*\*/g, '').trim();
-const isHead = (t, names) => names.length === t.headers.length && names.every((x, i) => t.headers[i] === x);
+export const plain = (cell) => cell.replace(/\*\*/g, '').trim();
+export const isHead = (t, names) => names.length === t.headers.length && names.every((x, i) => t.headers[i] === x);
 
 /** The rows whose first cell is an ID of the given form, over all tables of a text. */
 const rowsOf = (text, id) => tables(text).flatMap((t) => t.rows.map((r) => r.cells)).filter((c) => id.test(plain(c[0])));
@@ -31,6 +31,42 @@ function harmsOf(text) {
   return { harms: new Map(rows), twice: [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))] };
 }
 
+/**
+ * The tables of questions of a text, one per "### <topic>": [{name, about, questions}], and what could not be read.
+ * `keys` names the cells of a row in the order of `columns`. The role questions (role-questions.mjs) are read the same way.
+ */
+export function topicsOf(text, { columns, keys, prefix }) {
+  const lines = text.split('\n'), topics = [], unread = [], row = new RegExp(`^${prefix}-`);
+  for (const t of tables(text)) {
+    if (!t.headers.includes('Question') && !t.rows.some((r) => row.test(plain(r.cells[0])))) continue;
+    const odd = (why) => unread.push({ line: t.line, why: `the table of "${t.heading}" ${why}` });
+    if (!isHead(t, columns)) { odd(`has other columns than ${columns.join(', ')}`); continue; }
+    let start = t.line - 2; // the heading above the table, whatever its level
+    while (start >= 0 && !/^#{1,6}\s/.test(lines[start])) start--;
+    if (!/^###\s/.test(lines[start] ?? '')) odd('stands under no heading of its own, "### <topic>"');
+    const about = lines.slice(start + 1, t.line - 1).filter((x) => x.trim());
+    const questions = t.rows.map(({ cells, line }) => {
+      const q = Object.fromEntries(keys.map((k, i) => [k, (cells[i] ?? '').replace(/\\\|/g, '|')]));
+      return { ...q, id: plain(q.id), line, cells: cells.length };
+    });
+    topics.push({ name: t.heading, line: t.line, about: about.join(' '), lines: about, questions });
+  }
+  return { topics, unread };
+}
+
+/** What every question must hold: an ID of the right form, given once, all cells, and a text. */
+export function rowErrors(questions, { columns, prefix, say }) {
+  const seen = new Map(), form = new RegExp(`^${prefix}-[1-9]\\d*$`);
+  if (!questions.length) say(1, 'no question was found');
+  for (const x of questions) {
+    if (!form.test(x.id)) say(x.line, `"${x.id}" is not of the form ${prefix}-<number>`);
+    if (seen.has(x.id)) say(x.line, `${x.id} is given twice, first in line ${seen.get(x.id)}`);
+    else seen.set(x.id, x.line);
+    if (x.cells !== columns.length) say(x.line, `${x.id} has ${x.cells} cells, not ${columns.length}`);
+    if (!x.question) say(x.line, `${x.id} has no question`);
+  }
+}
+
 /** Everything the page and the checks need. `owner` replaces the placeholder that `npm run init` fills. */
 export function readQuestions(root, owner = '') {
   const read = (path) => {
@@ -38,21 +74,9 @@ export function readQuestions(root, owner = '') {
     const text = existsSync(file) ? readFileSync(file, 'utf8') : '';
     return owner ? text.replaceAll('{{' + 'OWNER}}', owner) : text;
   };
-  const text = read(FILES.questions), lines = text.split('\n'), topics = [], unread = [];
-  for (const t of tables(text)) {
-    if (!t.headers.includes('Question') && !t.rows.some((r) => /^TQ-/.test(plain(r.cells[0])))) continue;
-    const odd = (why) => unread.push({ line: t.line, why: `the table of "${t.heading}" ${why}` });
-    if (!isHead(t, COLUMNS)) { odd(`has other columns than ${COLUMNS.join(', ')}`); continue; }
-    let start = t.line - 2; // the heading above the table, whatever its level
-    while (start >= 0 && !/^#{1,6}\s/.test(lines[start])) start--;
-    if (!/^###\s/.test(lines[start] ?? '')) odd('stands under no heading of its own, "### <topic>"');
-    const about = lines.slice(start + 1, t.line - 1).filter((x) => x.trim()).join(' ');
-    const questions = t.rows.map(({ cells, line }) => {
-      const [id, question, answer, know, missing, links] = COLUMNS.map((_, i) => (cells[i] ?? '').replace(/\\\|/g, '|'));
-      return { id: plain(id), question, answer: plain(answer), know, missing, links, line, cells: cells.length };
-    });
-    topics.push({ name: t.heading, about, questions });
-  }
+  const text = read(FILES.questions);
+  const { topics, unread } = topicsOf(text, { columns: COLUMNS, keys: ['id', 'question', 'answer', 'know', 'missing', 'links'], prefix: 'TQ' });
+  for (const x of topics.flatMap((t) => t.questions)) x.answer = plain(x.answer);
   const methods = tables(read(FILES.strategy)).find((t) => isHead(t, METHOD_COLUMNS));
   return {
     answered: text.match(/^Last answered:\s*(.+)$/m)?.[1].trim() ?? '',
@@ -82,19 +106,14 @@ const NEEDS = {
 
 /** The rows that break the form: one sentence each, with file and line. An empty list is a pass. */
 export function formErrors(q) {
-  const out = [], seen = new Map();
+  const out = [];
   const say = (line, text) => out.push(`${FILES.questions}:${line} ${text}`);
   for (const t of q.unread) say(t.line, t.why);
   for (const id of q.twice) out.push(`${FILES.harms}:1 ${id} is given twice`);
-  if (!allQuestions(q).length) say(1, 'no question was found');
+  rowErrors(allQuestions(q), { columns: COLUMNS, prefix: 'TQ', say });
   if (!q.answered) say(1, 'the line "Last answered:" is missing');
   if (!q.methods.length) out.push(`${FILES.strategy}:1 no table with the columns ${METHOD_COLUMNS.join(', ')}`);
   for (const x of allQuestions(q)) {
-    if (!/^TQ-[1-9]\d*$/.test(x.id)) say(x.line, `"${x.id}" is not of the form TQ-<number>`);
-    if (seen.has(x.id)) say(x.line, `${x.id} is given twice, first in line ${seen.get(x.id)}`);
-    else seen.set(x.id, x.line);
-    if (x.cells !== COLUMNS.length) say(x.line, `${x.id} has ${x.cells} cells, not ${COLUMNS.length}`);
-    if (!x.question) say(x.line, `${x.id} has no question`);
     if (!ANSWERS.includes(x.answer)) say(x.line, `${x.id} has the answer "${x.answer}", which is none of: ${ANSWERS.join(', ')}`);
     for (const [cell, wanted, text] of NEEDS[x.answer] ?? []) if (!wanted.test(x[cell])) say(x.line, `${x.id} (${x.answer}) ${text}`);
     for (const id of harmIds(x)) {

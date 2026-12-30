@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What each person wants to know</title>
+<meta name="claude:search" content="The questions that each person asks one software project, such as a user, the owner, support, finance, data protection or an auditor. Each question says whether the data of the app can answer it today, and whether the approved designs will. A map of squares shows every question by role. A person can filter and search, write remarks, and copy the questions of one role as an interview sheet. Below stand the gaps, and the wishes of two roles that conflict.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'">
+<style>
+<!--PART:style-->
+</style>
+</head>
+<body class="roles">
+<header>
+  <div class="wide">
+    <div>
+      <p id="app"></p>
+      <h1 id="title">What does each person want to know?</h1>
+      <p id="lead"></p>
+      <nav><a href="#questions">The questions</a><a href="#remarks">My remarks</a><a href="#open">Gaps and conflicts</a><a href="#reading">How to read this</a></nav>
+    </div>
+    <div>
+      <div id="when" role="group" aria-label="Which answers to show"><button type="button" data-time="today" aria-pressed="true">Today</button><button type="button" data-time="later" aria-pressed="false">With approved designs</button></div>
+      <div id="map" aria-label="Every question as one square, by role"></div>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="questions" class="wide">
+    <h2>The questions</h2>
+    <p>Open a question to see what answers it and what is missing. Say whether you need it, and write what is wrong. <span id="spoken"></span></p>
+    <div id="answers" role="group" aria-label="Show only one answer"></div>
+    <div class="row">
+      <select id="topic" aria-label="Role"></select>
+      <input id="find" type="search" autocomplete="off" aria-label="Search" placeholder="Search a word or a number, such as RQ-12">
+      <button type="button" id="only" aria-pressed="false">With my remark</button>
+    </div>
+    <div class="row"><button type="button" id="sheet">Copy as interview sheet</button><span id="sheetsaid" class="said" role="status"></span></div>
+    <textarea id="sheettext" rows="8" aria-label="The interview sheet" readonly hidden></textarea>
+    <p id="count" aria-live="polite"></p>
+    <div id="list"></div>
+  </section>
+  <section id="remarks">
+    <div class="wide">
+      <h2>My remarks</h2>
+      <p>This page sends nothing. Your remarks stay in this browser until you copy them. Paste them into the project chat; a thread then checks each one.</p>
+      <label for="missing">A question that is missing here</label>
+      <textarea id="missing" rows="2"></textarea>
+      <label for="text">All my remarks as text</label>
+      <textarea id="text" rows="6" readonly></textarea>
+      <div class="row"><button type="button" id="copy" class="main">Copy my remarks</button><button type="button" id="clear">Clear my remarks</button><span id="said" class="said" role="status"></span></div>
+    </div>
+  </section>
+  <section id="open" class="wide">
+    <h2>The gaps, worst first</h2>
+    <p>A gap is a question without a full answer, today or in an approved design. The owner decides which one to close.</p>
+    <div id="gaps"></div>
+    <h2>Wishes that conflict</h2>
+    <p>One person wants what another must prevent. Each way to hold both is Claude's proposal, not legal advice.</p>
+    <div id="wishes"></div>
+  </section>
+  <section id="reading">
+    <div class="wide">
+      <h2>How to read this</h2>
+      <dl id="meaning"></dl>
+      <p>An answer is about the data, not about a screen. "Yes" does not mean that this person may see it: each design decides who sees what.</p>
+      <p>The interview sheet holds the questions of the role that you chose above, without any answer. You can send it to a person or read it out.</p>
+      <h3>Who was asked</h3>
+      <dl id="people"></dl>
+      <p id="source"></p>
+    </div>
+  </section>
+</main>
+<script type="application/json" id="data"><!--PART:data--></script>
+<script>
+<!--PART:script-->
+</script>
+</body>
+</html>

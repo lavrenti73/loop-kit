@@ -104,6 +104,26 @@ header :focus-visible {
   outline-color: var(--dark);
 }
 
+#when {
+  display: flex;
+  margin-bottom: 18px;
+}
+#when button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--dark);
+  background: none;
+  font-weight: 600;
+}
+#when button + button {
+  border-left: 0;
+}
+#when button[aria-pressed="true"] {
+  background: var(--dark) !important;
+  color: #ffffff;
+  border-color: var(--dark) !important;
+}
+
 /* The map: one line per topic, one square per question. The shape says the answer, not only the colour. */
 #map button {
   all: unset;
@@ -135,20 +155,20 @@ i {
   height: 16px;
   border: 2px solid currentColor;
 }
-i.a0 {
+i.full {
   background: currentColor;
 }
-i.a1 {
+i.half {
   background: linear-gradient(135deg, currentColor 50%, transparent 50%);
 }
-i.a2 {
+i.red {
   background: var(--red);
   border-color: var(--red);
 }
-i.a4 {
+i.dots {
   border-style: dotted;
 }
-i.a5 {
+i.line {
   border-width: 0 0 2px;
 }
 
@@ -198,7 +218,7 @@ button.main {
 .row input {
   flex: 1 1 240px;
 }
-#said {
+span.said {
   border: 0;
   background: none;
   display: flex;
@@ -218,9 +238,12 @@ summary {
   list-style: none;
   cursor: pointer;
   display: grid;
-  grid-template-columns: 62px minmax(0, 1fr) 128px 16px;
+  grid-template-columns: 62px minmax(0, 1fr) var(--tag, 128px) 16px;
   gap: 12px;
   padding: 13px 0;
+}
+.roles {
+  --tag: 260px;
 }
 summary::-webkit-details-marker {
   display: none;
@@ -241,8 +264,13 @@ summary span {
 }
 summary span {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   color: var(--ink);
+}
+summary span span {
+  flex-wrap: nowrap;
+  padding: 0;
 }
 summary b {
   font-weight: 600;
@@ -307,6 +335,31 @@ textarea {
   resize: vertical;
 }
 #remarks .row {
+  margin-top: 12px;
+}
+.go {
+  display: block;
+  padding: 0 0 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#open h2 + p {
+  margin-bottom: 20px;
+}
+#open div + h2 {
+  margin-top: 56px;
+}
+#open summary {
+  grid-template-columns: minmax(0, 1fr) 16px;
+}
+#open .in {
+  padding-left: 0;
+}
+#people,
+.row + .row {
   margin-top: 12px;
 }
 .step {

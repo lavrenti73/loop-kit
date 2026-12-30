@@ -29,6 +29,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 | Review activities A1 to A17 | `docs/verification/code-checks.md` | Review |
 | V&V method | `docs/verification/vv-method.md` | Method |
 | Harms that must never happen; testing questions and strategy | `docs/verification/must-never-happen.md`; `test-questions.md`; `testing-strategy.md` | Ideation, Build, Review, Method |
+| Questions of each role, and what the data answers | `docs/requirements/role-questions.md` | Ideation, Architecture, Build |
 | Trace matrix | `docs/verification/trace-matrix.md`, generated, never edited by hand | The daily count only (section 14) |
 | Validation records | `docs/validation/<F number>.md` | Review, after the review of the deployment |
 | Threat model | `docs/risk/threat-model.md` | Review |
@@ -58,7 +59,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 
 - **Code reaches `main` only by pull request.** A merge to `main` deploys production.
 - **Changes under `docs/` go straight to `main`**, with no pull request, in commits that hold no file outside `docs/`.
-  - Exception: a requirement, NF, component or control row that names code or a test not yet on `main` rides on that code's pull request, in its own commit. Otherwise G3 and G4 fail `main`.
+  - Exception: a requirement, NF, question, component or control row that names code or a test not yet on `main` rides on that code's pull request, in its own commit. Otherwise G3 and G4 fail `main`.
   - **Before each push of documents:** take `main` in; `npm run trace` exits 0; `git diff origin/main` shows only the lines you meant to change. Never copy a whole file from an older branch.
   - **The trace matrix has one writer**, the daily count (section 13).
 - **Never delete live data** without {{OWNER}}'s confirmation of that one change. Prelive test data is exempt. A deletion that repeats needs two yeses and a row in the [register](operations/recurring-deletions.md).
@@ -151,10 +152,9 @@ A thread without a type in its brief is Ideation: no code. A request outside the
 ## 6. Features
 
 - Every feature has an F number, a priority and a maturity in the feature register. Numbers are given once and never reused. A lettered part (F002a) gets its own row and rating.
-- Maturity: M0 Raised (named); M1 Shaped (mechanism, options, open decisions); M2 Decided (no open question blocks a specification); M3 Specified (tables, settings, routes, placement, tests, cost); M4 Built (live).
+- Maturity runs from M0 Raised, M1 Shaped, M2 Decided and M3 Specified to M4 Built. The [register](requirements/feature-register.md) defines each.
 - Code starts only at M3, after {{OWNER}}'s word in chat approves the specification.
 - Parked and Dropped are decisions. The priority cell carries the date and the owner's words.
-- A register cell holds the current value only, at most about 120 characters.
 
 ### Decision records
 
@@ -205,6 +205,7 @@ Method and document types: [records/README.md](records/README.md).
   - every requirement has a need, a C2 component and a verification method (G1, G2 pass);
   - each sequence diagram uses catalogue IDs and matches `docs/architecture/` and the code it touches;
   - tables and migrations fit the live schema; the design meets [architecture.md](standards/architecture.md);
+  - the line "Questions": no field without a question, a legal duty or a need of the program ([role-questions.md](requirements/role-questions.md) s. 3);
   - new threat rows, the cost estimate, the norm rows the feature touches;
   - the register diagrams it changes, drawn with catalogue IDs;
   - the risks are rated, and each H or M row has a treatment or a request for acceptance, each C row its three safeguards;
@@ -399,8 +400,6 @@ Method in full: [risk/risk-management.md](risk/risk-management.md). Register: [r
 
 Register in full, DG-1 to DG-10, with form and redraw triggers: [architecture/diagrams.md](architecture/diagrams.md).
 
-- Diagrams are text in the repository: Mermaid first, PlantUML where Mermaid cannot draw the view.
-- Names correspond to the catalogues. An unknown name is a design review finding.
 - The design review, the docs update after each merge and the weekly step R-DGM keep them current.
 - **Gate G7**, in the workflow "PR gates" (section 7). It covers a PR that changes a binding, a stateful class, a cron, or an outside host or route family of `src/`, or adds a migration. Such a PR changes the matching diagram, or states "Diagrams not affected:" with a reason of three words or more.
 

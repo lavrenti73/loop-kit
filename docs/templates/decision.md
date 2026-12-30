@@ -23,6 +23,8 @@ Only for a feature (rules s. 13). Each need is falsifiable.
 |---|---|---|---|
 | F0xx-N1 | <What the app must do for the owner> | <How the owner will know it holds> | <The observation, by a named person, check or measure, that shows it unmet> |
 
+Roles the feature serves, and questions they ask that were missing: <new rows of `docs/requirements/role-questions.md`, or "none">.
+
 ## Norms and risks touched
 
 The norm rows (rules s. 15) and risk rows (rules s. 17) this decision adds or changes. For a feature, also the harms it can cause: new rows of `docs/verification/must-never-happen.md`, or "none" with a reason.
