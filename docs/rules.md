@@ -39,7 +39,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 | Outside reviews: instructions, and each review unchanged | `docs/reviews/external/` | Method keeps the instructions; Review commits and triages |
 | Weekly run (Operate) | `docs/operations/run-process.md` | Method; Review runs it |
 | Recurring deletions that {{OWNER}} allowed | `docs/operations/recurring-deletions.md` | The thread that builds one, after {{OWNER}}'s yes |
-| Budget and costs | `docs/operations/budget.md` | {{OWNER}} decides; any thread adds a row |
+| Budget | `docs/operations/budget.md` | {{OWNER}} decides; any thread adds a row |
 | Credentials: names, purposes, rotation, never values | `docs/operations/credential-inventory.md` | The thread that needs a new one; Review checks it |
 | Improvement method (PDCA) and lessons | `docs/improvement/pdca.md`; `lessons/L<nnn>-<slug>.md` | Method; the thread that met the trigger writes a lesson |
 | {{OWNER}}'s open checks | GitHub issues, label `check` | Build opens them at the merge; {{OWNER}} closes them |
@@ -61,7 +61,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 
 - **Code reaches `main` only by pull request.** A merge to `main` deploys production.
 - **Changes under `docs/` go straight to `main`**, with no pull request, in commits that hold no file outside `docs/`.
-  - Exception: a requirement, NF, question, component or control row that names code or a test not yet on `main` rides on that code's pull request, in its own commit. Otherwise G3 and G4 fail `main`.
+  - Exception: a requirement, NF, question, tool, component or control row that names code or a test not yet on `main` rides on that code's pull request, in its own commit. Otherwise G3 and G4 fail `main`.
   - **Before each push of documents:** take `main` in; `npm run trace` exits 0; `git diff origin/main` shows only the lines you meant to change. Never copy a whole file from an older branch.
   - **The trace matrix has one writer**, the daily count (section 13).
 - **Never delete live data** without {{OWNER}}'s confirmation of that one change. Prelive test data is exempt. A deletion that repeats needs two yeses and a row in the [register](operations/recurring-deletions.md).

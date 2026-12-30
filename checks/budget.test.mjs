@@ -282,6 +282,9 @@ test('NF-OPS37: only an amount that is known and waits can be approved', async (
   const fresh = open(budget([{ kind: 'Variable', most: 'No cap', state: 'Proposed', decided: '' }])).find('#list').innerHTML;
   assert.match(fresh, /data-view="I approve it with the cap that I write below".*data-view="I approve it without a cap"/, 'one answer settles the amount and the cap');
   assert.doesNotMatch(fresh, /data-view="I approve this amount"/);
+  const capped = open(budget([{ kind: 'Variable', most: '20', state: 'Proposed', decided: '' }])).find('#list').innerHTML;
+  assert.match(capped, /data-view="I approve this amount"/, 'a cap that stands needs no second answer');
+  assert.doesNotMatch(capped, /without a cap/);
   await at.press({ q: 'COST-6', view: 'I approve this amount' });
   assert.equal(at.find('#text').value, 'My decisions on the budget of Shop, page of commit aaaaaaa:\n- COST-6 ($300 once, DEV, fixed) The phone\n  I approve this amount');
 });

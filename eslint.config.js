@@ -7,7 +7,7 @@ export default [
   js.configs.recommended,
   { files: ['src/**/*.js'], languageOptions: { sourceType: 'module', globals: { ...globals.serviceworker } } },
   { files: ['eslint.config.js', 'scripts/**/*.mjs', 'packages/*/{scripts,old-paths}/**/*.mjs', 'prelive/**/*.mjs'], languageOptions: { sourceType: 'module', globals: { ...globals.node } } },
-  { files: ['scripts/roses/page.js', 'scripts/page/questions.js', 'scripts/{budget,outside-reviews,pages,questions,risks,role-questions}/page.js'], languageOptions: { sourceType: 'script', globals: { ...globals.browser } } },
+  { files: ['scripts/roses/page.js', 'scripts/page/questions.js', 'scripts/{budget,ecosystem,outside-reviews,pages,questions,risks,role-questions}/page.js'], languageOptions: { sourceType: 'script', globals: { ...globals.browser } } },
   { files: ['scripts/page/questions.js'], rules: { 'no-unused-vars': ['error', { varsIgnorePattern: '^(questionPage|sourceLine)$' }] } },
-  { files: ['scripts/{budget,outside-reviews,pages,questions,risks,role-questions}/page.js'], languageOptions: { globals: { $: 'readonly', D: 'readonly', esc: 'readonly', md: 'readonly', many: 'readonly', questionPage: 'readonly', sourceLine: 'readonly' } } },
+  { files: ['scripts/{budget,ecosystem,outside-reviews,pages,questions,risks,role-questions}/page.js'], languageOptions: { globals: { $: 'readonly', D: 'readonly', esc: 'readonly', md: 'readonly', many: 'readonly', questionPage: 'readonly', sourceLine: 'readonly' } } },
 ];
