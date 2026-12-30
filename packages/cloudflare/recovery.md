@@ -31,7 +31,7 @@ Never change the Access policy to close the app. Who may sign in is {{OWNER}}'s 
 
 ## 3. Go back to a version
 
-1. List the versions that can go live: `GET /workers/scripts/{{worker}}/versions?deployable=true`. Compare with the list of deployments, and take the one that was live just before the newest. An older one needs {{OWNER}}'s word.
+1. List the versions that can go live: `GET /workers/scripts/{{worker}}/versions?deployable=true`. Compare with the list of deployments, and take the one that was live just before the newest. An older one needs {{OWNER}}'s word. An earlier rollback, a changed variable and a changed secret are entries of their own. If the newest or the one before it is such an entry, ask {{OWNER}} too.
 2. Read what the last release changed: `migrations/`, `wrangler.jsonc`, and each place where the code writes to a store. A version also carries its variables and secrets, and each change of one in the dashboard makes a version of its own. The four questions of incidents.md, step 2, decide whether {{OWNER}} is asked first.
 3. Put it live: `POST /workers/scripts/{{worker}}/deployments` with `strategy: "percentage"` and `versions: [{ version_id, percentage: 100 }]`. With Wrangler: `npx wrangler rollback <version-id>`.
 4. Read back with the first call of section 1. The change is not everywhere in the same second.

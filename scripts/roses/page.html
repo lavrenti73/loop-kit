@@ -22,13 +22,13 @@
 </svg>
 <header>
   <div class="top">
-    <h1>Door of roses</h1>
+    <h1><a href="#overview">Door of roses</a></h1>
     <div class="meta" id="meta">Reading the map…</div>
   </div>
   <nav class="line" id="line" aria-label="Layers of the chain"></nav>
   <div class="search">
     <input id="q" type="search" autocomplete="off" aria-label="Search"
-      placeholder="Search requirements, components, drawings, code (press /)">
+      placeholder="Search requirements, laws, decisions, components, drawings, code (press /)">
   </div>
 </header>
 <main>
@@ -37,16 +37,16 @@
     <div id="items"></div>
   </aside>
   <article id="detail">
-    <div class="tip">
+    <div class="tip" id="tip">
       <b>How to read this map.</b> Pick a requirement on the left, or search. Its trace line shows every step from need to check.
       <ul>
         <li>The six stops in the green band are the layers. Under them, tabs narrow the list, and the trace matrix shows every requirement at once. Its buttons keep only the rows that break at one stop.</li>
+        <li>Every number that is underlined opens the list behind it.</li>
         <li>Click any element to open it and see the requirements it carries.</li>
         <li>A green icon beside an element opens its drawing. A grey magnifier with a minus goes back up to the parent element.</li>
         <li>Inside a drawing, click a participant, box or table to go to that element.</li>
       </ul>
     </div>
-    <div id="notes"></div>
   </article>
 </main>
 <div id="diag" role="dialog" aria-modal="true" aria-labelledby="dtitle">

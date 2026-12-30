@@ -18,6 +18,7 @@
     "role-questions": "node --disable-warning=ExperimentalWarning scripts/role-questions.mjs",
     "outside-reviews": "node --disable-warning=ExperimentalWarning scripts/outside-reviews.mjs",
     "incident-card": "node --disable-warning=ExperimentalWarning scripts/incident-card.mjs",
+    "phase-gates": "node --disable-warning=ExperimentalWarning scripts/phase-gates.mjs",
     "mutate": "node scripts/mutate.mjs",
     "pr:gates": "node scripts/pr-gates.mjs",
     "claim": "node scripts/claim.mjs",

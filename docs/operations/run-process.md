@@ -201,7 +201,7 @@ Severity uses the scale of `docs/verification/code-checks.md`. The clock starts 
 | Low | Advisory on a dev-only package; a major version behind (V2); storage growth to watch (R8) | Listed in the run log | Within 30 days |
 | Question | An unknown Worker, bucket or token (R9, L3); an unrecorded settings change (R7) | Coordinator asks {{OWNER}} | Their answer |
 
-- **Contained** means that the harm has stopped: the affected part is in its safe state, or the last good version is live. When somebody is being harmed now, [incidents.md](incidents.md) says who does what, and it starts at once.
+- **Contained** means that the harm has stopped: the affected part is in its safe state, or a version without the fault is live. When somebody is being harmed now, [incidents.md](incidents.md) says who does what, and it starts at once.
 - Containment that deletes data still needs {{OWNER}}'s confirmation of that one change (rules s. 2).
 - A missed time is reported in the next run log, with the reason. The time is a target, not a gate.
 
