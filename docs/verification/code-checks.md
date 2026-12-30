@@ -134,7 +134,7 @@ The issue of one of the loop's own reviews is titled "Review findings: PR <n>", 
 
 ### A8 Supply and build chain
 
-- `npm audit`; lockfile hosts and integrity; install scripts; wrangler version and `compatibility_date`; zizmor on the workflows; pinned action hashes; the Semgrep pin.
+- `npm audit`; lockfile hosts and integrity; install scripts; wrangler version and `compatibility_date`; zizmor on the workflows; pinned action hashes; the Semgrep pin. What the check of the tools cannot see ([ecosystem.md](../architecture/ecosystem.md) s. 5): a program fetched in another way, an address in `scripts/`.
 - When: monthly; when `package.json` or a workflow changes.
 
 ### A9 Deploy verification

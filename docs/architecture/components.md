@@ -57,6 +57,8 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.checks/outside-reviews.mjs | C1.Threads | Reads the types of outside review, their files and the reviews done; says what breaks the form | `file:checks/outside-reviews.mjs` |
 | C3.scripts/incident-card.mjs | C1.Threads | Writes {{OWNER}}'s card for an incident as a web page without a script; its page parts are in `scripts/incident-card/` | `file:scripts/incident-card.mjs` |
 | C3.checks/incident-card.mjs | C1.GitHub | Reads the card, the steps of the platform and the table of who decides; says what is missing or too long | `file:checks/incident-card.mjs` |
+| C3.scripts/ecosystem.mjs | C1.Threads | Writes the tools and suppliers, and what happens without each one, as a web page; its page parts are in `scripts/ecosystem/`, the shared ones in `scripts/page/` | `file:scripts/ecosystem.mjs` |
+| C3.checks/ecosystem.mjs | C1.GitHub | Reads the tools and suppliers and compares them with what the repository uses; says which are missing | `file:checks/ecosystem.mjs` |
 | C3.scripts/closed-tickets.mjs | C1.Threads | Lists the closed review tickets that no outside review has confirmed | `file:scripts/closed-tickets.mjs` |
 | C3.checks/packages.mjs | C1.GitHub | The check of the technology packages: choice, contract answers, files, exceptions to standards | `file:checks/packages.mjs` |
 | C3.checks/pr-gates.mjs | C1.GitHub | Report gate and diagram gate G7 | `file:checks/pr-gates.mjs` |

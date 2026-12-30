@@ -16,11 +16,13 @@ import * as roleQuestions from './role-questions.mjs';
 import * as reviews from './outside-reviews.mjs';
 import * as risks from './risks.mjs';
 import * as incident from './incident-card.mjs';
+import * as ecosystem from './ecosystem.mjs';
 import * as testing from '../checks/questions.mjs';
 import * as roles from '../checks/role-questions.mjs';
 import * as outside from '../checks/outside-reviews.mjs';
 import * as register from '../checks/risks.mjs';
 import * as card from '../checks/incident-card.mjs';
+import * as landscape from '../checks/ecosystem.mjs';
 import { CONFIG, ROOT } from '../checks/config.mjs';
 import { loadModel } from '../checks/trace/model.mjs';
 import { traceMap } from '../checks/trace/map.mjs';
@@ -68,6 +70,14 @@ export const PAGES = [
     command: 'incident-card', file: 'incident-card.html', title: 'When something goes wrong live', asks: 'What do I do, and what does Claude do without asking? Print this one.',
     sources: [card.FILE, `packages/${CONFIG.packages?.platform}/recovery.md`], read: card.readCard, errors: card.formErrors, notes: card.notes, html: incident.page,
     now: (q) => [`${many(q.steps.length, 'step')} that work without Claude, ${card.neverTried(q) ? 'not rehearsed yet' : `last rehearsed ${q.tried}`}`, 0],
+  },
+  {
+    command: 'ecosystem', file: 'ecosystem.html', title: 'What we depend on', asks: 'Which tools and suppliers do we use, what can they reach, and what happens without them?',
+    sources: [landscape.FILE], read: landscape.readEcosystem, errors: landscape.formErrors, notes: landscape.notes, html: ecosystem.page,
+    now({ tools, suppliers }) {
+      const used = tools.filter(landscape.active), from = suppliers.filter((s) => used.some((t) => t.supplier === s.name));
+      return [`${many(used.length, 'tool')} from ${many(from.length, 'supplier')}, the way out tried for ${from.filter((s) => s.tried !== 'Never').length}`, 0];
+    },
   },
   {
     command: 'roses', file: 'door-of-roses.html', title: 'Door of roses', asks: 'Why does each part exist: from the need to the code and its check?',
