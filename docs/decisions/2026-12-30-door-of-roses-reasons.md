@@ -27,7 +27,10 @@ The owner may correct any of them.
 - **Harms, risks, threats and rules of the loop count as quality.** The owner named four reasons, so there is no fifth. The data keeps the kind of each source apart, for the gates between the phases.
 - **A row without a known source has no reason.** The page lists it under "To settle". "Claude's choice" alone also stands there.
 - **Gate G1 accepts more sources:** a norm, a clause, a harm or a risk. It fails when no document defines the one that is named.
+- **Only a law or norm with "Yes" gives a reason.** One with "To set" or "No" is shown as named, and as not decided or not applying. The coordinator chose this after the review asked. The owner has not been asked separately.
 - **"To set" stays visible.** The page never guesses whether a law applies.
+- **A clause must be in the norm's clause map.** Otherwise it is a note, and in a specification G1 fails.
+- **A record that only touches a row is not its source.** The page shows it as "Touched by".
 - **Each number opens its list.** A test compares the number with the length of the list.
 
 ## Norms and risks touched

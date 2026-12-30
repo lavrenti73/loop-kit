@@ -172,12 +172,16 @@ One page that shows every requirement with its whole chain: its reason, need, re
 | Reason | Source |
 |---|---|
 | Business | A need or a decision |
-| Legal | A norm of kind Law or Terms, or one of its clauses |
-| Normative | A norm of any other kind, or one of its clauses |
+| Legal | A norm of kind Law or Terms that applies, or one of its clauses |
+| Normative | A norm of any other kind that applies, or one of its clauses |
 | Quality | A harm, a risk, a threat row, or a rule of the loop |
 | To settle | None of these. "Claude's choice" alone, an empty cell and free text give no reason |
 
-The module also returns each source with its kind, ID, file and line. A gate can therefore tell a harm from a rule, though both give "Quality".
+A norm applies when {{OWNER}} has said "Yes" in the register. A norm with "To set" or "No" gives no reason. The page of the row names it as not decided or not applying. A clause that the norm's map does not hold is an unknown source: a note, and in a specification a failure of G1. Gate G1 reads only what the row itself names, not "Existing cover".
+
+A record can list rows under "Norms and risks touched". The page shows it there as "Touched by". It is no source and gives no reason.
+
+The module also returns each source with its kind, ID, file and line, and whether the row itself names it. A gate can therefore tell a harm from a rule, though both give "Quality".
 
 **The page opens with an overview.** It counts how many requirements have each stop of the chain, how many have each reason, and which norms apply. Each number opens the list of what it counted. A second page shows the laws and norms, clause by clause. "To set" stays "To set" until {{OWNER}} decides (rules s. 15). The page repeats the project's reading of a law; it is not legal advice.
 
