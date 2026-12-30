@@ -21,6 +21,7 @@
     "pages": "node --disable-warning=ExperimentalWarning scripts/pages.mjs",
     "phase-gates": "node --disable-warning=ExperimentalWarning scripts/phase-gates.mjs",
     "failure-walk": "node --disable-warning=ExperimentalWarning scripts/failure-walk.mjs",
+    "ecosystem": "node --disable-warning=ExperimentalWarning scripts/ecosystem.mjs",
     "mutate": "node scripts/mutate.mjs",
     "pr:gates": "node scripts/pr-gates.mjs",
     "claim": "node scripts/claim.mjs",

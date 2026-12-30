@@ -15,12 +15,13 @@ A template repository for building an app with a Claude coordinator project and 
 | Operations | `docs/operations/` | The weekly run: R1 to R15, registers, V1 to V6, monthly part L. Credential inventory with four rotation dates a year. Option: overnight stall check |
 | Outside reviews | `docs/reviews/external/README.md` | Instructions for a reviewer from another maker: seven types with one file each, how closed tickets are checked again, and how the findings are triaged |
 | Progress | `docs/operations/progress/` | Daily count of issues opened, closed and open; the limit on open faults reads it |
+| Ecosystem | `docs/architecture/ecosystem.md` | Every tool and supplier, what it can reach, and what happens if it closes, gets too expensive or changes its terms; a check compares it with the code |
 | Technology packages | `packages/` | The contract of twelve requirements for a platform, and the packages Cloudflare and JavaScript, each with its answers and open gaps |
 | Standards | `docs/standards/` | Rules for code, screens and architecture, with a number each; the project's own values, rules and exceptions |
 | Prelive (Cloudflare) | `packages/cloudflare/prelive.md`, `prelive/`, `packages/cloudflare/checks/prelive-*.mjs` | Worker Previews bound to prelive D1 and R2 in the EU, guarded from `main` |
 | Checks | `checks/`, `scripts/` | Trace gates G1 to G8, PR gates (report and G7 diagram gate), lessons index check, two-way mutation, jitter runner, Semgrep rules, start-up check in Cloudflare's runtime. Option: write protection per operation |
 | Door of roses | `scripts/roses.mjs`, `scripts/roses/`, `checks/trace/map.mjs` | A clickable map of every requirement: need, architecture, drawings, code and checks, on one page made from the project's own files |
-| Pages for people | `scripts/pages.mjs`, `scripts/risks/`, `scripts/questions/`, `scripts/role-questions/`, `scripts/outside-reviews/` | The owner's start page with every page behind it: what can go wrong, what each person wants to know, what the checks prove, the outside reviews, Door of roses. Made from the files of `docs/`, never edited by hand |
+| Pages for people | `scripts/pages.mjs`, `scripts/risks/`, `scripts/questions/`, `scripts/role-questions/`, `scripts/outside-reviews/`, `scripts/ecosystem/` | The owner's start page with every page behind it: what can go wrong, what each person wants to know, what the checks prove, the outside reviews, the tools and suppliers, Door of roses. Made from the files of `docs/`, never edited by hand |
 | Workflows | `.github/workflows/` | Check (by hand), PR gates, PR security, daily advisory watch, nightly check |
 | Team mode (off by default) | `docs/team-guide.md`, `docs/team-work.md`, `scripts/claim.mjs`, `checks/claims.mjs`, `docs/templates/claims.yml` | One holder per requirement and per resource that Git cannot merge; stalled claims can be taken over; a holder that lost its claim cannot merge |
 | Great Reconciler and sync (team mode) | `docs/team-work.md` s. 9 and 10, `scripts/reconcile.mjs`, `checks/reconcile.mjs`, `docs/templates/reconciler.yml` | Three times per working day: pings holders of stalled claims and reports conflicts in issues, which go to the owner only when the people cannot solve them; tells each coordinator what changed since its last sync |
@@ -58,6 +59,7 @@ Change the loop here first, by pull request. Apps made earlier do not follow on 
 | `npm run roses` | Writes Door of roses, the clickable trace map, to `dist/door-of-roses.html`; `-- --notes` lists what it cannot place |
 | `npm run questions` | Writes the testing questions and the role of each method as a web page, `dist/test-questions.html`; `-- --notes` lists what to look at |
 | `npm run outside-reviews` | Writes what each outside review answers, when it was last done, and the words that start it, as a web page, `dist/outside-reviews.html`; `-- --notes` lists the types never done |
+| `npm run ecosystem` | Writes the tools and suppliers, and what happens without each one, as a web page, `dist/ecosystem.html`; `-- --notes` lists what to look at |
 | `npm run role-questions` | Writes the questions of each role, and whether the data answers them, as a web page, `dist/role-questions.html`; `-- --notes` lists what to look at |
 | `npm run risks` | Writes the risk register as a web page, `dist/risks.html`; `-- --notes` lists what waits for the owner and which reviews are late |
 | `npm run pages` | Writes all pages for people, with their start page, to `dist/pages/` |
