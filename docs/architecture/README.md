@@ -7,6 +7,7 @@ Ordered by arc42. Each section points to the file that holds it; the catalogue a
 | 1 Introduction and goals | `requirements/feature-register.md`, `requirements/nfr.md` |
 | 2 Constraints | `requirements/norms.md`; rules s. 12 (platform) |
 | 3 Context and scope | DG-1 [diagrams/DG-1-context.md](diagrams/DG-1-context.md) |
+| 3 Context: tools and suppliers | [ecosystem.md](ecosystem.md) |
 | 4 Solution strategy | Decision records in `decisions/` |
 | 5 Building block view | DG-2, DG-3; [components.md](components.md) |
 | 6 Runtime view | DG-12 [diagrams/DG-12-process.md](diagrams/DG-12-process.md); DG-7 sequence diagrams in `specs/`; DG-8, DG-9; the scenarios of [views.md](views.md) s. 4 |

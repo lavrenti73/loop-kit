@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What we depend on</title>
+<meta name="claude:search" content="The tools and suppliers of one software project: what each tool is for, what it can reach, which data it sees, and what happens if its supplier closes, gets too expensive or changes its terms. A person reads it to know what the project depends on.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'">
+<style>
+<!--PART:style-->
+#map a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: center; min-height: 44px; border-top: 1px solid #10141833; text-decoration: none; font-weight: 600; }
+#map a:hover { text-decoration: underline; }
+#key { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; }
+#key span { display: flex; align-items: center; gap: 9px; }
+details { scroll-margin-top: 12px; }
+#what h3 { margin-bottom: 10px; }
+#know dl { margin: 18px 0; }
+#who summary, #what summary { grid-template-columns: 230px minmax(0, 1fr) 16px; }
+summary small { font: 600 17px/1.35 system-ui, sans-serif; color: var(--ink); padding: 0; }
+summary b { font-weight: 400; }
+#who .in, #what .in { padding-left: 242px; }
+.live { font-weight: 600; color: var(--redink); }
+.news { border-top: 1px solid var(--line); padding: 16px 0; }
+.news h3 { margin: 0; }
+.news p { margin: 6px 0; }
+@media (max-width: 860px) {
+  #who summary, #what summary { grid-template-columns: minmax(0, 1fr) 16px; }
+  #who summary > b, #what summary > b { grid-row: 2; }
+  #who .in, #what .in { padding-left: 0; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wide">
+    <div>
+      <p id="app"></p>
+      <h1>What do we depend on?</h1>
+      <p id="state"></p>
+      <p>Below stands what happens if a supplier closes, gets too expensive or changes its terms. Then comes each tool: what it is for, what it can reach and which data it sees.</p>
+      <nav><a href="#suppliers">Without a supplier</a><a href="#tools">The tools</a><a href="#news">News</a><a href="#know">Good to know</a></nav>
+    </div>
+    <div>
+      <div id="map"></div>
+      <p id="key"><span><i class="full"></i>can change the live app</span><span><i></i>cannot</span></p>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="suppliers" class="wide">
+    <h2>What happens without a supplier</h2>
+    <p id="tried"></p>
+    <div id="who"></div>
+  </section>
+  <section id="tools" class="wide">
+    <h2>The tools</h2>
+    <p>Open one to see what it can reach and which data it sees.</p>
+    <div id="what"></div>
+  </section>
+  <section id="news" class="wide">
+    <h2>News about suppliers</h2>
+    <div id="told"></div>
+  </section>
+  <section id="know" class="wide">
+    <h2>Good to know</h2>
+    <dl>
+      <dt>A new tool</dt><dd>A check compares this list with the code. A package, a service or an address in the code that is missing here stops the change.</dd>
+      <dt>What the check misses</dt><dd>A service that is only connected in a setting. The weekly run and your monthly account check look for those.</dd>
+      <dt>Read on</dt><dd>The day on which somebody last compared the entry with the tool itself.</dd>
+      <dt>Prices</dt><dd>They do not stand here, because this list may be public.</dd>
+    </dl>
+    <p id="source"></p>
+  </section>
+</main>
+<script type="application/json" id="data"><!--PART:data--></script>
+<script>
+<!--PART:script-->
+</script>
+</body>
+</html>
