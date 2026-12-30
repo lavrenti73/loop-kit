@@ -1,6 +1,6 @@
 # Incidents and recovery: who does what, going back to a version, restoring data
 
-Thread: "Plan incidents and recovery". Status: part 1 asked for by the kit's owner on 2026-12-30, its permission included. It takes effect with the merge of its pull request, which waits for the kit owner's separate word.
+Thread: "Plan incidents and recovery". Status: part 1 is decided and in effect, its permission included. The kit's owner asked for it on 2026-12-30. The merge is that owner's own decision: "Merge it, skip the prelive check", 2026-12-30, 13:45 CET, on the card in the project thread, for [PR 45](https://github.com/lavrenti73/loop-kit/pull/45). Merged at the commit that the reviewer had cleared, 6403c7e4e37e578040796f8a947f5d61ad6edb6d.
 
 ## The kit owner's words
 
@@ -37,7 +37,7 @@ Not chosen for a small project: an automatic rollback, a duty rota, a public sta
 - **Closing the whole app** is the way to stop when an app has no switch for a safe state. On Cloudflare this closes its address, and never changes who may sign in.
 - **The record is a GitHub issue,** not a file. A file would need a push while nobody may push. It holds counts and no personal data.
 - **A changed secret stops a rollback.** The thread asks instead of forcing it.
-- **The permission is read narrowly:** "the previous version" is one version back. Offered as a choice with the merge question: a thread may also go back further alone, to the last version before the harm began, on the same four conditions for each release in between. For it: a fault is often noticed only after a second release, and the app would stay closed until the answer. Against it: the thread judges when the harm began.
+- **The permission is read narrowly:** "the previous version" is one version back. Offered as a choice with the merge question: a thread may also go back further alone, to the last version before the harm began, on the same four conditions for each release in between. For it: a fault is often noticed only after a second release, and the app would stay closed until the answer. Against it: the thread judges when the harm began. **Not chosen:** the card offered it beside the merge, and the kit's owner took the merge without it.
 - **The merge of a correction opens a closed app,** so it waits for the owner's word to open.
 - **The evening list gains one line per release:** "can go back: yes" or "no, ask first".
 - **Who leads:** a Build thread that did not build the suspected release. If three threads run, one pauses.

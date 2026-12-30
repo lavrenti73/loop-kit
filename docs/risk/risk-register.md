@@ -4,7 +4,7 @@ Method in full: [risk-management.md](risk-management.md); short form: rules sect
 
 ## How a row is kept
 
-- **Scope.** Every risk to an objective of [risk-management.md](risk-management.md), section 4. Security threats with working controls stay in [threat-model.md](threat-model.md); a threat row that is "Accepted" or "Open" has a row here that points to it.
+- **Scope.** Every risk to an objective of [risk-management.md](risk-management.md), section 4. Security threats with working controls stay in [threat-model.md](threat-model.md); a threat row that is "Accepted" or "Open" has a row here that points to it. A failure of a design with priority L and severity 7 or less stays in its [failure walk](failure-walk.md).
 - **ID.** `RSK-<n>`, given once, never reused.
 - **Rating.** FMEA severity S, occurrence O and detection D, each 1 to 10, with today's controls. The Action Priority AP (H, M, L; C above the table) comes from the AIAG-VDA table in [risk-management.md](risk-management.md), section 5.4. "How we would notice" says which control gives D.
 - **Seed rows.** RSK-1 to RSK-21 come with the loop. RSK-15 to RSK-17 apply in team mode only (rules s. 19). They are risks of the loop itself, met in its first project. Their ratings are Claude's seed ratings for a new app with one owner. The first quarterly review, or a card in the first week, confirms or changes each. Delete none: close a row that does not apply, with the reason.

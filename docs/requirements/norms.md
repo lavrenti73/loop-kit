@@ -58,7 +58,7 @@ The way of working mimics these. The Method thread keeps this table. Each line n
 | ISO/IEC/IEEE 29119-4:2021, test techniques | Decision table testing | rules s. 7, stop point question 1 |
 | ISO 31000:2018, risk management; ISO 9001:2015, 6.1 | Clause 6: context and criteria, assessment, treatment, monitoring and review, recording and reporting; actions on risks in proportion | rules s. 17; `docs/risk/risk-management.md` |
 | ECSS-M-ST-80C (2008), space project risk management | Risk policy: scales, risk index, bands, acceptance by level; formal acceptance of residual risk | `docs/risk/risk-management.md` s. 5 |
-| AIAG-VDA FMEA Handbook (2019); IEC 60812:2018 | Detection rated beside severity and occurrence; no RPN product | `docs/risk/risk-management.md` s. 5.3, 5.4 |
+| AIAG-VDA FMEA Handbook (2019); IEC 60812:2018; IEC 61882:2016 (HAZOP) | Detection rated beside severity and occurrence; no RPN product; guide words that find the failures of a design | `docs/risk/risk-management.md` s. 5.3, 5.4; `docs/risk/failure-walk.md` |
 | ISO/IEC 27005:2022; NIST AI RMF 1.0 and AI 600-1; ISO/IEC 23894:2023 | Security risk kept per threat; AI model risks as a category | Threat model; register category AIM |
 
 ## 5. The NFR loop (NL1 to NL6)

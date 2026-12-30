@@ -26,6 +26,7 @@ const SCRIPTS = {
   'scripts/new-advisories.mjs': [[], 2],
   'scripts/outside-reviews.mjs': [['--no-such-option'], 2],
   'scripts/phase-gates.mjs': [['--no-such-option'], 2],
+  'scripts/failure-walk.mjs': [['--no-such-option'], 2],
   'scripts/pr-gates.mjs': [['--no-such-option'], 2],
   'scripts/reconcile.mjs': [['run'], 0],
   'scripts/release-block.mjs': [['--no-such-option'], 2],
