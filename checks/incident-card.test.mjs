@@ -100,9 +100,23 @@ test('NF-OPS37: this project\'s card is complete, short and filled; what to look
   for (const x of notes(q)) t.diagnostic(`report ${x}`);
 });
 
-test('NF-OPS37: in this project a thread alone never restores, tells or opens', () => {
-  const alone = readCard(ROOT).decisions.filter((d) => ['Anybody', 'Thread alone'].includes(d.who)).map((d) => d.step);
-  assert.deepEqual(alone, ['Report an incident', 'Switch to the safe state', 'Go back to the previous version']);
+/** The table of who decides, as the owner of the kit agreed to it. A change of a row here needs that owner's word. */
+const AGREED = [
+  'Report an incident | Anybody | Say in one line that something is wrong',
+  'Switch to the safe state | Thread alone | Stop the part that does harm, or the whole app',
+  'Go back to the previous version | Thread alone | Put the version from just before the last release live again, if that release touched no data and no setting',
+  'Go back when the last release touched the database, what is saved, or a setting | Owner\'s word | Go back when the old version may no longer fit the data or the settings',
+  'Go back to an older version | Owner\'s word | Go back further than one version',
+  'Put a setting back | Owner\'s word | Put a setting back to its old value',
+  'Restore data, all or part | Owner\'s word | Restore data, all of it or a part',
+  'Tell customers or an authority | Owner\'s word | Tell customers or an authority',
+  'Open the app again | Owner\'s word | Open the app again',
+  'Change a leaked password, key or member | Only the owner | Change a stolen password or key, or remove a person from an account',
+];
+
+test('NF-OPS37: in this project each step has the decider and the plain words that were agreed', () => {
+  assert.deepEqual(readCard(ROOT).decisions.map((d) => `${d.step} | ${d.who} | ${d.words}`), AGREED);
+  assert.equal(AGREED.filter((r) => / \| (Thread alone|Anybody) \| /.test(r)).length, 3, 'a report, the stop, and one version back');
 });
 
 test('NF-OPS37: the card takes its own section and the steps of the chosen platform, and nothing around them', () => {

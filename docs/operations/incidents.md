@@ -26,15 +26,19 @@ Always in this order. The cause is not searched for before step 3, because the d
 3. **Look once whether the harm has stopped.** Read the number that showed it, or repeat the request that failed.
 4. **Tell {{OWNER}}** at once: what is wrong, what is switched off, what comes next. No question is needed at this point.
 
-Scheduled jobs, mails and payments that could touch the damaged data stop too.
+Scheduled jobs, waiting jobs, mails and payments that could touch the damaged data stop too.
 
 ### Step 2: Go back
 
-Only when a release or a setting may have caused the harm. Otherwise write "not a release" in the record and go to step 3.
+Only when a release may have caused the harm. If a setting did, ask {{OWNER}} for the word to put it back. Otherwise write "not a release" in the record and go to step 3. Point 5 holds in that case too, when the app or its jobs were closed by the platform's means: a release would open them again.
 
-1. **Find the last good version:** the one that was live before the harm began. If the beginning is unknown, take the time of the first report and look at the releases before it.
-2. **Check whether it still fits the data.** Read every release after it. If one of them removed or renamed something in the database, or a store it was connected to, stop and ask {{OWNER}}. Old code may then break or do harm.
-3. **Put that version live,** with the steps of the platform package. A setting goes back to its value before.
+1. **Find the previous version:** the one that was live just before the last release. Did the harm begin before that release? Then an older version is needed: ask {{OWNER}}.
+2. **Read the last release.** A thread goes back alone only if the answer to all of these is no. One yes or one doubt: ask {{OWNER}}.
+   - Does it hold a migration, of any kind? A new column that must be filled breaks the old code too.
+   - Does it change what the app writes to a store, such as a new value or a new format?
+   - Does it connect, disconnect or rename a store?
+   - Does it change a setting, a variable or a secret? Going back would put the old value live.
+3. **Put the previous version live,** with the steps of the platform package.
 4. **Read back** which version is live, and write both versions in the record.
 5. **Block new releases.** Almost every push to `main` puts the newest code live, a push of documents too. It would bring the fault back. So nobody pushes or merges to `main` until the correction. The coordinator tells every open thread; in team mode, every person's coordinator. Only the commit of the daily count may go on, because it causes no release (SETUP.md s. 4).
 
@@ -62,6 +66,7 @@ The answers are counts and row numbers, never names. Each count stands in the re
 ### Step 5: Learn
 
 1. The correction takes the normal review loop (rules s. 8). Its test fails on the faulty code. Its merge ends the block, and the held documents follow.
+   **If the app or its jobs were closed by the platform's means, a release opens them again** (recovery.md of the package says which). So the merge waits for {{OWNER}}'s word to open, after points 3 to 5 of step 4. The card for the merge says that it opens the app. Must the correction be live before anybody can judge that? Then its own commit keeps the app and its jobs closed, and a second pull request opens them on that word.
 2. A lesson, trigger T2 ([pdca.md](../improvement/pdca.md)). It names the check that should have caught the fault.
 3. A new look at the risk row, or a new row ([risk-management.md](../risk/risk-management.md)). The harm goes on the [list of harms](../verification/must-never-happen.md) if it was missing.
 4. The record gets its times, and the issue is closed.
@@ -76,14 +81,16 @@ A thread does what can be undone. The rest waits for {{OWNER}}. The page of sect
 |---|---|---|
 | Report an incident | Anybody | Say in one line that something is wrong |
 | Switch to the safe state | Thread alone | Stop the part that does harm, or the whole app |
-| Go back to the previous version | Thread alone | Put the last good version of the app live again |
-| Go back past a release that removed something from the database | Owner's word | Go back when the old version may no longer fit the data |
+| Go back to the previous version | Thread alone | Put the version from just before the last release live again, if that release touched no data and no setting |
+| Go back when the last release touched the database, what is saved, or a setting | Owner's word | Go back when the old version may no longer fit the data or the settings |
+| Go back to an older version | Owner's word | Go back further than one version |
+| Put a setting back | Owner's word | Put a setting back to its old value |
 | Restore data, all or part | Owner's word | Restore data, all of it or a part |
 | Tell customers or an authority | Owner's word | Tell customers or an authority |
 | Open the app again | Owner's word | Open the app again |
 | Change a leaked password, key or member | Only the owner | Change a stolen password or key, or remove a person from an account |
 
-- **"Thread alone"** means: without asking first, and {{OWNER}} hears it at once. It holds for a live incident only. It gives no right to put any other version live.
+- **"Thread alone"** means: without asking first, and {{OWNER}} hears it at once. It holds for a live incident only. It gives no right to put any other version live, or to change a setting other than the switch to the safe state.
 - **"Owner's word"** means: each time, for this one step. A yes from an earlier incident does not count.
 - **If {{OWNER}} does not answer,** the app stays in its safe state. A closed app for one night does less harm than a wrong restore.
 - **If a thread caused it,** another one leads. The first only answers questions. No thread reviews its own work.

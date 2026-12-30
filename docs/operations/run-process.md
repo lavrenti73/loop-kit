@@ -161,7 +161,7 @@ A job that stops cannot report that it stopped. So silence counts as a failure, 
 - **Source: GitHub, not a chat.** First, the pull requests merged since the last list whose line "Merge word" names a coordinator, or whose line "Prelive check" says "skipped". Second, the changes of the rules and the method files on `main`. In team mode this shows the decisions of every person's coordinator. Only {{OWNER}}'s coordinator writes the list.
 - **One line each:** what changed, in plain words; the link; whether the prelive check was skipped, and why; the pull request's "Choices to confirm". {{OWNER}} may turn back any of them.
 - A pull request merged since the last list without the line "Merge word" is named as such.
-- **The way back.** One line for each release since the last list, whoever decided its merge: the time, what changed, and "can go back: yes" or "no, ask first". It says no when the release removed or renamed something in the database, or a store that the app was connected to. {{OWNER}} needs this line when Claude cannot be reached ([incidents.md](incidents.md) s. 8).
+- **The way back.** One line for each release since the last list, whoever decided its merge: the time, what changed, and "can go back: yes" or "no, ask first". It says yes only when the release holds no migration and changes no setting, no store and nothing that the app writes to one ([incidents.md](incidents.md), step 2). {{OWNER}} needs this line when Claude cannot be reached ([incidents.md](incidents.md) s. 8).
 
 ## 5. Part L: {{OWNER}}'s account checks (monthly)
 

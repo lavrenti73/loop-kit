@@ -20,18 +20,19 @@ Both go into the record of the incident.
 ## 2. Stop
 
 1. **The app's own switch,** if its specification names one: a value in the settings table. It works without a deploy.
-2. **Close the address.** For an address on `workers.dev`: `POST /workers/scripts/{{worker}}/subdomain` with `enabled: false` and `previews_enabled: false`. This takes prelive's Previews away as well. An app on a domain of its own needs its route or custom domain removed. Write down the exact value first.
+2. **Close the address.** For an address on `workers.dev`: `POST /workers/scripts/{{worker}}/subdomain` with `enabled: false` and `previews_enabled: false`. This takes prelive's Previews away as well. An app on a domain of its own needs its route or custom domain removed. Preview addresses on a domain of their own are a separate setting: close them too. Write down the exact value first.
 3. **Scheduled jobs:** `GET`, then `PUT /workers/scripts/{{worker}}/schedules` with an empty list. Closing the address does not stop them.
-4. **Queues,** if the app has any: `npx wrangler queues pause-delivery <queue>`. Messages wait and are not lost while their retention time runs.
+4. **Alarms and Workflows,** if the app has any. An alarm of a Durable Object and a running Workflow go on when the address is closed. An alarm stops only through the app's own switch. A Workflow is paused for each instance: `npx wrangler workflows instances pause <name> <id>`. A schedule in the Workflow's own configuration starts new ones until a deploy removes it. An app that uses either names its switch in the specification (incidents.md s. 7).
+5. **Queues,** if the app has any: `npx wrangler queues pause-delivery <queue>`. Messages wait and are not lost while their retention time runs.
 
-The next deploy from `main` sets the address and the schedules as `wrangler.jsonc` says. So a push undoes points 2 and 3.
+The next deploy from `main` sets the address and the schedules as `wrangler.jsonc` says. So a push undoes points 2 and 3: the app is open again and its jobs run. After either point nobody pushes to `main` (incidents.md, step 2, point 5). A correction that must go live while the app stays closed holds, in its own commit, `"workers_dev": false`, `"preview_urls": false`, no route, and `"triggers": { "crons": [] }` (incidents.md, step 5).
 
 Never change the Access policy to close the app. Who may sign in is {{OWNER}}'s decision (rules s. 3).
 
 ## 3. Go back to a version
 
-1. List the versions that can go live: `GET /workers/scripts/{{worker}}/versions?deployable=true`. Compare with the list of deployments, and take the one that was live before the harm began.
-2. Read what changed since: each file in `migrations/`, and `wrangler.jsonc` between the two commits. Something removed or renamed in the database, or a store no longer connected: ask {{OWNER}} first.
+1. List the versions that can go live: `GET /workers/scripts/{{worker}}/versions?deployable=true`. Compare with the list of deployments, and take the one that was live just before the newest. An older one needs {{OWNER}}'s word.
+2. Read what the last release changed: `migrations/`, `wrangler.jsonc`, and each place where the code writes to a store. A version also carries its variables and secrets, and each change of one in the dashboard makes a version of its own. The four questions of incidents.md, step 2, decide whether {{OWNER}} is asked first.
 3. Put it live: `POST /workers/scripts/{{worker}}/deployments` with `strategy: "percentage"` and `versions: [{ version_id, percentage: 100 }]`. With Wrangler: `npx wrangler rollback <version-id>`.
 4. Read back with the first call of section 1. The change is not everywhere in the same second.
 
@@ -60,9 +61,9 @@ D1 Time Travel sets the whole database back to any minute of the last 30 days (7
 **Only what is missing** is Claude's combination of these steps. Cloudflare does not describe it, and nobody has tried it. Rehearse it on prelive before it touches live.
 
 1. Close the app, stop its jobs, and write down the present bookmark, "now".
-2. Restore to the moment before the harm. Read the missing rows, with every column.
-3. Keep them outside the repository and the chat. They can hold personal data. Delete that copy when the record is closed.
-4. Restore to "now". Check the counts of step 3 of incidents.md: they must be as they were.
+2. Restore to the moment before the harm. The answer names the bookmark from before this restore. It counts, not the one of point 1. Read the missing rows, with every column.
+3. Keep them in one file on the thread's own machine, outside the checkout. Never in the project files, the repository or the chat: they can hold personal data. Delete the file when the record is closed. If it is lost, repeat point 2.
+4. Restore to the bookmark that point 2 answered. Check the counts of step 3 of incidents.md: they must be as they were.
 5. Insert the missing rows in one batch. Rows that others point to come first.
 6. Count and compare each row.
 
@@ -90,8 +91,8 @@ These steps go on {{OWNER}}'s page (incidents.md s. 8). They need no Claude, onl
 ## 6. Afterwards
 
 - The weekly run finds a deployment without a build, and live code that is not `main` (R2, R15). The record of the incident explains both.
-- The merge of the correction deploys `main`. Then read back the address, the schedules and the queues, and put back what step 2 of this file closed.
+- The merge of the correction deploys `main` and opens what section 2 closed, so it has {{OWNER}}'s word to open (incidents.md, step 5). Then read back the address, the schedules and the queues, and put back what step 2 of this file closed.
 
 ## Sources
 
-Read on 2026-12-30: [rollbacks](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/), [workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/), [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/), [deleted databases](https://developers.cloudflare.com/changelog/post/2026-10-23-undelete-seven-day-window/), [queues](https://developers.cloudflare.com/queues/configuration/pause-purge/), [R2](https://developers.cloudflare.com/r2/api/s3/api/), and the API description of Workers, D1 and Queues.
+Read on 2026-12-30: [rollbacks](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/), [workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/), [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/), [deleted databases](https://developers.cloudflare.com/changelog/post/2026-10-23-undelete-seven-day-window/), [queues](https://developers.cloudflare.com/queues/configuration/pause-purge/), [cron triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/), [Workflows](https://developers.cloudflare.com/workers/wrangler/commands/workflows/), [R2](https://developers.cloudflare.com/r2/api/s3/api/), and the API description of Workers, D1 and Queues.
