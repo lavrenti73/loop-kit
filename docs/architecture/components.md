@@ -46,6 +46,9 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.scripts/phase-gates.mjs | C1.Threads | Prints where each feature stands between the phase gates, what the program sees against its next gate, and what each criterion found | `file:scripts/phase-gates.mjs` |
 | C3.checks/phase-gates.mjs | C1.Threads | Reads the criteria, the gate rows and the accepted uncertainties; says where a gate is missing or claims more than the documents show | `file:checks/phase-gates.mjs` |
 | C3.checks/role-questions.mjs | C1.Threads | Reads the questions of each role and compares their answers with the tests, the feature register and the specifications; says which rows break the form | `file:checks/role-questions.mjs` |
+| C3.scripts/risks.mjs | C1.Threads | Writes the risk register as a web page; its page parts are in `scripts/risks/`, the shared ones in `scripts/page/` | `file:scripts/risks.mjs` |
+| C3.checks/risks.mjs | C1.Threads | Reads the risk register with the scales and the priority table of its method; says which rows break the form | `file:checks/risks.mjs` |
+| C3.scripts/pages.mjs | C1.Threads | The list of all pages for people; writes them and their start page into one folder; the parts of the start page are in `scripts/pages/` | `file:scripts/pages.mjs` |
 | C3.scripts/quality.mjs | C1.Threads | Writes the map of qualities as a web page; its page parts are in `scripts/quality/`, the shared ones in `scripts/page/` | `file:scripts/quality.mjs` |
 | C3.checks/quality-map.mjs | C1.Threads | Reads the map of qualities with the requirements, norms, harms and uncertainties it leans on; says which lines break the form or are open past their point | `file:checks/quality-map.mjs` |
 | C3.scripts/page.mjs | C1.Threads | What the commands that write a web page share: the state of the repository, and the template | `file:scripts/page.mjs` |

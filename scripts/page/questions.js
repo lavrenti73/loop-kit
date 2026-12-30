@@ -1,5 +1,6 @@
-// A page of questions for a person: the map, the filter, the list and the reader's remarks. The pages of the testing
-// questions, of the role questions and of the qualities share it; each one's page.js says what differs. Texts of the project are escaped.
+// A page with a list for a person: the map, the filter, the list and the reader's remarks. The pages of the testing
+// questions, the role questions, the qualities and the risks share it; each one's page.js says what differs. Texts of the project are
+// escaped.
 const $ = (s) => document.querySelector(s);
 const D = JSON.parse($('#data').textContent);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -29,10 +30,14 @@ const many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
  * views(q)           the views that a reader can choose for a question
  * facts(q)           [[name, text]] of an opened question; file is the file they come from
  * empty(q)           what an opened question says when it has no facts
- * map()              draws the map in another way, when given; a button with data-go opens that question
  * head()             fills the title and the lead; called again when `answerOf` changes
+ * sub(q)             a second line under the question, if the page has one
+ * word               what one item is called; "question" if not given
+ * map({ALL, square}) the picture in the head, if it is not one line of squares per topic; a button
+ *                    with data-go opens that item
  */
 function questionPage(o) {
+  const word = o.word ?? 'question';
   const ALL = D.topics.flatMap((t, topic) => t.questions.map((q) => ({ ...q, topic })));
   const square = (answer) => `<i class="${o.answers.find(([name]) => name === answer)?.[2]}"></i>`;
   const total = (answer) => ALL.filter((q) => o.answerOf(q) === answer).length;
@@ -53,7 +58,7 @@ function questionPage(o) {
       const { view = '', note = '' } = mine.q[q.id];
       return `- ${q.id} (${o.tag(q).map((x) => x[1]).join(', ')}) ${q.question}\n  ${[view, note.trim()].filter(Boolean).join(': ')}`;
     });
-    if (mine.missing.trim()) lines.push(`- Missing question: ${mine.missing.trim()}`);
+    if (mine.missing.trim()) lines.push(`- Missing ${word}: ${mine.missing.trim()}`);
     const from = D.commit ? `, page of commit ${D.commit.slice(0, 7)}` : '';
     return lines.length ? `${o.title} of ${D.app}${from}:\n${lines.join('\n')}` : '';
   };
@@ -61,12 +66,13 @@ function questionPage(o) {
   /* ---------- the list ---------- */
   const row = (q) => {
     const facts = o.facts(q).filter(([, text]) => text).map(([name, text]) => `<dt>${name}</dt><dd>${md(text, o.file)}</dd>`).join('');
-    return `<details id="${esc(q.id)}"><summary><small>${esc(q.id)}</small><b>${esc(q.question)}<em class="mine" data-mine="${esc(q.id)}"></em></b><span>${o.tag(q).map(([answer, text]) => `<span>${square(answer)}${esc(text)}</span>`).join('')}</span></summary>
+    return `<details id="${esc(q.id)}"><summary><small>${esc(q.id)}</small><b>${esc(q.question)}${o.sub?.(q) ? `<em>${esc(o.sub(q))}</em>` : ''}<em class="mine" data-mine="${esc(q.id)}"></em></b><span>${o.tag(q).map(([answer, text]) => `<span>${square(answer)}${esc(text)}</span>`).join('')}</span></summary>
 <div class="in">${facts ? `<dl>${facts}</dl>` : ''}${o.empty(q) ? `<p>${esc(o.empty(q))}</p>` : ''}
 <div class="say" role="group" aria-label="My view">${o.views(q).map((v) => `<button type="button" data-q="${esc(q.id)}" data-view="${v}" aria-pressed="${mine.q[q.id]?.view === v}">${v}</button>`).join('')}</div>
 <label for="note-${esc(q.id)}">What I know about it</label><textarea id="note-${esc(q.id)}" data-note="${esc(q.id)}" rows="2">${esc(mine.q[q.id]?.note)}</textarea></div></details>`;
   };
   $('#app').textContent = D.app;
+  if (D.home) $('nav').insertAdjacentHTML('afterbegin', `<a href="${esc(D.home)}">All pages</a>`);
   $('#list').innerHTML = D.topics.map((t, i) => `<div data-group="${i}"><h3>${esc(t.name)}</h3><p class="about">${esc(t.about)}</p>${t.questions.map(row).join('')}</div>`).join('');
   $('#topic').innerHTML = `<option value="">${o.every}</option>${D.topics.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join('')}`;
   $('#meaning').innerHTML = o.answers.map(([name, text]) => `<dt>${square(name)}${name}</dt><dd>${text}</dd>`).join('');
@@ -87,12 +93,12 @@ function questionPage(o) {
     for (const x of document.querySelectorAll('[data-group]')) x.hidden = !ALL.some((q) => q.topic === Number(x.dataset.group) && seen.has(q.id));
     for (const x of document.querySelectorAll('[data-answer]')) x.setAttribute('aria-pressed', Number(x.dataset.answer) === show.answer);
     $('#only').setAttribute('aria-pressed', show.only);
-    $('#count').textContent = seen.size === ALL.length ? `All ${many(ALL.length, 'question')}` : `${seen.size} of ${many(ALL.length, 'question')}`;
+    $('#count').textContent = seen.size === ALL.length ? `All ${many(ALL.length, word)}` : `${seen.size} of ${many(ALL.length, word)}`;
   };
   /** Everything that follows `answerOf`: the head, the map and the answer buttons. */
   const draw = () => {
     o.head({ ALL, total });
-    $('#map').innerHTML = o.map?.() ?? D.topics.map((t, i) => `<button type="button" data-topic="${i}"><span>${esc(t.name)}</span><span class="sq">${t.questions.map((q) => square(o.answerOf(q))).join('')}</span></button>`).join('');
+    $('#map').innerHTML = o.map ? o.map({ ALL, square }) : D.topics.map((t, i) => `<button type="button" data-topic="${i}"><span>${esc(t.name)}</span><span class="sq">${t.questions.map((q) => square(o.answerOf(q))).join('')}</span></button>`).join('');
     $('#answers').innerHTML = o.answers.map(([name], i) => `<button type="button" data-answer="${i}" aria-pressed="false"${total(name) ? '' : ' hidden'}>${square(name)}${name} ${total(name)}</button>`).join('');
     if (show.answer >= 0 && !total(o.answers[show.answer][0])) show.answer = -1; // its button is hidden now
     filter();
@@ -103,7 +109,7 @@ function questionPage(o) {
       localStorage.setItem(KEY, JSON.stringify(mine));
     } catch { /* no storage */ }
     $('#text').value = remarks();
-    $('#text').placeholder = 'Nothing yet. Open a question and write a remark.';
+    $('#text').placeholder = `Nothing yet. Open a ${word} and write a remark.`;
     for (const x of document.querySelectorAll('[data-mine]')) {
       const m = mine.q[x.dataset.mine];
       x.textContent = has(x.dataset.mine) ? `My remark: ${[m.view, m.note?.trim()].filter(Boolean).join(': ')}` : '';
@@ -196,5 +202,5 @@ function questionPage(o) {
 function sourceLine(files) {
   const day = D.commitDate ? ` of ${D.commitDate.slice(0, 10)}` : '';
   const from = files.map(([name, file]) => md(`[${name}](/${file})`, '')).join(' and ');
-  $('#source').innerHTML = `Last answered: ${md(D.answered, files[0][1])}. This page is made from ${files.length === 1 ? 'one file' : `${files.length} files`}${D.commit ? `, at commit <code>${esc(D.commit.slice(0, 7))}</code>${esc(day)}` : ''}${D.changed ? ' with changes that are not saved in Git' : ''}: ${from}.`;
+  $('#source').innerHTML = `${D.answered === undefined ? '' : `Last answered: ${md(D.answered, files[0][1])}. `}This page is made from ${files.length === 1 ? 'one file' : `${files.length} files`}${D.commit ? `, at commit <code>${esc(D.commit.slice(0, 7))}</code>${esc(day)}` : ''}${D.changed ? ' with changes that are not saved in Git' : ''}: ${from}.`;
 }

@@ -149,7 +149,7 @@ Four things that the model does not ask.
 
 ## 4. The page for a person
 
-`npm run quality` writes the map as one web page, `dist/quality.html`, with the text and the measure of each row it names. It shows no score: a full map is no proof of a good app. A thread publishes it as a private Claude Artifact for {{OWNER}}, and again under the same link when this file or a row it names has changed.
+`npm run quality` writes the map as one web page, `dist/quality.html`, with the text and the measure of each row it names. It shows no score: a full map is no proof of a good app. It is one of {{OWNER}}'s pages: `npm run pages` writes it with the others, and the daily count publishes them under one link ([docs/README.md](../README.md)). An open line counts there as a point to decide.
 
 `npm run quality -- --notes` lists the open lines, the dates that have passed, and the lines without a test.
 
