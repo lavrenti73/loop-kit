@@ -1,11 +1,12 @@
 # A testing strategy and testing questions for every project, with one page for a person
 
-Thread: "Find places for the tests in The Loop". Status: asked for by the kit's owner on 2026-12-30; prepared on the coordinator's word. It takes effect with the merge of its pull request, which the owner decides.
+Thread: "Find places for the tests in The Loop". Status: asked for by the kit's owner on 2026-12-30; prepared on the coordinator's word. It took effect with [PR 29](https://github.com/lavrenti73/loop-kit/pull/29).
 
 ## The kit owner's words
 
 - 2026-12-30, 09:07 CET, on what the kit should take from the first project of the loop: "and the genreal testing strategy", and "the two question-based approaches (including the nice HTML pages for humans)".
 - 2026-12-30, 09:23 CET: "md files in github are for threads (AI) - the html pages are for humans."
+- 2026-12-30, 10:34 CET, on the card "Merge step 2, so every new project gets the testing strategy and questions?": "Merge it".
 
 The second question-based approach, the questions of each role, is a later step and not in this record.
 
@@ -26,6 +27,8 @@ The second question-based approach, the questions of each role, is a later step 
 7. **The reader's remarks stay in the browser** and are copied as text into the project chat. Not chosen: a page that stores or sends them, which would need an account, a store and a rule on who reads it.
 
 ## Choices beyond the decisions, to confirm
+
+The card did not name these choices one by one. The owner may still correct any of them.
 
 - **Who answers:** a Review thread, before the first live release with real users and after each outside verification review. The monthly Method round counts.
 - **What starts the two duties before the first release:** two issues of kind `release`, opened at set-up. Rules s. 8 already asks that these are closed first.
