@@ -28,7 +28,16 @@ Rules of the [architecture standard](../standards/architecture.md) that do not a
 |---|---|---|---|---|---|---|
 | F0xx-R1 | <One testable sentence> | F | F0xx-N1 | C2.Worker, C3.src/x.js | Test | <The observation a named check makes when it is broken> |
 
-Kind: F or NF. "Derived from": need IDs, "decision n", or "Claude's choice". "Verified by": Test, Inspection, Analysis or Demonstration, with where. Every cell of "Fails if" names an observation (gate G8).
+Kind: F or NF. "Derived from": need IDs, "decision n", a norm or clause (`NORM-GDPR Art. 30`), a harm (`MN-M1`), a risk (`RSK-4`), or "Claude's choice". Several are parted by a semicolon. The reason of the requirement is read from this cell ([vv-method.md](../verification/vv-method.md) s. 12). "Verified by": Test, Inspection, Analysis or Demonstration, with where. Every cell of "Fails if" names an observation (gate G8).
+
+### Gates
+
+B before this table is written, C before the drawings ([phase-gates.md](../verification/phase-gates.md)). A row is written when its gate is passed; until then, delete it.
+
+| Gate | Passed | Read by | Read | Sent back | False alarms | Accepted as risk | Does not apply |
+|---|---|---|---|---|---|---|---|
+| F0xx B | <yyyy-mm-dd> | <thread, model> | <F0xx-N1 to N3> | <criteria, or none> | <criteria, or none> | <B3: RSK-n, or none> | <B7: reason, or none> |
+| F0xx C | <yyyy-mm-dd> | <another thread, model> | <F0xx-R1 to R5> | none | none | none | none |
 
 ## 5. Components
 

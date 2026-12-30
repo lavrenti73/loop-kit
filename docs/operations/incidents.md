@@ -51,7 +51,7 @@ What the block means, until the correction is merged:
 - The coordinator tells every open thread; in team mode, every person's coordinator.
 - If the file cannot be pushed, nobody pushes or merges anything to `main`.
 - If {{OWNER}} went back alone, the first thread that hears of it does points 4 to 6.
-- If no release was at fault, and only the app was closed, the file names the version that is live. The merge that opens the app removes it.
+- If no release was at fault, and only the app was closed, the file names the version that is live. The pull request of the correction removes it here too.
 
 This is the one check that stops a release after it was merged (rules s. 11, P6). It stops nothing on a normal day, because the file does not exist then.
 
