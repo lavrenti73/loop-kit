@@ -146,7 +146,7 @@ The gates above skip detailed design, except for the order of calls (G5). The fu
 
 A green test shows that a check passed. It does not show that the check would fail when the app does harm. These rules test that. They hold for new and changed work. Older code is covered when it is next changed. In the sensitive areas it is also taken from the queue, one area at a time. The areas and the harms: [must-never-happen.md](must-never-happen.md).
 
-**The expected result never comes from the code under test.** It comes from the requirement, a calculation made another way, a contract, a norm or a count made elsewhere. A value copied from the program's own output proves only that the program did not change.
+**The expected result never comes from the code under test.** It comes from the requirement, a contract, a norm, or a calculation or count made another way. A value copied from the program's own output proves only that the program did not change.
 
 ### 1. Break it on purpose
 

@@ -191,7 +191,7 @@ States: `Proposed` (rated, no decision yet), `Treating` (an action is open), `Ac
 
 ### Where identification happens in the existing loop
 
-- **Ideation.** The decision record lists the risks the feature adds or changes, beside its threat and norm rows (rules s. 5), and the harms it can cause ([must-never-happen.md](../verification/must-never-happen.md)).
+- **Ideation.** The decision record lists the risks the feature adds or changes, beside its threat and norm rows (rules s. 5). It also names the harms the feature can cause ([must-never-happen.md](../verification/must-never-happen.md)).
 - **Architecture.** The specification has a section "Risks": each new or changed row, with its treatment. Residual risks of a spec go into the register when the spec is approved.
 - **Design review.** It checks that the spec's risks are rated, and that each H or M row has a treatment or a request for acceptance, and that each C row has its stop, alarm and runbook (rules s. 8).
 - **Review.** A finding that shows a wider exposure than its own fix adds a risk row. A finding that is the event of an existing row raises its O and asks why D missed it (section 3).
