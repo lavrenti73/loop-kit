@@ -103,6 +103,11 @@ test('NF-OPS38: an address that a page loads needs a tool; one that it only link
   assert.match(at('web/a.css', '@font-face { src: url(https://font.new.test/x) }'), /host:font\.new\.test,/);
   assert.match(at('src/a.tsx', "new WebSocket('wss://live.new.test')"), /host:live\.new\.test,/);
   assert.equal(at('web/index.html', '<a class="x" href="https://linked.test/">x</a> <svg xmlns="http://www.w3.org/2000/svg">'), '');
+  assert.match(at('src/x.js', 'const y = (n <a ? fetch("https://api.new.test/x") : 0) || n > 1;'), /host:api\.new\.test,/, 'code that only looks like a link');
+  assert.match(at('web/index.html', '<img srcset="/a.png 1x, https://set.new.test/b.png 2x">'), /host:set\.new\.test,/);
+  for (const kind of ['js', 'mjs', 'cjs', 'jsx', 'ts', 'htm', 'vue', 'svelte', 'svg', 'webmanifest']) assert.match(at(`web/a.${kind}`, '"https://CDN.new.test/x"'), /host:cdn\.new\.test,/, kind);
+  assert.equal(at('web/a.svg', '<svg xmlns:ink="http://www.ink.test/ns"><a href=\'https://linked.test\' id=b>x</a></svg>'), '');
+  assert.equal(at('web/index.html', '<script type="application/ld+json">{ "@context": "https://schema.org" }</script>'), '');
   assert.equal(at('web/node_modules/x/index.js', "'https://deep.test'"), '');
   const config = (text) => ({ 'loop.config.json': () => '{ "pr": { "pageDir": "site/" } }', 'site/index.html': () => text });
   assert.match(errors(config("<script>fetch('https://api.site.test')</script>")), /host:api\.site\.test, which site\/index\.html/);
@@ -130,10 +135,16 @@ test('NF-OPS38: a row with a wrong or an empty cell is reported', () => {
   assert.match(changed('`action:forge/checkout` | 2026-01-02', '`action:forge/checkout` | soon'), /TOOL-2 has neither a date nor "Not read yet"/);
   for (const day of ['2099-01-01', '2026-13-45', '2026-02-30']) assert.match(changed('`action:forge/checkout` | 2026-01-02', `\`action:forge/checkout\` | ${day}`), /TOOL-2 has neither a date/, day);
   for (const [name, text] of [['What for', 'Why Mailer'], ['What it can reach', 'Reach Mailer'], ['Data it sees, and where it lies', 'Data Mailer']]) assert.ok(changed(`| ${text} |`, '| |').includes(`TOOL-5 has no text under "${name}"`), name);
+  const later = (days) => new Date(Date.now() + days * 864e5).toJSON().slice(0, 10);
+  for (const day of [later(3), '2099-01-01']) {
+    assert.match(changed('| Cloud Co exit | Never |', `| Cloud Co exit | ${day} |`), /neither a date nor "Never"/, day);
+    assert.match(changed('| 2026-01-02 | Scan Ltd |', `| ${day} | Scan Ltd |`), /a piece of news has no date/, day);
+  }
+  assert.equal(changed('| Cloud Co exit | Never |', `| Cloud Co exit | ${later(0)} |`), '');
   assert.match(changed('| Credentials | Risks |', '| Keys | Risks |'), /no tool in use is found as package:lint/);
   assert.match(changed('| Date read |', '| Date |'), /the table with the columns Date, Supplier.* has none of the heads/);
   assert.match(errors({ [FILE]: () => null }), /no table with the columns ID[\s\S]*no table with the columns Supplier[\s\S]*no table with the columns Date read/);
-  for (const amount of ['$20', '20 €', 'EUR 5', '7 PLN', '20 $', '20 zł', 'CZK 20', '20 dollars', '3 euros']) assert.match(changed('Reach Mailer', `Costs ${amount} a month`), /holds an amount of money/, amount);
+  for (const amount of ['$20', '20 €', 'EUR 5', '7 PLN', '20 $', '20 zł', 'CZK 20', '20 dollars', '3 euros', '4 Pounds', '5 francs', '6 zloty', '7 eur']) assert.match(changed('Reach Mailer', `Costs ${amount} a month`), /holds an amount of money/, amount);
   assert.match(changed('Scan Ltd costs', 'It costs $5'), /holds an amount of money/);
   assert.match(changed('It was sold', 'It costs $5'), /holds an amount of money/);
 });

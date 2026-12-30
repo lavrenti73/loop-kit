@@ -19,7 +19,7 @@ The coordinator read "dev tools, software tools" as both kinds: tools used to bu
 ## Decisions
 
 - **One file,** `docs/architecture/ecosystem.md`: one row per tool with its reach, its data, its credentials and its risks. One row per supplier: what if it closes, gets too expensive or changes its terms.
-- **A check compares the file with the repository** (NF-OPS38). A package, an action, a fetched program, a kind of binding or an address in `src/` without a row fails `npm run check`. So does a row in use whose sign is gone.
+- **A check compares the file with the repository** (NF-OPS38). A package, an action, a fetched program, a kind of binding or a written address in `src/` or the page folder without a row fails `npm run check`. So does a row in use whose sign is gone.
 - **What no file names** is compared by the weekly run, step R9, and by {{OWNER}} once a month, step L9. Each row is read against the tool itself at least every 180 days.
 - **The way out has a date.** "Never" says that the way out is an idea. The monthly Method round names the one that is most worth trying.
 - **A page for people:** `npm run ecosystem`, published again when the file changed.

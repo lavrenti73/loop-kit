@@ -21,8 +21,11 @@ const MONEY = /[€$£]\s?\d|\d\s?(?:[€$£]|zł)|\b(?:EUR|USD|PLN|GBP|CHF|CZK|
 /** Days after which a row is read again (section 5). */
 const OLD = 180;
 
-/** Addresses in the code that are no outside service: the own machine, and the names that SVG and JSON-LD carry. */
+/** Addresses in the code that are no outside service: the own machine, and names that SVG code and JSON-LD carry. */
 const NO_SERVICE = new Set(['localhost', '127.0.0.1', 'www.w3.org', 'schema.org']);
+
+/** A whole tag <a …> with nothing but attributes in it: the target of a link is not called. Other code never looks so. */
+const LINK = /<a(?:\s+[\w:@.-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|\{[^{}]*\}|[^\s"'<>{}]+))?)*\s*>/gi;
 
 /** True for a day that exists and is not in the future (one day of grace for the time zone). */
 const isDay = (text) => /^\d{4}-\d\d-\d\d$/.test(text) && new Date(`${text}T00:00:00Z`).toJSON()?.slice(0, 10) === text && Date.parse(text) <= Date.now() + 864e5;
@@ -54,8 +57,9 @@ export function used(root) {
   }
   const pages = (JSON.parse(read('loop.config.json') || '{}').pr?.pageDir || 'web/').replace(/\/+$/, '');
   for (const file of new Set([...files('src'), ...files(pages)])) {
-    if (!/\.(?:[cm]?[jt]sx?|html?|css|vue|svelte)$/.test(file) || /(^|\/)(node_modules|dist)\//.test(file)) continue;
-    const text = read(file).replace(/<a\s[^>]*>/gi, ''); // the target of a link is not called
+    if (!/\.(?:[cm]?[jt]sx?|html?|css|vue|svelte|svg|webmanifest)$/.test(file) || /(^|\/)(node_modules|dist)\//.test(file)) continue;
+    const text = read(file).replace(LINK, '').replace(/\sxmlns(?::\w+)?\s*=\s*(["']).*?\1/g, '')
+      .replace(/\bsrcset\s*=\s*(["']).*?\1/gis, (set) => set.replace(/,\s*/g, ',"')); // each picture of a set starts a text of its own
     for (const [, name] of text.matchAll(/(?:['"`]|url\(\s*|=\s*)(?:https?:|wss?:)?\/\/([a-z0-9-]+(?:\.[a-z0-9-]+)+|localhost)/gi)) if (!NO_SERVICE.has(name.toLowerCase())) add(`host:${name.toLowerCase()}`, file);
   }
   return out;

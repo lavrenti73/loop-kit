@@ -18,6 +18,7 @@ import { ratchet } from '../checks/trace/gates.mjs';
 import * as testing from '../checks/questions.mjs';
 import * as roles from '../checks/role-questions.mjs';
 import * as outside from '../checks/outside-reviews.mjs';
+import * as phases from '../checks/phase-gates.mjs';
 import * as ecosystem from '../checks/ecosystem.mjs';
 import { FROZEN_SPECS, FROZEN_UNLABELLED, FROZEN_NOT_TRACED } from '../checks/trace/frozen.mjs';
 
@@ -39,6 +40,7 @@ for (const [g, { failures }] of Object.entries(gates)) {
   for (const x of failures) { failed++; console.error(`${g} FAIL ${x.file}:${x.line} ${x.msg}`); }
 }
 for (const x of ratchet(m, lg, { specs: FROZEN_SPECS, unlabelled: FROZEN_UNLABELLED, notTraced: FROZEN_NOT_TRACED })) { failed++; console.error(`RATCHET FAIL ${x.file}:${x.line} ${x.msg}`); }
+for (const e of phases.formErrors(phases.readGates(ROOT))) { failed++; console.error(`FORM ${e}`); }
 for (const e of [...m.errors, ...testing.formErrors(testing.readQuestions(ROOT)), ...roles.formErrors(roles.readRoles(ROOT)), ...outside.formErrors(outside.readReviews(ROOT)), ...ecosystem.formErrors(ecosystem.readEcosystem(ROOT))]) { failed++; console.error(`FORM ${e}`); }
 
 if (args.has('--issues')) {
