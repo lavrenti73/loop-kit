@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path';
 import { Script, createContext, runInContext } from 'node:vm';
 import { loadModel } from './trace/model.mjs';
 import { traceMap } from './trace/map.mjs';
+import { loadSources } from './trace/sources.mjs';
 import { blocks, entities, lineValue, realisesIds, stateDiagram, steps } from './trace/drawings.mjs';
 import { library, page } from '../scripts/roses.mjs';
 import { repoUrl } from '../scripts/page.mjs';
@@ -16,13 +17,17 @@ const FENCE = '```';
 const drawing = (...lines) => [`${FENCE}mermaid`, ...lines, FENCE].join('\n');
 const PROJECT = {
   'docs/requirements/feature-register.md': '| F | Title | Priority | Maturity |\n|---|---|---|---|\n| F002 | Orders | High | M4 |\n| F003 | Letters | Dropped on 1 May | M1 |\n',
-  'docs/decisions/2026-01-01-orders.md': '# Orders\n\n## Needs\n\n| ID | Need | Acceptance criterion |\n|---|---|---|\n| F002-N1 | A customer can order | An order is stored |\n',
+  'docs/decisions/2026-01-01-orders.md': '# Orders\n\n## Decisions\n\n1. Orders are stored.\n2. **The log is open** to the owner.\n\n## Needs\n\n| ID | Need | Acceptance criterion |\n|---|---|---|\n| F002-N1 | A customer can order | An order is stored |\n',
   'docs/specs/orders.md': `# Orders\n\n## Requirements\n\n| ID | Requirement | Kind | Derived from | Allocated to | Verified by | Fails if |\n|---|---|---|---|---|---|---|
-| F002-R1 | An order is stored | F | F002-N1 | C2.Shop, C3.src/orders.js | Test | none is stored |
-| F002-R2 | The owner reads the log | F | F002-N1 | C1.Owner | Inspection | the log is empty |
+| F002-R1 | An order is stored | F | F002-N1; NORM-PRIV Art. 5; MN-M1 | C2.Shop, C3.src/orders.js | Test | none is stored |
+| F002-R2 | The owner reads the log | F | decision 2 | C1.Owner | Inspection | the log is empty |
 | F002-R3 | Orders last ten years | F | F002-N1 | C2.Store | Test | one is gone |\n
 ### F002-S1: a customer orders\n\nRealises: F002-R1\n\n${drawing('sequenceDiagram', '  participant O as C1.Owner', '  participant S as C2.Shop', '  O->>S: http.post /orders', '  S->>S: store.update orders status open')}\n`,
-  'docs/requirements/nfr.md': '| Boundary | Components |\n|---|---|\n| B1 | C2.Shop |\n| B6 | None in the code. Verified by Inspection |\n',
+  'docs/requirements/norms.md': '| ID | Norm, version | Kind | Applies | Level or scope |\n|---|---|---|---|---|\n| NORM-PRIV | Privacy law | Law | Yes | Art. 5 |\n| NORM-WEB | Web standard | Standard | To set | |\n| NORM-SHIP | Shipping law | Law | No | |\n| NORM-BARE | Bare law | Law | Yes | |\n',
+  'docs/requirements/norms/NORM-PRIV.md': '| Clause | What it asks of this app | Existing cover | State | Deadline |\n|---|---|---|---|---|\n| Art. 5 | Only needed data | F002-R1 | Covered | |\n| Art. 5(1)(c) | Little data | NF-KEEP1 | Gap: no limit | 1 June |\n| Art. 50 | Transfers | F002-R99 | Unsure | |\n',
+  'docs/verification/must-never-happen.md': '| ID | Must never happen |\n|---|---|\n| MN-M1 | A customer pays twice |\n',
+  'docs/risk/risk-register.md': '| ID | Risk: cause, event, effect |\n|---|---|\n| RSK-1 | The shop is closed |\n',
+  'docs/requirements/nfr.md': 'Decision record: [Orders](../decisions/2026-01-01-orders.md)\n\n| ID | Was | Requirement | Allocated to | Verified by |\n|---|---|---|---|---|\n| NF-KEEP1 | rules s. 4 | Data is kept short | C2.Store | Inspection |\n| NF-KEEP2 | NORM-WEB; RSK-1 | Pages are readable | C2.Shop | Inspection |\n| NF-KEEP3 | rules s. 4 | Backups work | C2.Store | Inspection |\n| NF-KEEP4 | | Someone wanted it | C2.Shop | Inspection |\n\n| Boundary | Components |\n|---|---|\n| B1 | C2.Shop |\n| B6 | None in the code. Verified by Inspection |\n',
   'docs/risk/threat-model.md': '| # | B | Threat | Verified by |\n|---|---|---|---|\n| 1 | B1 | A stranger orders | A6 |\n| 2 | B6 | A package is replaced | A8 |\n',
   'docs/architecture/components.md': '| ID | Container | Duty | Anchor |\n|---|---|---|---|\n| C1.Owner | | Owns | `none` |\n| C1.App | | The system | `none` |\n| C2.Shop | | Sells | `none` |\n| C2.Store | | Keeps | `file:src/store.js` |\n| C3.src/orders.js | C2.Shop | Orders | `file:src/orders.js` |\n',
   'docs/architecture/dfd.md': `# DG-5: Flows\n\nZooms in on: C1.App\n\n${drawing('flowchart LR', '  a["E1 Owner"] --> b["P1 Shop"]')}\n\n| DFD element | Catalogue ID |\n|---|---|\n| E1 | C1.Owner |\n| P1 | C2.Shop |\n`,
@@ -103,7 +108,10 @@ test('NF-OPS30: sequences, state machines and activities are elements of their o
 });
 
 test('NF-OPS30: what the map cannot place is named, with its file', () => {
-  assert.equal(MAP.notes.length, 2, MAP.notes.join('\n'));
+  assert.equal(MAP.notes.length, 5, MAP.notes.join('\n'));
+  assert.match(MAP.notes.join('\n'), /NORM-BARE applies and has no clause map/);
+  assert.match(MAP.notes.join('\n'), /NORM-PRIV\.md:5 Art\. 50 has the state "Unsure"/);
+  assert.match(MAP.notes.join('\n'), /NORM-PRIV Art\. 50 is covered by F002-R99, which no document defines/);
   assert.match(MAP.notes.join('\n'), /DG-9-close\.md:1 DG-9-close has no line "Zooms in on:"/);
   assert.match(MAP.notes.join('\n'), /DG-7-pay\.md:\d+ DG-7-pay-1 names C2\.Nowhere, which is not in the catalogue/);
 });
@@ -205,11 +213,11 @@ function open(map, render = async () => ({ svg: '<svg></svg>' })) {
 async function matrixOf(map) {
   const { '#detail': html } = await open(map)('matrix');
   const rows = html.match(/<tr data-go[\s\S]*?<\/tr>/g).map((r) => r.match(/<td[\s\S]*?<\/td>/g).map((c) => c.replace(/<[^>]*>/g, '')));
-  return new Map(rows.map(([id, , ...cells]) => [id, cells]));
+  return new Map(rows.map(([id, , , ...cells]) => [id, cells]));
 }
 
 test('NF-OPS30: the page escapes every text of the project, on every page, in the list and beside a drawing', async () => {
-  const evil = `"'<evil>`, keep = new Set(['kind', 'chain', 'class', 'slug', 'type']);
+  const evil = `"'<evil>`, keep = new Set(['kind', 'chain', 'class', 'slug', 'type', 'reasons', 'applies']);
   const plant = (x, key) => {
     if (typeof x === 'string') return keep.has(key) ? x : x + evil;
     if (Array.isArray(x)) return x.map((y) => plant(y, key));
@@ -229,18 +237,18 @@ test('NF-OPS30: the page escapes every text of the project, on every page, in th
 
 test('NF-OPS30: the matrix counts what each stop of a row holds', async () => {
   const rows = await matrixOf(MAP);
-  assert.deepEqual(rows.get('F002-R1'), ['1', '2', '1', '1', '1', 'full']);
+  assert.deepEqual(rows.get('F002-R1'), ['3', '2', '1', '1', '1', 'full']);
   assert.deepEqual(rows.get('F002-R3'), ['1', '1', '0', '0', '0', 'container']);
 });
 
 test('NF-OPS30: a button of the matrix keeps only the rows that break at one stop, and says how many', async () => {
   const at = open(MAP), all = (await at('matrix'))['#detail'];
   const ids = (html) => [...html.matchAll(/<tr data-go.*?<b>(.*?)<\/b>/g)].map((x) => x[1]);
-  assert.equal(ids(all).length, 5);
+  assert.equal(ids(all).length, 9);
   const heads = [...all.matchAll(/<th>(.*?)<\/th>/g)].map((x) => x[1]).slice(2);
   assert.deepEqual(heads.filter((x) => !all.includes(`<dt>${x}</dt>`)), [], 'the page explains each column');
-  assert.match(all, /data-only="Code" aria-pressed="false">Red in Code \(2\)</);
-  assert.deepEqual(ids(at.click({ only: 'Code' })), ['F002-R3', 'NF-SEC1']);
+  assert.match(all, /data-only="Code" aria-pressed="false">Red in Code \(4\)</);
+  assert.deepEqual(ids(at.click({ only: 'Code' })), ['F002-R3', 'NF-KEEP1', 'NF-KEEP3', 'NF-SEC1']);
   assert.deepEqual(ids(at.click({ only: '' })), ids(all));
 });
 
@@ -251,6 +259,79 @@ test('NF-OPS30: a row counts code exactly when its chain reaches code; the file 
   }
   const { '#detail': html } = await open(MAP)(NODE.get('F002-R3').slug);
   assert.match(html, /<h4>Code<small>0<\/small><\/h4>.*No code reached.*The file of its container \(weaker\):.*src\/store\.js/s);
+});
+
+test('NF-OPS30: a requirement leads to its norm, clause, harm, risk and decision, and its reasons follow from them', () => {
+  linked('F002-R1', 'derives_from', 'NORM-PRIV Art. 5');
+  assert.ok(!has('F002-R1', 'derives_from', 'NORM-PRIV Art. 5(1)(c)') && !has('F002-R1', 'derives_from', 'NORM-PRIV Art. 50'), 'a longer clause number is another clause');
+  linked('F002-R1', 'derives_from', 'MN-M1');
+  linked('NF-KEEP1', 'derives_from', 'NORM-PRIV Art. 5(1)(c)');
+  linked('NF-KEEP2', 'derives_from', 'NORM-WEB');
+  linked('NF-KEEP2', 'derives_from', 'RSK-1');
+  linked('NORM-PRIV Art. 5', 'zoom_out', 'NORM-PRIV');
+  linked('F002-R2', 'decided_in', 'decision:2026-01-01-orders');
+  linked('F002-N1', 'decided_in', 'decision:2026-01-01-orders');
+  const reasons = (id) => NODE.get(id).reasons;
+  assert.deepEqual(reasons('F002-R1'), ['business', 'legal', 'quality']);
+  assert.deepEqual(reasons('F002-R2'), ['business']);
+  assert.deepEqual(reasons('NF-KEEP1'), ['legal'], 'the clause map names the row, so its rule is not its only source');
+  assert.deepEqual(reasons('NF-KEEP2'), ['normative', 'quality']);
+  assert.deepEqual(reasons('NF-KEEP3'), ['quality'], 'a rule of the loop');
+  assert.deepEqual(reasons('NF-KEEP4'), [], 'a row without a source has no reason');
+  assert.deepEqual(reasons('NF-SEC1'), ['quality']);
+  assert.deepEqual(['NORM-PRIV', 'NORM-WEB', 'NORM-SHIP'].map((x) => NODE.get(x).applies), ['yes', 'open', 'no']);
+  assert.deepEqual(NODE.get('decision:2026-01-01-orders').decisions.map((d) => [d.n, d.text]), [[1, 'Orders are stored.'], [2, 'The log is open to the owner.']]);
+});
+
+test('NF-OPS30: a source is given with its file and line; a decision outside a specification needs its record', () => {
+  const m = loadModel(`${TMP}/`);
+  const origin = (id, change = {}) => {
+    const nfrs = new Map(m.nfrs);
+    if (nfrs.has(id)) nfrs.set(id, { ...nfrs.get(id), ...change });
+    return loadSources({ ...m, nfrs }).origins.get(id);
+  };
+  assert.deepEqual(origin('F002-R2').sources, [{ kind: 'decision', id: 'decision:2026-01-01-orders', file: 'docs/decisions/2026-01-01-orders.md', line: 6 }]);
+  assert.deepEqual(origin('F002-R1').sources.map((x) => x.kind), ['need', 'clause', 'harm']);
+  assert.deepEqual(origin('NF-KEEP4', { was: 'decision 2' }), { sources: [], unknown: ['a decision without its record'], reasons: [] });
+  assert.deepEqual(origin('NF-KEEP4', { was: '2026-01-01-orders decision 2' }).sources[0].line, 6);
+  assert.deepEqual(origin('NF-KEEP4', { was: 'NORM-X; RSK-9' }).unknown, ['NORM-X', 'RSK-9']);
+});
+
+test('NF-OPS30: the page opens with the overview, and each number on a page opens a list of that length', async () => {
+  for (const map of [MAP, traceMap(loadModel())]) {
+    const at = open(map), pages = ['', 'overview', 'matrix', 'norms'];
+    assert.equal((await at(''))['#detail'], (await at('overview'))['#detail']);
+    let numbers = 0;
+    for (const page of pages) {
+      const { '#detail': html } = await at(page);
+      for (const [, address, count] of html.matchAll(/<a class="num" href="#([^"]*)">(\d+)<\/a>/g)) {
+        const { '#detail': list } = await at(address.replace(/&#39;/g, "'").replace(/&amp;/g, '&'));
+        assert.match(list, new RegExp(`<p class="title">${count} items?\\.`), `${page}: ${address}`);
+        numbers++;
+      }
+    }
+    assert.ok(numbers > 20, 'the pages hold numbers');
+  }
+});
+
+test('NF-OPS30: the overview counts reach, reasons, norms and parts; an unknown address shows it too', async () => {
+  const at = open(MAP), { '#detail': html } = await at('overview');
+  const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  assert.match(text, /Code 1 of 5, 4 missing/);
+  assert.match(text, /Legal .{0,60} 2 /);
+  assert.match(text, /To settle .{0,60} 1 /);
+  assert.match(text, /It applies: 2 To decide: 1 It does not apply: 1/);
+  assert.match(text, /Non-functional, area KEEP 4 n\/a complete n\/a 2 missing n\/a/);
+  for (const hash of ['list/nothing/x', 'list/reason/x', 'list/%', 'list/__proto__']) assert.equal((await at(hash))['#detail'], html, hash);
+});
+
+test('NF-OPS30: the page of laws and norms shows each clause with its state and what answers it', async () => {
+  const at = open(MAP), { '#detail': html } = await at('norms');
+  const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  assert.match(text, /NORM-PRIV Privacy law Legal Yes 3 2/);
+  assert.match(text, /NORM-PRIV Art\. 5\(1\)\(c\) Little data Gap: no limit NF-KEEP1 1 June 1/);
+  const record = (await at(NODE.get('decision:2026-01-01-orders').slug))['#detail'];
+  assert.match(record, /<td>2<\/td><td>The log is open to the owner\.<\/td>/);
 });
 
 test('NF-OPS30: a drawing opens as a picture; one with an error names the error and folds its text away', async () => {

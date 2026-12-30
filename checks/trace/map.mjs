@@ -1,10 +1,11 @@
-// The trace map as data (vv-method s. 12): one node per need, requirement, component, drawing, code
-// file and check, and one link per trace. scripts/roses.mjs draws "Door of roses" from it. It reads
-// only what the trace model and the drawings hold, so the same files always give the same map.
+// The trace map as data (vv-method s. 12): one node per norm, clause, harm, risk, decision, need, requirement,
+// component, drawing, code file and check, and one link per trace. scripts/roses.mjs draws "Door of roses" from it.
+// It reads only what the project's documents and drawings hold, so the same files always give the same map.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { RE, col, idsIn, tables, walk } from './model.mjs';
 import { loadDrawings, realisesIds } from './drawings.mjs';
+import { loadSources } from './sources.mjs';
 
 const REGISTER = 'docs/requirements/feature-register.md';
 const BY_PERSON = /\b(Inspection|Demonstration|Analysis)\b/;
@@ -87,6 +88,39 @@ function addNeeds(g, m) {
   for (const n of m.needs.values()) {
     g.node(n.id, 'need', n.text, n.file, { line: n.line, feature: n.feature });
     g.link(n.id, 'zoom_out', n.feature);
+  }
+}
+
+function addNorms(g, { norms, clauses, harms, risks }) {
+  for (const x of harms.values()) g.node(x.id, 'harm', x.title, x.file, { line: x.line });
+  for (const x of risks.values()) g.node(x.id, 'risk', x.title, x.file, { line: x.line });
+  for (const n of norms.values()) {
+    const { line, applies, state, level, reason } = n;
+    g.node(n.id, 'norm', n.title, n.file, { line, applies, state, level, reasons: [reason] });
+  }
+  for (const c of clauses.values()) {
+    const { line, state, said, cover, deadline } = c,
+      reasons = [norms.get(c.norm).reason];
+    g.node(c.id, 'clause', c.title, c.file, { line, state, said, cover, deadline, reasons });
+    g.link(c.id, 'zoom_out', c.norm);
+  }
+}
+
+function addRecords(g, m, { records }) {
+  for (const { id, title, file, line, decisions, rows } of records.values()) {
+    g.node(id, 'decision', title, file, { line, decisions });
+    for (const x of rows) g.link(x, 'decided_in', id);
+  }
+  for (const n of m.needs.values()) g.link(n.id, 'decided_in', records.get(n.file).id);
+}
+
+/** What a requirement comes from, beside its needs. */
+function addOrigin(g, { origins }, id) {
+  const { sources, reasons } = origins.get(id);
+  g.nodes.get(id).reasons = reasons;
+  for (const x of sources) {
+    if (x.kind === 'decision') g.link(id, 'decided_in', x.id);
+    else if (!['rule', 'threat'].includes(x.kind)) g.link(id, 'derives_from', x.id);
   }
 }
 
@@ -213,10 +247,14 @@ function gaps(m, drawings) {
 export function traceMap(m) {
   const g = graph(),
     { drawings, flow, notes } = loadDrawings(m),
+    sources = loadSources(m),
     rows = items(m);
   const system = drawings.find((d) => d.id === 'DG-2')?.zoomsInOn[0];
   addNeeds(g, m);
+  addNorms(g, sources);
+  addRecords(g, m, sources);
   addItems(g, m, rows);
+  for (const r of rows) addOrigin(g, sources, r.id);
   addComponents(g, m, system);
   for (const d of drawings) addDrawing(g, d);
   addMoves(g, drawings);
@@ -235,5 +273,5 @@ export function traceMap(m) {
   }
   const nodes = [...g.nodes.values()];
   addSlugs(nodes);
-  return { format: 2, nodes, links, views, flow, notes: [...notes, ...gaps(m, drawings)] };
+  return { format: 3, nodes, links, views, flow, notes: [...notes, ...sources.notes, ...gaps(m, drawings)] };
 }

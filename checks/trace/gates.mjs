@@ -4,6 +4,7 @@
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { RE, idsIn, walk } from './model.mjs';
+import { loadSources } from './sources.mjs';
 import { opOf } from './ops.mjs';
 import { parseJsonc } from '../../packages/cloudflare/checks/prelive-guard.mjs';
 import { CONFIG } from '../config.mjs';
@@ -22,12 +23,13 @@ const live = (spec) => spec.requirements.filter((r) => !r.withdrawn);
 /** Check labels that name id. */
 const checksOf = (m, id) => m.labels.filter((l) => l.ids.includes(id));
 
-/** G1, needs to requirements. A requirement names an existing need, a numbered decision of its feature's record, or
- *  "Claude's choice". A spec that is not legacy must have a requirement table. A need of a feature that has a traced
+/** G1, needs to requirements. A requirement names an existing need, a numbered decision of its feature's record, a
+ *  norm, clause, harm or risk that a document defines, or "Claude's choice". A spec that is not legacy must have a requirement table. A need of a feature that has a traced
  *  spec has at least one requirement derived from it. */
 export function g1(m, legacy) {
   const out = [];
   const traced = new Set();
+  const { origins } = loadSources(m);
   for (const s of m.specs) {
     if (!s.hasTable) { out.push(f('G1', s.file, 1, 'no "Requirements" table (ID, Requirement, Kind, Derived from, Allocated to, Verified by)')); continue; }
     if (!legacy.specs.has(s.file)) for (const r of s.requirements) traced.add(r.feature);
@@ -39,7 +41,9 @@ export function g1(m, legacy) {
       const record = [...m.needs.values()].find((n) => n.feature === r.feature);
       const decisions = [...r.derived.matchAll(/\bdecision (\d+)\b/gi)].map((x) => +x[1]);
       for (const d of decisions) if (!record || !record.decisions.has(d)) out.push(f('G1', r.file, r.line, `${r.id} derives from decision ${d}, which ${r.feature}'s record does not number`));
-      if (!needs.length && !decisions.length && !CLAUDES_CHOICE.test(r.derived)) out.push(f('G1', r.file, r.line, `${r.id} names no need, no decision and is not "Claude's choice"`));
+      const { sources, unknown } = origins.get(r.id);
+      for (const x of unknown.filter((y) => /^[A-Z]/.test(y))) out.push(f('G1', r.file, r.line, `${r.id} derives from ${x}, which no document defines`));
+      if (!needs.length && !decisions.length && !sources.length && !CLAUDES_CHOICE.test(r.derived)) out.push(f('G1', r.file, r.line, `${r.id} names no need, decision, norm, harm or risk and is not "Claude's choice"`));
     }
   }
   const derived = new Set([...m.requirements.values()].filter((r) => !r.withdrawn).flatMap((r) => idsIn(r.derived)));
