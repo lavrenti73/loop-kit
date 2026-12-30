@@ -16,6 +16,21 @@ export const WISH_COLUMNS = ['Wishes', 'Questions', 'The conflict', 'A way to ho
 const RANK = { No: 0, Partly: 1, Yes: 2 };
 const idsIn = (text) => text.match(/\bRQ-\d+\b/g) ?? [];
 
+/** Empties each block comment that starts a line, and keeps its line ends, so that line numbers stay right. */
+const withoutComments = (text) => text.replace(/^[ \t]*\/\*[\s\S]*?\*\//gm, (x) => x.replace(/[^\n]/g, ''));
+
+/**
+ * Whether the test that starts the text runs each time. One that is switched off proves nothing: test.skip, test.todo,
+ * or an option `skip` or `todo` other than false. A condition counts as off, because the test may then not run. It does
+ * not see a call of t.skip() inside the test, or options that stand in a variable.
+ */
+function isOn(text, label) {
+  const head = text.match(/^\s*(?:test|it)(?:\.only)?\(\s*['"`]/)?.[0]; // none: test.skip, test.todo, or in a comment
+  if (!head || !text.startsWith(label, head.length)) return false;
+  const options = text.slice(head.length + label.length).split(/=>|\bfunction\b/, 1)[0];
+  return !/[{,]\s*['"]?(?:skip|todo)['"]?\s*(?:[,}]|:(?!\s*(?:false|undefined)\s*[,}]))/.test(options);
+}
+
 /** The specifications: the questions that each one names, and whether it has the line "**Questions**" at all. */
 const specsOf = (root) => (existsSync(join(root, SPECS)) ? readdirSync(join(root, SPECS)).filter((f) => f.endsWith('.md')).sort() : []).map((f) => {
   const text = readFileSync(join(root, SPECS, f), 'utf8');
@@ -48,10 +63,11 @@ export function readRoles(root, owner = '') {
     ?.map(({ cells, line }) => ({ ...Object.fromEntries(keys.map((k, i) => [k, cells[i] ?? ''])), line, cells: cells.length }));
   const maturity = tables(read(REGISTER)).filter((t) => col(t, 'F') === 0 && col(t, 'Maturity') > 0)
     .flatMap((t) => t.rows.map((r) => [plain(r.cells[0]), plain(r.cells[col(t, 'Maturity')] ?? '')]));
-  const source = new Map(); // a test that is switched off proves nothing
-  const runs = ({ file, line }) => {
-    if (!source.has(file)) source.set(file, readFileSync(join(root, file), 'utf8').split('\n'));
-    return !/^\s*(?:test|it)\.(?:skip|todo)\b/.test(source.get(file)[line - 1]);
+  const source = new Map();
+  const runs = ({ file, line, label }) => {
+    if (!source.has(file)) source.set(file, withoutComments(readFileSync(join(root, file), 'utf8')).split('\n'));
+    if (file.endsWith('.py')) return !/^\s*#/.test(source.get(file)[line - 1]); // a browser suite has no such options
+    return isOn(source.get(file).slice(line - 1).join('\n'), label);
   };
   return {
     answered: text.match(/^Last answered:\s*(.+)$/m)?.[1].trim() ?? '',
@@ -59,7 +75,7 @@ export function readRoles(root, owner = '') {
     unread,
     gaps: list(GAP_COLUMNS, ['name', 'questions', 'why', 'proposal', 'decision']),
     wishes: list(WISH_COLUMNS, ['name', 'questions', 'why', 'proposal', 'decision']),
-    approved: new Set(maturity.filter(([, m]) => /^M[34]\b/.test(m)).map(([f]) => f)),
+    approved: new Set(maturity.filter(([, m]) => /^M3\b/.test(m)).map(([f]) => f)),
     tested: new Set(loadModel(root).labels.filter((l) => /\bRQ-\d/.test(l.label) && runs(l)).flatMap((l) => idsIn(l.label))),
     specs: specsOf(root),
   };
@@ -78,11 +94,11 @@ function answerErrors(q, x) {
   if (today === 'Not asked yet') return by || missing ? ['is not asked yet, but has text in the last two cells, so somebody did look'] : [];
   if (today === 'Does not apply') return missing ? [] : ['does not apply, and gives no reason in the last cell'];
 
-  if (RANK[later] < RANK[today]) out.push(`is answered worse with the approved designs (${later}) than today (${today})`);
+  if (RANK[later] < RANK[today] || (today === 'Yes' && later === 'Left open')) out.push(`is answered worse with the approved designs (${later}) than today (${today})`);
   if (today === 'Yes' && !q.tested.has(x.id)) out.push('says Yes under "Today", but no test that runs names it in its title');
   if (RANK[today] > 0 && !/`[^`]+`/.test(by)) out.push('names no table and field in "What answers it", in code marks');
   if (RANK[later] > RANK[today] && !(by.match(/\bF\d{3}[a-z]?\b/g) ?? []).some((f) => q.approved.has(f))) {
-    out.push('will be answered better, but "What answers it" names no feature of the register at M3 or M4');
+    out.push('will be answered better, but "What answers it" names no feature of the register at M3, approved and not built');
   }
   if (later !== 'Yes' && !missing) out.push(later === 'Left open' ? 'is left open, and gives no reason in the last cell' : 'does not say in the last cell what is missing');
   return out;

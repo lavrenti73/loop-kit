@@ -238,9 +238,12 @@ summary {
   list-style: none;
   cursor: pointer;
   display: grid;
-  grid-template-columns: 62px minmax(0, 1fr) 128px 16px;
+  grid-template-columns: 62px minmax(0, 1fr) var(--tag, 128px) 16px;
   gap: 12px;
   padding: 13px 0;
+}
+.roles {
+  --tag: 260px;
 }
 summary::-webkit-details-marker {
   display: none;

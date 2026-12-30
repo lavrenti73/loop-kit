@@ -22,8 +22,8 @@ Each question has two answers. "Today" is what the code on `main` can do. "With 
 | Not asked yet | Nobody has looked. In both columns | The last two cells are empty |
 
 - **An empty table counts as "Partly" at most.** So does a table that no code writes yet.
-- **A "Yes" under "Today" has a test.** The app's own code writes the rows, the test runs the query, and it compares the answer with a known one. Its title starts with the requirement and names the question, as "F007-R4: RQ-3, the receipt shows the tax".
-- **A design counts only when it names the fields.** The row names the feature, as `F007`. A drawing or a rule without fields counts as "Partly" at most.
+- **A "Yes" under "Today" has a test.** The app's own code writes the rows, the test runs the query, and it compares the answer with a known one. Its title starts with the requirement and names the question, as "F007-R4: RQ-3, the receipt shows the tax". A test that is switched off, or runs under a condition only, does not count. The check does not see `t.skip()` inside a test, or options that stand in a variable; the review of the pull request does.
+- **A design counts only when it names the fields.** The row names the feature, as `F007`, which stands at M3. At M4 the feature is built: "Today" then gives its answer, in the docs commit that sets M4. A drawing or a rule without fields counts as "Partly" at most.
 - When the last cell says what is still missing, it speaks of the time after the approved designs. If they answer the question in full, it stays empty.
 
 ## 2. Who answers, and when
@@ -50,7 +50,7 @@ The specification has the line "Questions" in its section 1 ([template](../templ
 
 **A field that serves no question, no legal duty and no need of the program is not stored.** Whoever wants it adds the question first. So the list limits what the app collects, and does not only ask for more.
 
-The design review reads the line against the tables of the specification (rules s. 8). No script can judge whether a field serves a question. When {{OWNER}} approves the specification, the same docs commit sets M3 and brings "With approved designs" up to date. A specification approved before this rule is not sent back.
+The design review reads the line against the tables of the specification (rules s. 8). No script can judge whether a field serves a question. After {{OWNER}}'s approval word, the Architecture thread that wrote the specification sets M3. In the same docs commit it brings "With approved designs" up to date. A specification approved before this rule is not sent back.
 
 ## 4. Roles and new questions
 
@@ -70,7 +70,7 @@ The design review reads the line against the tables of the specification (rules 
 - The page is never edited by hand. The daily count publishes it again when this file changed ([progress](../operations/progress/README.md)).
 - It shows what the app cannot answer. Share it only with people who may know that. The interview sheet holds no answers.
 
-`npm run trace` and `checks/role-questions.test.mjs` (NF-OPS32) fail when a row breaks the form of section 1. They fail when "Today" says "Yes" and no test names the question. They also fail when a design counts as approved and its feature is not at M3 or M4, and when a specification names a question that does not exist. They cannot judge whether an answer is true. That stays with the design review and the review of the pull request.
+`npm run trace` and `checks/role-questions.test.mjs` (NF-OPS32) fail when a row breaks the form of section 1. They fail when "Today" says "Yes" and no test names the question. They also fail when a design counts as approved and its feature is not at M3, and when a specification names a question that does not exist. They cannot judge whether an answer is true. That stays with the design review and the review of the pull request.
 
 ## 6. The gaps, worst first
 

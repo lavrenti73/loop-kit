@@ -28,7 +28,7 @@ const GAP = `| **No trace** | ${Q(4)} | Nobody can say it | One row for each loo
 const WISH = `| **Know, or forget** | ${Q(4)}, ${Q(5)} | One wants it, one must prevent it | Totals only | |`;
 const REGISTER = 'docs/requirements/feature-register.md', TESTS = 'checks/shop.test.mjs', SPEC = 'docs/specs/orders.md';
 const PROJECT = {
-  [REGISTER]: '| F | Title | Priority | Maturity |\n|---|---|---|---|\n| F002 | Steps | High | M3 |\n| F003 | Letters | High | M4 |\n| F004 | Tax | High | M2 |\n',
+  [REGISTER]: '| F | Title | Priority | Maturity |\n|---|---|---|---|\n| F002 | Steps | High | M3 |\n| F003 | Letters | High | M3 |\n| F004 | Tax | High | M2 |\n| F005 | Gifts | High | M4 |\n',
   [TESTS]: `test('F002-R1: ${Q(1)}, the receipt shows the total', () => {});\ntest.skip('F002-R2: ${Q(2)}, later', () => {});\n`,
   [SPEC]: `# Orders\n\n**Questions.** Answers: ${Q(2)}.\n`,
 };
@@ -78,15 +78,23 @@ test('NF-OPS32: "Yes" for today needs a test that runs and names the question in
   const title = `'F002-R1: ${Q(1)}, the total'`;
   assert.deepEqual(tests(`test(${title}, () => {});\n`), []);
   assert.deepEqual(tests(`test('F002-R1 F002-R2: ${Q(9)} and ${Q(1)}', () => {});\n`), []);
-  for (const text of ['', `// ${Q(1)}\ntest('F002-R1: the total', () => {});\n`, `test('F002-R1: ${Q(10)}, another', () => {});\n`, `test.skip(${title}, () => {});\n`, `test.todo(${title});\n`]) {
+  for (const options of ['{ skip: false }', '{ timeout: 5, todo: false }', '{ concurrency: 2 }']) assert.deepEqual(tests(`test(${title}, ${options}, () => {});\n`), [], options);
+  assert.deepEqual(tests(`const all = 'checks/*.mjs';\ntest(${title}, () => {}); /* on */\n`), []);
+  assert.deepEqual(tests(`test(${title}, () => {\n  call({ skip: true });\n});\n`), [], 'an option of a call inside the test');
+  const suite = (text) => formErrors(project([GOOD[0]], { gaps: [], wishes: [], more: { [SPEC]: '', [TESTS]: '', 'checks/browser/shop.py': text } }));
+  assert.deepEqual(suite(`ok(${title}, seen)\n`), []);
+  assert.match(suite(`# ok(${title}, seen)\n`).join(), /no test that runs/);
+  const off = ['{ skip: true }', '{ todo: true }', "{ skip: on ? false : 'off' }", '{ skip }', '{ timeout: 5, skip: "later" }', '{\n  todo: true,\n}'].map((x) => `test(${title}, ${x}, () => {});\n`);
+  off.push(`/*\ntest(${title}, () => {});\n*/\n`, `/* off\n  test(${title}, () => {}); */\ntest('F002-R9: on', () => {});\n`);
+  for (const text of ['', `// ${Q(1)}\ntest('F002-R1: the total', () => {});\n`, `test('F002-R1: ${Q(10)}, another', () => {});\n`, `test.skip(${title}, () => {});\n`, `test.todo(${title});\n`, ...off]) {
     assert.match(tests(text).join(), /:\d+ RQ-1 says Yes under "Today", but no test that runs/, text);
   }
 });
 
-test('NF-OPS32: a design counts only when its feature is at M3 or M4', () => {
+test('NF-OPS32: a design counts only when its feature is at M3, approved and not built', () => {
   assert.deepEqual(one('No', 'Yes', 'F002: `steps.at`', ''), []);
   assert.deepEqual(one('Partly', 'Yes', '`a.b`; F003 adds `c.d`', ''), []);
-  for (const by of ['F004: `tax.sum`', 'F009: `a.b`', '`steps.at`']) assert.match(one('No', 'Yes', by, '').join(), /names no feature of the register at M3 or M4/, by);
+  for (const by of ['F004: `tax.sum`', 'F005: `gifts.at`', 'F009: `a.b`', '`steps.at`']) assert.match(one('No', 'Yes', by, '').join(), /names no feature of the register at M3, approved/, by);
 });
 
 test('NF-OPS32: a row that breaks the form is named, with its line', () => {
@@ -100,6 +108,7 @@ test('NF-OPS32: a row that breaks the form is named, with its line', () => {
     [['Not asked yet', 'Not asked yet', '', 'x'], /did look/],
     [['Does not apply', 'Does not apply', '', ''], /gives no reason/],
     [['Yes', 'Partly', '`a.b`', 'x'], /answered worse with the approved designs \(Partly\) than today \(Yes\)/],
+    [['Yes', 'Left open', '`a.b`', 'x'], /answered worse with the approved designs \(Left open\) than today \(Yes\)/],
     [['Yes', 'Yes', 'the orders', ''], /names no table and field/],
     [['Partly', 'Partly', '', 'half'], /names no table and field/],
     [['Partly', 'Partly', '`a.b`', ''], /what is missing/],
@@ -209,7 +218,7 @@ function open(q, { facts = FACTS, copies = true } = {}) {
 test('NF-OPS32: the page holds every question, gap and wish, and counts for today or with the approved designs', async () => {
   const q = project(), at = open(q), list = at.find('#list').innerHTML;
   for (const x of allQuestions(q)) assert.ok(list.includes(`id="${x.id}"`) && list.includes(x.question), x.id);
-  assert.match(list, /Partly today<\/span>.*Yes when built/);
+  assert.match(list, /Today: Partly<\/span>.*With approved designs: Yes/);
   assert.equal(at.find('#title').textContent, 'Our data answers 1 of 6 questions');
   assert.equal(at.find('#lead').textContent, '1 in part, 3 not at all, 0 left open on purpose, 1 not asked yet.');
   await at.press({ time: 'later' });
@@ -246,7 +255,7 @@ test('NF-OPS32: the interview sheet holds the questions of the chosen role and n
 test('NF-OPS32: a remark names both answers in the text to copy', async () => {
   const at = open(project());
   await at.press({ q: Q(2), view: 'Do this first' });
-  assert.equal(at.find('#text').value, 'My remarks on the questions of each role of Shop, page of commit aaaaaaa:\n- RQ-2 (Partly today, Yes when built) Where is my order?\n  Do this first');
+  assert.equal(at.find('#text').value, 'My remarks on the questions of each role of Shop, page of commit aaaaaaa:\n- RQ-2 (Today: Partly, With approved designs: Yes) Where is my order?\n  Do this first');
 });
 
 test('NF-OPS32: every text of the project is escaped', () => {

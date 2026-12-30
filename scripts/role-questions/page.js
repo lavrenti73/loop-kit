@@ -10,7 +10,7 @@
   ];
   const VIEWS = ['I need this', 'Not needed here', 'Do this first', 'The answer is wrong'];
   let time = 'today';
-  const tag = (q) => (q.today === q.later ? [[q.today, q.today]] : [[q.today, `${q.today} today`], [q.later, `${q.later} when built`]]);
+  const tag = (q) => (q.today === q.later ? [[q.today, q.today]] : [[q.today, `Today: ${q.today}`], [q.later, `With approved designs: ${q.later}`]]);
   const page = questionPage({
     key: 'role-questions',
     title: 'My remarks on the questions of each role',
