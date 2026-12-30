@@ -71,6 +71,8 @@ Four methods in section 1 come without a tool or a date. They depend on the app,
 | Forced fault and restore | How much data may be lost, how long a restore may take, the date of the first rehearsal | |
 | People from outside | Which person confirms the calculation, the law and the ease of use | |
 
+Starting values for a restore, and the steps that a rehearsal tries: [incidents.md](../operations/incidents.md) s. 4.
+
 Load, attack and forced faults run on a copy, never on live. A run that costs money needs {{OWNER}}'s word first ([rules.md](../rules.md) s. 3).
 
 ## 5. What no test here can show

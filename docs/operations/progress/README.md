@@ -12,6 +12,8 @@ The questions of each role: link to add at set-up (SETUP.md, step 9).
 
 The outside reviews: link to add at set-up (SETUP.md, step 9).
 
+{{OWNER}}'s card for an incident: link to add at set-up (SETUP.md, step 9).
+
 ## Files
 
 | File | One row per | Columns |
@@ -62,7 +64,8 @@ Rule: rules s. 8. The number is `limits.openMediumFaults` in `loop.config.json`.
 9. Refresh the page of the testing questions ([test-questions.md](../../verification/test-questions.md) s. 4), when that file or `testing-strategy.md` changed since the commit its page names. Run `npm run questions`, then publish `dist/test-questions.html` again under the same link, private to {{OWNER}}. When the command names a row that breaks the form, it writes no page: name the row in the morning line.
 10. Refresh the page of the role questions ([role-questions.md](../../requirements/role-questions.md) s. 5) in the same way, when that file changed since the commit its page names. Run `npm run role-questions`, then publish `dist/role-questions.html`.
 11. Refresh the page of the outside reviews ([external reviews](../../reviews/external/README.md) s. 7) in the same way, when `docs/reviews/external/`, `docs/requirements/norms.md`, `closed-tickets.csv` or `findings.csv` changed since the commit its page names. Run `npm run outside-reviews`, then publish `dist/outside-reviews.html`.
-12. The coordinator posts one line to {{OWNER}}: issues opened, closed and still open. It adds the pause, when the limit is passed. From Tuesday on it adds "weekly run missing" when the week has no run log issue. A count that failed says so in the same line: "FAIL", with the step.
+12. Refresh {{OWNER}}'s card ([incidents.md](../incidents.md) s. 8) in the same way, when that file or the platform package's `recovery.md` changed since the commit its page names. Run `npm run incident-card`, then publish `dist/incident-card.html`. When a step for {{OWNER}} changed, the morning line asks them to print it again.
+13. The coordinator posts one line to {{OWNER}}: issues opened, closed and still open. It adds the pause, when the limit is passed. From Tuesday on it adds "weekly run missing" when the week has no run log issue. A count that failed says so in the same line: "FAIL", with the step.
 
 ## Rules for the count
 

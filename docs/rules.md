@@ -38,6 +38,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 | Review records (architecture, screens, cost) | `docs/reviews/` | The thread that ran the review |
 | Outside reviews: instructions, and each review unchanged | `docs/reviews/external/` | Method keeps the instructions; Review commits and triages |
 | Weekly run (Operate) | `docs/operations/run-process.md` | Method; Review runs it |
+| Incidents: steps, who decides, the owner's card | `docs/operations/incidents.md` | Method |
 | Recurring deletions that {{OWNER}} allowed | `docs/operations/recurring-deletions.md` | The thread that builds one, after {{OWNER}}'s yes |
 | Credentials: names, purposes, rotation, never values | `docs/operations/credential-inventory.md` | The thread that needs a new one; Review checks it |
 | Improvement method (PDCA) and lessons | `docs/improvement/pdca.md`; `docs/improvement/lessons/L<nnn>-<slug>.md` | Method; the thread that met the trigger writes a lesson |
@@ -61,7 +62,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 - **Changes under `docs/` go straight to `main`**, with no pull request, in commits that hold no file outside `docs/`.
   - Exception: a requirement, NF, question, component or control row that names code or a test not yet on `main` rides on that code's pull request, in its own commit. Otherwise G3 and G4 fail `main`.
   - **Before each push of documents:** take `main` in; `npm run trace` exits 0; `git diff origin/main` shows only the lines you meant to change. Never copy a whole file from an older branch.
-  - **The trace matrix has one writer**, the daily count (section 13).
+  - **The trace matrix has one writer**, the daily count (section 14).
 - **Never delete live data** without {{OWNER}}'s confirmation of that one change. Prelive test data is exempt. A deletion that repeats needs two yeses and a row in the [register](operations/recurring-deletions.md).
 - **Never put a secret** in the repository, a document or a chat.
 - **Every credential is in the [inventory](operations/credential-inventory.md) before it is used**: name, purpose, holder, scope, never the value. Each one marked "Rotates: yes" rotates in the week from 15 January, 15 April, 15 July and 15 October. One that may have leaked rotates at once.
@@ -350,7 +351,6 @@ Method in full, with IDs and gates: [verification/vv-method.md](verification/vv-
 - **IDs** for needs, requirements, interactions, NF rows and components are given once and never reused. Forms: vv-method s. 3.
 - **Falsifiable.** Each need has "Not met if", each requirement "Fails if". Both name an observation that a named check, measure or person can make.
 - **Links point up and live beside the artefact.** A requirement names its needs, its C2 components (and C3 where it is code) and its verification method. A test label starts with the IDs it verifies.
-- **Matrix.** The daily count runs `npm run trace -- --write` once a day. It may lag: the gates read the sources.
 - **Gates.** G1 to G5 and G8 run in `npm run check` (`checks/trace.test.mjs`). G6 is a report: `npm run trace -- --issues`. G7 is the diagram gate of section 18.
 - **Review.** A16, in round 1 of each PR, asks: would the named checks fail if the requirement broke? After the review of the deployment, Review writes `docs/validation/<F>.md`: each need, its evidence, Met, Partly met or Not met. Partly or Not met opens a correction slice or a new F number, {{OWNER}}'s choice.
 - **{{OWNER}}** approves the requirement table with the specification, closes `check` issues and reads the validation verdict.
@@ -360,12 +360,13 @@ Method in full, with IDs and gates: [verification/vv-method.md](verification/vv-
 Process in full: [operations/run-process.md](operations/run-process.md).
 
 - **Parts R and V, each week.** Part R checks the infrastructure (R1 to R15) and the registers; part V checks for vulnerabilities. **Part L** is {{OWNER}}'s monthly account check.
-- A scheduled task wakes the coordinator each week, and the coordinator starts a Review thread for the run. Every check is read-only. The run never fixes: a fix goes through the Build and Release loop.
-- **Response times:** critical contained within 24 hours, high fixed within 7 days, medium 14, low 30.
+- A scheduled task wakes the coordinator, which starts a Review thread for the run. Every check is read-only. The run never fixes: a fix goes through the Build and Release loop.
+- **Response times** by severity: s. 7 there.
 - **Daily count.** Each morning a scheduled task writes the trace matrix, adds one row to `docs/operations/progress/daily.csv` and redraws {{OWNER}}'s page. Method: [operations/progress/README.md](operations/progress/README.md). In team mode it runs in {{OWNER}}'s project only.
-- **Every scheduled job says OK or FAIL each time it runs**, the app's and the loop's. Silence is a failure, and something other than the job looks for it. Method: [run-process.md](operations/run-process.md) s. 4b.
-- **Daily watch and nightly test.** Two scheduled workflows run `npm audit` and `npm run check` on `main` and only report. The coordinator starts counter-analysis and rating of a failure the same day.
+- **Every scheduled job says OK or FAIL each time it runs**, the app's and the loop's. Silence is a failure, and something other than the job looks for it: s. 4b there.
+- **Daily watch and nightly test** only report: s. 4a there.
 - **Overnight stall check**, an option (`options.overnightStallCheck`, off). Method: [operations/overnight-stall-check.md](operations/overnight-stall-check.md).
+- **Incident:** harm now, or before the normal fix is out. A thread may stop the app and go back to the previous version alone. A restore, news to customers and reopening need {{OWNER}}'s word. Until the correction, nobody pushes to `main`: [incidents.md](operations/incidents.md).
 
 ## 15. Norms and the NFR loop
 
