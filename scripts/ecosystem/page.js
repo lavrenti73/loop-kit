@@ -26,7 +26,7 @@
     ['Its tools', of(s.name).map(link).join('<br>')],
   ])}</div></details>`).join('');
 
-  const row = (t) => `<details id="${esc(t.id)}"><summary><small>${esc(t.name)}</small><b>${cell(t.why)}${t.live === 'Yes' ? '<em class="live">Can change the live app</em>' : ''}</b></summary>
+  const row = (t) => `<details id="${esc(t.id)}"><summary><small>${esc(t.name)}</small><b>${cell(t.why)}${t.state === 'On trial' ? '<em>On trial</em>' : ''}${t.live === 'Yes' ? '<em class="live">Can change the live app</em>' : ''}</b></summary>
 <div class="in">${facts([
     ['Supplier', esc(t.supplier)],
     ['What it can reach', cell(t.reach)],

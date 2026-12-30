@@ -16,6 +16,8 @@ const tool = (id, name, supplier, state, live, found, { credentials = 'None', ri
 const supplier = (name, tried = 'Never') => [name, `${name} closes`, `${name} costs`, `${name} terms`, `${name} outside`, `${name} exit`, tried];
 const MD = `# Tools
 
+- **Named, but no tool:** none. Links stand here.
+
 ### 2.1 For building
 
 ${table(TOOL, [
@@ -55,7 +57,7 @@ const TMP = [];
 test.after(() => TMP.forEach((d) => rmSync(d, { recursive: true, force: true })));
 
 /** Reads the made-up project. `edit`: path -> a function of the old text; null as its result deletes the file. */
-function project(edit = {}) {
+function project(edit = {}, owner = '') {
   const root = mkdtempSync(join(tmpdir(), 'ecosystem-'));
   TMP.push(root);
   const files = { ...FILES };
@@ -69,7 +71,7 @@ function project(edit = {}) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
   }
-  return readEcosystem(root);
+  return readEcosystem(root, owner);
 }
 const errors = (edit) => formErrors(project(edit)).join('\n');
 const changed = (from, to) => errors({ [FILE]: (s) => s.replace(from, to) });
@@ -89,9 +91,26 @@ test('NF-OPS38: something that the repository uses and no tool in use names is r
   assert.match(flow('  - run: curl -L https://github.com/some/tool/releases/download/v1/a'), /download:some\/tool,/);
   assert.match(errors({ 'package.json': (s) => s.replace('npx --yes peek', 'npx --yes @new/peek@2') }), /npx:@new\/peek,/);
   assert.match(errors({ 'wrangler.jsonc': (s) => s.replace('"previews"', '"r2_buckets": [{ "binding": "F" }], "previews"') }), /binding:r2_buckets, which wrangler\.jsonc uses/);
-  assert.match(errors({ 'src/deep/a.js': () => "fetch('https://api.new.test')" }), /host:api\.new\.test, which src\/ uses/);
+  assert.match(errors({ 'src/deep/a.js': () => "fetch('https://api.new.test')" }), /host:api\.new\.test, which src\/deep\/a\.js uses/);
   assert.match(changed('| Mailer | Cloud Co | In use |', '| Mailer | Cloud Co | Planned |'), /no tool in use is found as host:api\.mail\.test/, 'a planned tool does not cover a use');
-  assert.equal(errors({ 'wrangler.jsonc': () => null, [FILE]: (s) => s.replace('`binding:d1_databases`, `binding:queues`', '`none`').replace('`host:api.mail.test`', '`none`') }), '', 'a project without that file has neither bindings nor addresses to compare');
+  assert.equal(errors({ 'wrangler.jsonc': () => null, [FILE]: (s) => s.replace('`binding:d1_databases`, `binding:queues`', '`none`') }), '', 'a project without that file has no bindings to compare');
+});
+
+test('NF-OPS38: an address that a page loads needs a tool; one that it only links to does not', () => {
+  const at = (path, text) => errors({ [path]: () => text });
+  assert.match(at('web/index.html', '<script src="https://cdn.new.test/x.js"></script>'), /host:cdn\.new\.test, which web\/index\.html uses/);
+  assert.match(at('web/index.html', '<img src=//img.new.test/x.png>'), /host:img\.new\.test,/);
+  assert.match(at('web/a.css', '@font-face { src: url(https://font.new.test/x) }'), /host:font\.new\.test,/);
+  assert.match(at('src/a.tsx', "new WebSocket('wss://live.new.test')"), /host:live\.new\.test,/);
+  assert.equal(at('web/index.html', '<a class="x" href="https://linked.test/">x</a> <svg xmlns="http://www.w3.org/2000/svg">'), '');
+  assert.equal(at('web/node_modules/x/index.js', "'https://deep.test'"), '');
+  const config = (text) => ({ 'loop.config.json': () => '{ "pr": { "pageDir": "site/" } }', 'site/index.html': () => text });
+  assert.match(errors(config("<script>fetch('https://api.site.test')</script>")), /host:api\.site\.test, which site\/index\.html/);
+  const named = (list) => ({ 'src/b.js': () => "const help = 'https://help.test/x'", [FILE]: (x) => x.replace('no tool:** none.', `no tool:** ${list}.`) });
+  assert.equal(errors(named('`host:other.test`, `host:help.test`')), '');
+  assert.match(errors(named('`host:other.test`')), /host:help\.test, which src\/b\.js/);
+  assert.match(errors({ 'package.json': (x) => x.replace('"lint":"1"', '"lint":"1","new":"1"'), [FILE]: (x) => x.replace('no tool:** none.', 'no tool:** `package:new`.') }), /package:new,/, 'only an address can be left out');
+  assert.deepEqual(notes(project(named('`host:help.test`'))).slice(-1), ['named, but no tool: host:help.test']);
 });
 
 test('NF-OPS38: a tool in use whose sign is gone, or that two rows claim, is reported', () => {
@@ -109,10 +128,12 @@ test('NF-OPS38: a row with a wrong or an empty cell is reported', () => {
   assert.match(changed('| CR-1 |', '| CR-9 |'), /TOOL-2 names the credential CR-9/);
   assert.match(changed('| RSK-1, RSK-2 |', '| RSK-1, RSK-9 |'), /TOOL-2 names the risk RSK-9/);
   assert.match(changed('`action:forge/checkout` | 2026-01-02', '`action:forge/checkout` | soon'), /TOOL-2 has neither a date nor "Not read yet"/);
+  for (const day of ['2099-01-01', '2026-13-45', '2026-02-30']) assert.match(changed('`action:forge/checkout` | 2026-01-02', `\`action:forge/checkout\` | ${day}`), /TOOL-2 has neither a date/, day);
   for (const [name, text] of [['What for', 'Why Mailer'], ['What it can reach', 'Reach Mailer'], ['Data it sees, and where it lies', 'Data Mailer']]) assert.ok(changed(`| ${text} |`, '| |').includes(`TOOL-5 has no text under "${name}"`), name);
   assert.match(changed('| Credentials | Risks |', '| Keys | Risks |'), /no tool in use is found as package:lint/);
-  assert.match(errors({ [FILE]: () => null }), /no table with the columns ID[\s\S]*no table with the columns Supplier/);
-  for (const amount of ['$20', '20 €', 'EUR 5', '7 PLN']) assert.match(changed('Reach Mailer', `Costs ${amount} a month`), /holds an amount of money/, amount);
+  assert.match(changed('| Date read |', '| Date |'), /the table with the columns Date, Supplier.* has none of the heads/);
+  assert.match(errors({ [FILE]: () => null }), /no table with the columns ID[\s\S]*no table with the columns Supplier[\s\S]*no table with the columns Date read/);
+  for (const amount of ['$20', '20 €', 'EUR 5', '7 PLN', '20 $', '20 zł', 'CZK 20', '20 dollars', '3 euros']) assert.match(changed('Reach Mailer', `Costs ${amount} a month`), /holds an amount of money/, amount);
   assert.match(changed('Scan Ltd costs', 'It costs $5'), /holds an amount of money/);
   assert.match(changed('It was sold', 'It costs $5'), /holds an amount of money/);
 });
@@ -125,12 +146,19 @@ test('NF-OPS38: a supplier in use has one full row, and a row without a tool is 
   assert.match(changed('| Cloud Co | Cloud Co closes |', '| Lint Club | Cloud Co closes |'), /"Lint Club" is given twice/);
   assert.match(changed('| Cloud Co | Cloud Co closes |', '| Nobody | Cloud Co closes |'), /"Nobody" delivers no tool/);
   assert.match(changed('| 2026-01-02 | Scan Ltd |', '| lately | Scan Ltd |'), /a piece of news has no date/);
-  assert.match(changed('| We stay |', '| |'), /a piece of news lacks/);
+  for (const cell of ['It was sold', 'We stay', '[Its page](https://scan.test/news)']) assert.match(changed(`| ${cell} |`, '| |'), /a piece of news lacks/, cell);
   assert.match(changed('| 2026-01-02 | Scan Ltd |', '| 2026-01-02 | Nobody |'), /news about "Nobody"/);
 });
 
+test('NF-OPS38: the name of the owner takes the place of its placeholder', () => {
+  const edit = { [FILE]: (x) => x.replace('Reach Mailer', 'What {{' + 'OWNER}} allows') }, reach = (q) => q.tools.find((t) => t.id === 'TOOL-5').reach;
+  assert.equal(reach(project(edit, 'Ada')), 'What Ada allows');
+});
+
 test('NF-OPS38: the notes name what nobody read, what is on trial or planned, and the ways out never tried', () => {
-  assert.deepEqual(notes(project()), ['in use and not read yet: TOOL-3', 'on trial or planned: TOOL-3, TOOL-6', 'way out never tried: Lint Club, Scan Ltd, Cloud Co']);
+  assert.ok(notes(project(), Date.parse('2026-07-02')).includes('read more than 180 days ago: TOOL-1, TOOL-2, TOOL-4, TOOL-5'));
+  assert.ok(!notes(project(), Date.parse('2026-07-01')).some((x) => x.startsWith('read more')));
+  assert.deepEqual(notes(project(), Date.parse('2026-01-03')), ['in use and not read yet: TOOL-3', 'on trial or planned: TOOL-3, TOOL-6', 'way out never tried: Lint Club, Scan Ltd, Cloud Co']);
 });
 
 test('NF-OPS38: a tool without a row stops the command before it writes a page, and fails the trace', () => {
@@ -175,6 +203,8 @@ test('NF-OPS38: the page shows each supplier with its end, and each tool with it
   for (const name of ['Linter', 'Forge', 'Scanner', 'Cloud', 'Mailer', 'Robot', 'Old']) for (const key of ['Why', 'Reach', 'Data']) assert.ok(what.includes(`${key} ${name}`), `${key} ${name}`);
   assert.deepEqual([...what.matchAll(/<h3>(.*?)<\/h3>/g)].map((m) => m[1]), ['For building', 'For the app', 'Planned, not in use yet', 'No longer in use']);
   assert.equal(what.match(/Can change the live app/g).length, 2);
+  assert.match(what, /Why Scanner<em>On trial<\/em>/);
+  assert.equal(what.match(/On trial/g).length, 1);
   assert.match(what, /CR-1, in <a[\s\S]*RSK-1, RSK-2, in <a/);
   assert.match(at.find('#told').innerHTML, /Scan Ltd[\s\S]*It was sold[\s\S]*We stay[\s\S]*<a href="https:\/\/scan\.test\/news">Its page<\/a>, read 2026-01-02/);
   assert.deepEqual(at.opened, ['TOOL-4'], 'a link to an entry opens it');
