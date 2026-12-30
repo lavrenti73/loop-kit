@@ -68,7 +68,7 @@ Last tried: 2027-01-05, on the copy
 Text between.
 
 1. Open **hut.example**.
-2. Choose \`{{worker}}\`.
+2. Choose \`{{${'worker'}}}\`.
 
 ## 6. Afterwards
 
