@@ -227,6 +227,7 @@ test('NF-OPS35: only a risk that waits for the owner can be accepted, never a Cr
   assert.ok(views('RSK-2').includes('Do what is planned'));
   const asks = (treatment, plan) => /data-view="(Do what is planned|I want more protection)"/.exec(open(register([{ treatment }], { plain: plan ? [PLAIN.replace('Buy a key now', plan)] : [] })).find('#list').innerHTML)[1];
   assert.equal(asks('Accepted with the fallback', 'Nothing more. Possible: a bell'), 'I want more protection', 'the plain plan decides');
+  for (const plan of ['Nothing more', 'Nothing more, while you are the only member']) assert.equal(asks('Buy a key', plan), 'I want more protection', plan);
   assert.equal(asks('Accept, and buy a key', 'Buy a key'), 'Do what is planned', 'the plain plan decides');
   assert.equal(asks('Accept. Option: a bell'), 'I want more protection', 'without a plain line the register decides');
   assert.equal(asks('Detection built (R1)'), 'I want more protection');
