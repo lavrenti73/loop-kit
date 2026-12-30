@@ -32,12 +32,12 @@ Kind: F or NF. "Derived from": need IDs, "decision n", or "Claude's choice". "Ve
 
 ### Gates
 
-B before this table is written, C before the drawings ([phase-gates.md](../verification/phase-gates.md)). A row is written when its gate is passed.
+B before this table is written, C before the drawings ([phase-gates.md](../verification/phase-gates.md)). A row is written when its gate is passed; until then, delete it.
 
-| Gate | Passed | Read by | Sent back | False alarms | Accepted as risk | Does not apply |
-|---|---|---|---|---|---|---|
-| F0xx B | <yyyy-mm-dd> | <thread, model> | <criteria, or none> | <criteria, or none> | <B3: RSK-n, or none> | <B7: reason, or none> |
-| F0xx C | <yyyy-mm-dd> | <another thread, model> | none | none | none | none |
+| Gate | Passed | Read by | Read | Sent back | False alarms | Accepted as risk | Does not apply |
+|---|---|---|---|---|---|---|---|
+| F0xx B | <yyyy-mm-dd> | <thread, model> | <F0xx-N1 to N3> | <criteria, or none> | <criteria, or none> | <B3: RSK-n, or none> | <B7: reason, or none> |
+| F0xx C | <yyyy-mm-dd> | <another thread, model> | <F0xx-R1 to R5> | none | none | none | none |
 
 ## 5. Components
 

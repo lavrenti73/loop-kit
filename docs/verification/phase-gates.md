@@ -23,14 +23,17 @@ The trace gates G1 to G10 ([vv-method.md](vv-method.md) s. 5) ask whether each l
 | Column | Holds |
 |---|---|
 | Gate | The feature and the letter: `F012 A` |
-| Passed | The date, `2026-01-31`. A changed text passes the gate again, and its row gets the new date |
+| Passed | The date, `2026-01-31` |
 | Read by | The thread, and its model |
+| Read | What was read. A: `Aim`. B: the needs, `F012-N1 to N4`. C: the requirements, `F012-R1 to R9` |
 | Sent back | The criteria that found a real fault before the gate was passed, or "none" |
 | False alarms | The criteria that raised a point which proved wrong, or "none" |
 | Accepted as risk | `B3: RSK-21`, several parted by a semicolon, or "none" |
 | Does not apply | `C8: the slice stores nothing`, with the reason, or "none" |
 
-A row is written when the gate is passed, not before. A gate that is not passed has no row.
+A row is written when the gate is passed, not before. A gate that is not passed has no row. The row of gate A stands in the record that holds the needs of the feature, or that the register links to it.
+
+**After a change.** A changed text passes its gate again, and the row gets the new date. The gates below it rest on that text, so they pass again too. A new need or requirement is read and added under "Read". Updating this one table is no rewriting of a decision record (rules s. 6).
 
 **When a gate sends work back.** A: the idea stays M1. B: the needs concerned go back to Ideation; the others may go on in a specification of their own. C: the sentence is changed first, then the drawing.
 
@@ -45,7 +48,7 @@ The question: is this worth building, and could we notice if it was not?
 | A3 | Everyone concerned is named | Each role that uses, pays for, runs or suffers from the feature is named ([role-questions.md](../requirements/role-questions.md)) | Reader | Yes |
 | A4 | What must never happen is named | The harms are rows of [must-never-happen.md](must-never-happen.md), or "none" with a reason | Reader | Yes |
 | A5 | The limits are named | "Cannot" says what the app will never do, and what it can never know | Program: the line is filled. Reader | Yes |
-| A6 | Every law and norm is decided | No norm says "To set" under "Applies" ([norms.md](../requirements/norms.md)), and a person confirmed the reading of each law | Program. Person | Yes |
+| A6 | Every law and norm is decided | No norm says "To set" under "Applies" ([norms.md](../requirements/norms.md)), and a person confirmed the reading of each law | Program: reports it. Person | Yes |
 
 ## 4. Gate B: from product to system
 
@@ -69,7 +72,7 @@ The question: is the problem settled enough to draw a solution?
 |---|---|---|---|---|
 | C1 | Nothing lost, nothing added | Each need has a requirement, and each requirement has a source | Program: G1 | Never |
 | C2 | Falsifiable | Each "Fails if" names an observation that a check can make | Program: G8. Reader | Never |
-| C3 | Each promise has a time | "In the end" or "eventually" comes with a limit. Without one, no moment shows it broken | Program | Yes |
+| C3 | Each promise has a time | "Eventually", "soon" and the like come with a limit. Without one, no moment shows the promise broken | Program: a few words. Reader | Yes |
 | C4 | Testable from outside | The expected result comes from somewhere other than the code ([vv-method.md](vv-method.md) s. 13) | Reader | Yes |
 | C5 | The unhappy cases are specified | For each trigger: it never comes, it comes twice, it comes with a wrong value | Reader | Yes |
 | C6 | Feasible | Each fact about a platform or a service has a source and a date. An unknown one has a trial | Reader | Yes |
@@ -89,29 +92,33 @@ Not everything can be known at a gate. A point may pass open when somebody accep
 
 If the work runs on a default meanwhile, the default is a row of the [provisional register](../decisions/provisional-register.md), and the risk row links to it.
 
-**What nobody can accept.** Five kinds of fault are not uncertainties, and "As a risk" says "Never" for them: an aim or a requirement that nothing could show wrong, a sentence with two meanings, a contradiction, a need that was lost. More time does not settle them; only another sentence does.
+**What nobody can accept.** "As a risk" says "Never" for six criteria. They are an aim, a need or a requirement that nothing could show wrong (A1, B2, C2), a sentence with two meanings (B4), a contradiction (B6), and a need that was lost (C1). More time does not settle them; only another sentence does.
 
 ## 7. What the program checks, and what it cannot
 
 `npm run check` and `npm run trace` fail (NF-OPS34, `checks/phase-gates.mjs`) when:
 
 - a feature is at M2 without gate A, has a requirement table without A and B, or is at M3 without all three;
-- a row lacks a cell, a date or a reader, stands in the wrong document, or passed before the gate above it;
-- a passed gate meets an empty line of "Aim", a norm "To set", an empty "Not met if" or an empty quality;
-- a need or a requirement holds an open mark, such as "TBD" or "to be decided", and names no accepted uncertainty and no default;
-- a requirement says "eventually" or the like without a time;
-- an accepted point has no row in the risk register, was accepted by nobody or by the wrong person, is Critical, or is past its point;
-- a criterion marked "Never" was accepted or left out.
+- a row lacks a cell, a date or a reader, has a date to come, stands in the wrong document, or passed before the gate above it;
+- a need or a requirement is not under "Read" of its gate;
+- a passed gate meets an empty line of "Aim", an empty "Not met if" or an empty quality;
+- one of these texts or a requirement holds an open mark ("TBD", "to be decided"). It passes only when it names an uncertainty that passed this gate or one above it and is still open, or a default (`PRV`) not yet settled;
+- a requirement says "eventually", "sooner or later" or "in due course", gives no time, and names no uncertainty that passed C3;
+- an accepted point has no row in the risk register, was accepted by nobody or by the wrong person, is Critical, or is past its point. For H and M, "Accepted by" starts with {{OWNER}}'s name;
+- a criterion marked "Never" was accepted or left out;
+- the maturity of a feature cannot be read.
 
 The failure stops the push of the documents and the merge. It stops no deploy (P6).
 
-**Hints only.** `npm run phase-gates` also lists vague words, rows over 25 words and rows with two sentences. They stop nothing: on the kit's own 42 rows, most of these hits were harmless.
+**Reported only.** A norm "To set" stands in the report of `npm run phase-gates` for each feature that did not accept it at A6. It fails nothing: one new candidate norm would otherwise stop every push of documents. The reader of gate A runs the report first.
 
-**What stays with a reader.** The program sees that a cell is filled, not that it is true. It cannot see a contradiction, a missing role or a law that was read wrongly. A model that reads requirements also misses faults and raises false ones. So its points are candidates, and the author may refute them with evidence.
+**Hints only.** The report also lists vague words, doubtful ones such as "still open" or "in the end", rows over 25 words and rows with two sentences. They stop nothing: on the kit's own 42 rows, most of these hits were harmless.
 
-**Older features.** The features on the next line passed before these gates existed, and the program leaves them out. A project that takes the gates over lists its features at M2 and above here, once. No new feature is added.
+**What stays with a reader.** The program sees that a cell is filled, not that it is true. It cannot see a contradiction, a missing role or a law that was read wrongly. It sees a new need, but not that the words of an old one changed after its gate; the author passes the gate again. Any length of time in a requirement counts as its limit, also one that belongs to something else. A model that reads requirements also misses faults and raises false ones. So its points are candidates, and the author may refute them with evidence.
 
-Passed before these gates: F001
+**Older features.** The next line names the features that were there before these gates, each with the last gate that its maturity stands for: `A` at M2, `C` at M3 and M4. The program asks only for the gates after it. A project that takes the gates over fills the line once. No new feature is added.
+
+Passed before these gates: F001 C
 
 ## 8. Effort by harm
 
@@ -125,7 +132,7 @@ The line "Size" of "Aim" says how much reading a feature gets. In doubt, take th
 
 ## 9. A criterion must earn its place
 
-The monthly Method round runs `npm run phase-gates -- --counts`. It shows how often each criterion found a real fault, raised a false one, was accepted or did not apply. After ten features, a criterion that found nothing real is dropped or changed, unless it guards against a harm. {{OWNER}} decides in the digest. To drop one, delete its row from the table above and from the rows that name it.
+The monthly Method round runs `npm run phase-gates -- --counts`. It shows how often each criterion found a real fault, raised a false one, was accepted or did not apply. After ten features, a criterion that found nothing real is dropped or changed, unless it guards against a harm. {{OWNER}} decides in the digest. A dropped criterion keeps its row, with `Dropped <yyyy-mm-dd>` under "As a risk". Older gate rows that name it stay valid, and later ones may not name it.
 
 ## 10. Sources
 

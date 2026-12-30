@@ -54,11 +54,11 @@ Only for a feature, and not for a small one. Each line names a need, an NF row, 
 
 ## Gates
 
-Only for a feature. The row is written when the gate is passed, by the thread that read it.
+Only for a feature. The row is written when the gate is passed, by the thread that read it. Until then, delete it.
 
-| Gate | Passed | Read by | Sent back | False alarms | Accepted as risk | Does not apply |
-|---|---|---|---|---|---|---|
-| F0xx A | <yyyy-mm-dd> | <thread, model> | <criteria, or none> | <criteria, or none> | <A5: RSK-n, or none> | <A4: reason, or none> |
+| Gate | Passed | Read by | Read | Sent back | False alarms | Accepted as risk | Does not apply |
+|---|---|---|---|---|---|---|---|
+| F0xx A | <yyyy-mm-dd> | <thread, model> | Aim | <criteria, or none> | <criteria, or none> | <A5: RSK-n, or none> | <A4: reason, or none> |
 
 ## Norms and risks touched
 

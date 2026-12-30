@@ -8,24 +8,24 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { ROOT } from './config.mjs';
 import { tables } from './trace/model.mjs';
-import { AIM, FILE, GATE_COLUMNS, OPEN_COLUMNS, QUALITIES, counts, formErrors, hints, readGates, standing } from './phase-gates.mjs';
+import { AIM, FILE, GATE_COLUMNS, OPEN_COLUMNS, QUALITIES, counts, formErrors, hints, openNorms, readGates, standing } from './phase-gates.mjs';
 import { report } from '../scripts/phase-gates.mjs';
 
 const REGISTER = 'docs/requirements/feature-register.md', RECORD = 'docs/decisions/2026-01-02-parcels.md', SPEC = 'docs/specs/parcels.md';
 const RISKS = 'docs/risk/risk-register.md', DEFAULTS = 'docs/decisions/provisional-register.md', NORMS = 'docs/requirements/norms.md';
 const head = (columns) => `| ${columns.join(' | ')} |\n|${columns.map(() => '---').join('|')}|\n`;
 const PROJECT = {
-  [FILE]: readFileSync(join(ROOT, FILE), 'utf8').replace(/^Passed before these gates:.*$/m, 'Passed before these gates: F001'),
+  [FILE]: readFileSync(join(ROOT, FILE), 'utf8').replace(/^Passed before these gates:.*$/m, 'Passed before these gates: F001 C'),
   [REGISTER]: `${head(['F', 'Title', 'Priority', 'Maturity'])}| F001 | Old | High | M4 |\n| F002 | Parcels | High | M3 |\n| F003 | Idea | Low | M1 |\n`,
   [RECORD]: `# Parcels\n\n## Aim\n\n- Size: normal, because a wrong address can be corrected\n- Should change: a buyer sees where the parcel is\n- By: 1 March 2026\n- Not worth it if: fewer than 5 of 100 buyers open the page\n- Without it: about 20 calls a week\n- Cannot: say when the driver rings\n
 ## Needs\n\n${head(['ID', 'Need', 'Acceptance criterion', 'Not met if'])}| F002-N1 | A buyer sees where the parcel is | The page names the last depot | The page names another depot than the carrier |\n
 ## Qualities\n\n${head(['Characteristic', 'Need, NF row or reason'])}${QUALITIES.map((x) => `| ${x} | F002-N1 |\n`).join('')}
-## Gates\n\n${head(GATE_COLUMNS)}| F002 A | 2026-01-02 | Review thread, model X | A1, A5 | none | none | none |\n`,
+## Gates\n\n${head(GATE_COLUMNS)}| F002 A | 2026-01-02 | Review thread, model X | Aim | A1, A5 | none | none | none |\n`,
   [SPEC]: `# Parcels\n\n## Requirements\n\n${head(['ID', 'Requirement', 'Kind', 'Derived from', 'Allocated to', 'Verified by', 'Fails if'])}| F002-R1 | The page shows the last depot within 5 minutes | F | F002-N1 | C2.Worker | Test | The page shows an older depot after 5 minutes |\n
-### Gates\n\n${head(GATE_COLUMNS)}| F002 B | 2026-01-03 | Architecture thread, model X | B2 | B5 | B3: RSK-21 | none |\n| F002 C | 2026-01-04 | Review thread, model Y | none | none | none | C8: the slice stores nothing |\n`,
+### Gates\n\n${head(GATE_COLUMNS)}| F002 B | 2026-01-03 | Architecture thread, model X | F002-N1 | B2 | B5 | B3: RSK-21 | none |\n| F002 C | 2026-01-04 | Review thread, model Y | F002-R1 | none | none | none | C8: the slice stores nothing |\n`,
   [RISKS]: `${head(['ID', 'Risk: cause, event, effect', 'AP', 'Accepted by', 'State'])}| RSK-21 | No test account at the carrier | M | Dana, 2026-01-03 | Accepted |\n
 ## Uncertainties that passed a gate\n\n${head(OPEN_COLUMNS)}| RSK-21 | F002 B3 | Whether the carrier gives a test account | The answer of the carrier | Live | |\n`,
-  [DEFAULTS]: `${head(['ID', 'Question'])}| PRV-1 | Which language comes first? |\n`,
+  [DEFAULTS]: `${head(['ID', 'Question', 'State'])}| PRV-1 | Which language comes first? | Open |\n`,
   [NORMS]: `${head(['ID', 'Applies'])}| NORM-GDPR | Yes, 2026-01-01 |\n| NORM-CRA | No: not sold |\n`,
 };
 const TMP = [];
@@ -53,9 +53,9 @@ function fails(changes, ...patterns) {
   for (const x of got) assert.match(x, /^docs\/\S+\.md:\d+ /);
 }
 const passes = (...changes) => assert.deepEqual(formErrors(project(...changes)), []);
-const A = '| F002 A | 2026-01-02 | Review thread, model X | A1, A5 | none | none | none |';
-const B = '| F002 B | 2026-01-03 | Architecture thread, model X | B2 | B5 | B3: RSK-21 | none |';
-const C = '| F002 C | 2026-01-04 | Review thread, model Y | none | none | none | C8: the slice stores nothing |';
+const A = '| F002 A | 2026-01-02 | Review thread, model X | Aim | A1, A5 | none | none | none |';
+const B = '| F002 B | 2026-01-03 | Architecture thread, model X | F002-N1 | B2 | B5 | B3: RSK-21 | none |';
+const C = '| F002 C | 2026-01-04 | Review thread, model Y | F002-R1 | none | none | none | C8: the slice stores nothing |';
 const OPEN = '| RSK-21 | F002 B3 | Whether the carrier gives a test account | The answer of the carrier | Live | |';
 const RISK = '| M | Dana, 2026-01-03 | Accepted |';
 
@@ -94,7 +94,7 @@ test('NF-OPS34: no phase starts without the gate before it', () => {
   fails([[REGISTER, 'Low | M1', 'Low | M2']], /F003 went on without gate A/);
   passes([REGISTER, 'Low | M1', 'Dropped 2026-01-05 | M2']);
   passes([REGISTER, 'High | M3', 'Dropped 2026-01-05 | M3'], [RECORD, A, ''], [SPEC, B, ''], [SPEC, C, ''], [RISKS, OPEN, '']);
-  passes([FILE, 'before these gates: F001', 'before these gates: F001, F003'], [REGISTER, 'Low | M1', 'Low | M3']);
+  passes([FILE, 'before these gates: F001 C', 'before these gates: F001 C, F003 C'], [REGISTER, 'Low | M1', 'Low | M3']);
 });
 
 test('NF-OPS34: gate A needs a filled aim and decided norms', () => {
@@ -105,16 +105,40 @@ test('NF-OPS34: gate A needs a filled aim and decided norms', () => {
   }
   fails([[RECORD, 'Size: normal, because a wrong address can be corrected', 'Size: normal']], /"Size:" gives no reason/);
   fails([[RECORD, 'Size: normal', 'Size: medium']], /none of small, normal, sensitive/);
-  fails([[NORMS, 'No: not sold', 'To set']], /nobody decided whether these norms apply: NORM-CRA/);
-  passes([NORMS, 'No: not sold', 'To set'], [RECORD, A, A.replace('| none | none | none |', '| none | A6: RSK-21 | none |')], [RISKS, OPEN, `${OPEN}\n${OPEN.replace('F002 B3', 'F002 A6')}`]);
+  // An open mark in "Aim" (issue 42, row 2), and one that is carried.
+  for (const mark of ['TBD', 'to be decided']) fails([[RECORD, 'a buyer sees where', `${mark}, a buyer sees where`]], /the line "Should change:" of "Aim" says/);
+  passes([RECORD, 'a buyer sees where', 'TBD (PRV-1), a buyer sees where']);
+});
+
+test('NF-OPS34: gate A belongs to the record of the feature itself', () => { // issue 42, row 1
+  const F3 = A.replace('F002 A', 'F003 A'), IDEA = [REGISTER, 'Low | M1', 'Low | M2'];
+  fails([IDEA, [RECORD, A, `${A}\n${F3}`]], /"F003 A" stands in a record that holds no need of F003/, ...Array(AIM.length).fill(/F003: the section "Aim" has no text/));
+  const NEED = '| F002-N1 | A buyer sees where the parcel is |';
+  assert.ok(!formErrors(project(IDEA, [RECORD, A, `${A}\n${F3}`], [RECORD, NEED, `| F003-N1 | A buyer sees it | x | y |\n${NEED}`])).some((x) => /holds no need/.test(x)));
+});
+
+test('NF-OPS34: a norm that nobody decided is reported, and stops no push', () => { // issue 42, rows 10 and 16
+  for (const cell of ['To set', '', 'Perhaps']) {
+    const q = project([NORMS, 'No: not sold', cell]);
+    assert.deepEqual(formErrors(q), []);
+    assert.deepEqual(openNorms(q, 'F002'), ['NORM-CRA']);
+    assert.match(report(q, 'F002').join('\n'), /against criterion A6: nobody decided whether these norms apply: NORM-CRA/);
+  }
+  const carried = project([NORMS, 'No: not sold', 'To set'], [RECORD, A, A.replace('| none | none | none |', '| none | A6: RSK-21 | none |')], [RISKS, OPEN, `${OPEN}\n${OPEN.replace('F002 B3', 'F002 A6')}`]);
+  assert.deepEqual([formErrors(carried), openNorms(carried, 'F002')], [[], []]);
 });
 
 test('NF-OPS34: gate B needs a falsifiable need, every quality, and no open mark', () => {
   fails([[RECORD, 'The page names another depot than the carrier', '']], /F002-N1 has nothing under "Not met if"/);
   fails([[RECORD, '| Safety | F002-N1 |', '| Safety | |']], /"Qualities" has nothing for Safety/);
   passes([RECORD, '| Safety | F002-N1 |', '| Safety | |'], [RECORD, 'Size: normal', 'Size: small']);
-  for (const mark of ['TBD', 'to be decided', 'not yet decided', '??']) fails([[RECORD, 'names the last depot', `names the last depot, ${mark}`]], /F002-N1 says .* names no accepted uncertainty/);
+  for (const mark of ['TBD', 'to be decided', 'To be determined', '??']) fails([[RECORD, 'names the last depot', `names the last depot, ${mark}`]], /F002-N1 says .* names no accepted uncertainty/);
   passes([RECORD, 'names the last depot', 'names the last depot, or the city: to be decided, PRV-1']);
+  fails([[RECORD, 'names the last depot', 'names the last depot, TBD, PRV-1'], [DEFAULTS, '| Open |', '| Settled 2026-01-04 |']], /F002-N1 says "TBD"/);
+  fails([[RECORD, '| Safety | F002-N1 |', '| Safety | TBD |']], /the quality Safety says "TBD"/);
+  // A settled uncertainty carries nothing; one of a later gate carries nothing at an earlier one.
+  fails([[RECORD, 'names the last depot', 'names the last depot, TBD, RSK-21'], [RISKS, '| Live | |', '| Live | 2026-01-04: it did |']], /F002-N1 says "TBD"/);
+  fails([[RECORD, 'names the last depot', 'names the last depot, TBD, RSK-21'], [SPEC, 'B3: RSK-21', 'none'], [SPEC, C, C.replace('| none | C8', '| C5: RSK-21 | C8')], [RISKS, 'F002 B3', 'F002 C5']], /F002-N1 says "TBD"/);
   passes([RECORD, 'names the last depot', 'names the last depot, or the city: to be decided, RSK-21']);
   fails([[RECORD, 'names the last depot', 'names the last depot, or the city: to be decided, PRV-9']], /F002-N1 says "to be decided"/);
   // An uncertainty of another feature carries nothing here.
@@ -128,13 +152,24 @@ test('NF-OPS34: gate C needs a time behind each promise', () => {
   const R = 'shows the last depot within 5 minutes', F = 'shows an older depot after 5 minutes';
   fails([[SPEC, R, 'eventually shows the last depot'], [SPEC, F, 'shows an older depot']], /F002-R1 says "eventually" and gives no time/);
   passes([SPEC, R, 'eventually shows the last depot, after 2 hours at most']);
-  passes([SPEC, R, 'eventually shows the last depot (RSK-21)'], [SPEC, F, 'shows an older depot']);
+  // Only an uncertainty of C3 carries it, not one of B3 and not a default (issue 42, row 3).
+  for (const id of ['RSK-21', 'PRV-1']) fails([[SPEC, R, `eventually shows the last depot (${id})`], [SPEC, F, 'shows an older depot']], /says "eventually" and gives no time/);
+  passes([SPEC, R, 'eventually shows the last depot (RSK-21)'], [SPEC, F, 'shows an older depot'], [SPEC, C, C.replace('| none | C8', '| C3: RSK-21 | C8')], [RISKS, OPEN, `${OPEN}\n${OPEN.replace('F002 B3', 'F002 C3')}`]);
+  // Words that an app uses for its own subject (issue 42, row 9).
+  for (const text of ['shows each todo with its due date', 'lists each ticket that is still open', 'lists what the manager has not yet decided', 'puts the total in the end-of-day report', 'marks the parcel at some point of the route']) passes([SPEC, R, text], [SPEC, F, 'shows another one']);
+  assert.match(hints(project([SPEC, R, 'lists each ticket that is still open'])).join(), /says "still open"/);
   fails([[SPEC, R, 'shows the last depot, TBD']], /F002-R1 says "TBD"/);
   fails([[SPEC, '| F002-R1 | The page', '| F002-R1 | Withdrawn 2026-01-05: the page']], /no specification holds a requirement of this feature/);
 });
 
 test('NF-OPS34: a gate row that breaks the form is named', () => {
-  fails([[SPEC, C, C.replace(' | none | none | none', ' | none | none')]], /has 6 cells, not 7/);
+  fails([[SPEC, C, C.replace(' | none | none | none', ' | none | none')]], /has 7 cells, not 8/);
+  // One message for a row left from the template (issue 42, row 14).
+  const left = readFileSync(join(ROOT, 'docs/templates/spec.md'), 'utf8').match(/^\| F0xx C \|.*$/m)[0];
+  fails([[SPEC, C, `${C}\n${left}`]], /"F0xx C" is not of the form .* delete a row of the template/);
+  fails([[SPEC, '2026-01-04', '2999-01-04']], /a day that has not come yet/);
+  fails([[SPEC, 'model Y | F002-R1', 'model Y |']], /says nothing under "Read"/, /F002-R1 is not under "Read"/);
+  fails([[SPEC, 'model X | F002-N1', 'model X | F002-N1 to N3']], /names F002-N2 under "Read"/, /names F002-N3 under "Read"/);
   fails([[SPEC, C, C.replace('F002 C', 'F002 C again')]], /is not of the form "F012 A"/);
   fails([[SPEC, C, C.replace('| none | C8', '| C8: RSK-21 | C8')], [RISKS, OPEN, `${OPEN}\n${OPEN.replace('F002 B3', 'F002 C8')}`]], /gives two results for C8/);
   fails([[SPEC, C, `${C}\n${C}`]], /"F002 C" is given twice/);
@@ -155,6 +190,10 @@ test('NF-OPS34: an uncertainty passes only when it is rated, accepted by the rig
   fails([[SPEC, 'B3: RSK-21', 'B4: RSK-21'], [RISKS, 'F002 B3', 'F002 B4']], /lets B4 through under "Accepted as risk"; this criterion always holds/);
   fails([[RISKS, RISK, '| M | | Accepted |']], /is accepted by nobody/);
   for (const ap of ['H', 'M']) fails([[RISKS, RISK, `| ${ap} | Review thread | Accepted |`]], /which only the owner accepts/);
+  // The name of the owner stands first (issue 42, row 8).
+  for (const by of ['Build thread, as Dana was away', 'Danaher, 2026-01-03']) fails([[RISKS, RISK, `| M | ${by} | Accepted |`]], /which only the owner accepts/);
+  const nobody = readGates(project().root, '');
+  assert.match(formErrors(nobody).join(), /loop\.config\.json names no owner/);
   fails([[RISKS, OPEN, `${OPEN}\n| RSK-21 | F002 B3 | Whether |`]], /RSK-21 has 3 cells, not 6/);
   fails([[RISKS, OPEN, `${OPEN}\n${OPEN.replace('F002 B3', 'the needs')}`]], /has "the needs" under "Passed"/);
   passes([RISKS, RISK, '| L | Review thread | Accepted |']);
@@ -189,8 +228,8 @@ test('NF-OPS34: a wording hint fails nothing, and the counts add up', () => {
 });
 
 test('NF-OPS34: a missing criteria table does not pass in silence', () => {
-  fails([[FILE, '| A1 | The aim', '| X1 | The aim'], [RECORD, 'A1, A5', 'A5'], [FILE, '| C2 | Falsifiable | Each "Fails if" names an observation that a check can make | Program: G8. Reader | Never |', '| C2 | Falsifiable | x | Reader | Perhaps |']], /C2 says neither "Yes" nor "Never"/);
-  const none = formErrors(project([FILE, PROJECT[FILE], '# Empty\n\nPassed before these gates: F001\n']));
+  fails([[FILE, '| A1 | The aim', '| X1 | The aim'], [RECORD, 'A1, A5', 'A5'], [FILE, '| C2 | Falsifiable | Each "Fails if" names an observation that a check can make | Program: G8. Reader | Never |', '| C2 | Falsifiable | x | Reader | Perhaps |']], /C2 says none of "Yes", "Never"/);
+  const none = formErrors(project([FILE, PROJECT[FILE], '# Empty\n\nPassed before these gates: F001 C\n']));
   for (const g of 'ABC') assert.ok(none.some((x) => x.includes(`no criteria of gate ${g} were found`)));
 });
 
@@ -209,4 +248,38 @@ test('NF-OPS34: a missing gate stops `npm run trace`, and the report names it', 
     assert.match(r.stderr, /FORM docs\/requirements\/feature-register\.md:\d+ F900 went on without gate A/);
   }
   assert.match(run('phase-gates.mjs', 'F900').stdout, /F900: no gate passed yet; next is gate A\n {2}against gate A: /);
+});
+
+test('NF-OPS34: a need or a requirement added after its gate is noticed', () => { // issue 42, row 6
+  const N = PROJECT[RECORD].match(/^\| F002-N1 .*$/m)[0], R = PROJECT[SPEC].match(/^\| F002-R1 .*$/m)[0];
+  fails([[RECORD, N, `${N}\n${N.replace('N1', 'N2')}`]], /F002-N2 is not under "Read" in the row of gate B/);
+  fails([[SPEC, R, `${R}\n${R.replace('R1', 'R2')}`]], /F002-R2 is not under "Read" in the row of gate C/);
+  passes([SPEC, R, `${R}\n${R.replace('R1', 'R2')}`], [SPEC, 'model Y | F002-R1', 'model Y | F002-R1 to R2']);
+});
+
+test('NF-OPS34: an older feature passes the gates that its maturity did not stand for', () => { // issue 42, row 5
+  const line = (x) => [FILE, 'these gates: F001 C', `these gates: F001 C, ${x}`], at = (m) => [REGISTER, 'Low | M1', `Low | ${m}`];
+  passes(line('F003 A'), at('M2'));
+  fails([line('F003 A'), at('M3')], /F003 went on without gate B/, /F003 went on without gate C/);
+  fails([line('F003')], /"F003" on the line of older features/);
+  fails([line('F003 A')], /F003 is on the line of older features with gate A, but stands at M1/);
+  fails([line('F003 C'), at('M2')], /with gate C, but stands at M2/);
+  assert.match(report(project(), 'F001').join(), /F001: passed before these gates existed/);
+});
+
+test('NF-OPS34: a maturity that cannot be read is named, and so is a register without its table', () => { // issue 42, row 7
+  fails([[REGISTER, 'Low | M1', 'Low | Specified (M3)']], /F003 has a maturity that starts with none of M0 to M4/);
+  assert.ok(formErrors(project([REGISTER, 'Maturity', 'Stage'])).some((x) => /no table with the columns F and Maturity/.test(x)));
+});
+
+test('NF-OPS34: a dropped criterion keeps older rows valid, and no later row may name it', () => { // issue 42, row 12
+  const row = PROJECT[FILE].match(/^\| B5 .*$/m)[0], dropped = (day) => [FILE, row, row.replace(/\| Yes \|$/, `| Dropped ${day} |`)];
+  passes(dropped('2026-01-05'));
+  fails([dropped('2026-01-02')], /names B5 under "False alarms", which was dropped on 2026-01-02/);
+});
+
+test('NF-OPS34: before gate A the report reads the record that the register links', () => { // issue 42, row 15
+  const link = [REGISTER, PROJECT[REGISTER], `${head(['F', 'Maturity', 'Decision record'])}| F001 | M4 | |\n| F002 | M3 | |\n| F003 | M1 | [x](../decisions/2026-01-02-parcels.md) |\n`];
+  assert.deepEqual(standing(project(link)).find((x) => x.feature === 'F003').open, []);
+  assert.equal(standing(project()).find((x) => x.feature === 'F003').open.length, AIM.length);
 });
