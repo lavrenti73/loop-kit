@@ -68,6 +68,9 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.checks/rehearsal.mjs | C1.Threads | The steps of the rehearsal: the call of each, the check of its answer, the comparison of rows, the measured times | `file:packages/cloudflare/checks/rehearsal.mjs` |
 | C3.scripts/ecosystem.mjs | C1.Threads | Writes the tools and suppliers, and what happens without each one, as a web page; its page parts are in `scripts/ecosystem/`, the shared ones in `scripts/page/` | `file:scripts/ecosystem.mjs` |
 | C3.checks/ecosystem.mjs | C1.GitHub | Reads the tools and suppliers and compares them with what the repository uses; says which are missing | `file:checks/ecosystem.mjs` |
+| C3.scripts/count-figures.mjs | C1.Threads | Adds yesterday's row to `figures.csv`, read from GitHub and the files of the repository | `file:scripts/count-figures.mjs` |
+| C3.scripts/figures.mjs | C1.Threads | Writes the figures of each day as a web page; its page parts are in `scripts/figures/`, the shared ones in `scripts/page/` | `file:scripts/figures.mjs` |
+| C3.checks/figures.mjs | C1.Threads | Says what each daily figure is read from, which row breaks the form, and what to look at | `file:checks/figures.mjs` |
 | C3.scripts/closed-tickets.mjs | C1.Threads | Lists the closed review tickets that no outside review has confirmed | `file:scripts/closed-tickets.mjs` |
 | C3.checks/packages.mjs | C1.GitHub | The check of the technology packages: choice, contract answers, files, exceptions to standards | `file:checks/packages.mjs` |
 | C3.checks/pr-gates.mjs | C1.GitHub | Report gate and diagram gate G7 | `file:checks/pr-gates.mjs` |

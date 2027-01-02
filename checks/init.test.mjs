@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, writeFileSync, readFileSync, readdirSync, mkdirSync, chmodSync, rmSync, symlinkSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { SEEN } from './figures.mjs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fill, values, set, run } from '../scripts/init.mjs';
@@ -60,7 +61,7 @@ test('NF-OPS27: a run leaves the bytes of stored records alone, and fills their 
   for (const f of kept) assert.equal(readFileSync(join(root, f), 'utf8'), '{{APP}}', f);
 });
 
-test('NF-OPS12: the label step of SETUP.md creates the 31 labels with their whole names', () => {
+test('NF-OPS12: the label step of SETUP.md creates the 34 labels with their whole names', () => {
   const md = readFileSync(fileURLToPath(new URL('../SETUP.md', import.meta.url)), 'utf8');
   const script = md.split('```').find((b) => b.includes('labels -f name=')).replaceAll('<owner>/<slug>', 'o/s');
   const dir = mkdtempSync(join(tmpdir(), 'labels-'));
@@ -71,10 +72,11 @@ test('NF-OPS12: the label step of SETUP.md creates the 31 labels with their whol
     const r = spawnSync('bash', ['-e', '-c', script], { encoding: 'utf8', env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, OUT: join(dir, 'out') } });
     assert.equal(r.status, 0, r.stderr);
     const names = readFileSync(join(dir, 'out'), 'utf8').trim().split('\n');
-    assert.equal(new Set(names).size, 31, names.join(', '));
-    assert.equal(names.length, 31);
+    assert.equal(new Set(names).size, 34, names.join(', '));
+    assert.equal(names.length, 34);
     for (let n = 1; n <= 17; n++) assert.ok(names.includes(`activity: A${n}`));
     assert.ok(!names.includes('activity:') && !names.includes('A1') && names.includes('run log'));
+    for (const l of Object.values(SEEN)) assert.ok(names.includes(l), l);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

@@ -8,7 +8,6 @@
   $('#pages').innerHTML = [...D.pages].sort((a, b) => Boolean(b.waits) - Boolean(a.waits)).map((p) => `<a href="${esc(p.file)}"><div><h2>${esc(p.title)}</h2><p>${esc(p.asks)}</p></div>
 <div>${p.waits ? `<strong>${esc(plural(p.waits, p.what))} to decide</strong>` : ''}<p>${esc(p.says)}</p></div></a>`).join('');
   const links = [
-    [D.daily, 'Open and closed issues', 'The graphs of each day'],
     [D.repo && `${D.repo}/issues?q=is%3Aopen+label%3Acheck`, 'Your checks', 'What you should try out on a device'],
     [D.repo && `${D.repo}/issues?q=is%3Aopen+label%3Afinding`, 'Findings', 'Faults and weak points that a review found'],
     [D.repo && `${D.repo}/tree/${D.commit}/docs/decisions`, 'Decisions', 'What you decided, with your words and the date'],
