@@ -1,6 +1,6 @@
 # Laws and norms on a page of their own, and at the top of the qualities
 
-Thread: "Show laws and norms that apply". [PR 59](https://github.com/lavrenti73/loop-kit/pull/59). Status: preparing it was approved by the kit's owner. The merge is a separate question.
+Thread: "Show laws and norms that apply". [PR 59](https://github.com/lavrenti73/loop-kit/pull/59). Status: asked for by the kit's owner; merged on 2027-01-02.
 
 ## The kit owner's words
 
@@ -8,6 +8,7 @@ Thread: "Show laws and norms that apply". [PR 59](https://github.com/lavrenti73/
 - 2026-12-30, 14:15 CET: "yes / but i mention in the "qualities " document, i don't see an obvious please for them."
 - 2026-12-30, 14:19 CET, on the proposal to show them as requirements and not as a quality: "mmm yes, ok.. why not.. but then we need to make it cleared."
 - 2027-01-02, 14:34 CET: "Can we finish the updates?"
+- 2027-01-02, 15:33 CET, on the card "Merge the laws and norms pages (PR 59) into The Loop?": "Merge it, skip the prelive check". The card said that no quality an applying law asks for can be answered "Not needed".
 
 ## Facts given before
 
