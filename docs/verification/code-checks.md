@@ -6,7 +6,7 @@ Catalogue of review activities A1 to A17, the finding form, and the rhythm. Rule
 
 - **Review finds and tracks; Build fixes.** Each finding gets a ticket: an issue, or a numbered row in one (rules s. 8, "One ticket per finding"). A Review thread never fixes a finding. It changes only the check set-up: workflow, lint configuration, static rules and their tests.
 - **Handover label.** Each open finding carries `fix: code` (Build fixes it by pull request) or `fix: dashboard` (a thread changes a cloud setting through the connector).
-- **Two reviews per slice.** (1) When the pull request is ready: A1, with A2, and A5, A6, A10 for the areas it touches. (2) After the merge and the deploy check: A9 on the merge commit and A1 on the fix commits made after the first review. A finding in (2) opens a new correction slice.
+- **Two reviews per slice.** (1) When the pull request is ready: A1, with A2, A16 and A17, and A5, A6, A10 for the areas it touches. (2) After the merge and the deploy check: A9 on the merge commit and A1 on the fix commits made after the first review. A finding in (2) opens a new correction slice.
 - **Result of a run.** The comment on the pull request, the issues, and one comment on the run log issue (label `activity: run`).
 
 ## What shapes the list
@@ -211,6 +211,7 @@ The issue of one of the loop's own reviews is titled "Review findings: PR <n>", 
 | Weekly (run-process) | Parts R and V: short subsets of A7, A8, A9, A15, plus job, spend and storage checks; part L monthly by {{OWNER}} |
 | Monthly | A2 on `main`, A7, A8, A11 |
 | Quarterly | A4, A5, A6, A10, A12, A13, A15 |
+| Yearly, once real people use the app | Attack test, forced fault, restore rehearsal ([testing-strategy.md](testing-strategy.md) s. 4). The monthly Method round names what is due |
 | On events | new dependency: A8; new fetch target: A4; new prompt or tool: A5 and A14 cases; new route: A6; Access or host change: A15; second user: A6, A12, A13, A15, attack test; new way to sign in: attack test |
 
 ## Tools

@@ -28,7 +28,7 @@ The rows NF-OPS1 to NF-OPS8, NF-OPS13 to NF-OPS46 and NF-PRE1 to NF-PRE6 come wi
 | NF-OPS9 | P1 | Every value {{OWNER}} may change without a deploy is a setting | Each tunable value has a row in the `settings` table or its defaults, with type, limits and default; a value read from `env` is a finding | C2.Worker, C2.D1 | Inspection (A1) |
 | NF-DATA1 | P4 | History is kept: a new run adds a record, never overwrites | No `UPDATE` or `DELETE` of a past run's result rows outside a recorded migration | C2.D1 | Inspection (A10) |
 | NF-COST1 | P5 | An estimate before every paid action; every paid call recorded | One ledger row per paid call; each paid route answers an estimate first | C2.Worker | Inspection (A5) |
-| NF-OPS10 | P6 | No check blocks a deploy; checks run when started or on a schedule. In team mode one check blocks a merge (NF-OPS14); after going back to an earlier version, a file blocks releases (NF-PRE6) | The build commands hold no test step; workflows only report, except "Claims" in team mode | C1.WorkersBuilds | Inspection (A8) |
+| NF-OPS10 | P6 | No check blocks a deploy; checks run when started or on a schedule. In team mode one check blocks a merge (NF-OPS14); the release guard refuses prelive settings, a wrong region and a branch other than `main` (NF-PRE2); after going back to an earlier version, a file blocks releases (NF-PRE6) | The build commands hold no test step; workflows only report, except "Claims" in team mode | C1.WorkersBuilds | Inspection (A8) |
 | NF-SAFE1 | P8, P9 | Code checks every model output; outside text enters a prompt only as marked data | Not applicable until the app calls a model | C2.Worker | Inspection (A5) |
 
 ## The loop's own tools

@@ -78,7 +78,7 @@ A stand-in answers as we believe the provider does. The tests then prove our bel
 3. Write the day into "Stand-in". A call that costs money needs {{OWNER}}'s word first (rules s. 3).
 4. Repeat it when the provider announces a change, and when the provider fails in a way that the stand-in does not know.
 
-If a provider has no test system, criterion E5 passes as an accepted uncertainty, with a date. "Stand-in" then names the risk, `RSK-21`, so a joint that is added later is not covered by it. The reader of E5 also looks at each outside joint with "none".
+If a provider has no test system, criterion E5 passes as an accepted uncertainty, with a date. "Stand-in" then names the risk, `RSK-901`, so a joint that is added later is not covered by it. The reader of E5 also looks at each outside joint with "none".
 
 ## 6. When the next joint waits
 

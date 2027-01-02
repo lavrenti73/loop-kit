@@ -38,4 +38,4 @@ The binding FILES of DG-2 has no row, because no code calls C2.R2 yet. The arrow
 
 ## Notes
 
-A call that waits becomes a call that does not wait in one way only: the work is stored first, then a job does it. The table names both calls. What passes through a call, and its tests, stand in the joints of each specification ([integration.md](../../verification/integration.md)). Rules: [architecture standard](../../standards/architecture.md) s. 4, STD-A11 to STD-A13.
+A call that waits becomes a call that does not wait in one way only: the work is stored first, then a job does it. The table names both calls. What passes through a call, and its tests, stand in the joints of each specification ([integration.md](../../verification/integration.md)). Rules: [architecture standard](../../standards/architecture.md) s. 3, STD-A11 to STD-A13.

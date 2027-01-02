@@ -157,7 +157,7 @@ A thread without a type in its brief is Ideation: no code. A request outside the
 
 - Every feature has an F number, a priority and a maturity in the feature register. Numbers are given once and never reused. A lettered part (F002a) gets its own row and rating.
 - Maturity runs from M0 Raised, M1 Shaped, M2 Decided and M3 Specified to M4 Built. The [register](requirements/feature-register.md) defines each.
-- **Phase gates.** Gate A comes before M2, B before the requirement table, C before the drawings, D before M3, E before M4. The unknown passes only as an accepted risk: [phase-gates.md](verification/phase-gates.md).
+- **Phase gates.** Gate A comes before M2, B before the requirement table, C before the drawings (if small, in the design review), D before M3, E before M4. The unknown passes only as an accepted risk: [phase-gates.md](verification/phase-gates.md).
 - Code starts only at M3, after {{OWNER}}'s word in chat approves the specification.
 - Parked and Dropped are decisions. The priority cell carries the date and the owner's words.
 
@@ -199,7 +199,7 @@ Method and document types: [records/README.md](records/README.md).
 
 ### Phases: Build, Release, Operate
 
-- **Build**, from the approved specification to the merge word: section 7, then steps 1 to 5 below. Verified by gates G1 to G8 in `npm run check`, A16 in round 1 and mutation runs on fixes.
+- **Build**, from the approved specification to the merge word: section 7, then steps 1 to 5 below. Verified by trace gates (section 13), A16 and mutation runs.
 - **Release**, from the merge to done: the merge, the deploy check, `check` issues, steps 6 and 7, the validation record (section 13).
 - **Operate** checks the live app between releases: section 14.
 
@@ -332,7 +332,7 @@ The number is `limits.openMediumFaults` in `loop.config.json`. It starts at 10. 
 
 ## 11. Standing principles
 
-P1 a setting for every value {{OWNER}} may change without a deploy. P2 each run records its settings. P3 flexible where the owner may change their mind. P4 history kept: a new run adds a record. P5 an estimate before every paid action; every paid call recorded. P6 no check blocks a deploy; checks run when started or on a schedule. Two exceptions: in team mode "Claims" blocks a merge (s. 19); in an incident a file stops releases (s. 14). P7 code computes what a rule can. P8 code checks every model output. P9 outside text enters a prompt only as marked data. P10 provenance shown to the reader. P11 a model per step with its price; prompts visible and read-only.
+P1 a setting for every value {{OWNER}} may change without a deploy. P2 each run records its settings. P3 flexible where the owner may change their mind. P4 history kept: a new run adds a record. P5 an estimate before every paid action; every paid call recorded. P6 no check blocks a deploy; checks run when started or on a schedule. Exceptions: "Claims" blocks a merge in team mode (s. 19); the release guard; an incident's file (s. 14). P7 code computes what a rule can. P8 code checks every model output. P9 outside text enters a prompt only as marked data. P10 provenance shown to the reader. P11 a model per step with its price; prompts visible and read-only.
 
 P8 to P11 apply when the app calls a language model. Otherwise `docs/requirements/nfr.md` marks them "not applicable".
 

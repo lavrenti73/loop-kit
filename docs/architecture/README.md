@@ -16,6 +16,6 @@ Ordered by arc42. Each section points to the file that holds it; the catalogue a
 | 9 Architecture decisions | `decisions/` |
 | 10 Quality requirements | `requirements/nfr.md` |
 | 11 Risks and technical debt | `risk/risk-register.md`, `risk/threat-model.md` |
-| 12 Glossary | rules.md, "Terms used throughout" |
+| 12 Glossary | rules.md, "Terms" |
 
 Platform facts the app relies on (limits, prices, behaviours) go in a file `platform.md` here, each with its source and the date read.

@@ -81,6 +81,8 @@ Six methods in section 1 need a decision of the project. For four of them the ki
 | Restore rehearsal | How much data may be lost, how long a restore may take, the date of the first rehearsal | |
 | People from outside | Which person confirms the calculation, the law and the ease of use | |
 
+**After each run** of the attack test, the forced fault or the restore rehearsal, the thread that closes it writes the date in the cell "Decision", beside the link: "last run 2026-01-31". The monthly Method round reads it there ([pdca.md](../improvement/pdca.md) s. 8, step 10).
+
 Starting values for a restore, and the rehearsal that tries them with a clock: [incidents.md](../operations/incidents.md) s. 4 and 10.
 
 Load, stress and attack tests and forced faults run on a copy, never on live. A run that costs money needs {{OWNER}}'s word first ([rules.md](../rules.md) s. 3).

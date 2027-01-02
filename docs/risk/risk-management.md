@@ -71,8 +71,6 @@ Full FMEA rating: severity, occurrence and detection, each on 1 to 10, with the 
 
 ### 5.1 Severity (S): the worst effect on any objective counts
 
-### 5.1 Severity (S): the worst effect on any objective counts
-
 | S | O1 Correct, O2 Safe data | O3 Cost | O5, O6, O7 |
 |---|---|---|---|
 | 10 | Data lost beyond restore; a legal duty breached towards another person; personal data of another person shown to someone who must not see it; another person's money lost | | |
