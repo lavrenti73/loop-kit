@@ -18,7 +18,7 @@ export const NORM = /^NORM-[A-Z][A-Z0-9]*$/;
 const HARMS = 'docs/verification/must-never-happen.md';
 const RISKS = 'docs/risk/risk-register.md';
 /** A rule of the loop, as nfr.md names it: "rules s. 13", "P1", or a file with or without its section. */
-const RULE = /\b[\w-]+(?:\.md)? s\. \d+|\bP\d+\b|[\w./-]+\.md\b/;
+export const RULE = /\b[\w-]+(?:\.md)? s\. \d+|\bP\d+\b|[\w./-]+\.md\b/;
 export const REASONS = ['business', 'legal', 'normative', 'quality'];
 /** The reason behind each kind of source. A norm that applies, and its clauses, have the reason of the norm's kind. */
 const REASON_OF = {
@@ -43,8 +43,8 @@ function pick(table, { cells, line }, names) {
   return { ...Object.fromEntries(out), line };
 }
 
-/** Yes, no or open: what the owner's cell "Applies" says. */
-const applies = (cell) => /^(yes|no)\b/i.exec(cell)?.[1].toLowerCase() ?? 'open';
+/** Yes, no or open: what the owner's cell "Applies" says. After Yes or No comes a mark or a day: "No decision yet" is open. */
+const applies = (cell) => /^(yes|no)(?=$|\s*[:;,.(]|\s+\d{4}-)/i.exec(cell)?.[1].toLowerCase() ?? 'open';
 
 function readNorms(root) {
   const out = new Map();
@@ -83,7 +83,8 @@ function readDangers(root, file, pattern, header) {
   return out;
 }
 
-/** The clause map of a norm. Its state is the first word or words of the cell; the rest is the reason. */
+/** The clause map of a norm. Its state is the first word or words of the cell; the rest is the reason. "Covered" stands
+ *  alone: "Covered partly" is none of the states. */
 function readClauses(root, norm, notes) {
   const file = `docs/requirements/norms/${norm.id}.md`;
   const out = [];
@@ -97,7 +98,7 @@ function readClauses(root, norm, notes) {
   for (const t of tables(read(root, file)).filter((x) => col(x, 'Clause') >= 0))
     for (const row of t.rows) {
       const c = pick(t, row, names);
-      const state = CLAUSE_STATES.find((s) => c.said.toLowerCase().startsWith(s.toLowerCase()));
+      const state = CLAUSE_STATES.find((s) => (s === 'Covered' ? /^covered\.?$/i.test(c.said) : c.said.toLowerCase().startsWith(s.toLowerCase())));
       if (!state) notes.push(`${file}:${c.line} ${c.clause} has the state "${c.said}"`);
       out.push({ ...c, id: `${norm.id} ${c.clause}`, norm: norm.id, state: state ?? '', file });
     }

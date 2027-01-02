@@ -23,10 +23,10 @@ Thread: "Show laws and norms that apply". [PR 59](https://github.com/lavrenti73/
 
 ## Choices beyond the decisions, to confirm
 
-- **A column "Qualities" in the register** says which qualities a norm asks for. Claude filled it for the ten norms of the kit: GDPR from Art. 5, 32 and 15 to 20; NIS2 from Art. 21; CRA from Annex I; WCAG from its principles "operable" and "understandable"; ASVS and the LLM list from their chapters. It is a reading, not legal advice.
+- **A column "Qualities" in the register** says which qualities a norm asks for. Claude filled it for the ten norms of the kit: GDPR from Art. 5, 32 and 15 to 20; NIS2 from Art. 6 and 21; CRA from Annex I; WCAG from its principles "operable" and "understandable"; ASVS and the LLM list from their chapters. It is a reading, not legal advice. Interoperability is left out for the GDPR: Art. 20 holds only where the data rest on consent or a contract.
 - **The check is stricter than before.** Any quality that an applying norm names cannot be "Not needed". Until now this held for four qualities.
 - **The check fails** for a row that the page would miss or show wrongly. Examples are an unknown word under "Applies", an answer without a reason, and a clause covered by something that does not exist.
-- **Late gaps and reviews fail nothing.** They are listed, and the weekly run makes them findings, as before.
+- **Late gaps and reviews fail nothing.** They are listed, and the weekly run makes them findings, as before. A passed date in the map of qualities does fail. There the date belongs to a risk that somebody accepted until that day. Here a late gap would stop every push of documents, the one that closes it included.
 - **"Applies, no gap listed" is not "compliant".** The page says that the list may be incomplete.
 - **The standards that our way of working copies** stay in section 4 of the register. The page only points to them.
 

@@ -16,7 +16,7 @@
     Covered: `${c.title}. Covered by ${c.cover}`,
     'Not applicable': `${c.title}. ${reason(c)}`,
   }[c.state]];
-  const sum = (n) => [[count(n, 'Gap'), 'missing'], [count(n, 'Covered'), 'covered']].filter(([x]) => x).map((x) => x.join(' ')).join(', ');
+  const sum = (n) => (n.applies !== 'yes' ? '' : [[count(n, 'Gap'), 'missing'], [count(n, 'Covered'), 'covered']].filter(([x]) => x).map((x) => x.join(' ')).join(', '));
   questionPage({
     key: 'norms',
     title: 'My remarks on the laws and norms',

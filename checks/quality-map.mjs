@@ -51,6 +51,14 @@ function coversOf(root, model, config) {
 /** The IDs that a cell names as cover: requirements of features, NF rows, rules of the standards. */
 export const coverIds = (text) => [...new Set([...idsIn(text).filter((x) => RE.req.test(x) || RE.nf.test(x)), ...(text.match(/\b(?:STD-[A-Z]+|APP-)\d+\b/g) ?? [])])];
 
+/** Why a named row covers nothing, as the end of a sentence; '' if it can. */
+export function coverFault(covers, id) {
+  const c = covers.get(id);
+  if (!c) return ', which no document defines';
+  if (!filled(c.measure) || OPEN_MARK.test(c.measure)) return ', which has no measure, so nothing could show it broken';
+  return /^(open|not applicable)\b/i.test(c.state ?? '') ? `, whose state is "${c.state}", so it covers nothing yet` : '';
+}
+
 /** What a cover cell says besides its IDs. A sentence could deny the cover, so only separators may stand there. */
 const besides = (text) => coverIds(text).reduce((s, id) => s.replace(new RegExp(`\\b${id}\\b`, 'g'), ''), text).replace(/\band\b|[\s,;.`]/g, '');
 
@@ -102,11 +110,7 @@ function answerErrors(q, x) {
   if (answer === 'Needed') {
     if (!x.covers.length) out.push('is needed and names no requirement, NF row or rule that covers it; without one it is "Open"');
     else if (besides(x.why)) out.push(`says more than IDs in the cell of its cover: "${x.why}"`);
-    for (const id of x.covers) {
-      if (!q.covers.has(id)) out.push(`names ${id}, which no document defines`);
-      else if (!filled(q.covers.get(id).measure) || OPEN_MARK.test(q.covers.get(id).measure)) out.push(`names ${id}, which has no measure, so nothing could show it broken`);
-      else if (/^(open|not applicable)\b/i.test(q.covers.get(id).state ?? '')) out.push(`names ${id}, whose state is "${q.covers.get(id).state}", so it covers nothing yet`);
-    }
+    for (const id of x.covers) if (coverFault(q.covers, id)) out.push(`names ${id}${coverFault(q.covers, id)}`);
   }
   if (answer === 'Not needed') {
     if (!/\p{L}{2,}\W+\p{L}{2,}/u.test(why)) out.push('is not needed, and gives no reason');

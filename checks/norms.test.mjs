@@ -28,6 +28,7 @@ const PROJECT = {
   [WCAG]: `${clauses}| 1.4.3 | Enough contrast | rules s. 13 | Covered | |\n`,
   'docs/requirements/quality-map.md': EXAMPLE.slice(EXAMPLE.indexOf('Last answered:'), EXAMPLE.indexOf('## The rows it names')),
   'docs/requirements/nfr.md': '| ID | Was | Requirement | Measure | Allocated to | Verified by |\n|---|---|---|---|---|---|\n| NF-PRIV1 | NORM-GDPR Art. 5 | Data goes after 30 days | A name is found on day 31 | C1.App | Test |\n| NF-LOG1 | NORM-AIACT | Each text names its model | A text without a name | C1.App | Test |\n',
+  'docs/risk/threat-model.md': '## Threats\n\n| # | Boundary | Threat | Control in place | Verified by | State |\n|---|---|---|---|---|---|\n| 1 | B1 | A stranger reads the data | A token | Test | Open until the app checks the token |\n',
   'docs/verification/phase-gates.md': readFileSync(join(ROOT, 'docs/verification/phase-gates.md'), 'utf8'),
 };
 const TMP = [], TODAY = '2026-02-01';
@@ -71,27 +72,42 @@ test('NF-OPS46: each norm has one state, and every norm is in one group', () => 
   assert.deepEqual(groups(q, TODAY).map((g) => g.questions.map((n) => n.id)), [['NORM-CRA'], ['NORM-GDPR'], ['NORM-AIACT'], ['NORM-WCAG'], ['NORM-EAA']]);
   assert.deepEqual(q.norms.map((n) => n.rows), [['NF-PRIV1'], [], ['NF-LOG1'], [], []]);
   assert.equal(stateOf('NORM-GDPR', [GDPR, 'Gap: nobody wrote it', 'Covered'], [GDPR, 'processing | |', 'processing | rules s. 1 |']), STATES[3]);
-  assert.equal(stateOf('NORM-WCAG', [WCAG, 'Covered', 'Not applicable: no colours']), STATES[2], 'a norm that applies has a clause that concerns the app');
+  assert.equal(stateOf('NORM-WCAG', [WCAG, 'Covered', 'Not applicable: no colours']), STATES[3], 'its clauses were worked out');
   assert.equal(stateOf('NORM-GDPR', [FILE, 'Yes, 2026-01-01 | Art. 5', 'No | Art. 5']), STATES[4], 'gaps of a norm that does not apply are none');
 });
 
 test('NF-OPS46: a row that the page would miss or show wrongly fails', () => {
   fails([[FILE, '| NORM-CRA |', '| NORM-ISO-27001 |']], /"NORM-ISO-27001" is no ID of a norm/);
   fails([[FILE, '| NORM-CRA |', '| NORM-EAA |']], /NORM-EAA is given twice/);
-  fails([[FILE, '| To set |', '| Maybe |']], /NORM-CRA has "Maybe" under "Applies"; it starts with Yes, No or To set/);
+  fails([[FILE, '| To set |', '| Maybe |']], /NORM-CRA has "Maybe" under "Applies"; it says Yes, No or To set/);
+  for (const text of ['No decision yet', 'None', 'Yes or no']) fails([[FILE, '| To set |', `| ${text} |`]], new RegExp(`NORM-CRA has "${text}" under "Applies"`));
+  for (const text of ['No, 2026-01-01', 'No 2026-01-01', 'No (sells nothing)', 'To set, asked on 2026-01-01']) passes([FILE, '| To set |', `| ${text} |`]);
   fails([[FILE, '| To set |', '| |']], /NORM-CRA has "" under "Applies"/);
   fails([[FILE, 'One member is blind', '']], /NORM-WCAG says "Yes, 2026-01-01", and gives no reason/);
   fails([[FILE, 'No money goes through the app', 'no']], /NORM-EAA says "No: sells nothing", and gives no reason/);
   passes([FILE, 'Applies to products on the market', '']);
   fails([[FILE, 'QM-26', 'QM-99']], /NORM-CRA names QM-99, which is not in the map of qualities/);
-  fails([[FILE, '| Qualities |', '| Notes |']], /the register has no column "Qualities"/);
-  fails([[FILE, PROJECT[FILE], '# Nothing'], [GDPR, clauses, ''], [WCAG, clauses, '']], /there is no register/, /NORM-GDPR\.md:1 belongs to no norm/, /NORM-WCAG\.md:1 belongs to no norm/);
-  fails([[`${MAPS}/NORM-OLD.md`, '', clauses]], /norms\/NORM-OLD\.md:1 belongs to no norm/);
+  fails([[FILE, '| Qualities |', '| Notes |']], /the register has no column "Qualities"/, /NORM-GDPR applies, and names no quality/, /NORM-WCAG applies, and/, /NORM-AIACT applies, and/);
+  for (const [name, other] of [['Why (confirmed)', 'Reason'], ['Next review', 'Next'], ['Re-assess when', 'Again']]) assert.match(formErrors(project([FILE, `| ${name} |`, `| ${other} |`]))[0], new RegExp(`has no column "${name.slice(0, 3)}`));
+  fails([[FILE, 'None |', '|']], /NORM-AIACT applies, and names no quality/);
+  for (const text of ['QM-21 to QM-42', 'QM-21, QM42', 'QM-21?']) fails([[FILE, 'QM-21, QM-42', text]], /NORM-GDPR has ".*" under "Qualities"; it holds the IDs/);
+  const second = '\n\n| ID | Name | Apply |\n|---|---|---|\n| NORM-HIPAA | Health | Yes |\n';
+  fails([[FILE, '| QM-26 |\n', `| QM-26 |\n${second}`]], /has no column .*"Applies"/);
+  fails([[`${MAPS}/gdpr.md`, '', PROJECT[GDPR]]], /norms\/gdpr\.md:1 belongs to no norm/);
+  fails([[GDPR, '| Clause |', '| Clauses |']], /NORM-GDPR\.md:1 the clause map has no column "Clause"/);
+  fails([[WCAG, clauses, '']], /NORM-WCAG\.md:1 holds no clause that can be read/);
+  fails([[FILE, PROJECT[FILE], '# Nothing'], [GDPR, clauses, ''], [WCAG, clauses, '']], /there is no register/, /NORM-GDPR\.md:1 belongs to no norm/, /NORM-GDPR\.md:1 holds no clause/, /NORM-WCAG\.md:1 belongs to no norm/, /NORM-WCAG\.md:1 holds no clause/);
+  fails([[`${MAPS}/NORM-OLD.md`, '', clauses]], /norms\/NORM-OLD\.md:1 belongs to no norm/, /holds no clause/);
 });
 
 test('NF-OPS46: a clause that claims more than the documents show fails', () => {
   fails([[GDPR, 'Gap: nobody', 'Perhaps: nobody']], /NORM-GDPR\.md:4 NORM-GDPR Art\. 30 has the state "Perhaps: nobody wrote it"/);
-  fails([[GDPR, '| NF-PRIV1 |', '| |']], /NORM-GDPR Art\. 5 is covered, and names nothing/);
+  fails([[GDPR, '| NF-PRIV1 |', '| |']], /NORM-GDPR Art\. 5 is covered, and names no requirement/);
+  fails([[GDPR, '| NF-PRIV1 |', '| We are careful |']], /NORM-GDPR Art\. 5 is covered, and names no requirement/);
+  for (const text of ['Covered partly, the rest is missing', 'Covered, but not all']) fails([[GDPR, '| Covered |', `| ${text} |`]], /Art\. 5 has the state "Covered/);
+  fails([[GDPR, '| NF-PRIV1 |', '| NF-SEC1 |']], /Art\. 5 names NF-SEC1, whose state is "Open until/);
+  fails([['docs/requirements/nfr.md', 'A name is found on day 31', '']], /Art\. 5 names NF-PRIV1, which has no measure/);
+  fails([[GDPR, '2026-03-01', 'soon']], /Art\. 30 has "soon" under "Deadline", which is no day/);
   fails([[GDPR, '| NF-PRIV1 |', '| NF-PRIV9 |']], /NORM-GDPR Art\. 5 names NF-PRIV9, which no document defines/);
 });
 
@@ -105,7 +121,6 @@ test('NF-OPS46: the notes name what waits, what is late and what nobody worked o
   assert.equal(said('2026-04-02').match(/was to be looked at again by 2026-04-01/g).length, 4, 'one that does not apply is looked at again too');
   assert.match(said(TODAY, [FILE, '| 2026-04-01 | QM-21', '| | QM-21']), /NORM-GDPR has no date under "Next review"/);
   for (const level of ['', 'Candidate: Level AA']) assert.match(said(TODAY, [FILE, 'Level AA', level]), /NORM-WCAG applies, and nobody has chosen its level/);
-  assert.match(said(TODAY, [FILE, '| QM-21, QM-42 |', '| |']), /NORM-GDPR applies, and names no quality/);
 });
 
 test('NF-OPS46: a row that breaks the form stops the page and `npm run trace`', () => {
@@ -171,6 +186,8 @@ test('NF-OPS46: a line says whether the norm applies and why, what is covered, w
   assert.match(open(project(), { today: '2026-03-02' }).line('NORM-GDPR'), /Late since 2026-03-01/);
   assert.match(at.line('NORM-AIACT'), /NF-LOG1[\s\S]*Nobody has listed yet/);
   assert.match(at.line('NORM-CRA'), /Not decided yet[\s\S]*What Claude reads[\s\S]*It does not apply/);
+  const refused = open(project([FILE, '| Yes, 2026-01-01 | Art. 5', '| No | Art. 5']));
+  assert.doesNotMatch(refused.line('NORM-GDPR'), /Missing|Covered by|1 missing/, 'what does not apply has no gap');
   assert.match(at.line('NORM-EAA'), /No: sells nothing[\s\S]*No money goes through/);
 });
 
