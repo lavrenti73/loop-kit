@@ -2,6 +2,8 @@
 
 Thread: Method, "Update The Loop with PDCA findings". Status: decided on 2026-12-23 by the kit's owner. In an app, it takes effect with the kit's rules; an app's owner may correct any choice below.
 
+Edited once, on 2027-01-02, on the kit owner's word: measured figures of another project became words ([record](2027-01-02-figures-of-other-projects.md)). Nothing else changed.
+
 ## The kit owner's words
 
 - The four rules were decided by the owner in the first project that ran a full PDCA cycle on the kit, and handed to the kit in a file. That file reports the owner's reason for rule 1: traceability is mandatory in any good management system, also for false positives.
@@ -12,9 +14,9 @@ Thread: Method, "Update The Loop with PDCA findings". Status: decided on 2026-12
 
 From the first project, as its file reports them; not measured again here.
 
-- After eight days, 14 outside reviews held 281 findings, and 136 had no issue. Nobody followed those.
-- On one day 61 issues were opened and 3 closed. Two days later 149 were open; 49 were faults in running code, and 43 of those had no planned fix.
-- Two whole reviews, with 35 issues, were still open. Most were not code faults, so a limit on code faults alone would not have moved them.
+- After the first outside reviews, about half of the findings had no issue. Nobody followed those.
+- On one day far more issues were opened than closed. Many of the open ones were faults in running code, and most of those had no planned fix.
+- Whole reviews were still open. Most were not code faults, so a limit on code faults alone would not have moved them.
 - The owner learned the total of open issues only by asking.
 - Twice a stand-in accepted a call that the real part refuses. The full test suite passed and the deployed product failed.
 - The owner pressed Save and saw nothing: the confirm box had opened below the visible window. The page tests read the content of the page, not what the window shows.
