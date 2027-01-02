@@ -226,12 +226,10 @@ Method and document types: [records/README.md](records/README.md).
 
 Every pull request goes through prelive before the merge request. Method in full: [prelive.md](../packages/cloudflare/prelive.md); check: A17.
 
-- **Deploy to prelive.** Each push to a branch other than `main` builds a prelive copy, after `main`'s guard has passed. It uses only prelive resources and answers paid services from a mock. A thread may reset prelive data without asking.
-- **Migration on prelive first**, by the one migration owner. The PR report lists, per database: file, SHA-256, time applied, count of migrations after.
-- **Unreviewed code is untrusted**, whoever pushed it. A prelive copy gets only what hostile code may misuse within a stated bound (prelive.md s. 13). It reaches a paid service only through a broker deployed from `main`, with a cap that {{OWNER}} decided.
-- **Prelive checks.** The Review thread runs A17 on the PR head after the branch holds `main`, before step 5. A failed check is a finding.
-- **Promote to live.** The merge promotes the same code; the production deploy command runs the guard with `--production` first.
-- **Fallback** when prelive copies fail for a platform reason: the loop runs without prelive, and each skipped check is recorded (section 3; prelive.md s. 11).
+- **The copy.** Each push to a branch other than `main` builds a prelive copy, after `main`'s guard has passed. It uses only prelive resources and answers paid services from a mock. A thread may reset its data without asking. Live gets the same code by the merge, after the guard has run again.
+- **Migration on prelive first**, by the one migration owner.
+- **Unreviewed code is untrusted**, whoever pushed it. A prelive copy gets only what hostile code may misuse within a stated bound. A paid service needs a broker, with a cap that {{OWNER}} decided (prelive.md s. 13).
+- **Prelive checks.** The Review thread runs A17 on the PR head after the branch holds `main`, before step 5. A failed check is a finding. When copies fail for a platform reason, each skipped check is recorded (section 3; prelive.md s. 11).
 
 ### The loop
 
@@ -300,10 +298,9 @@ Every outside review checks whether closed review tickets are really solved ([me
 
 The number is `limits.openMediumFaults` in `loop.config.json`. It starts at 10. What counts, and what to do when the count is missing: [progress](operations/progress/README.md), "The limit on open faults".
 
-- **Features pause** while a High or Critical fault, or more Medium faults than the limit, are open in running code. They restart when no High or Critical is open and the Medium faults are at or below the limit.
+- **Features pause** while a High or Critical fault, or more Medium faults than the limit, are open in running code. In team mode this holds for the whole repository.
 - **What pauses:** no feature build starts. A slice already in review may finish. Fixes, reviews, specifications and mockups continue.
 - Highs that are legal work or for the first live release do not count, but each must be closed before that release.
-- In team mode the limit holds for the whole repository: all feature builds pause together.
 
 ## 9. Tests per slice
 
@@ -409,35 +406,25 @@ Register with form and redraw triggers: [architecture/diagrams.md](architecture/
 
 ## 19. Team work: claims
 
-Applies when `team.enabled` is true in `loop.config.json`; then read [team-work.md](team-work.md), the method in full with every command. Guide for each person: [team-guide.md](team-guide.md).
+Applies when `team.enabled` is true in `loop.config.json`. Then each thread and coordinator first reads [team-work.md](team-work.md), the method in full with every command. Its rules bind like the ones here, and "s. n" below means its sections. Guide for each person: [team-guide.md](team-guide.md).
 
-- **One holder.** A requirement, and a resource whose changes Git cannot merge (`team.exclusive`), has one holder at a time: `<person>/<thread>`. Components are shown to others and never locked.
-- **Take first.** A thread takes its whole set with `npm run claim -- take` before the specification text or the first code commit. It gets the set or nothing. To widen it, it releases all and takes again.
-- **On the pull request.** The body carries the line `Claims:` with each claim number. One set of claims belongs to one pull request: `release` after its merge and deploy check, then `take` for the next one.
-- **Before a change outside Git** (a migration, a cloud setting) the thread runs `external`. A refusal means: do not make the change.
-- **At a gate or a review** the thread runs `wait`, which frees exclusive resources, and `resume` afterwards.
-- **Stalled claims.** Work renews a claim: a commit on its branch, or evidence recorded with `renew`. After 4 working hours without work (a thread) or 12 (a person) the next person may take it with `--reclaim`. After a change outside Git, that person first reads the state and says so with `--settled`.
-- **The gate.** The check "Claims" fails a pull request whose claim was taken over, or that changes a requirement row or an exclusive resource without a claim.
-- **Before the merge** the merging thread runs `npm run claim -- verify --pr <n>`, then merges the cleared commit id only (section 8, step 5).
-- **{{OWNER}}'s word** counts in team mode when {{OWNER}} writes it on GitHub, from their own login. {{OWNER}} decides a claim held for more than four leases, and may move any claim by word.
-- **Nothing lives in a chat.** Each person has their own Claude project, and a chat reaches nobody else. A decision, design or finding that others need is in the repository or an issue, never only in project memory or project files.
-- **Sync** ([team-work.md](team-work.md) s. 9). Each person's coordinator syncs with GitHub at the five moments listed there, and tells the threads concerned, which read the changed part again. The Method thread raises `Instructions version: N` with each change of `PROJECT-INSTRUCTIONS.md`.
-- **The Great Reconciler** ([team-work.md](team-work.md) s. 10) reports stalled claims and conflicts as issues labelled `reconcile`. It never decides, removes a claim or picks a text.
-- **Conflicts are solved by the people first.** The people named in the issue get 4 working hours to agree, and nobody merges the disputed point meanwhile. After that {{OWNER}} decides in the issue. Money, security, live data and contradictions of {{OWNER}}'s decisions go to {{OWNER}} at once.
+- **One holder.** A requirement, and a resource whose changes Git cannot merge (`team.exclusive`), has one holder at a time. A thread takes its whole set before the specification text or the first code commit (s. 3 and 4).
+- **A lost claim stops the work.** The thread then merges nothing and changes nothing outside Git. A claim can be taken over after a set time without work (s. 5). The check "Claims" fails a pull request whose claim was taken over, or that changes a requirement row or an exclusive resource without a claim (s. 6).
+- **{{OWNER}}'s word** counts in team mode when {{OWNER}} writes it on GitHub, from their own login.
+- **Nothing lives in a chat.** A decision, design or finding that others need is in the repository or an issue, never only in project memory or project files.
+- **Sync.** Each person's coordinator syncs with GitHub at the five moments of s. 9, and tells the threads concerned.
+- **Conflicts are solved by the people first.** The Great Reconciler reports them and decides nothing (s. 10). Nobody merges the disputed point meanwhile. {{OWNER}} decides what is still open after 4 working hours, and at once on money, security, live data or a contradiction of {{OWNER}}'s decisions.
 
 ## 20. Thread life: one thread, one feature slice, a handoff
 
-Template: [templates/handoff.md](templates/handoff.md). Form, reasons and special cases: [handoffs/README.md](handoffs/README.md). Check: `checks/handoffs.test.mjs` (NF-OPS17).
+Template: [templates/handoff.md](templates/handoff.md). Form, when each type of thread ends, and special cases: [handoffs/README.md](handoffs/README.md). Check: `checks/handoffs.test.mjs` (NF-OPS17).
 
-- **One thread, one feature slice.** A Build thread finishes all pull requests of one approved specification, with their review fixes, deploy checks, docs updates and, while it is open, corrections. Its only other work is to lead an incident: another feature, or a follow-up after its handoff, is a new thread.
-- **One pull request at a time.** The next one starts after the merge and deploy check of the one before. A correction found by the review of the deployment comes before the next one.
+- **One thread, one feature slice.** A Build thread finishes all pull requests of one approved specification, one at a time, with their review fixes, deploy checks, docs updates and, while it is open, corrections. A correction found by the review of the deployment comes before the next pull request. Its only other work is to lead an incident: another feature, or a follow-up after its handoff, is a new thread.
 - **A reviewer starts fresh.** A Review thread reviews at most 4 pull requests, each through all its rounds and its deployment. It may stop after 3.
-- **When a thread ends.** Build: after the deploy check and docs update of its last pull request (section 7). Review: after its last pull request, or at the stop after three rounds (section 8). Ideation, Architecture, Design and Method: when the decision record, specification or rule change is on `main`. A Design thread with a screen check: when the check is clear on the commit to be merged.
 - **The handoff is the last step**, at most 600 words. The thread writes `docs/handoffs/<yyyy-mm-dd>-<slug>.md`, runs `node --test checks/handoffs.test.mjs`, commits the file straight to `main`, then reports. A Build thread puts it in the docs commit that sets M4.
-- **The repository holds what lasts.** {{OWNER}}'s decisions go in a decision record first, lessons in `docs/improvement/lessons/`, risks in the register; the handoff links them. Where it disagrees with a record, a specification or the code, those win.
-- **The coordinator checks it.** It reads the handoff on `main` before it calls a thread done or starts its successor. No file means the thread is not done: the coordinator asks it to write one.
+- **The repository holds what lasts.** {{OWNER}}'s decisions go in a decision record first, lessons in `docs/improvement/lessons/`, risks in the register; the handoff links them.
+- **The coordinator checks it.** It reads the handoff on `main` before it calls a thread done or starts its successor. No file means the thread is not done.
 - **A successor starts from the handoff**, the first thing its brief names. It gets no transcript and no summary of the old chat.
 - **Budget: about 60% of the context window, and at most 200,000 tokens**, whichever comes first. A thread that reaches it before its deliverable is done stops at the next safe point: every change committed and pushed, no migration or cloud change half applied. It writes a handoff with reason `checkpoint`. The coordinator starts a successor of the same type, on the same branch and pull request when one is open.
-- **How a thread knows.** Where the session shows its context use, the thread reads it after each long step. Where it does not, the coordinator asks for a checkpoint after one working day of the thread, or after its second review round. An automatic summary of the conversation (compaction) means the budget has passed: the thread checkpoints at once.
-- **The coordinator** keeps no state only in its chat: the queue is in project memory, everything else in GitHub (section 1). At the same budget it writes its own handoff, and {{OWNER}} starts a new project chat from it.
-- **{{OWNER}}** may keep a thread open past its feature slice, or past the budget, in one sentence. The thread notes it under "Decisions and why" in its handoff.
+- **An automatic summary of the conversation (compaction)** means the budget has passed: the thread checkpoints at once. Other signs: [handoffs/README.md](handoffs/README.md), "The budget".
+- **The coordinator** has the same budget. It writes its own handoff, and {{OWNER}} starts a new project chat from it. It keeps no state only in its chat.
