@@ -1,12 +1,13 @@
 # Gates for design and for joined parts, one part at a time
 
-Thread: "Design quality gates between phases". Status: asked for by the kit's owner on 2026-12-30. It takes effect with its merge.
+Thread: "Design quality gates between phases". Status: asked for by the kit's owner on 2026-12-30. It took effect with [PR 61](https://github.com/lavrenti73/loop-kit/pull/61).
 
 ## The kit owner's words
 
 - 2026-12-30, 11:25 CET, on architecture and design: "modulare, open, scope of concern, layers, maintenability, observability, concurrent access, async to synchronious transformation, retries, gracefule degradation, FMEA". On code: "observability, end-to-end, testability et al."
 - 2026-12-30, 11:29 CET: "something thta is not formalised: integration tests.. module by module".
 - 2026-12-30, 13:55 CET, on the card "Prepare which gate next for The Loop?": "Design and integration, by module".
+- 2027-01-02, 16:22 CET, on the card "Merge the gates for design and integration (PR 61) into The Loop?": "Merge it, skip the prelive check".
 
 ## Facts given before
 
