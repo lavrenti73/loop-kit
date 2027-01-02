@@ -1,10 +1,11 @@
 # No figures of other projects in the kit
 
-Thread: Method, "Review all of The Loop". Status: decided on 2027-01-02, 16:56 CET, by the kit's owner. The merge is a separate question.
+Thread: Method, "Review all of The Loop". Status: decided on 2027-01-02, 16:56 CET, by the kit's owner. Merged on 2027-01-02, 17:01 CET, on the owner's word.
 
 ## The kit owner's words
 
 - 2027-01-02, 16:56 CET, on a card about the work figures of another project in the kit's files: "Take the figures out".
+- 2027-01-02, 17:01 CET, on the merge card for [PR 65](https://github.com/lavrenti73/loop-kit/pull/65): "Merge it".
 
 ## Facts given before the question
 

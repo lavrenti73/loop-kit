@@ -2,9 +2,9 @@
 
 - Thread: Method, Review all of The Loop, no link
 - Holder: none
-- Ended: 2027-01-02 17:00 CET
+- Ended: 2027-01-02 17:02 CET
 - Reason: merged
-- Pull request: [PR 63](https://github.com/lavrenti73/loop-kit/pull/63)
+- Pull request: [PR 63](https://github.com/lavrenti73/loop-kit/pull/63), [PR 65](https://github.com/lavrenti73/loop-kit/pull/65)
 - Next: Method asks the owner whether `docs/rules.md` is shortened as a step of its own (group 4 of the review)
 
 ## Goal
@@ -20,10 +20,11 @@
 - At set-up a fourth issue opens: the list of everything before the first live release.
 - The monthly round names a yearly test that is due.
 - Outdated sentences and example numbers are corrected.
+- Six decision records hold words in place of figures from another project.
 
 ## Decisions and why
 
-[2027-01-02-full-review-repairs.md](../decisions/2027-01-02-full-review-repairs.md).
+[2027-01-02-full-review-repairs.md](../decisions/2027-01-02-full-review-repairs.md) and [2027-01-02-figures-of-other-projects.md](../decisions/2027-01-02-figures-of-other-projects.md).
 
 ## Options rejected
 
@@ -45,4 +46,4 @@
 
 - `src/index.js`, `docs/specs/health.md` (F001-R3), `checks/health.test.mjs`
 - `docs/templates/first-release.md`
-- [Issue 64](https://github.com/lavrenti73/loop-kit/issues/64), the six findings of the review of PR 63, all fixed
+- [Issue 64](https://github.com/lavrenti73/loop-kit/issues/64), the six findings of the review of PR 63, all fixed; [issue 66](https://github.com/lavrenti73/loop-kit/issues/66), the four of PR 65, all fixed
