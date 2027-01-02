@@ -2,6 +2,8 @@
 
 Thread: Method, "Add twelve PDCA changes to The Loop". Status: decided on 2026-12-23, 10:28 CET, by the kit's owner. In an app, it takes effect with the kit's rules; an app's owner may correct any choice below.
 
+Edited once, on 2027-01-02, on the kit owner's word: measured figures of another project became words ([record](2027-01-02-figures-of-other-projects.md)). Nothing else changed.
+
 This record replaces decision 1 of [2026-12-19-thread-handoff.md](2026-12-19-thread-handoff.md) ("One thread, one deliverable"). The other decisions there stay. It belongs with [2026-12-23-findings-and-open-faults.md](2026-12-23-findings-and-open-faults.md), decided the same day.
 
 ## The kit owner's words
@@ -13,8 +15,8 @@ This record replaces decision 1 of [2026-12-19-thread-handoff.md](2026-12-19-thr
 
 From the first project that ran a full PDCA cycle on the kit, as its file reports them; not measured again here.
 
-- Three long threads made up about three quarters of the token use. The owner found one thread per pull request more costly than one per feature.
-- 809 tests passed in Node, and the Worker then refused to start in the cloud.
+- A few long threads made up most of the token use. The owner found one thread per pull request more costly than one per feature.
+- All tests passed in Node, and the Worker then refused to start in the cloud.
 - Outside reviews by a model of another maker found faults that the loop's own review had let through.
 - Screens reached the merge question after a code review only, and the owner objected.
 - One thread was idle for a whole night, and no alarm fired.

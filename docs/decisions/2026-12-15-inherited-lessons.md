@@ -2,13 +2,15 @@
 
 Thread: Method. Status: carried over with the loop kit.
 
+Edited once, on 2027-01-02, on the kit owner's word: measured figures of another project became words ([record](2027-01-02-figures-of-other-projects.md)). Nothing else changed.
+
 ## {{OWNER}}'s words
 
 None. The kit brings these lessons so the new project does not learn them again.
 
 ## Facts given before the questions
 
-- The first app built with the loop wrote fourteen lessons in its first two weeks. The eleven below are about the stack and the method, not that app. Each was adopted there as a rule, a gate or a test, and those rules and tools are part of this kit.
+- The first app built with the loop wrote lessons from its first weeks on. The eleven below are about the stack and the method, not that app. Each was adopted there as a rule, a gate or a test, and those rules and tools are part of this kit.
 
 ## Decisions
 

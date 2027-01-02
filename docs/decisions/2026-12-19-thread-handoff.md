@@ -2,20 +2,22 @@
 
 Thread: Method, "Add thread handoff after PRs to loop-kit". Status: decided on 2026-12-19, 10:27 CET, by the kit's owner; limits and RSK-18 confirmed at 11:18 CET. In an app, it takes effect with the kit's rules; an app's owner may correct any choice below.
 
+Edited once, on 2027-01-02, on the kit owner's word: measured figures of another project became words ([record](2027-01-02-figures-of-other-projects.md)). Nothing else changed.
+
 ## The kit owner's words
 
-- 2026-12-19, 10:26 CET: "Something about the loop we learned: thread context size is growing and consuming 80% of tokens. We need to implement a role of stoping a thread after a PR and handing over the context (not full ofc). Ideas?"
+- 2026-12-19, 10:26 CET: "Something about the loop we learned: thread context size is growing and consuming [most] of tokens. We need to implement a role of stoping a thread after a PR and handing over the context (not full ofc). Ideas?"
 - The coordinator proposed: one thread per pull request; a fixed handoff template; the repository as the memory; the thread writes the handoff and the coordinator checks it; a soft budget near 60% of the context.
 - 2026-12-19, 10:27 CET: "yes"
 - 2026-12-19, 11:18 CET, to the merge word, the limits of 600 words, 60%, 200,000 tokens, one working day and two review rounds, and the treatment of RSK-18: "approved"
 
 ## Facts given before the questions
 
-- The kit owner's measure, from the usage page of the first project of the loop (screenshot of 2026-12-19, 09:07 CET):
-  - 5.3 billion tokens in all. Cache reads were 5.2 billion; cache writes 70.4 million, output 16.9 million, input 3.8 million.
-  - Two Build threads took 60%: 1.8 billion tokens over 40 pull requests, and 1.4 billion over 56.
-  - One thread that checked a preview took 15% (777.8 million tokens) and opened no pull request.
-  - The coordinator chat is not among the six largest entries.
+- The kit owner's measure, from the usage page of the first project of the loop:
+  - Nearly all tokens were cache reads.
+  - Two Build threads, each with many pull requests, took more than half.
+  - One thread that checked a preview took a notable share and opened no pull request.
+  - The coordinator chat is not among the largest entries.
 - Claude's reading: almost all tokens are re-reads of context already in the cache, by threads that ran on through many pull requests. That is the pattern of decision 1. A check thread without a pull request was the third largest, so the budget of decision 6 must also hold for threads that never open one.
 - Each turn sends the whole conversation to the model again. A thread of n turns, each adding k tokens, reads about k x n x n / 2 input tokens. The cost grows with the square of the length.
 - Claude's estimate, not measured: 100 turns of 2,000 tokens read about 10.1 million tokens. Four threads of 25 turns, each starting from a 1,000-token handoff, read about 2.7 million. That is about 3.7 times less. System prompt and cache are left out.

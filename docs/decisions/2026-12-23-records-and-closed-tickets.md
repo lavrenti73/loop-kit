@@ -2,6 +2,8 @@
 
 Thread: Method, "Generalise improvements for The Loop". Status: decided on 2026-12-23, 20:59 CET, by the kit's owner. In an app, it takes effect with the kit's rules; an app's owner may correct any choice below.
 
+Edited once, on 2027-01-02, on the kit owner's word: measured figures of another project became words ([record](2027-01-02-figures-of-other-projects.md)). Nothing else changed.
+
 ## The kit owner's words
 
 - 2026-12-23, 20:59 CET, on a card that offered two rules from that evening's review of the first project: "Both, after the six rules". The six rules are in [2026-12-23-six-rules.md](2026-12-23-six-rules.md).
@@ -10,8 +12,8 @@ Thread: Method, "Generalise improvements for The Loop". Status: decided on 2026-
 
 From the first project that runs the loop, as its records report them; not measured again here.
 
-- Its approved mockups were links to pages. A page can be published again at the same address, and three approved versions could not be found again.
-- An outside reviewer looked again at 144 closed tickets of 192. By its count 116 were fixed, 2 partly fixed, 1 not fixed, 12 rightly closed, and 13 lacked proof. That project had not yet repeated these verdicts.
+- Its approved mockups were links to pages. A page can be published again at the same address, and some approved versions could not be found again.
+- An outside reviewer looked again at closed tickets. By its count most were fixed or rightly closed, a few were not or only partly fixed, and some lacked proof. That project had not yet repeated these verdicts.
 
 ## Decisions
 
