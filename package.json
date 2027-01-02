@@ -29,6 +29,7 @@
     "quality": "node --disable-warning=ExperimentalWarning scripts/quality.mjs",
     "norms": "node --disable-warning=ExperimentalWarning scripts/norms.mjs",
     "failure-walk": "node --disable-warning=ExperimentalWarning scripts/failure-walk.mjs",
+    "joints": "node --disable-warning=ExperimentalWarning scripts/joints.mjs",
     "ecosystem": "node --disable-warning=ExperimentalWarning scripts/ecosystem.mjs",
     "mutate": "node scripts/mutate.mjs",
     "pr:gates": "node scripts/pr-gates.mjs",

@@ -30,6 +30,7 @@ const SCRIPTS = {
   'scripts/outside-reviews.mjs': [['--no-such-option'], 2],
   'scripts/phase-gates.mjs': [['--no-such-option'], 2],
   'scripts/failure-walk.mjs': [['--no-such-option'], 2],
+  'scripts/joints.mjs': [['--no-such-option'], 2],
   'scripts/pr-gates.mjs': [['--no-such-option'], 2],
   'scripts/quality.mjs': [['--no-such-option'], 2],
   'scripts/norms.mjs': [['--no-such-option'], 2],

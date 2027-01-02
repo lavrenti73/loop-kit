@@ -23,6 +23,7 @@ Rules: [rules.md](../rules.md), section 13 holds the short form. This file is th
 | Architecture | `docs/architecture/components.md`, DG-1 to DG-6 | `C1.`, `C2.`, `C3.` | "Allocated to" |
 | Detailed design | DG-7 sequence diagrams, DG-8, DG-9 | `F0xx-Sn`, `DG-8-<name>`, `DG-9-<process>` | "Realises:" |
 | Code | `src/`, `migrations/` | path | catalogue anchors |
+| Integration tests | `checks/*.test.mjs`, one joint at a time ([integration.md](integration.md)) | `F0xx-Jn` in the label, and a word | Table "Joints" of the specification |
 | Unit and system tests | `checks/*.test.mjs`, browser checks | label prefix | IDs at the start of the label |
 | Acceptance | GitHub issues labelled `check` | issue number | `Validates:` line |
 
@@ -35,6 +36,7 @@ Rules: [rules.md](../rules.md), section 13 holds the short form. This file is th
 | Non-functional requirement | `NF-<area><n>` | `nfr.md` | `NF-PRE1`: a Preview binds prelive resources only |
 | Component | `C1.<name>`, `C2.<name>`, `C3.<path>` | `components.md` | `C2.Worker`, `C3.src/index.js` |
 | Interaction | `F001-S1` | Specification, Mermaid `sequenceDiagram` | the health request |
+| Joint | `F012-J1` | Specification, table "Joints" | the charge, from the Worker to the payment provider |
 | Check | the test label, starting with the IDs it verifies | Test file | `test('F001-R1 F001-S1: ...')` |
 
 - An ID is given once and never reused. A dropped requirement keeps its row, marked "Dropped" with a date.
@@ -84,9 +86,9 @@ Limits:
 | Step | Thread | Adds |
 |---|---|---|
 | Shape, M2 | Ideation | Section "Needs", with acceptance criterion and "Not met if". Phase gate A ([phase-gates.md](phase-gates.md)) |
-| Specify, M3 | Architecture | Phase gate B first, C before the drawings. Section "Requirements" with "Fails if"; sequence diagrams and their failure walk ([failure-walk.md](../risk/failure-walk.md)); new components. G1, G2, G8 pass on the docs commit |
+| Specify, M3 | Architecture | Phase gate B first, C before the drawings. Section "Requirements" with "Fails if"; sequence diagrams and their failure walk ([failure-walk.md](../risk/failure-walk.md)); the joints ([integration.md](integration.md)); new components. G1, G2, G8 pass on the docs commit, then gate D |
 | Approve | {{OWNER}} | Reads the requirement table |
-| Build | Build | Test labels with IDs. G3, G4, G5 pass. PR report "Trace" section: the generated rows |
+| Build | Build | Test labels with IDs, one joint after the other. G3, G4, G5 pass, and gate E grows with each pull request. PR report "Trace" section: the generated rows |
 | Review round 1 | Review | A16; counter-analysis of every candidate finding |
 | Merge, deploy check | Build | `check` issues start with `Validates:` |
 | Review of the deployment | Review | Writes `docs/validation/F0xx.md` once the feature's checks are closed |

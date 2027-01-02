@@ -157,7 +157,7 @@ A thread without a type in its brief is Ideation: no code. A request outside the
 
 - Every feature has an F number, a priority and a maturity in the feature register. Numbers are given once and never reused. A lettered part (F002a) gets its own row and rating.
 - Maturity runs from M0 Raised, M1 Shaped, M2 Decided and M3 Specified to M4 Built. The [register](requirements/feature-register.md) defines each.
-- **Phase gates.** Gate A comes before M2, B before the requirement table, C before the drawings. What is unknown passes only as an accepted risk, to be settled by a set point: [phase-gates.md](verification/phase-gates.md).
+- **Phase gates.** Gate A comes before M2, B before the requirement table, C before the drawings, D before M3, E before M4. The unknown passes only as an accepted risk: [phase-gates.md](verification/phase-gates.md).
 - Code starts only at M3, after {{OWNER}}'s word in chat approves the specification.
 - Parked and Dropped are decisions. The priority cell carries the date and the owner's words.
 
@@ -207,7 +207,7 @@ Method and document types: [records/README.md](records/README.md).
 
 - It comes between the specification and {{OWNER}}'s approval word. A Review thread, or an Architecture thread that did not write the specification, does it once.
 - It checks:
-  - gate C and G2 are passed; every requirement has a verification method;
+  - gates C, D and G2; every requirement has a verification method;
   - each sequence diagram uses catalogue IDs and matches `docs/architecture/` and the code it touches;
   - tables and migrations fit the live schema; the design meets [architecture.md](standards/architecture.md);
   - no new field without a question, a legal duty or a need of the program ([role-questions.md](requirements/role-questions.md) s. 3);
@@ -311,7 +311,7 @@ The number is `limits.openMediumFaults` in `loop.config.json`. It starts at 10. 
 - **Mutation runs**, in both directions, for the fix of every finding and every defect. `npm run mutate` runs both and prints the block for the PR report.
   - *Remove:* the fix's source change reverted; at least one test must fail.
   - *Narrow:* the fix limited to the one input that triggered the finding; at least one test must fail. A narrow mutation that survives is a finding: add a test on a second case of the class.
-- **Real counterpart.** For each new or changed call between two of our own parts, at least one test runs the real code of the called part, and fails when the call breaks a rule of that part.
+- **Real counterpart.** Parts are joined and tested one at a time: [integration.md](verification/integration.md). For each new or changed call between two of our parts, a test runs the real code of both.
 - **Visible result**, for an app with a page. For every button on a changed screen, a browser test presses it and proves that a person can see the result: it lies inside the visible window and nothing covers it. Finding the text in the page is not proof. The test runs at each width the screen supports.
 - **Four rules for proof.** The expected result never comes from the code under test. Method: [vv-method.md](verification/vv-method.md) s. 13.
   1. *Break it on purpose.* Remove each new or changed protection in a copy; at least one test must fail.

@@ -66,7 +66,7 @@ It stands in the specification, section 9, under the heading "Failure walk".
 
 **When a row goes to the register.** Priority C, H or M does. So does every failure of severity 8 or more, because its low priority rests on a control that can break. The other failures, of priority L and severity 7 or less, stay in the specification only. [risk-management.md](risk-management.md) s. 3 holds this exception.
 
-**When "Held by" must name something.** O 1 or 2 says that a control prevents the failure. D 1 to 3 says that a check or an alarm finds it. Both are promises of the design. So a requirement states them, and its test **causes the failure** and looks whether the promise holds ([vv-method.md](../verification/vv-method.md) s. 13). How to cause it on the prelive copy: [test-recipes.md](../verification/test-recipes.md) s. 6. Without a requirement, rate O 3 or higher and D 4 or higher.
+**When "Held by" must name something.** O 1 or 2 says that a control prevents the failure. D 1 to 3 says that a check or an alarm finds it. Both are promises of the design. So a requirement states them, and its test **causes the failure** and looks whether the promise holds ([vv-method.md](../verification/vv-method.md) s. 13). The label of that test names the joint and the word, `F012-J1 twice:` ([integration.md](../verification/integration.md) s. 4). How to cause it on the prelive copy: [test-recipes.md](../verification/test-recipes.md) s. 6. Without a requirement, rate O 3 or higher and D 4 or higher.
 
 **D 4 or 5 names who looks.** The weekly run or a scheduled manual check finds the failure, so the cell says which one. When nothing is known, D is 6 or higher ([risk-management.md](risk-management.md) s. 5.3).
 

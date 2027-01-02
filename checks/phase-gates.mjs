@@ -16,11 +16,14 @@ export const OPEN_COLUMNS = ['Risk', 'Passed', 'What we do not know', 'The obser
 export const AIM = ['Size', 'Should change', 'By', 'Not worth it if', 'Without it', 'Cannot'];
 /** The nine product quality characteristics of ISO/IEC 25010:2023. */
 export const QUALITIES = ['Functional suitability', 'Performance efficiency', 'Compatibility', 'Interaction capability', 'Reliability', 'Security', 'Maintainability', 'Flexibility', 'Safety'];
-const LETTERS = ['A', 'B', 'C'];
+const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+/** The maturity that a feature on the line of older features has at least, per gate. */
+const OLDER_FROM = { A: 2, B: 2, C: 3, D: 3, E: 3 };
 /** Today in the time zone that is furthest ahead: a gate can have passed there already. */
-const LATEST = new Date(Date.now() + 14 * 3600e3).toISOString().slice(0, 10);
-/** The points before which an uncertainty can be due, in order. "Build" is maturity M3, "Live" is M4. */
-const DUE = ['Gate B', 'Gate C', 'Build', 'Live'];
+const TODAY = new Date().toISOString().slice(0, 10), LATEST = new Date(Date.now() + 14 * 3600e3).toISOString().slice(0, 10);
+/** The points before which an uncertainty can be due, in order. "Build" is maturity M3, "Live" is M4. After gate E none
+ *  of them is left, so an uncertainty of gate E is due on a date. */
+const DUE = ['Gate B', 'Gate C', 'Gate D', 'Build', 'Live'];
 const FEATURE = /^F\d{3}[a-z]?$/;
 /** A line of the map of qualities. It belongs to the app, not to a feature: checks/quality-map.mjs compares it. */
 const MAP_LINE = /^QM-[1-9]\d*$/;
@@ -38,7 +41,7 @@ export const isDate = (s) => /^\d{4}-\d\d-\d\d$/.test(s) && !Number.isNaN(Date.p
 export const byOwner = (q, by) => [q.owner, '{{' + 'OWNER}}'].some((x) => by.startsWith(x) && !/^[\p{L}\d]/u.test(by.slice(x.length)));
 
 /** The parts of a cell such as "B3: RSK-21; B5: RSK-22": [[id, text]]. "none" gives an empty list. */
-const parts = (cell) => (/^none\.?$/i.test(cell) ? [] : cell.split(/\s*;\s*/).map((x) => { const [id, ...rest] = x.split(':'); return [id.trim(), rest.join(':').trim()]; }));
+export const parts = (cell) => (/^none\.?$/i.test(cell) ? [] : cell.split(/\s*;\s*/).map((x) => { const [id, ...rest] = x.split(':'); return [id.trim(), rest.join(':').trim()]; }));
 const ids = (cell) => (/^none\.?$/i.test(cell) ? [] : cell.split(/\s*[,;]\s*/));
 
 /** The "Name: text" lines under the heading "Aim", and the table under "Qualities", of one record. */
@@ -51,7 +54,8 @@ function sectionsOf(text) {
     if (m && AIM.includes(m[1])) aim.set(m[1], m[2].trim());
   }
   const table = tables(text).find((t) => /^Qualities$/i.test(t.heading));
-  return { aim, qualities: table && new Map(table.rows.map((r) => [plain(r.cells[0]).toLowerCase(), plain(r.cells[1] ?? '')])) };
+  const likely = plain(text).match(/^Likely changes:[ \t]*(.*)$/m)?.[1] ?? '';
+  return { aim, likely, qualities: table && new Map(table.rows.map((r) => [plain(r.cells[0]).toLowerCase(), plain(r.cells[1] ?? '')])) };
 }
 
 /** Everything the checks need, as plain data. */
@@ -96,16 +100,19 @@ export function readGates(root, owner = CONFIG.app?.owner ?? '') {
   };
 }
 
+/** What a row of each gate read, and where it is defined. */
+const DEFINED = { A: 'requirements', B: 'needs', C: 'requirements', D: 'sequences', E: 'joints' };
 const live = (q, f) => [...q.model.requirements.values()].filter((r) => r.feature === f && !r.withdrawn);
 const needsOf = (q, f) => [...q.model.needs.values()].filter((n) => n.feature === f && !/^(withdrawn|dropped)\b/i.test(n.text));
-const rowOf = (q, f, gate) => q.rows.find((r) => r.feature === f && r.gate === gate);
+export const rowOf = (q, f, gate) => q.rows.find((r) => r.feature === f && r.gate === gate);
 
 /** The decision records of a feature: those with its needs, and the one that the register links. */
 const recordsOf = (q, f) => [...new Set([...needsOf(q, f).map((n) => n.file), q.features.get(f)?.record])].filter((x) => q.docs.has(x));
 /** The size of a feature by harm, from "Aim" of its record: small, normal, sensitive, or '' when none is given. */
 export const sizeOf = (q, f) => recordsOf(q, f).map((x) => q.docs.get(x).aim.get('Size') ?? '').find(Boolean)?.match(/^(small|normal|sensitive)\b/i)?.[1].toLowerCase() ?? '';
-/** Whether the feature passed the gate: by a row, or before the gates existed. */
-const older = (q, f, gate) => q.older.some((x) => x.feature === f && x.gate >= gate);
+/** Whether the feature stood behind this gate before the gate existed. */
+export const older = (q, f, gate) => q.older.some((x) => x.feature === f && x.gate >= gate);
+/** Whether the feature passed the gate: by a row, or before the gate existed. */
 const hasPassed = (q, f, gate) => Boolean(rowOf(q, f, gate)) || older(q, f, gate);
 
 /** Whether the text names an uncertainty of the feature that is still open and fits. */
@@ -162,6 +169,15 @@ export function against(q, feature, gate) {
       for (const why of [openMark(q, feature, gate, text), noLimit(q, feature, text)]) if (why) say(`${r.id} ${why}`, r);
     }
   }
+  if (gate === 'D' || gate === 'E') {
+    const spec = { file: row?.file ?? live(q, feature)[0]?.file ?? REGISTER, line: row?.line ?? 1 };
+    if (gate === 'D') {
+      const likely = q.docs.get(spec.file)?.likely ?? '', open = openMark(q, feature, gate, likely);
+      if (!filled(likely)) say('the specification has no text after "Likely changes:"', spec);
+      else if (open) say(`the line "Likely changes:" ${open}`, spec);
+      unread([...q.model.sequences.values()].filter((d) => d.id.startsWith(`${feature}-`)));
+    } else if ((q.features.get(feature)?.stage ?? 0) >= 4) unread([...q.model.joints.values()].filter((j) => j.feature === feature));
+  }
   return out;
 }
 
@@ -169,14 +185,14 @@ export function against(q, feature, gate) {
  *  candidate norm may be added at any time, and must not stop every push of documents (phase-gates.md s. 7). */
 export const openNorms = (q, f) => (hasPassed(q, f, 'A') && parts(rowOf(q, f, 'A')?.accepted ?? 'none').some(([id]) => id === 'A6') ? [] : q.unsetNorms);
 
-/** The gates that a feature must have passed: M2 needs A; a specification with requirements needs A and B; M3 all. */
+/** The gates that a feature must have passed: M2 needs A; a specification with requirements A and B; M3 A to D; M4 all. */
 function due(q, f) {
   const stage = q.features.get(f)?.stage ?? 0;
-  if (stage >= 3) return LETTERS;
+  if (stage >= 3) return stage >= 4 ? LETTERS : LETTERS.slice(0, 4);
   return live(q, f).length ? ['A', 'B'] : stage === 2 ? ['A'] : [];
 }
 const reached = (q, f, point) => (point.startsWith('Gate ') ? hasPassed(q, f, point.slice(5)) : (q.features.get(f)?.stage ?? 0) >= (point === 'Build' ? 3 : 4));
-const tracked = (q) => [...new Set([...q.features.keys(), ...[...q.model.requirements.values()].map((r) => r.feature)])].filter((f) => !older(q, f, 'C') && !q.ended.has(f)).sort();
+const tracked = (q) => [...new Set([...q.features.keys(), ...[...q.model.requirements.values()].map((r) => r.feature)])].filter((f) => !older(q, f, 'E') && !q.ended.has(f)).sort();
 
 /** What is wrong in the cells of one gate row. */
 function rowErrors(q, r) {
@@ -187,8 +203,8 @@ function rowErrors(q, r) {
   else if (r.gate === 'A' && !recordsOf(q, r.feature).includes(r.file)) out.push(`stands in a record that holds no need of ${r.feature} and that the register does not link to it`);
   if (!isDate(r.date)) out.push(`has "${r.date}" under "Passed", which is no date of the form 2026-01-31`);
   else if (r.date > LATEST) out.push(`passed on ${r.date}, a day that has not come yet`);
-  for (const id of idsIn(r.scope)) if (!(r.gate === 'B' ? q.model.needs : q.model.requirements).has(id)) out.push(`names ${id} under "Read", which no document defines`);
-  if (!filled(r.scope)) out.push(`says nothing under "Read": ${{ A: '"Aim"', B: 'the IDs of the needs', C: 'the IDs of the requirements' }[r.gate]}`);
+  for (const id of idsIn(r.scope)) if (!q.model[DEFINED[r.gate]].has(id)) out.push(`names ${id} under "Read", which no document defines`);
+  if (!filled(r.scope)) out.push(`says nothing under "Read": ${{ A: '"Aim"', B: 'the IDs of the needs', C: 'the IDs of the requirements', D: 'the IDs of the sequence diagrams, or "no drawing"', E: 'the IDs of the joints, or "no joint"' }[r.gate]}`);
   if (!filled(r.reader)) out.push('does not say who read it');
   const before = LETTERS[LETTERS.indexOf(r.gate) - 1], earlier = before && rowOf(q, r.feature, before);
   if (before && !hasPassed(q, r.feature, before)) out.push(`passed without gate ${before}`);
@@ -217,7 +233,7 @@ function rowErrors(q, r) {
 /** What is wrong with one uncertainty that passed a gate. */
 function openErrors(q, u) {
   if (u.cells !== OPEN_COLUMNS.length) return [`has ${u.cells} cells, not ${OPEN_COLUMNS.length}`];
-  const [, feature, gate, n] = u.passed.match(/^(F\d{3}[a-z]?) ([A-C])(\d+)$/) ?? [], out = [];
+  const [, feature, gate, n] = u.passed.match(/^(F\d{3}[a-z]?) ([A-E])(\d+)$/) ?? [], out = [];
   const line = MAP_LINE.test(u.passed);
   if (!feature && !line) return [`has "${u.passed}" under "Passed", not a feature and a criterion such as "F012 B3", or a line of the map of qualities such as "QM-20"`];
   if (feature && !parts(rowOf(q, feature, gate)?.accepted ?? 'none').some(([id, text]) => id === gate + n && text === u.risk)) out.push(`says it passed ${u.passed}, but the row of that gate does not accept it`);
@@ -231,8 +247,11 @@ function openErrors(q, u) {
     else if (/^[HM]\b/.test(risk.ap) && !byOwner(q, risk.by)) out.push(`has priority ${risk.ap}, which only the owner accepts, but was accepted by "${risk.by}"`);
     if (!(u.answer ? ['Treating', 'Accepted', 'Closed'] : ['Treating', 'Accepted']).includes(risk.state)) out.push(`has the state "${risk.state}" in the register`);
   }
-  if (line) { if (!DUE.slice(2).includes(u.due) && !isDate(u.due)) out.push(`has "${u.due}" under "Settle before"; a line of the map takes ${DUE.slice(2).join(', ')} or a date`); }
-  else if (!DUE.includes(u.due)) out.push(`has "${u.due}" under "Settle before", which is none of: ${DUE.join(', ')}`);
+  if (line) { if (!DUE.slice(-2).includes(u.due) && !isDate(u.due)) out.push(`has "${u.due}" under "Settle before"; a line of the map takes ${DUE.slice(-2).join(', ')} or a date`); }
+  else if (gate === 'E') {
+    if (!isDate(u.due)) out.push(`has "${u.due}" under "Settle before"; after gate E no point is left, so it takes a date`);
+    else if (!u.answer && !q.ended.has(feature) && u.due < TODAY) out.push(`is still open, and its date ${u.due} has passed: settle it, or accept it again with a new date`);
+  } else if (!DUE.includes(u.due)) out.push(`has "${u.due}" under "Settle before", which is none of: ${DUE.join(', ')}`);
   else if (`Gate ${gate}` >= u.due && u.due.startsWith('Gate ')) out.push(`is to be settled before ${u.due}, which it had already reached`);
   else if (!u.answer && !q.ended.has(feature) && reached(q, feature, u.due)) out.push(`is still open, but ${feature} has reached "${u.due}": settle it, or stop the work`);
   if (u.answer && !/^\d{4}-\d\d-\d\d: ./.test(u.answer)) out.push('has an answer that does not start with its date, "2026-01-31: ..."');
@@ -250,7 +269,7 @@ export function formErrors(q) {
   for (const x of q.older) {
     const at = q.features.get(x.feature)?.stage ?? 0;
     if (!FEATURE.test(x.feature) || !LETTERS.includes(x.gate)) say(FILE, 1, `"${x.text}" on the line of older features is not a feature and its last gate, such as "F004 A"`);
-    else if (!q.ended.has(x.feature) && at < (x.gate === 'C' ? 3 : 2)) say(FILE, 1, `${x.feature} is on the line of older features with gate ${x.gate}, but stands at M${at} in the register`);
+    else if (!q.ended.has(x.feature) && at < OLDER_FROM[x.gate]) say(FILE, 1, `${x.feature} is on the line of older features with gate ${x.gate}, but stands at M${at} in the register`);
   }
   for (const x of q.unread) say(x.file, x.line, `the table of "Gates" has other columns than ${GATE_COLUMNS.join(', ')}`);
   for (const r of q.rows) {

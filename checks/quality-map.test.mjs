@@ -28,7 +28,7 @@ const PROJECT = {
   [RISKS]: '| ID | Risk: cause, event, effect | AP | Accepted by | State |\n|---|---|---|---|---|\n| RSK-21 | Nobody timed a first loan | L | Review thread | Accepted |\n\n## Uncertainties that passed a gate\n\n| Risk | Passed | What we do not know | The observation that settles it | Settle before | Answer |\n|---|---|---|---|---|---|\n',
   [RECORD]: '# Lending\n\n## Qualities\n\n| Characteristic | Need, NF row or reason |\n|---|---|\n| Performance efficiency | QM-4 |\n',
   [SPEC]: '# Lending\n\n## Requirements\n\n| ID | Requirement | Kind | Derived from | Allocated to | Verified by | Fails if |\n|---|---|---|---|---|---|---|\n| F002-R1 | One loan per tool | F | F002-N1 | C1.App | Test | A second loan is stored |\n',
-  'docs/verification/phase-gates.md': readFileSync(join(ROOT, 'docs/verification/phase-gates.md'), 'utf8').replace(/^Passed before these gates:.*$/m, 'Passed before these gates: F001 C'),
+  'docs/verification/phase-gates.md': readFileSync(join(ROOT, 'docs/verification/phase-gates.md'), 'utf8').replace(/^Passed before these gates:.*$/m, 'Passed before these gates: F001 E'),
   'docs/standards/architecture.md': readFileSync(join(ROOT, 'docs/standards/architecture.md'), 'utf8'),
   [TESTS]: `${rowsOf.filter(([, , , by]) => by === 'Test').map(([id]) => `test('${id}: holds', () => {});`).join('\n')}\n`,
 };
@@ -190,7 +190,7 @@ test('NF-OPS41: once a feature is live, only the owner accepts an open line', ()
 test('NF-OPS41: the check of the phase gates takes a line of the map as an uncertainty, with a point of its own', () => {
   const gate = (due, passed = 'QM-10') => gateErrors(readGates(project(uncertainty(`RSK-21 | ${passed} | How long a first loan takes | Three members, timed | ${due} | `)).root, 'Mira')).filter((x) => /RSK-21/.test(x));
   for (const due of ['Build', 'Live', '2026-05-01']) assert.deepEqual(gate(due), []);
-  for (const due of ['Gate B', 'Gate C', 'Later', '2026-02-31']) assert.match(gate(due).join(), /RSK-21/, due);
+  for (const due of ['Gate B', 'Gate C', 'Gate D', 'Later', '2026-02-31']) assert.match(gate(due).join(), /RSK-21/, due);
   assert.match(gate('Live', 'QM-0').join(), /under "Passed"/);
   assert.match(gate('Live', 'the needs').join(), /under "Passed"/);
 });
