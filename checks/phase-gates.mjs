@@ -279,7 +279,7 @@ export function formErrors(q) {
     if (FEATURE.test(r.feature) && LETTERS.includes(r.gate) && !q.ended.has(r.feature)) for (const x of against(q, r.feature, r.gate)) say(x.file, x.line, `gate ${r.gate} is passed, but ${x.text}`);
   }
   for (const f of tracked(q)) for (const gate of due(q, f)) if (!hasPassed(q, f, gate)) {
-    say(REGISTER, q.features.get(f)?.line ?? 1, `${f} went on without gate ${gate}: ${gate === 'A' ? 'its decision record' : 'its specification'} has no row "${f} ${gate}"`);
+    say(REGISTER, q.features.get(f)?.line ?? 1, `${f} went on without gate ${gate}: ${gate === 'A' ? 'its decision record' : 'its specification'} has no row "${f} ${gate}"${q.older.some((x) => x.feature === f) ? `, and the line "Passed before these gates:" of ${FILE} names an earlier one` : ''}`);
   }
   for (const u of q.open) for (const text of openErrors(q, u)) say(u.file, u.line, `the uncertainty ${u.risk} ${text}`);
   return out;

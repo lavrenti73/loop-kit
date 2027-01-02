@@ -269,7 +269,8 @@ test('NF-OPS34: an older feature passes the gates that its maturity did not stan
   const line = (x) => [FILE, 'these gates: F001 E', `these gates: F001 E, ${x}`], at = (m) => [REGISTER, 'Low | M1', `Low | ${m}`];
   passes(line('F003 A'), at('M2'));
   fails([line('F003 A'), at('M3')], /F003 went on without gate B/, /F003 went on without gate C/, /F003 went on without gate D/);
-  fails([line('F003 C'), at('M3')], /F003 went on without gate D/); // the line of an older kit
+  fails([line('F003 C'), at('M3')], /F003 went on without gate D.*the line "Passed before these gates:" of .* names an earlier one/); // issue 62, row 9
+  passes([SPEC, D, ''], [FILE, 'these gates: F001 E', 'these gates: F001 E, F002 D']); // beside the rows of A to C
   passes(line('F003 D'), at('M3'));
   passes(line('F003 E'), at('M3'));
   passes(line('F003 E'), at('M4'));
@@ -328,5 +329,5 @@ test('NF-OPS34: gate E reads every joint at M4, and its uncertainties are due on
   fails([E5, risk('2026-01-10')], /is still open, and its date 2026-01-10 has passed/);
   passes(E5, risk('2026-01-10', '2026-01-09: it agreed'));
   for (const due of ['Live', 'Gate D', 'soon']) fails([E5, risk(due)], /after gate E no point is left, so it takes a date/);
-  for (const id of ['E2', 'E4']) fails([[SPEC, D, `${D}\n${JOINED.replace(/none \|$/, `${id}: no time |`)}`]], new RegExp(`lets ${id} through`));
+  for (const id of ['E2', 'E3', 'E4']) fails([[SPEC, D, `${D}\n${JOINED.replace(/none \|$/, `${id}: no time |`)}`]], new RegExp(`lets ${id} through`));
 });

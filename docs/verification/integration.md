@@ -25,7 +25,7 @@ It stands in the specification, section 6, under the heading "Joints".
 | What passes | The fields that matter, each with its unit, currency or time zone |
 | At most | The largest number or size that may pass, and what happens above it |
 | "Nothing" means | What an empty list, a missing field and a zero each mean to the receiver |
-| Stand-in | What replaces the real neighbour in the tests, or "none". After the comparison of section 5: `compared 2026-01-31` |
+| Stand-in | What replaces the real neighbour in the tests. After the comparison of section 5: `compared 2026-01-31`. Or "none", when the tests run the real part; for an outside service that is its own test system |
 | Left out | The words without a test, with the reason: `twice, late: it only reads`. Or "none" |
 
 Two features that use one call have a joint each, because different things pass. The number of the call stays the same.
@@ -61,7 +61,8 @@ test('F012-J1 twice: a repeated charge with the same order number is ignored', .
 | wrong | A value in another unit, for another person, or of an older form | The receiver stores it without a word |
 | too many | Two at the same moment in both orders, and more than "At most" | The last cake is sold twice |
 
-- **Both parts are real.** A test of a joint between two of our own parts runs the code of both (rules s. 9). Only a part outside the app has a stand-in.
+- **Both parts are real.** A test of a joint between two of our own parts runs the code of both (rules s. 9). It fails when the call breaks a rule of the called part, in a small feature too. Only a part outside the app has a stand-in.
+- **A label names one joint.** One test for three joints would have three suspects.
 - **"joined" and "none" are never left out.** Every connection can work, and every connection can fail.
 - **A word that the failure walk describes is never left out.** What can happen by design is tried.
 - **The expected result comes from the table**, not from the code ([vv-method.md](vv-method.md) s. 13).
@@ -77,7 +78,7 @@ A stand-in answers as we believe the provider does. The tests then prove our bel
 3. Write the day into "Stand-in". A call that costs money needs {{OWNER}}'s word first (rules s. 3).
 4. Repeat it when the provider announces a change, and when the provider fails in a way that the stand-in does not know.
 
-If a provider has no test system, criterion E5 passes as an accepted uncertainty, with a date.
+If a provider has no test system, criterion E5 passes as an accepted uncertainty, with a date. "Stand-in" then names the risk, `RSK-21`, so a joint that is added later is not covered by it. The reader of E5 also looks at each outside joint with "none".
 
 ## 6. When the next joint waits
 
@@ -107,14 +108,15 @@ An invented cake shop takes an order. The charge is the riskiest joint, so it st
 - a joint has a test while one above it does not hold yet;
 - a joint was passed at gate E, or the feature stands at M4, and a word has no running test. A skipped test does not count;
 - gate E was passed and a stand-in was never compared, unless E5 was accepted as a risk;
-- a label names a joint without one of the six words.
+- a label names a joint without one of the six words, or more than one joint.
 
-Before M3 the report shows what is missing, and nothing fails.
+Before M3 and gate D, a message without a joint is only reported. The other points hold from the first row on.
 
 **What it cannot see:**
 
 - whether a test does what its label says; Review reads it, and breaks one joint itself (criterion E4);
 - whether a unit or a limit in the table is right;
+- whether a row was moved down because its joint did not hold. The reader of gate E compares the order with the approved specification;
 - a joint between two modules that no drawing shows. The report lists imports between files of `src/` without a joint, as a question to the reader;
 - a fault that needs three parts at once. The tests of the whole app look for those.
 

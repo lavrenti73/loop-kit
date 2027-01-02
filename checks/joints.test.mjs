@@ -89,6 +89,7 @@ test('NF-OPS45: the words of a label stand between the IDs and the colon', () =>
   assert.deepEqual(of('J1 F012-R2 none late: x'), ['none', 'late']);
   assert.deepEqual(of('J1: joined: x'), []);
   fails([[TESTS, label('J1 twice'), label('J1 twice') + label('J1')]], /names a joint and no word; between the IDs/);
+  fails([[TESTS, label('J1 twice'), label('J1 twice') + label('J1 F012-J2 twice')]], /names more than one joint/); // issue 62, row 4
   fails([[TESTS, label('J1 twice'), label('J1 twice') + label('J1 twise, early')]], /names a joint and "twise early"/);
 });
 
@@ -177,15 +178,16 @@ test('NF-OPS45: gate E needs every word of the joints it read, and a comparison 
   const never = change(PAY, ', compared 2026-01-20', '');
   fails([never], /the stand-in of F012-J1 was not compared with the real part/);
   passes(never, M3, noE);
-  passes(never, [SPEC, E, E.replace('none | none | none | none |', 'none | none | E5: RSK-21 | none |')]);
-  passes(never, [SPEC, E, E.replace('none | none | none | none |', 'none | none | none | E5: the provider gave us its own program |')]);
+  // Only an accepted E5 lets it through, and only the joint that names the same risk (issue 62, rows 1 to 3).
+  const row = (risk, not = 'none') => [SPEC, E, E.replace('none | none | none | none |', `none | none | ${risk} | ${not} |`)];
+  passes(change(PAY, 'compared 2026-01-20', 'RSK-21'), row('E5: RSK-21'));
+  for (const bad of [row('E5: RSK-22'), row('E1: RSK-21'), row('none', 'E5: RSK-21')]) fails([change(PAY, 'compared 2026-01-20', 'RSK-21'), bad], /was not compared/);
+  fails([never, row('E5: RSK-21')], /was not compared/);
   fails([change(PAY, 'compared 2026-01-20', 'compared 2026-02-30')], /without a date of the form/);
   fails([change(PAY, 'compared 2026-01-20', 'compared soon')], /without a date of the form/, /was not compared/);
   fails([change(PAY, 'compared 2026-01-20', 'compared 2999-01-20')], /a day that has not come yet/);
-  // E3 lets a missing word through, but never "joined".
-  const E3 = [SPEC, E, E.replace('none | none | none | none |', 'none | none | E3: RSK-21 | none |')];
-  passes(E3, without('J1 late'));
-  fails([E3, without('J1 joined')], /no test tries F012-J1 joined/);
+  // No cell of the row lets a missing word through: "Left out" gives the reason, per joint and word.
+  for (const cells of [row('E3: RSK-21'), row('none', 'E3: it only reads')]) fails([cells, without('J1 late')], /no test tries F012-J1 late/);
 });
 
 test('NF-OPS45: a label may name a joint that a specification defines, and no other', () => {

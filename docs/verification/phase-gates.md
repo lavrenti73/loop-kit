@@ -91,16 +91,16 @@ The question: do we know how it breaks before we build it?
 
 | ID | Criterion | It passes when | Checked by | As a risk |
 |---|---|---|---|---|
-| D1 | One duty per part | Each new part has its duty in one sentence, and something would be worse with one part less ([architecture.md](../standards/architecture.md) s. 1 and 2) | Reader | Yes |
-| D2 | Open to change | "Likely changes" names the two likeliest changes, and every part that each one would touch | Program: the line is filled. Reader | Yes |
+| D1 | Modular and layered | Each new part has its duty in one sentence. STD-A1 to STD-A8 hold: few parts, four layers, one owner per rule ([architecture.md](../standards/architecture.md)) | Reader | Yes |
+| D2 | Open to change, maintainable | "Likely changes" names the two likeliest changes, and every part that each one would touch | Program: the line is filled. Reader | Yes |
 | D3 | Two at once | For each write, the result of two at the same moment is known, in both orders. It stands in Table U of DG-12 | Reader | Yes |
 | D4 | Work that outlasts the request | It is known what the person sees at once, which states follow, and by when the work ends. A late, lost or doubled answer has a result, and every state has a way out | Reader | Yes |
-| D5 | Repetition | Only one layer repeats a call, with a limit and growing pauses, and only what is safe to repeat (Table K of DG-12) | Reader | Yes |
-| D6 | Reduced modes | Each one has a name, a way in, a message and a way out. For money and personal data the safe state is "stop" | Reader | Yes |
+| D5 | Repetition | STD-A18 holds. Besides, only one layer repeats a call, with growing pauses (Table K of DG-12) | Reader | Yes |
+| D6 | Reduced modes | STD-A16 and STD-A17 hold for each part and service that can fail | Reader | Yes |
 | D7 | Failures are known | The [failure walk](../risk/failure-walk.md) asked every step, and the reviewer walked one step alone | Program: each step was asked. Reader | Never |
 | D8 | Somebody hears of it | Each failure of priority C, H or M has a signal, a person who gets it, and a time. "It is in the logs" is no answer | Reader | Yes |
 | D9 | Each joint is described | The table "Joints" says what passes, in which unit, how much at most, and what "nothing" means ([integration.md](integration.md) s. 2). The riskiest joint comes first | Program: each message has a joint. Reader | Never |
-| D10 | Nothing forgotten | The other points of the design review hold: requirements, threats, cost, norms, drawings, harms ([rules.md](../rules.md) s. 8) | Program: G2. Reader | Never |
+| D10 | Nothing forgotten | Every other point of the design review in [rules.md](../rules.md) s. 8 holds | Program: G2. Reader | Never |
 
 ## 5b. Gate E: from one part to joined parts
 
@@ -110,7 +110,7 @@ The question: does it work with its real neighbour, also when the neighbour fail
 |---|---|---|---|---|
 | E1 | The rules run alone | The business rules are tested without a server, a database, a network or a clock | Reader | Yes |
 | E2 | Tested with the real neighbour | A running test with the word "joined" runs both real parts, or our part against the stand-in of an outside service | Program: the label. Reader | Never |
-| E3 | Tested when it goes wrong | The words none, twice, late, wrong and too many each have a running test, or a reason under "Left out" | Program: the labels. Reader | Yes |
+| E3 | Tested when it goes wrong | The words none, twice, late, wrong and too many each have a running test, or a reason under "Left out" | Program: the labels. Reader | Never |
 | E4 | Its tests notice a break | Build broke each joint on purpose, and a test failed each time. The reader breaks one joint without asking which | Reader | Never |
 | E5 | The stand-in is like the real part | The same calls went to the stand-in and to the provider's test system, and the answers agreed | Program: the date. Reader | Yes |
 | E6 | Nothing else is touched | No other part writes the same record unnoticed. Whoever may not use the joint is refused, and nothing is stored | Reader | Yes |
@@ -130,7 +130,7 @@ A line of the map of qualities may stay open in the same way ([quality-map.md](.
 
 If the work runs on a default meanwhile, the default is a row of the [provisional register](../decisions/provisional-register.md), and the risk row links to it.
 
-**What nobody can accept.** "As a risk" says "Never" for eleven criteria. In gates A to C they are an aim, a need or a requirement that nothing could show wrong (A1, B2, C2), a sentence with two meanings (B4), a contradiction (B6), and a need that was lost (C1). More time does not settle them; only another sentence does. In gates D and E they are questions that nobody asked (D7, D9, D10), and tests that do not exist or notice nothing (E2, E4). Work settles them, so nobody needs to accept them.
+**What nobody can accept.** "As a risk" says "Never" for twelve criteria. In gates A to C they are an aim, a need or a requirement that nothing could show wrong (A1, B2, C2), a sentence with two meanings (B4), a contradiction (B6), and a need that was lost (C1). More time does not settle them; only another sentence does. In gates D and E they are questions that nobody asked (D7, D9, D10), and tests that do not exist or notice nothing (E2, E3, E4). Work settles them, so nobody needs to accept them.
 
 ## 7. What the program checks, and what it cannot
 
@@ -157,7 +157,7 @@ The failure stops the push of the documents and the merge. It stops no deploy (P
 
 **What stays with a reader.** The program sees that a cell is filled, not that it is true. It cannot see a contradiction, a missing role or a law that was read wrongly. It sees a new need, but not that the words of an old one changed after its gate; the author passes the gate again. Any length of time in a requirement counts as its limit, also one that belongs to something else. A model that reads requirements also misses faults and raises false ones. So its points are candidates, and the author may refute them with evidence.
 
-**Older features.** The next line names the features that were there before these gates, each with the last gate that its maturity stands for: `A` at M2, `D` at M3, `E` at M4, or at M3 when its code already stood. The program asks only for the gates after it. A project that takes the gates over fills the line once. No new feature is added.
+**Older features.** The next line names the features that were there before these gates, each with the last gate that its maturity stands for: `A` at M2, `D` at M3, `E` at M4, or at M3 when its code already stood. The program asks only for the gates after it. A project that takes the gates over fills the line once, in the update. A later update may bring a further gate. Then a feature that passed the earlier gates by its rows is named here too, with the last gate that its maturity stands for; its rows stay. No other feature is added.
 
 Passed before these gates: F001 E
 

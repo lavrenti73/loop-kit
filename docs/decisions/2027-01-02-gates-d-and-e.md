@@ -26,10 +26,10 @@ Thread: "Design quality gates between phases". Status: asked for by the kit's ow
 - **Each message between two parts of the app has a joint**, also one that only reads. A program compares the two.
 - **The order of the rows is the order of joining.** A test of a later joint fails the check while an earlier one does not hold.
 - **The five words of the failure walk return as tests**, with "joined" before them. A word may be left out with a reason, except "joined", "none" and what the walk describes.
-- **The label of the test is the proof.** No table of results is kept by hand. A program cannot see whether a test does what its label says, so Review breaks one joint itself.
-- **A stand-in is compared with the real service before gate E**, or the gap is an accepted risk with a date. Not chosen: before the next joint, because a provider's test account can take weeks.
-- **Five criteria can never pass as a risk:** D7, D9, D10, E2 and E4. Work settles them.
-- **"Open"** is read as open to change, not as open source. The design names its two likeliest changes.
+- **The label of the test is the proof**, and it names one joint. No table of results is kept by hand. A program cannot see whether a test does what its label says, so Review breaks one joint itself.
+- **A stand-in is compared with the real service before gate E**, or the gap is an accepted risk with a date, named by that joint. Not chosen: before the next joint, because a provider's test account can take weeks.
+- **Six criteria can never pass as a risk:** D7, D9, D10, E2, E3 and E4. Work settles them.
+- **"Open"** is read as open to change, not as open source. The design names its two likeliest changes. Gate D names the rules of the architecture standard by number and does not repeat them.
 - **A small feature** needs one test for each joint inside the app.
 - **F001**, the kit's example, was built before these gates. So are the features that a project lists once, in its update.
 - **Two sentences were shortened** in rules s. 6 and 9, to stay under the limit. The new files hold what was cut.

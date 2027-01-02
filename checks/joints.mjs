@@ -54,8 +54,9 @@ const container = (q, id) => q.model.components.get(id)?.container;
 /** A module stands for its container, because a drawing may show either. */
 const same = (q, a, b) => a === b || container(q, a) === b || container(q, b) === a;
 const between = (q, j, x) => j.ends.length === 2 && same(q, j.ends[0], x.from) && same(q, j.ends[1], x.to);
-/** Whether gate E accepted this criterion for the feature as a risk, or says that it does not apply. */
-const waived = (q, f, id) => { const r = rowOf(q.gates, f, 'E'); return Boolean(r) && [...parts(r.accepted), ...parts(r.not)].some(([x]) => x === id); };
+/** Whether gate E accepted the uncertainty about this stand-in (E5), and the joint names the same risk. */
+const accepted = (q, j) => parts(rowOf(q.gates, j.feature, 'E')?.accepted ?? 'none').some(([id, risk]) => id === 'E5' && idsOfRisks(j.standIn).includes(risk));
+const idsOfRisks = (text) => text.match(/\bRSK-\d+\b/g) ?? [];
 
 /** A joint inside the app. What has left the app cannot be taken back, so the others are asked more. */
 const inside = (j) => j.named.every((n) => n.steps.every((x) => INSIDE.test(x.key)));
@@ -63,8 +64,8 @@ const inside = (j) => j.named.every((n) => n.steps.every((x) => INSIDE.test(x.ke
 export const wanted = (q, j) => [JOINED, ...(sizeOf(q.gates, j.feature) === 'small' && inside(j) ? [] : WORDS.filter((w) => !leftOut(j).some(([x]) => x === w)))];
 /** The words that no running test names yet. */
 export const open = (q, j) => wanted(q, j).filter((w) => !q.labels.some((l) => l.ids.includes(j.id) && l.words.includes(w)));
-/** Whether the next joint may be added: every word has its test, or gate E let the missing ones through (E3). */
-export const holds = (q, j) => open(q, j).every((w) => w !== JOINED && waived(q, j.feature, 'E3'));
+/** Whether the next joint may be added: every word has its test. */
+export const holds = (q, j) => !open(q, j).length;
 /** The day on which the stand-in was last compared with the real part, or ''. */
 export const compared = (j) => j.standIn.match(/\bcompared (\d{4}-\d\d-\d\d)\b/)?.[1] ?? '';
 const needsComparison = (j) => !/^none\b/i.test(j.standIn) && !compared(j);
@@ -131,6 +132,7 @@ export function formErrors(q) {
   for (const j of q.joints) for (const text of rowErrors(q, j)) say(j, `the joint ${j.id} ${text}`);
   for (const l of q.labels) {
     const wrong = l.words.filter((w) => w !== JOINED && !WORDS.includes(w));
+    if (l.ids.filter((x) => RE.joint.test(x)).length > 1) say(l, `the label "${l.label.slice(0, 60)}" names more than one joint; give each joint its own test`);
     if (!l.words.length || wrong.length) say(l, `the label "${l.label.slice(0, 60)}" names a joint and ${wrong.length ? `"${wrong.join(' ')}"` : 'no word'}; between the IDs and the colon stand one or more of ${[JOINED, ...WORDS].join(', ')}`);
   }
   for (const f of joined(q)) {
@@ -141,7 +143,7 @@ export function formErrors(q) {
       const left = open(q, j).join(', ');
       if (i < last && !holds(q, j)) say(j, `${list[last].id} was added before ${j.id} holds: no test tries ${j.id} ${left}`);
       else if (!holds(q, j) && (at >= 4 || (e && idsIn(e.scope).includes(j.id)))) say(j, `gate E needs a running test of ${j.id} for: ${left}`);
-      if (e && idsIn(e.scope).includes(j.id) && needsComparison(j) && !waived(q, f, 'E5')) say(j, `gate E is passed, but the stand-in of ${j.id} was not compared with the real part: write "compared <date>", or accept E5 as a risk`);
+      if (e && idsIn(e.scope).includes(j.id) && needsComparison(j) && !accepted(q, j)) say(j, `gate E is passed, but the stand-in of ${j.id} was not compared with the real part: write "compared <date>", or accept E5 as a risk and name it there`);
     });
   }
   return out;
