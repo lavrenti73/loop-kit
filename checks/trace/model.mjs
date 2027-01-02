@@ -4,7 +4,8 @@
 //
 // Sources, each the authority for its IDs:
 //   docs/decisions/*.md       needs (section "Needs": ID, Need, Acceptance criterion) and numbered decisions
-//   docs/specs/*.md           requirements (section "Requirements") and sequence diagrams (### F0xx-Sn, mermaid)
+//   docs/specs/*.md           requirements (section "Requirements"), sequence diagrams (### F0xx-Sn, mermaid) and the
+//                             joints between two parts (table "Joints", F0xx-Jn)
 //   docs/architecture/components.md  C1, C2, C3 components with their anchors
 //   docs/requirements/nfr.md         NF- requirements; NF-SEC<n> is row n of docs/risk/threat-model.md
 //   checks/*.test.mjs         test labels: test('<IDs>: ...') and it(...)
@@ -21,6 +22,7 @@ export const RE = {
   need: new RegExp(`^${FEAT}-N\\d+$`),
   req: new RegExp(`^${FEAT}-R\\d+$`),
   seq: new RegExp(`^${FEAT}-S\\d+$`),
+  joint: new RegExp(`^${FEAT}-J\\d+$`),
   nf: /^NF-[A-Z][A-Z0-9]*?\d+$/,
   comp: /^C[123]\.[A-Za-z0-9_./-]*[A-Za-z0-9_]$/
 };
@@ -29,7 +31,7 @@ export const isId = (s) => Object.values(RE).some((re) => re.test(s));
 /** The feature of an item ID: F001-R3 gives F001. */
 export const featureOf = (id) => (id.match(new RegExp(`^(${FEAT})-`)) || [])[1] || null;
 
-const TOKEN = new RegExp(`(${FEAT})-([NRS])(\\d+)|NF-[A-Z][A-Z0-9]*?\\d+(?![A-Za-z0-9])|C[123]\\.[A-Za-z0-9_./-]*[A-Za-z0-9_]|\\b([NRS])(\\d+)\\b`, 'g');
+const TOKEN = new RegExp(`(${FEAT})-([JNRS])(\\d+)|NF-[A-Z][A-Z0-9]*?\\d+(?![A-Za-z0-9])|C[123]\\.[A-Za-z0-9_./-]*[A-Za-z0-9_]|\\b([JNRS])(\\d+)\\b`, 'g');
 
 /**
  * The IDs named in a cell, in order, once each. A bare item number right after a list word inherits the feature of
@@ -167,11 +169,11 @@ export function walk(root, dir) {
 
 /**
  * Reads the repository at root (default: this one) and returns the trace model:
- * { needs, decisions, specs, nfrs, threats, boundaries, components, labels, checkFiles }.
+ * { needs, decisions, specs, joints, nfrs, threats, boundaries, components, labels, checkFiles }.
  * Maps are keyed by ID; problems of form (a malformed row, a duplicate ID) are listed in model.errors.
  */
 export function loadModel(root = ROOT) {
-  const m = { root, needs: new Map(), decisions: new Map(), specs: [], nfrs: new Map(), threats: new Map(), boundaries: new Map(),
+  const m = { root, needs: new Map(), decisions: new Map(), specs: [], nfrs: new Map(), threats: new Map(), boundaries: new Map(), joints: new Map(),
     components: new Map(), labels: [], checkFiles: [], errors: [] };
   const dup = (map, id, where) => { if (map.has(id)) m.errors.push(`${where}: ${id} is given twice (also ${map.get(id).file})`); };
 
@@ -203,6 +205,12 @@ export function loadModel(root = ROOT) {
     const text = read(root, file);
     const spec = { file, requirements: [], diagrams: diagrams(text, file), hasTable: false };
     for (const t of tables(text)) {
+      if (t.headers[0] === 'Joint') for (const r of t.rows) {
+        const id = strip(r.cells[0]);
+        if (!RE.joint.test(id)) { m.errors.push(`${file}:${r.line}: "${id}" is not a joint ID such as F012-J1; delete the rows of the template`); continue; }
+        dup(m.joints, id, `${file}:${r.line}`);
+        m.joints.set(id, { id, feature: featureOf(id), cells: r.cells.map(strip), file, line: r.line });
+      }
       const [ci, cr, ck, cd, ca, cv, cfi] = ['ID', 'Requirement', 'Kind', 'Derived from', 'Allocated to', 'Verified by', 'Fails if'].map((n) => col(t, n));
       if (ci < 0 || cr < 0 || ca < 0 || cd < 0) continue;
       spec.hasTable = true;

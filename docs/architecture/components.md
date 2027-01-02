@@ -47,6 +47,8 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.checks/phase-gates.mjs | C1.Threads | Reads the criteria, the gate rows and the accepted uncertainties; says where a gate is missing or claims more than the documents show | `file:checks/phase-gates.mjs` |
 | C3.scripts/failure-walk.mjs | C1.Threads | Prints the failures that each design names, the worst first, and the questions that nobody asked | `file:scripts/failure-walk.mjs` |
 | C3.checks/failure-walk.mjs | C1.Threads | Reads the steps of the sequence diagrams and the rows of each failure walk; says which question is missing and which answer claims too much | `file:checks/failure-walk.mjs` |
+| C3.scripts/joints.mjs | C1.Threads | Prints the joints of each feature in the order of joining, and the words that no test has tried | `file:scripts/joints.mjs` |
+| C3.checks/joints.mjs | C1.Threads | Reads the joints, the messages of the sequence diagrams and the labels of the tests; says which connection has no row and which joint was added too early | `file:checks/joints.mjs` |
 | C3.checks/role-questions.mjs | C1.Threads | Reads the questions of each role and compares their answers with the tests, the feature register and the specifications; says which rows break the form | `file:checks/role-questions.mjs` |
 | C3.scripts/risks.mjs | C1.Threads | Writes the risk register as a web page; its page parts are in `scripts/risks/`, the shared ones in `scripts/page/` | `file:scripts/risks.mjs` |
 | C3.checks/risks.mjs | C1.Threads | Reads the risk register with the scales and the priority table of its method; says which rows break the form | `file:checks/risks.mjs` |

@@ -20,6 +20,8 @@ Platform and code facts, each with its source and the date read.
 
 How it works, step by step. Tables, settings with defaults, routes, placement.
 
+**Likely changes**: <the two likeliest changes, and every part that each one would touch (gate D2)>
+
 Rules of the [architecture standard](../standards/architecture.md) that do not apply yet: <each rule with its reason, or "none">.
 
 ## 4. Requirements
@@ -32,12 +34,14 @@ Kind: F or NF. "Derived from": need IDs, "decision n", a norm or clause (`NORM-G
 
 ### Gates
 
-B before this table is written, C before the drawings ([phase-gates.md](../verification/phase-gates.md)). A row is written when its gate is passed; until then, delete it.
+B before this table is written, C before the drawings, D before the approval word, E when joints are tested ([phase-gates.md](../verification/phase-gates.md)). A row is written when its gate is passed; until then, delete it.
 
 | Gate | Passed | Read by | Read | Sent back | False alarms | Accepted as risk | Does not apply |
 |---|---|---|---|---|---|---|---|
 | F0xx B | <yyyy-mm-dd> | <thread, model> | <F0xx-N1 to N3> | <criteria, or none> | <criteria, or none> | <B3: RSK-n, or none> | <B7: reason, or none> |
 | F0xx C | <yyyy-mm-dd> | <another thread, model> | <F0xx-R1 to R5> | none | none | none | none |
+| F0xx D | <yyyy-mm-dd> | <design reviewer, model> | <F0xx-S1 to S2> | none | none | none | none |
+| F0xx E | <yyyy-mm-dd> | <Review thread, model> | <F0xx-J1 to J3> | none | none | none | none |
 
 ## 5. Components
 
@@ -62,6 +66,14 @@ sequenceDiagram
   O->>W: http.get /api/x
   W->>D: d1.select some_table
 ```
+
+### Joints
+
+One row per connection between two parts, in the order in which they are joined, the riskiest first ([integration.md](../verification/integration.md)). Delete the rows of the template.
+
+| Joint | From, to | Call | Messages | What passes | At most | "Nothing" means | Stand-in | Left out |
+|---|---|---|---|---|---|---|---|---|
+| F0xx-J1 | C2.Worker, C2.D1 | <K-n, or inside> | <F0xx-S1 and the start of the message, or -> | <fields, each with its unit> | <number or size, and what happens above it> | <empty list, missing field, zero> | <none, or the mock and "compared yyyy-mm-dd"> | <twice, late: reason; or none> |
 
 ## 7. Migrations
 

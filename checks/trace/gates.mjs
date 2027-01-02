@@ -144,7 +144,7 @@ export function g4(m, legacy) {
     if (!via.length) out.push(f('G4', n.file, n.line, `${n.id} is verified by Test, but no check label names it and it names no requirement`));
     for (const x of via) if (!checksOf(m, x).length) out.push(f('G4', n.file, n.line, `${n.id} is verified through ${x}, which no check label names`));
   }
-  const known = (x) => m.needs.has(x) || m.requirements.has(x) || m.sequences.has(x) || m.nfrs.has(x) || m.threats.has(x) || m.components.has(x);
+  const known = (x) => m.needs.has(x) || m.requirements.has(x) || m.sequences.has(x) || m.joints?.has(x) || m.nfrs.has(x) || m.threats.has(x) || m.components.has(x);
   for (const l of m.labels) for (const x of l.ids) if (!known(x)) out.push(f('G4', l.file, l.line, `label names ${x}, which no document defines`));
   for (const c of m.checkFiles) for (const l of c.labels) if (!l.ids.length) out.push(f('G4', c.file, l.line, `label without an ID: "${l.label.slice(0, 70)}"`));
   return out;

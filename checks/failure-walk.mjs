@@ -15,28 +15,28 @@ const RUN = 'docs/operations/run-process.md';
 export const COLUMNS = ['Step', 'Words', 'How it fails', 'What happens then', 'How we would notice', 'S', 'O', 'D', 'AP', 'Held by', 'Risk'];
 export const WORDS = ['none', 'twice', 'late', 'wrong', 'too many'];
 const RANK = ['C', 'H', 'M', 'L'];
-/** Operations that change nothing in the app or outside it, and the steps of our own work (a push, a build). Every other
- *  operation is walked, also one that this list has never heard of. */
-const NOT_WALKED = /^(http\.(get|\d{3})|d1\.select|r2\.(get|head|list)|fetch\.get|access\.\w+|git\.\w+|github\.\w+|builds\.\w+|build|guard|wrangler\.\w+|mock\.\w+)$/;
+/** Answers, sign-in and the steps of our own work (a push, a build). Every other operation is walked when it changes
+ *  something, also one that this list has never heard of. */
+export const OWN_WORK = /^(http\.\d{3}|access\.\w+|git\.\w+|github\.\w+|builds\.\w+|build|guard|wrangler\.\w+|mock\.\w+)$/;
 const READS = /^(http\.get|d1\.select|r2\.(get|head|list)|fetch\.get)$/;
 /** Steps that stay inside the app. A small feature leaves them out; what leaves the app cannot be taken back. A key that
  *  this list has never heard of counts as leaving. */
-const INSIDE = /^(http|d1|r2|do)\./;
+export const INSIDE = /^(http|d1|r2|do)\./;
 /** A step of the weekly run (R5, R-RSK), but not the end of a requirement (F012-R5). */
 const RUN_STEP = /(?<![\w-])R(?:\d{1,2}|-[A-Z]{3})\b/g;
 
-const clean = (s = '') => s.replace(/\*\*|`/g, '').trim();
-const filled = (s) => !/^<.*>$/.test(s) && /[\p{L}\d]/u.test(s) && !/\b(TBD|TBC|TODO)\b|\?\?/.test(s);
+export const clean = (s = '') => s.replace(/\*\*|`/g, '').trim();
+export const filled = (s) => !/^<.*>$/.test(s) && /[\p{L}\d]/u.test(s) && !/\b(TBD|TBC|TODO)\b|\?\?/.test(s);
 const listed = (cell) => cell.split(/\s*,\s*/).filter(Boolean);
 /** Whether the text of a message starts with these words, whole words only. */
-const starts = (text, words) => text === words || text.startsWith(`${words} `);
+export const starts = (text, words) => text === words || text.startsWith(`${words} `);
 
 /** Everything the checks need, as plain data. */
 export function readWalk(root, owner = CONFIG.app?.owner ?? '') {
   const read = (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : '');
   const gates = readGates(root, owner), { model } = gates, rows = [], unread = [];
   const steps = [...model.sequences.values()].flatMap((d) => d.messages.filter((x) => !x.answer).map((x) => ({
-    feature: d.id.split('-')[0], diagram: d.id, name: `${d.id} ${clean(x.text)}`, key: clean(x.key), text: clean(x.text), internal: x.internal, file: d.file, line: x.line,
+    feature: d.id.split('-')[0], diagram: d.id, name: `${d.id} ${clean(x.text)}`, key: clean(x.key), text: clean(x.text), internal: x.internal, from: x.from, to: x.to, file: d.file, line: x.line,
   })));
   for (const { file } of model.specs) for (const t of tables(read(file))) {
     if (!isHead(t, COLUMNS)) { if (/^Failure walk$/i.test(t.heading)) unread.push({ file, line: t.line }); continue; }
@@ -60,7 +60,7 @@ export function readWalk(root, owner = CONFIG.app?.owner ?? '') {
 }
 
 /** Whether the program asks for this step: it changes something, and the feature is not too small for it. */
-const asked = (q, x) => !x.internal && !NOT_WALKED.test(x.key) && (sizeOf(q.gates, x.feature) !== 'small' || !INSIDE.test(x.key));
+const asked = (q, x) => !x.internal && !OWN_WORK.test(x.key) && !READS.test(x.key) && (sizeOf(q.gates, x.feature) !== 'small' || !INSIDE.test(x.key));
 const rowsOf = (q, x, word) => q.rows.filter((r) => r.words.includes(word) && r.named.some((n) => n.steps.includes(x)));
 
 /** The questions of a feature that nobody asked: {step, words}. An empty list is no proof that the answers are true. */

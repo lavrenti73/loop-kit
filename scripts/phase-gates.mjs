@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // npm run phase-gates (docs/verification/phase-gates.md): where each feature stands between business needs and
-// architecture, and what the program sees against its next gate. It reads the repository, sends nothing and writes nothing.
+// joined modules, and what the program sees against its next gate. It reads the repository, sends nothing and writes nothing.
 //
 //   npm run phase-gates                 every feature
 //   npm run phase-gates -- F012         one feature
@@ -19,11 +19,13 @@ export function report(q, only = '') {
     for (const x of open) out.push(`  against gate ${next}: ${x.file}:${x.line} ${x.text}`);
     const norms = openNorms(q, feature);
     if (norms.length) out.push(`  against criterion A6: nobody decided whether these norms apply: ${norms.join(', ')}`);
+    if (next === 'D') out.push('  against gate D also: npm run failure-walk, npm run joints');
+    if (next === 'E') out.push('  against gate E also: npm run joints');
     if (next && !open.length && !(next === 'A' && norms.length)) out.push('  the program sees nothing against it; the other criteria need a reader');
   }
   for (const u of q.open.filter((x) => !x.answer && mine(x.passed))) out.push(`open uncertainty ${u.risk} (${u.passed}), settle before ${u.due}: ${u.unknown}`);
   for (const x of hints(q).filter(mine)) out.push(`wording: ${x}`);
-  for (const x of q.older.filter((y) => y.feature === only && y.gate === 'C')) out.push(`${x.feature}: passed before these gates existed`);
+  for (const x of q.older.filter((y) => y.feature === only && y.gate === 'E')) out.push(`${x.feature}: passed before these gates existed`);
   return out.length ? out : ['No feature stands before a gate.'];
 }
 
