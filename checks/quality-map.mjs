@@ -69,6 +69,7 @@ export function readMap(root, owner = '', config = CONFIG) {
     x.state = x.answer !== 'Needed' ? x.answer : !own.every((id) => tested.has(id)) ? 'Needed, no test' : own.length < x.covers.length ? 'Needed, by a rule' : 'Needed, tested';
   }
   const stages = standing(gates).map((x) => gates.features.get(x.feature)?.stage ?? 0);
+  const sources = loadSources(gates.model);
   return {
     answered: text.match(/^Last answered:\s*(.+)$/m)?.[1].trim() ?? '',
     topics,
@@ -76,7 +77,8 @@ export function readMap(root, owner = '', config = CONFIG) {
     covers,
     tested,
     stage: Math.max(0, ...stages),
-    norms: loadSources(gates.model).norms,
+    norms: sources.norms,
+    sources,
     harms: readQuestions(root).harms,
     owner: gates.owner,
     risks: gates.risks,
@@ -118,18 +120,16 @@ function answerErrors(q, x) {
   return out;
 }
 
+/** The norms that the owner said "Yes" to, and that ask for a quality (norms.md s. 3, column "Qualities"). */
+export const askedBy = (q, id) => [...q.norms.values()].filter((n) => n.applies === 'yes' && n.qualities.includes(id));
+
 /** Answers that another document contradicts: [the lines, a condition, what it says]. All the lines say "Not needed". */
 function contradictions(q) {
   const lines = new Map(allQuestions(q).map((x) => [x.id, x]));
-  const applies = (...ids) => ids.find((id) => q.norms.get(id)?.applies === 'yes');
   const danger = [...q.harms].find(([id, h]) => /^MN-S/.test(id) && !h.dropped)?.[0];
-  const law = applies('NORM-GDPR'), access = applies('NORM-WCAG', 'NORM-EAA');
   const cases = [
     [LINES.filter(([t]) => t === 'Safety').map(([, n]) => idOf(n)), danger, 'is a harm to a person'],
-    [[idOf('Inclusivity')], access, 'applies'],
-    [[idOf('User assistance')], access, 'applies'],
-    [[idOf('Confidentiality')], law, 'applies'],
-    [[idOf('Privacy')], law, 'applies'],
+    ...[...lines.keys()].map((id) => [[id], askedBy(q, id)[0]?.id, 'applies and asks for it']),
   ];
   return cases.filter(([ids, by]) => by && ids.every((id) => lines.get(id)?.answer === 'Not needed'))
     .map(([ids, by, what]) => ({ line: lines.get(ids[0]).line, text: `${ids.length > 1 ? `${ids[0]} to ${ids.at(-1)} all say` : `${ids[0]} says`} "Not needed", but ${by} ${what}` }));

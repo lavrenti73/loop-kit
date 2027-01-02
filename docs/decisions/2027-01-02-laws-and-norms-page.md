@@ -1,6 +1,6 @@
 # Laws and norms on a page of their own, and at the top of the qualities
 
-Thread: "Show laws and norms that apply". Status: preparing it was approved by the kit's owner. The merge is a separate question.
+Thread: "Show laws and norms that apply". [PR 59](https://github.com/lavrenti73/loop-kit/pull/59). Status: preparing it was approved by the kit's owner. The merge is a separate question.
 
 ## The kit owner's words
 

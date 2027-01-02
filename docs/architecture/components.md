@@ -55,6 +55,8 @@ The rows below are the kit's starting set: the platform of the loop, the example
 | C3.scripts/pages.mjs | C1.Threads | The list of all pages for people; writes them and their start page into one folder; the parts of the start page are in `scripts/pages/` | `file:scripts/pages.mjs` |
 | C3.scripts/quality.mjs | C1.Threads | Writes the map of qualities as a web page; its page parts are in `scripts/quality/`, the shared ones in `scripts/page/` | `file:scripts/quality.mjs` |
 | C3.checks/quality-map.mjs | C1.Threads | Reads the map of qualities with the requirements, norms, harms and uncertainties it leans on; says which lines break the form or are open past their point | `file:checks/quality-map.mjs` |
+| C3.scripts/norms.mjs | C1.Threads | Writes the laws and norms as a web page; its page parts are in `scripts/norms/`, the shared ones in `scripts/page/` | `file:scripts/norms.mjs` |
+| C3.checks/norms.mjs | C1.Threads | Reads the register of norms with the clause maps, the requirements that come from them and the qualities they ask for; says which rows the page would miss or show wrongly, and which gaps are late | `file:checks/norms.mjs` |
 | C3.scripts/page.mjs | C1.Threads | What the commands that write a web page share: the state of the repository, and the template | `file:scripts/page.mjs` |
 | C3.checks/lessons.mjs | C1.GitHub | The lessons index check | `file:checks/lessons.mjs` |
 | C3.checks/handoffs.mjs | C1.GitHub | The handoff check: fixed form and word limit of each file in `docs/handoffs/` | `file:checks/handoffs.mjs` |

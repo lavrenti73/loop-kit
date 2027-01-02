@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Which laws and norms apply</title>
+<meta name="claude:search" content="Which laws and norms one software project must meet, on one page, such as the GDPR, WCAG and the AI Act. Each one says whether it applies and why, at which level, which of its clauses are covered and by what, what is missing and until when, and when to look again. A person can filter and search, write remarks and copy them as text. Also called: normative framework, compliance register, legal register.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'">
+<style>
+<!--PART:style-->
+</style>
+</head>
+<body>
+<header>
+  <div class="wide">
+    <div>
+      <p id="app"></p>
+      <h1 id="title">Which laws and norms apply?</h1>
+      <p id="lead"></p>
+      <nav><a href="#questions">All laws and norms</a><a href="#remarks">My remarks</a><a href="#reading">How to read this</a></nav>
+    </div>
+    <div id="map" class="chart" aria-label="Every law and norm, by what was decided"></div>
+  </div>
+</header>
+<main>
+  <section id="questions" class="wide">
+    <h2>All laws and norms</h2>
+    <p>Open a line to see why it applies or not, what covers it, what is missing, and when to look again.</p>
+    <div id="answers" role="group" aria-label="Show only one state"></div>
+    <div class="row">
+      <select id="topic" aria-label="State"></select>
+      <input id="find" type="search" autocomplete="off" aria-label="Search" placeholder="Search a word or a number, such as GDPR">
+      <button type="button" id="only" aria-pressed="false">With my remark</button>
+    </div>
+    <p id="count" aria-live="polite"></p>
+    <div id="list"></div>
+  </section>
+  <section id="remarks">
+    <div class="wide">
+      <h2>My remarks</h2>
+      <p>This page sends nothing. Your remarks stay in this browser until you copy them. Paste them into the project chat; a thread then checks each one.</p>
+      <label for="missing">A law or norm that is missing here</label>
+      <textarea id="missing" rows="2"></textarea>
+      <label for="text">All my remarks as text</label>
+      <textarea id="text" rows="6" readonly></textarea>
+      <div class="row"><button type="button" id="copy" class="main">Copy my remarks</button><button type="button" id="clear">Clear my remarks</button><span id="said" class="said" role="status"></span></div>
+    </div>
+  </section>
+  <section id="reading" class="wide">
+    <h2>How to read this</h2>
+    <dl id="meaning"></dl>
+    <p><b>Laws and norms are requirements, not a quality.</b> A quality is how good the app has to be, and you choose how good. A law or norm that applies must be met, whatever you chose. <span id="other"></span></p>
+    <p>Claude's reading of the law is not legal advice. "No gap listed" means that each clause on our list names something that covers it. It proves neither that the list is complete nor that the app is certified.</p>
+    <p>This page shows what the app must meet. The standards that our way of working copies, such as ISO 9001, stand in section 4 of the register.</p>
+    <p id="source"></p>
+  </section>
+</main>
+<script type="application/json" id="data"><!--PART:data--></script>
+<script>
+<!--PART:script-->
+</script>
+</body>
+</html>

@@ -14,7 +14,7 @@ import { basename, join } from 'node:path';
 import { RE, col, idsIn, tables } from './model.mjs';
 
 const REGISTER = 'docs/requirements/norms.md';
-const NORM = /^NORM-[A-Z][A-Z0-9]*$/;
+export const NORM = /^NORM-[A-Z][A-Z0-9]*$/;
 const HARMS = 'docs/verification/must-never-happen.md';
 const RISKS = 'docs/risk/risk-register.md';
 /** A rule of the loop, as nfr.md names it: "rules s. 13", "P1", or a file with or without its section. */
@@ -48,14 +48,27 @@ const applies = (cell) => /^(yes|no)\b/i.exec(cell)?.[1].toLowerCase() ?? 'open'
 
 function readNorms(root) {
   const out = new Map();
-  const names = { id: 'ID', title: 'Norm, version', kind: 'Kind', state: 'Applies', level: 'Level or scope' };
-  for (const t of tables(read(root, REGISTER)).filter((x) => col(x, 'Applies') >= 0))
+  const names = {
+    id: 'ID',
+    title: 'Norm, version',
+    kind: 'Kind',
+    state: 'Applies',
+    level: 'Level or scope',
+    again: 'Re-assess when',
+    last: 'Last review',
+    next: 'Next review',
+    asks: 'Qualities',
+  };
+  for (const t of tables(read(root, REGISTER)).filter((x) => col(x, 'Applies') >= 0)) {
+    const why = t.headers.find((h) => /^why\b/i.test(h)) ?? 'Why'; // "Why (Claude's reading, to confirm)"
     for (const row of t.rows) {
-      const norm = pick(t, row, names);
+      const norm = pick(t, row, { ...names, why });
       if (!NORM.test(norm.id)) continue;
       const reason = /law|terms/i.test(norm.kind) ? 'legal' : 'normative';
-      out.set(norm.id, { ...norm, file: REGISTER, applies: applies(norm.state), reason });
+      const qualities = [...new Set(norm.asks.match(/\bQM-\d+\b/g) ?? [])];
+      out.set(norm.id, { ...norm, file: REGISTER, applies: applies(norm.state), reason, qualities });
     }
+  }
   return out;
 }
 

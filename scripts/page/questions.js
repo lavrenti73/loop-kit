@@ -1,12 +1,13 @@
 // A page with a list for a person: the map, the filter, the list and the reader's remarks. The pages of the testing
-// questions, the role questions, the qualities and the risks share it; each one's page.js says what differs. Texts of the project are
-// escaped.
+// questions, the role questions, the qualities, the laws and norms and the risks share it; each one's page.js says what
+// differs. Texts of the project are escaped.
 const $ = (s) => document.querySelector(s);
 const D = JSON.parse($('#data').textContent);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-/** A link of a file, as an address on GitHub. Anything but https, or a page without a repository, gives ''. */
+/** A link of a file, as an address on GitHub. Anything but https, or a page without a repository, gives ''. Another
+ *  page of the same folder stays as it is. */
 const address = (href, file) => {
-  if (/^https:\/\//.test(href)) return href;
+  if (/^https:\/\//.test(href) || (D.home && /^[a-z-]+\.html(#[\w-]+)?$/.test(href))) return href;
   if (!D.repo || /^[a-z][a-z0-9+.-]*:/i.test(href)) return '';
   const u = new URL(href, `https://x/${file}`);
   return `${D.repo}/blob/${D.commit}${u.pathname}${u.hash}`;
@@ -19,6 +20,8 @@ const md = (s, file) => esc(s)
   })
   .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
   .replace(/`([^`]+)`/g, '<code>$1</code>');
+/** A link to one item of another page, in Markdown. A page that stands alone has no other page beside it: the text. */
+const onPage = (file, id, text) => (D.home ? `[${text}](${file}#${id})` : text);
 const many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /**
@@ -87,6 +90,12 @@ function questionPage(o) {
         && (!show.only || has(q.id)) && words.every((w) => text.includes(w));
     });
   };
+  /** Opens one item, whatever the filter was. */
+  const openItem = (id) => {
+    reset();
+    $(`#${id}`).open = true;
+    $(`#${id}`).scrollIntoView();
+  };
   const filter = () => {
     const seen = new Set(chosen().map((q) => q.id));
     for (const x of document.querySelectorAll('#list details')) x.hidden = !seen.has(x.id);
@@ -147,9 +156,7 @@ function questionPage(o) {
       reset(topic);
       $('#questions').scrollIntoView();
     } else if (go) {
-      reset();
-      $(`#${go}`).open = true;
-      $(`#${go}`).scrollIntoView();
+      openItem(go);
     } else if (answer) {
       show.answer = show.answer === Number(answer) ? -1 : Number(answer);
       filter();
@@ -187,6 +194,8 @@ function questionPage(o) {
 
   draw();
   fill();
+  const linked = window.location?.hash.slice(1); // another page leads to one item
+  if (ALL.some((q) => q.id === linked)) openItem(linked);
   const hot = window.claude?.hot; // a republished page reloads: Claude's page frame hands the remarks over
   hot?.snapshot?.(() => mine);
   hot?.ready?.((x) => {

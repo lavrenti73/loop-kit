@@ -105,6 +105,8 @@ test('NF-OPS36: each page of this project says how it stands, and counts only wh
   assert.deepEqual(now('role-questions', { topics, gaps: [{ decision: '' }, { decision: 'No' }], wishes: [{ decision: '' }] }), ['1 of 2 questions answered, 1 not asked yet', 2, 'gap or conflict']);
   const lines = [{ questions: ['Needed', 'Needed', 'Not needed', 'Open', 'Not asked yet'].map((answer) => ({ answer })) }];
   assert.deepEqual(now('quality', { topics: lines }), ['2 of 5 qualities needed, 1 not asked yet', 1, 'open quality line']);
+  const norm = (applies, ...states) => ({ applies, clauses: states.map((state) => ({ state })) });
+  assert.deepEqual(now('norms', { norms: [norm('yes', 'Gap', 'Covered'), norm('no', 'Gap'), norm('open')] }), ['1 of 3 apply, 1 gap in their clauses', 1, 'law or norm']);
   assert.deepEqual(now('questions', { topics }), ['1 of 2 questions proven, 1 not asked yet', 0]);
 });
 

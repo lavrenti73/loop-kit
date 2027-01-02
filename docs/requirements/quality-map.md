@@ -153,7 +153,7 @@ Four things that the model does not ask.
 
 ## 4. The page for a person
 
-`npm run quality` writes the map as one web page, `dist/quality.html`, with the text and the measure of each row it names. It shows no score: a full map is no proof of a good app. It is one of {{OWNER}}'s pages: `npm run pages` writes it with the others, and the daily count publishes them under one link ([docs/README.md](../README.md)). An open line counts there as a point to decide.
+`npm run quality` writes the map as one web page, `dist/quality.html`, with the text and the measure of each row it names. At its top stand the laws and norms that apply: they are requirements, not a quality ([norms.md](norms.md) s. 3). It shows no score: a full map is no proof of a good app. It is one of {{OWNER}}'s pages: `npm run pages` writes it with the others, and the daily count publishes them under one link ([docs/README.md](../README.md)). An open line counts there as a point to decide.
 
 `npm run quality -- --notes` lists the open lines with their dates, and the lines without a test.
 
@@ -211,7 +211,7 @@ What the kit already holds for a part. A question (TQ) asks and covers nothing; 
 - the date of that risk has passed, or a feature is at M4 and somebody other than {{OWNER}} accepted it;
 - a line is "Not asked yet" when the first feature is at M3;
 - all of safety is "Not needed", and the list of harms names a harm to a person (MN-S);
-- inclusivity or user assistance is "Not needed", and an accessibility norm applies; or confidentiality or privacy is, and the GDPR applies;
+- a line is "Not needed", and a norm that applies names it under "Qualities" ([norms.md](norms.md) s. 3);
 - a decision record names a line that does not exist.
 
 Features that passed before the phase gates existed ([phase-gates.md](../verification/phase-gates.md) s. 7) do not count for the points. A date that has passed stops the next push of documents: the risk is settled, or accepted again with a new date. It stops no deploy (P6).

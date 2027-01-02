@@ -14,8 +14,9 @@ import { BEYOND, FILE, formErrors, notes, readMap } from '../checks/quality-map.
 import { allQuestions } from '../checks/questions.mjs';
 
 /** The page as one HTML text. No text of the project can end the script it stands in. */
-export const page = (facts, { answered, topics, covers, tested }) => questionPage(new URL('./quality/', import.meta.url), {
+export const page = (facts, { answered, topics, covers, tested, norms }) => questionPage(new URL('./quality/', import.meta.url), {
   ...facts, file: FILE, beyond: BEYOND, answered,
+  norms: [...norms.values()].map(({ id, title, kind, applies, qualities }) => ({ id, title, kind, applies, qualities })),
   topics: topics.map((t) => ({ ...t, questions: t.questions.map((x) => ({ ...x, covers: x.covers.map((id) => ({ id, ...covers.get(id), tested: tested.has(id) })) })) })),
 });
 
