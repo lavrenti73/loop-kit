@@ -29,7 +29,7 @@ On a page with an invented app, at commit 98ce74a:
 
 Not chosen for a small project: an automatic rollback, a duty rota, a public status page.
 
-**Parts 2 and 3 are not decided.** Part 2: the script that blocks a release, and the rehearsal with a clock. Part 3: the copy outside the platform, the list of erasures and the alarms.
+**Part 2 is decided since 2027-01-02:** the script that blocks a release, and the rehearsal with a clock ([record](2026-12-30-release-block-and-rehearsal.md)). **Part 3 is not decided:** the copy outside the platform, the list of erasures and the alarms.
 
 ## Choices beyond the decisions, to confirm
 

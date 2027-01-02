@@ -1,6 +1,6 @@
 # After going back, a file stops releases; and a rehearsal with a clock
 
-Thread: "Plan incidents and recovery". Status: prepared on the coordinator's choice of 2026-12-30, 12:03 CET. The kit's owner has not decided it. It takes effect with the merge of its pull request, on that owner's word.
+Thread: "Plan incidents and recovery". Status: decided and in effect. It was prepared on the coordinator's choice of 2026-12-30, 12:03 CET. The merge is the kit owner's own decision: "Merge as it is, Claude blocks alone", 2027-01-02, 14:48 CET, on the card in the project thread, for [PR 50](https://github.com/lavrenti73/loop-kit/pull/50). Merged at the commit that the reviewer had cleared, e6d7322a4f6cc7ee01dcc94ed013142837a86981.
 
 This is part 2 of [incidents and recovery](2026-12-30-incidents-and-recovery.md).
 
@@ -8,8 +8,9 @@ This is part 2 of [incidents and recovery](2026-12-30-incidents-and-recovery.md)
 
 - The kit's owner, 2026-12-30, 11:56 CET, on the lines "Forced fault and restore: named only" and "Stress: missing" of a list of test methods: "necessary".
 - The coordinator, 12:03 CET, on the question whether part 2 should be built: "This is my choice as coordinator", not the owner's; "it only prepares work that can be dropped". It asked to name the exception to P6 clearly in the merge question, to use invented data only, and no real Cloudflare account.
+- The kit's owner, 2027-01-02, 14:48 CET, on the question "May Claude block new releases alone after an incident, from now on (PR 50)?": "Merge as it is, Claude blocks alone". The card recommended that a thread asks before each block. The message beside it named the exception to P6, with the reasons for and against. Not chosen: to ask before each block, and not to merge.
 
-## To be decided with the merge: an exception to P6
+## Decided with the merge: an exception to P6
 
 Principle P6 says: no check blocks a deploy. The file `docs/operations/release-block.json` blocks each one while it exists.
 
