@@ -1,11 +1,12 @@
 # Repairs of the full review
 
-Thread: "Review all of The Loop". Status: preparation approved on 2027-01-02, 16:42 CET, by the kit's owner. The merge is a separate question.
+Thread: "Review all of The Loop". Status: preparation approved on 2027-01-02, 16:42 CET, by the kit's owner. Merged on 2027-01-02, 16:54 CET, on the owner's word.
 
 ## The kit owner's words
 
 - 2026-12-30, 11:47 CET: "can we make a full review of the the loop to make sure all is clean, no contradictions, no redundancy et al. ?"
 - 2027-01-02, 16:42 CET, on the card "Repair groups 1 to 3 of the review as the page recommends?": "Yes, prepare the repairs".
+- 2027-01-02, 16:54 CET, on the card "Merge the repairs of the review into The Loop (PR 63)?": "Merge it, skip the prelive check".
 
 ## Facts given before the question
 
@@ -26,7 +27,9 @@ A page with 20 findings in four groups, read at 284ff51. Group 1: five points th
 
 RSK-18 changes its state. No norm row changes.
 
-## Choices beyond the decisions, to confirm
+## Choices beyond the decisions
+
+The first three stood beside the merge card, with the note that a yes accepts them. The fourth was not named there.
 
 - Five seconds as the longest wait of the health route.
 - The reminder starts after eleven months, so that a month is left to plan the test.
