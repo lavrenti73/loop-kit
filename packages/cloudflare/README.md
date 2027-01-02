@@ -31,6 +31,7 @@ How the core standards read on this platform: [standards.md](standards.md).
 ## Files outside this folder
 
 - `wrangler.jsonc`
+- `package.json`, `overrides`: `ws` 8.23.4. Wrangler 4.173 asks for 8.23.1, which has published weaknesses rated high. Remove the line when Wrangler itself asks for 8.23.4 or later; weekly step V1 reads the advisories
 - `prelive/`
 
 ## Cloudflare parts of core documents
