@@ -1,6 +1,6 @@
 # Daily figures: tests, night run, reviews and questions, counted by a script and drawn by a command
 
-Thread: "Find places for the first project's tests in The Loop". Status: prepared as step 5, part 2, of the plan that the kit owner started on 2026-12-30. The merge waits for the kit owner's word.
+Thread: "Find places for the first project's tests in The Loop". Status: prepared as step 5, part 2, of the plan that the kit owner started on 2026-12-30. The merge is the kit owner's own decision: "Merge it", 2027-01-02, 15:05 CET, on the card in the project thread, for [PR 56](https://github.com/lavrenti73/loop-kit/pull/56). Merged at the commit that the reviewer had cleared, 24fb89af3851f3bc9387572de1a0cbde0be3e0a6.
 
 ## The kit owner's words
 
