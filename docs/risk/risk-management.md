@@ -227,7 +227,7 @@ Columns of `docs/risk/risk-register.md`: ID, category, risk (cause, event, effec
 - **In plain words.** The table above the register gives each risk a title, its effect, today's protection and the plan in the words of {{OWNER}}. {{OWNER}} reads it as a page: `npm run risks`.
 - **What the check reads.** `npm run trace` and `checks/risks.test.mjs` (NF-OPS35) fail when a row breaks the form: an ID given twice, a rating that is no whole number from 1 to 10, a priority that differs from the table of section 5.4, an unknown state, an acceptance without a name, or an accepted C. They do not judge a rating, and no rating stops a change (P6).
 
-- IDs `RSK-<n>` are given once and never reused.
+- IDs `RSK-<n>` are given once and never reused. Numbers from RSK-901 are invented ones, for examples in the documents only.
 - A rating change keeps the old one in git; the row shows the current value only.
 - A thread changes "Last review", "Next review", ratings and controls in a docs-only commit to `main`. Only the authority of section 5.5 changes "Accepted by".
 - Claude's ratings are labelled "Claude's rating" until the authority accepts them.
