@@ -15,7 +15,7 @@ Edited once, on 2027-01-02, on the kit owner's word: measured figures of another
 From the first project, as its file reports them; not measured again here.
 
 - After the first outside reviews, about half of the findings had no issue. Nobody followed those.
-- Issues were opened much faster than they were closed. Many of the open ones were faults in running code, and most of those had no planned fix.
+- On one day far more issues were opened than closed. Many of the open ones were faults in running code, and most of those had no planned fix.
 - Whole reviews were still open. Most were not code faults, so a limit on code faults alone would not have moved them.
 - The owner learned the total of open issues only by asking.
 - Twice a stand-in accepted a call that the real part refuses. The full test suite passed and the deployed product failed.

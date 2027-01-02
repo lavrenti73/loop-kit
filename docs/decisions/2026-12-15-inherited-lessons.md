@@ -10,7 +10,7 @@ None. The kit brings these lessons so the new project does not learn them again.
 
 ## Facts given before the questions
 
-- The first app built with the loop wrote lessons from its first weeks on. The eleven below are about the stack and the method, not that app. Each was adopted there as a rule, a gate or a test, and those rules and tools are part of this kit.
+- The first app built with the loop wrote lessons in its first weeks. The eleven below are about the stack and the method, not that app. Each was adopted there as a rule, a gate or a test, and those rules and tools are part of this kit.
 
 ## Decisions
 
