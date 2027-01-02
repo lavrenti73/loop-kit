@@ -47,7 +47,7 @@ ${DRAWING}
 ### Failure walk\n\n${head(COLUMNS)}${[...EXAMPLE, ORDER, NEVER].join('\n')}\n`,
   'docs/risk/threat-model.md': `${head(['#', 'B', 'Threat', 'Verified by'])}| 7 | B1 | Somebody guesses a number | Test |\n`,
   'docs/operations/run-process.md': `${head(['Step', 'Does'])}| R5 | Counts failed jobs |\n| R-RSK | Reads the risks |\n`,
-  [REGISTER]: `${head(['ID', 'Source', 'S', 'O', 'D', 'AP', 'State'])}${[22, 23, 24, 25].map((n) => `| RSK-${n} | [cakes](../specs/cakes.md), F012-S1 | 8 | 8 | 8 | H | Treating |\n`).join('')}| RSK-1 | F012-S1 | 4 | 4 | 4 | L | Closed 2026-01-01 |\n| RSK-2 | F012a, F0121, XF012 | 4 | 4 | 4 | L | Accepted |\n`,
+  [REGISTER]: `${head(['ID', 'Source', 'S', 'O', 'D', 'AP', 'State'])}${[902, 903, 904, 905].map((n) => `| RSK-${n} | [cakes](../specs/cakes.md), F012-S1 | 8 | 8 | 8 | H | Treating |\n`).join('')}| RSK-1 | F012-S1 | 4 | 4 | 4 | L | Closed 2026-01-01 |\n| RSK-2 | F012a, F0121, XF012 | 4 | 4 | 4 | L | Accepted |\n`,
 };
 const TMP = [];
 test.after(() => TMP.forEach((d) => rmSync(d, { recursive: true, force: true })));
@@ -98,7 +98,7 @@ test('NF-OPS40: the worst failure stands first, and the open questions and the r
   assert.deepEqual(failures(q, 'F012').map((r) => [r.ap, r.s, r.words[0]]), [['C', 10, 'twice'], ['M', 5, 'none'], ['L', 9, 'wrong'], ['L', 4, 'none'], ['L', 4, 'too many']]);
   assert.deepEqual(missing(q, 'F012').map((x) => [x.step.text, x.words]), [['fetch.post /charges with the number of the order', ['late']]]);
   assert.deepEqual(readsLeft(q, 'F012').map((x) => x.text), ['d1.select prices']);
-  assert.match(text, /F012: 5 failures named, 1 steps with a question open\n {2}C \(S 10, O 5, D 8\) F012-S1 fetch\.post \/charges, twice: .*RSK-23/);
+  assert.match(text, /F012: 5 failures named, 1 steps with a question open\n {2}C \(S 10, O 5, D 8\) F012-S1 fetch\.post \/charges, twice: .*RSK-903/);
   assert.match(text, /not asked: F012-S1 fetch\.post .*: late\n {2}reads only, for the reader: is something decided on F012-S1 d1\.select prices\?/);
   assert.deepEqual(readsLeft(project([SPEC, NEVER, `${NEVER}\n${row('wrong').replace('fetch.post /charges', 'd1.select prices')}`]), 'F012'), []);
   const equal = project([SPEC, NEVER, `${NEVER}\n${row('too many').replace('| 3 | 3 | L', '| 3 | 4 | L')}\n${row('too many').replace('| 3 | 3 | L', '| 4 | 4 | L')}`]);
@@ -193,15 +193,15 @@ test('NF-OPS40: the priority follows from the ratings, by the table of the metho
 });
 
 test('NF-OPS40: a low O or D names a requirement in force', () => {
-  fails([change('none', '| F012-R5 | RSK-22', '| none | RSK-22')], /claims D 3, and names no requirement/);
-  fails([change('wrong', '| F012-R3 | RSK-25', '| | RSK-25')], /claims O 2 and D 2, and names no requirement/);
+  fails([change('none', '| F012-R5 | RSK-902', '| none | RSK-902')], /claims D 3, and names no requirement/);
+  fails([change('wrong', '| F012-R3 | RSK-905', '| | RSK-905')], /claims O 2 and D 2, and names no requirement/);
   passes(change('none', '| 5 | 7 | 3 | M | F012-R5', '| 5 | 7 | 6 | M | none'));
   passes(change('too many', '| 4 | 3 | 3 | L | F012-R5', '| 4 | 3 | 6 | L | none'));
   fails([change('too many', '| 4 | 3 | 3 | L | F012-R5', '| 4 | 2 | 6 | L | none')], /claims O 2, and/);
-  fails([change('none', '| F012-R5 | RSK-22', '| F012-R9 | RSK-22')], /names F012-R9 under "Held by", which is no requirement in force/, /claims D 3/);
+  fails([change('none', '| F012-R5 | RSK-902', '| F012-R9 | RSK-902')], /names F012-R9 under "Held by", which is no requirement in force/, /claims D 3/);
   fails([[SPEC, '| F012-R3 | Duty', '| F012-R3 | Withdrawn 2026-01-05: duty']], /names F012-R3 under "Held by"/, /claims O 2 and D 2/);
-  passes(change('none', '| F012-R5 | RSK-22', '| NF-OPS1 | RSK-22'));
-  passes(change('none', '| F012-R5 | RSK-22', '| NF-SEC7 | RSK-22'));
+  passes(change('none', '| F012-R5 | RSK-902', '| NF-OPS1 | RSK-902'));
+  passes(change('none', '| F012-R5 | RSK-902', '| NF-SEC7 | RSK-902'));
   // D 4 or 5 says who looks (issue 51, row 2).
   const d = (n, notice) => change('too many', 'An alarm within a day, F012-R5 | 4 | 3 | 3 | L | F012-R5', `${notice} | 4 | 3 | ${n} | L | none`);
   for (const n of [4, 5]) for (const who of ['Somebody looks', 'Weekly run R99', 'The test of F012-R5']) fails([d(n, who)], new RegExp(`claims D ${n}, and names no step of the weekly run`));
@@ -210,18 +210,18 @@ test('NF-OPS40: a low O or D names a requirement in force', () => {
   fails([change('too many', '| 4 | 3 | 3 | L | F012-R5', '| 4 | 3 | 5 | L | F012-R9')], /names F012-R9/, /claims D 5/);
   passes(change('too many', '| 4 | 3 | 3 | L |', '| 4 | 3 | 5 | L |'));
   // One known name does not cover an unknown one beside it.
-  fails([change('none', '| F012-R5 | RSK-22', '| F012-R5, NF-OPS2 | RSK-22')], /names NF-OPS2/);
+  fails([change('none', '| F012-R5 | RSK-902', '| F012-R5, NF-OPS2 | RSK-902')], /names NF-OPS2/);
 });
 
 test('NF-OPS40: a severe or important failure has its row in the risk register', () => {
-  for (const [w, id] of [['none', 22], ['twice', 23], ['wrong', 25]]) fails([change(w, `RSK-${id}`, 'none')], /and needs a row in docs\/risk\/risk-register.md/);
-  const less = (s) => [SPEC, row('wrong'), row('wrong').replace('| 9 | 2 | 2 | L | F012-R3 | RSK-25', `| ${s} | 2 | 2 | L | F012-R3 | none`)];
+  for (const [w, id] of [['none', 902], ['twice', 903], ['wrong', 905]]) fails([change(w, `RSK-${id}`, 'none')], /and needs a row in docs\/risk\/risk-register.md/);
+  const less = (s) => [SPEC, row('wrong'), row('wrong').replace('| 9 | 2 | 2 | L | F012-R3 | RSK-905', `| ${s} | 2 | 2 | L | F012-R3 | none`)];
   passes(less(7));
   for (const s of [8, 9]) fails([less(s)], new RegExp(`priority L and severity ${s}, and needs a row`)); // issue 51, row 1
   // The row is open and about this feature (issue 51, row 6).
-  fails([change('twice', 'RSK-23', 'RSK-1')], /names RSK-1, which is closed/);
-  fails([change('twice', 'RSK-23', 'RSK-2')], /names RSK-2, whose "Source" does not name F012/);
-  fails([[REGISTER, '| RSK-23 |', '| RSK-29 |']], /has "RSK-23" under "Risk", which is neither a row/);
+  fails([change('twice', 'RSK-903', 'RSK-1')], /names RSK-1, which is closed/);
+  fails([change('twice', 'RSK-903', 'RSK-2')], /names RSK-2, whose "Source" does not name F012/);
+  fails([[REGISTER, '| RSK-903 |', '| RSK-909 |']], /has "RSK-903" under "Risk", which is neither a row/);
   for (const bad of ['', 'later']) fails([change('too many', '| F012-R5 | none |', `| F012-R5 | ${bad} |`)], /under "Risk", which is neither/);
 });
 

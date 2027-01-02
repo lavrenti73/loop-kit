@@ -27,7 +27,7 @@ FMEA means failure mode and effects analysis. It exists in two forms, and they l
 
 ## 3. When, and who
 
-1. **The Architecture thread** walks after gate C, when the drawings exist, and before the design review.
+1. **The Architecture thread** walks when the drawings exist, and before the design review.
 2. **The design reviewer** first picks the step that could do most harm. The reviewer walks it alone, without reading its rows, then compares. A failure that only the reviewer found goes back as a finding.
 3. **{{OWNER}}** decides on the rows of priority H and M, as for every risk.
 4. **After a change** of a drawing, the new or changed step is walked again. `npm run trace` names it.
@@ -62,7 +62,7 @@ It stands in the specification, section 9, under the heading "Failure walk".
 | S, O, D | The ratings of [risk-management.md](risk-management.md) s. 5.1 to 5.3, with the controls that the design has |
 | AP | The priority of s. 5.4 there; `C` when S is 10 and the harm reaches others |
 | Held by | The requirements (`F012-R4`, `NF-`) whose tests show what O and D claim, or "none" |
-| Risk | The row of the register, `RSK-21`, or "none". That row is open, and its "Source" names the feature |
+| Risk | The row of the register, `RSK-901`, or "none". That row is open, and its "Source" names the feature |
 
 **When a row goes to the register.** Priority C, H or M does. So does every failure of severity 8 or more, because its low priority rests on a control that can break. The other failures, of priority L and severity 7 or less, stay in the specification only. [risk-management.md](risk-management.md) s. 3 holds this exception.
 
@@ -78,10 +78,10 @@ An invented cake shop charges a customer through a payment provider. The ratings
 
 | Step | Words | How it fails | What happens then | How we would notice | S | O | D | AP | Held by | Risk |
 |---|---|---|---|---|---|---|---|---|---|---|
-| F012-S1 fetch.post /charges | none | The provider is down | No order gets through; the customer sees "please try later" | An alarm within a day, F012-R5 | 5 | 7 | 3 | M | F012-R5 | RSK-22 |
-| F012-S1 fetch.post /charges | twice | The answer is lost after the charge, and the app asks again | The customer pays twice | The customer writes to us | 10 | 5 | 8 | C | none | RSK-23 |
-| F012-S1 fetch.post /charges | late | The charge works after the page said "failed" | The customer has paid and has no order | The customer writes to us | 10 | 4 | 8 | C | none | RSK-24 |
-| F012-S1 fetch.post /charges | wrong | Euros are sent where the provider expects cents | The customer pays a hundredth of the price; the shop loses the rest | The amount in the answer is compared, F012-R3 | 9 | 2 | 2 | L | F012-R3 | RSK-25 |
+| F012-S1 fetch.post /charges | none | The provider is down | No order gets through; the customer sees "please try later" | An alarm within a day, F012-R5 | 5 | 7 | 3 | M | F012-R5 | RSK-902 |
+| F012-S1 fetch.post /charges | twice | The answer is lost after the charge, and the app asks again | The customer pays twice | The customer writes to us | 10 | 5 | 8 | C | none | RSK-903 |
+| F012-S1 fetch.post /charges | late | The charge works after the page said "failed" | The customer has paid and has no order | The customer writes to us | 10 | 4 | 8 | C | none | RSK-904 |
+| F012-S1 fetch.post /charges | wrong | Euros are sent where the provider expects cents | The customer pays a hundredth of the price; the shop loses the rest | The amount in the answer is compared, F012-R3 | 9 | 2 | 2 | L | F012-R3 | RSK-905 |
 | F012-S1 fetch.post /charges | too many | Fifty orders in a minute; the provider refuses some | Some customers must press again | An alarm within a day, F012-R5 | 4 | 3 | 3 | L | F012-R5 | none |
 
 The two rows of priority C change the design. The app sends the number of the order with each charge, so the provider ignores a repeated one. A daily comparison finds a charge without an order. The harm stays severe, so the rows stay C until the three safeguards of [risk-management.md](risk-management.md) s. 5.4 exist: a stop, an alarm at once and a runbook.

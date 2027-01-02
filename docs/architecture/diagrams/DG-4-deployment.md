@@ -46,8 +46,8 @@ One row per container; here each container belongs to one environment. A contain
 
 | Container | Environment | Runs on | Place | How a version gets there | Way back |
 |---|---|---|---|---|---|
-| C2.Worker | Live | Worker `{{slug}}` | PL-2 | A merge to `main`; Workers Builds runs the guard, then deploys | Deploy the version before |
-| C2.D1 | Live | D1 `{{liveDatabase}}` | PL-2 | A migration, before the code that needs it | A new migration; none for deleted data without a backup |
+| C2.Worker | Live | Worker `{{slug}}` | PL-2 | A merge to `main`; Workers Builds runs the guard, then deploys | Put the previous version live without a build, then block releases: [incidents.md](../../operations/incidents.md), step 2 |
+| C2.D1 | Live | D1 `{{liveDatabase}}` | PL-2 | A migration, before the code that needs it | For the schema, a new migration. For data, a restore to an earlier moment, on {{OWNER}}'s word: [incidents.md](../../operations/incidents.md) s. 4 |
 | C2.R2 | Live | R2 `{{liveBucket}}` | PL-2 | Created once | To set |
 | C2.Preview | Prelive | Worker Preview, one per branch | PL-2 | A push to a branch | Push again |
 | C2.D1prelive | Prelive | D1 `{{preliveDatabase}}`, shared by all Previews | PL-2 | A migration on prelive | Load `prelive/seed.sql` again |

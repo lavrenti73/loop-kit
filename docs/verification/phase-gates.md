@@ -10,7 +10,7 @@ A gate stands between two phases of a feature. The next phase starts only when t
 - Each passed gate leaves one row. `npm run check` and `npm run trace` compare the row with the documents (section 7).
 - `npm run phase-gates` prints where each feature stands and what the program sees against its next gate.
 
-The trace gates G1 to G10 ([vv-method.md](vv-method.md) s. 5) ask whether each link exists. The phase gates ask whether the text is good enough to build on.
+The trace gates ([vv-method.md](vv-method.md) s. 5) ask whether each link exists. The phase gates ask whether the text is good enough to build on.
 
 ## 2. Who reads, and who writes the row
 
@@ -18,7 +18,7 @@ The trace gates G1 to G10 ([vv-method.md](vv-method.md) s. 5) ask whether each l
 |---|---|---|---|
 | A | A thread that did not write the record. {{OWNER}} answers the lines of "Aim" | Decision record, section "Gates" | Before M2 |
 | B | The Architecture thread, before it writes a requirement | Specification, section "Gates" | Before the requirement table |
-| C | A thread that did not write the specification | Specification, section "Gates" | Before the drawings, or at the latest in the design review |
+| C | A thread that did not write the specification | Specification, section "Gates" | Before the drawings. For a feature of size small, in the design review (section 8) |
 | D | The design reviewer (rules s. 8) | Specification, section "Gates" | Before {{OWNER}}'s approval word, which makes M3 |
 | E | The Review thread of the pull request | Specification, section "Gates" | With each pull request that adds a joint; all joints before M4 |
 
@@ -30,7 +30,7 @@ The trace gates G1 to G10 ([vv-method.md](vv-method.md) s. 5) ask whether each l
 | Read | What was read. A: `Aim`. B: the needs, `F012-N1 to N4`. C: the requirements, `F012-R1 to R9`. D: the sequence diagrams, `F012-S1 to S3`, or "no drawing". E: the joints, `F012-J1 to J4`, or "no joint" |
 | Sent back | The criteria that found a real fault before the gate was passed, or "none" |
 | False alarms | The criteria that raised a point which proved wrong, or "none" |
-| Accepted as risk | `B3: RSK-21`, several parted by a semicolon, or "none" |
+| Accepted as risk | `B3: RSK-901`, several parted by a semicolon, or "none" |
 | Does not apply | `C8: the slice stores nothing`, with the reason, or "none" |
 
 A row is written when the gate is passed, not before. A gate that is not passed has no row. The row of gate A stands in the record that holds the needs of the feature, or that the register links to it.
@@ -83,7 +83,7 @@ The question: is the problem settled enough to draw a solution?
 | C7 | What, not how | A requirement names no table, class or product, unless that is itself a decision | Reader | Yes |
 | C8 | The data can answer | The line "Questions" of the specification is filled: which questions of the roles are answered, which stay open | Reader | Yes |
 
-The [failure walk](../risk/failure-walk.md) (design FMEA) starts after gate C, because it needs parts that can fail. Before that, the harms of A4 and the unhappy cases of C5 do its work.
+The [failure walk](../risk/failure-walk.md) (design FMEA) starts when the drawings exist, because it needs parts that can fail. Before that, the harms of A4 and the unhappy cases of C5 do its work.
 
 ## 5a. Gate D: from design to code
 
@@ -123,7 +123,7 @@ Not everything can be known at a gate. A point may pass open when somebody accep
 
 1. **Rate it** as a row of the risk register: cause, event, effect, S, O, D and priority ([risk-management.md](../risk/risk-management.md) s. 5). The usual rule says who accepts it: {{OWNER}} for H and M, the rating thread for L, nobody for C.
 2. **Add a row** to "Uncertainties that passed a gate" in the same file: what we do not know, the observation that settles it, and the point before which it must be settled.
-3. **Name it** in the row of the gate: `B3: RSK-21`.
+3. **Name it** in the row of the gate: `B3: RSK-901`. Numbers from RSK-901 stand only in examples.
 4. **Settle it.** The points are `Gate B`, `Gate C`, `Gate D`, `Build` (maturity M3) and `Live` (M4). After gate E no point is left, so an uncertainty of gate E is settled before a date, `2026-03-31`. At that point the answer is in the row, or the work stops. A later point needs a new acceptance by the same authority.
 
 A line of the map of qualities may stay open in the same way ([quality-map.md](../requirements/quality-map.md) s. 1). It belongs to the whole app, so "Passed" names the line, `QM-20`, and no gate row names it. It is settled before `Build`, `Live` or a date that lies ahead. Once a feature is at M4, only {{OWNER}} can accept it.
@@ -169,7 +169,7 @@ The line "Size" of "Aim" says how much reading a feature gets. In doubt, take th
 |---|---|---|
 | small | No sensitive area ([must-never-happen.md](must-never-happen.md) s. 2), and it can be undone | The table "Qualities" is left out. The design review reads gates C and D together. Joints inside the app need one test each |
 | normal | Everything else | All criteria. A second reader for gate B is useful, not required |
-| sensitive | It touches a sensitive area | Gate C is read before the drawings, by a model that did not write the text. B4 is done for every row. A person confirms the reading of each law |
+| sensitive | It touches a sensitive area | Gate C is read by a model that did not write the text. B4 is done for every row. A person confirms the reading of each law |
 
 ## 9. A criterion must earn its place
 

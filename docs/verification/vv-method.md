@@ -20,7 +20,7 @@ Rules: [rules.md](../rules.md), section 13 holds the short form. This file is th
 | Needs | Decision record, section "Needs" | `F0xx-Nn` | {{OWNER}}'s words, quoted with times |
 | Requirements | Specification, section "Requirements" | `F0xx-Rn` | "Derived from" |
 | Non-functional | `docs/requirements/nfr.md` | `NF-<area><n>` | "Was" (principle, norm clause, threat row) |
-| Architecture | `docs/architecture/components.md`, DG-1 to DG-6 | `C1.`, `C2.`, `C3.` | "Allocated to" |
+| Architecture | `docs/architecture/components.md`, DG-1 to DG-6, DG-11, DG-12 | `C1.`, `C2.`, `C3.` | "Allocated to" |
 | Detailed design | DG-7 sequence diagrams, DG-8, DG-9 | `F0xx-Sn`, `DG-8-<name>`, `DG-9-<process>` | "Realises:" |
 | Code | `src/`, `migrations/` | path | catalogue anchors |
 | Integration tests | `checks/*.test.mjs`, one joint at a time ([integration.md](integration.md)) | `F0xx-Jn` in the label, and a word | Table "Joints" of the specification |
@@ -86,7 +86,7 @@ Limits:
 | Step | Thread | Adds |
 |---|---|---|
 | Shape, M2 | Ideation | Section "Needs", with acceptance criterion and "Not met if". Phase gate A ([phase-gates.md](phase-gates.md)) |
-| Specify, M3 | Architecture | Phase gate B first, C before the drawings. Section "Requirements" with "Fails if"; sequence diagrams and their failure walk ([failure-walk.md](../risk/failure-walk.md)); the joints ([integration.md](integration.md)); new components. G1, G2, G8 pass on the docs commit, then gate D |
+| Specify, M3 | Architecture | Phase gate B first, C before the drawings (size small: in the design review). Section "Requirements" with "Fails if"; sequence diagrams and their failure walk ([failure-walk.md](../risk/failure-walk.md)); the joints ([integration.md](integration.md)); new components. G1, G2, G8 pass on the docs commit, then gate D |
 | Approve | {{OWNER}} | Reads the requirement table |
 | Build | Build | Test labels with IDs, one joint after the other. G3, G4, G5 pass, and gate E grows with each pull request. PR report "Trace" section: the generated rows |
 | Review round 1 | Review | A16; counter-analysis of every candidate finding |
@@ -135,7 +135,7 @@ The gates above skip detailed design, except for the order of calls (G5). The fu
 | Level | Artefacts |
 |---|---|
 | 1 Requirement | need, requirement, NF row |
-| 2 Architecture | DG-1, DG-2, DG-3, DG-5, DG-6; catalogue IDs; table names |
+| 2 Architecture | DG-1 to DG-6, DG-11, DG-12; catalogue IDs; table names |
 | 3 Detailed design | DG-7, DG-8, DG-9, each with an ID and a line `Realises:` |
 | 4 Code | files of `src/`, `migrations/` |
 
@@ -201,7 +201,7 @@ A red cell of the matrix is a missing link. The buttons above it keep only the r
 
 `npm run roses -- --notes` lists what the map cannot place, such as a drawing without `Zooms in on:`, or a norm that applies and has no clause map. It reports and blocks nothing.
 
-**What it does not show.** A link on the map says that the documents name it, not that it is right: that stays with the gates, G9 and A16. For a sequence the page shows the code of its participants, not the code of each call.
+**What it does not show.** A link on the map says that the documents name it, not that it is right: that stays with the gates and A16. For a sequence the page shows the code of its participants, not the code of each call.
 
 **Who may see it.** The page holds the texts of requirements, risks and drawings. Share it only with people who may read the repository.
 

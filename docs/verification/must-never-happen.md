@@ -43,7 +43,7 @@ These are the **sensitive areas** of [vv-method.md](vv-method.md) s. 13. An area
 Two example rows, for a shop. They are no rows of this app:
 
 ```
-| MN-M1 | A customer is charged twice for one order | `orders.test.mjs`, "F004-R3: a repeated request makes one payment" | Noticed, B-01 | Whether the real provider refuses a repeated charge | RSK-24 |
+| MN-M1 | A customer is charged twice for one order | `orders.test.mjs`, "F004-R3: a repeated request makes one payment" | Noticed, B-01 | Whether the real provider refuses a repeated charge | RSK-904 |
 | MN-A1 | The nightly export stops, and nobody knows | **Empty** | Not tried | | |
 ```
 

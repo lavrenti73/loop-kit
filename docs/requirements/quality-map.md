@@ -18,7 +18,7 @@ A forgotten quality and a rejected one look the same later: there is no requirem
 - **A rule covers how we build, not how much the app needs.** It fits parts such as modularity. The page shows such a line as "by a rule", never as tested.
 - **A row about the loop's own tools covers nothing here.** The map is about the app. Section 5 names such rows as help.
 - **One row may stand on several lines.** The parts overlap. The map is there to find gaps, not to sort.
-- **An open line has a point.** `Build` is the first feature at M3, `Live` the first at M4. After it, the line needs a risk that somebody accepted: the line names it (`RSK-21`), and the risk register has a row under "Uncertainties that passed a gate" with the line's ID under "Passed". There "Settle before" is `Build`, `Live` or a date that lies ahead. Each line needs a risk of its own. Once a feature is at M4, only {{OWNER}} can accept it.
+- **An open line has a point.** `Build` is the first feature at M3, `Live` the first at M4. After it, the line needs a risk that somebody accepted: the line names it (`RSK-901`), and the risk register has a row under "Uncertainties that passed a gate" with the line's ID under "Passed". There "Settle before" is `Build`, `Live` or a date that lies ahead. Each line needs a risk of its own. Once a feature is at M4, only {{OWNER}} can accept it.
 - **The nine qualities per feature** stay in the decision record (gate B, [phase-gates.md](../verification/phase-gates.md) s. 4). A line there may name a line of this map.
 - **Numbers.** QM-1 to QM-499 belong to the kit. The project's own lines start at QM-500, below the table of their quality or in a topic of their own.
 

@@ -63,7 +63,7 @@ What the block means, while the file is on `main`:
 
 Until that word the older version stays live. No thread goes forward again by another way.
 
-This is the one check that stops a release after it was merged (rules s. 11, P6). It stops nothing on a normal day, because the file does not exist then.
+Besides the look at the settings (NF-PRE2), this is the one check that stops a release after it was merged (rules s. 11, P6). It stops nothing on a normal day, because the file does not exist then.
 
 ### Step 3: Look
 

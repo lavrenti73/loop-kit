@@ -33,6 +33,7 @@ These costs stand as rows in `docs/operations/budget.md`, with the date on which
    ```
    npm ci
    npm run init        # fills the placeholders; lists those still open
+   rm -f docs/handoffs/2*.md   # the kit's own handoffs; the app starts with none
    npm run trace -- --write   # regenerates the trace matrix with the app name
    npm run check       # lint, Semgrep rules and their tests, all Node tests
    ```
@@ -49,7 +50,7 @@ These costs stand as rows in `docs/operations/budget.md`, with the date on which
    ```
 5. Commit to `main`: "Start <app> from the loop kit". This first commit holds code and docs together; from now on they are separate (rules s. 2).
 
-**Check:** `npm run check` passes; `npm run init` prints only `liveDatabaseId` and `preliveDatabaseId` as open; the read back lists all 34 labels, among them `activity: A1` to `activity: A17`, and no label `activity:` or `A1`.
+**Check:** `npm run check` passes; `npm run init` prints only `liveDatabaseId` and `preliveDatabaseId` as open; the read back lists all 34 labels, among them `activity: A1` to `activity: A17`, and no label `activity:` or `A1`. `docs/handoffs/` holds only its README.
 
 Sections 3 to 5 belong to the platform package [cloudflare](packages/cloudflare/README.md).
 
@@ -146,9 +147,9 @@ Then the daily count (rules s. 14; `docs/operations/progress/README.md`):
 
 1. Ask the coordinator to create a scheduled task named "<app> daily count", every morning in the owner's time zone. Its prompt: "Run the daily count: docs/operations/progress/README.md. Then post the morning line to the owner." In team mode, only in the owner's project.
 2. Ask it to publish the pages for people: `npm run pages`, then all files of `dist/pages/` as one private Claude Artifact, with `index.html` as its first page. Its link goes in `docs/operations/progress/README.md`. Each count publishes the folder again under that link. **Owner:** print the page "When something goes wrong live", or save it on your phone. The link needs Claude's website, and this page is for the day when Claude does not answer.
-3. Ask it to open three issues with `severity: high`, of kind `release` in `issue-kinds.csv`. "Answer the testing questions" (`docs/verification/test-questions.md` s. 2). "Decide the six methods of the testing strategy" (`docs/verification/testing-strategy.md` s. 4). "Answer the questions of each role" (`docs/requirements/role-questions.md` s. 2). All must be closed before the first live release with real users (rules s. 8).
+3. Ask it to open four issues with `severity: high`, of kind `release` in `issue-kinds.csv`. "Answer the testing questions" (`docs/verification/test-questions.md` s. 2). "Decide the six methods of the testing strategy" (`docs/verification/testing-strategy.md` s. 4). "Answer the questions of each role" (`docs/requirements/role-questions.md` s. 2). "Everything before the first live release", with the list of `docs/templates/first-release.md` as its body; it closes last. All must be closed before the first live release with real users (rules s. 8).
 
-**Check:** the next morning `daily.csv` and `figures.csv` have one row each. `open` equals the number of open issues on GitHub without pull requests, the page "Day by day" shows the same number, and the owner got one line. `night_run` is `missing` only when no night run has started since the set-up. The start page opens and leads to each page. A drawing in Door of roses appears as a picture. Each question on the two pages of questions says "Not asked yet", and so does each of the 44 lines of the map of qualities. The page of the risks shows 21 risks, the page of the costs says that no limit is set yet, the page of the outside reviews names seven kinds, and the page of the tools names each supplier. The first weekly run reads each tool itself (R9), and the first monthly account check asks the owner for the rest (L9). The page "When something goes wrong live" names your app, and the owner can find step 3 of its clicks in Cloudflare. The three `release` issues are open.
+**Check:** the next morning `daily.csv` and `figures.csv` have one row each. `open` equals the number of open issues on GitHub without pull requests, the page "Day by day" shows the same number, and the owner got one line. `night_run` is `missing` only when no night run has started since the set-up. The start page opens and leads to each page. A drawing in Door of roses appears as a picture. Each question on the two pages of questions says "Not asked yet", and so does each of the 44 lines of the map of qualities. The page of the risks shows 21 risks, the page of the costs says that no limit is set yet, the page of the outside reviews names seven kinds, and the page of the tools names each supplier. The first weekly run reads each tool itself (R9), and the first monthly account check asks the owner for the rest (L9). The page "When something goes wrong live" names your app, and the owner can find step 3 of its clicks in Cloudflare. The four `release` issues are open.
 
 Then the evening list (rules s. 3). Ask the coordinator to create a scheduled task named "<app> evening list", every evening in the owner's time zone. In team mode, only in the owner's project. Its prompt: "Send the owner the evening list: docs/operations/run-process.md, 'The evening list'. Nothing decided: say '0 decided'."
 

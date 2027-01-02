@@ -34,7 +34,7 @@ Kind: F or NF. "Derived from": need IDs, "decision n", a norm or clause (`NORM-G
 
 ### Gates
 
-B before this table is written, C before the drawings, D before the approval word, E when joints are tested ([phase-gates.md](../verification/phase-gates.md)). A row is written when its gate is passed; until then, delete it.
+B before this table is written, C before the drawings (size small: in the design review), D before the approval word, E when joints are tested ([phase-gates.md](../verification/phase-gates.md)). A row is written when its gate is passed; until then, delete it.
 
 | Gate | Passed | Read by | Read | Sent back | False alarms | Accepted as risk | Does not apply |
 |---|---|---|---|---|---|---|---|
