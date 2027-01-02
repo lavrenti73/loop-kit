@@ -28,7 +28,7 @@ The weekly run replaces no activity of `docs/verification/code-checks.md`. Week 
 | ID | Check | How | Passes when | Verifies |
 |---|---|---|---|---|
 | R1 | Builds | `gh api repos/{{GITHUB_REPO}}/commits/main/check-runs`, and the same for each merge since the last run. Per merged pull request: `gh api repos/{{GITHUB_REPO}}/pulls/<n> --jq .head.sha` against the id in its last clear review comment | "Workers Builds" is `success` on every merge commit, or a later successful build contains it: quick merges share one build. Every commit on `main` that touches a file outside `docs/` is a PR merge (`gh api repos/{{GITHUB_REPO}}/commits/<sha>/pulls`); any other is a critical finding (RSK-4 detection). Each merged head equals the cleared id; a difference is a finding (rules s. 8, step 5) | C2.Worker |
-| R2 | Live code is `main` | After a merge: A9 on the newest merge (dry-run bundle compared with the deployed code). Otherwise: the Worker's `modified_on` is not later than the last deploy | Bundle identical; no deploy that no merge explains. Every push to `main` redeploys, docs commits included: compare content before reporting an unknown deploy | C2.Worker |
+| R2 | Live code is `main` | After a merge: A9 on the newest merge (dry-run bundle compared with the deployed code). Otherwise: the Worker's `modified_on` is not later than the last deploy | Bundle identical; no deploy that no merge explains. Every push to `main` redeploys, docs commits included: compare content before reporting an unknown deploy. Live code that an open incident record names as the version gone back to is explained ([incidents.md](incidents.md) s. 5). `docs/operations/release-block.json` on `main` without an open incident record is a finding; only {{OWNER}}'s word ends it (incidents.md, step 2) | C2.Worker |
 | R3 | Migrations | `SELECT count(*) FROM d1_migrations` against the files in `migrations/` | Counts and names equal | NF-DATA1, C2.D1 |
 | R4 | Stuck jobs | Query Q1 (below) | All counts 0, and each job left its line for every date it was due (section 4b) | The job components |
 | R5 | Failed jobs | Query Q1, `*_failed_7d` columns; each failed row read with its error | Each failure has a known cause or an issue | The job components |
@@ -43,7 +43,7 @@ The weekly run replaces no activity of `docs/verification/code-checks.md`. Week 
 | R14 | Stored files against rows | List every object of the live bucket (header `cf-r2-jurisdiction: eu`, following `cursor`). Read the keys the rows name (query Q3, written when the app first stores files). Compare both ways. Read only | 0 objects that no row names; 0 rows whose key is not in the bucket. A file with no row is a finding (its deletion needs {{OWNER}}'s word) | NF-DATA1, C2.R2, C2.D1 |
 | R15 | Cloud change log | Read the Cloudflare audit log since the last run; sort every non-read entry into four classes; match each thread change to a record. Section 3a | Every thread change has a record; every live deployment has a build of a commit on `main`; no entry from an unknown actor | RSK-14, C2.D1, C2.R2, C2.Worker |
 | R-RSK | Risk register (rules s. 17) | Each row whose "Next review" has passed, whose trigger fired, or that is `Proposed` and older than 14 days. Trigger sources: merged PRs; R1 to R15; the Cloudflare changelog; the Anthropic models and deprecations pages. Measure each done treatment's check once. For each C row: its stop, alarm and runbook exist | One line per row: "RSK-n: unchanged" or what changed. A move to Critical or High goes to {{OWNER}} the same day. A live part with a C row that lacks one of the three is a Critical finding. Docs-only commit for dates and ratings; never "Accepted by" | The rows' IDs |
-| R-NRM | Norms (rules s. 15) | Rows of `docs/requirements/norms.md` past "Next review" or with a fired trigger; `Gap` lines past their deadline | One line per row; a change of "Applies" or "Level" is a question to {{OWNER}}; each overdue gap is a finding | The rows' NF areas |
+| R-NRM | Norms (rules s. 15) | Rows of `docs/requirements/norms.md` past "Next review" or with a fired trigger; `Gap` lines past their deadline; the open lines and their dates that `npm run quality -- --notes` lists | One line per row; a change of "Applies" or "Level" is a question to {{OWNER}}; each overdue gap is a finding; an open line whose date falls before the next run goes to the coordinator | The rows' NF areas |
 | R-DGM | Diagrams (rules s. 18) | For each diagram in `docs/architecture/diagrams.md`: `git log <checked commit>..main` for a change matching its "Redraw when" trigger | One line per diagram. Out of date for more than 14 days: a low finding | RSK-13 |
 | R-LSN | Lessons (rules s. 16) | Each `Open` lesson with its age; each newly `Adopted` lesson's effect check measured | In the first run of a month the list goes to the coordinator, which starts the monthly Method round. A failed effect check is a T4 lesson | Process |
 | R-FND | Finding tickets and the daily count (rules s. 8 and 14) | One finished review of the week: its findings against its tickets and rows. Three dismissed tickets, read. Open issues with label `finding` older than two days. `docs/operations/progress/daily.csv`: the week's rows, and the newest row against GitHub's number of open issues. Each feature pull request of the week: the first commit of its branch against the row, or the count on GitHub, that its line "Open faults" names | Both numbers of the review are equal; each dismissed ticket gives reason, evidence and who decided; each old issue has a batch or a reason; no day is missing; `open` was right at `counted_at`; `findings_without_issue` is 0; no feature build started above the limit | NF-OPS18 |
@@ -92,6 +92,7 @@ Any other actor (another token name, another e-mail, another OAuth client) is cr
 - **A migration.** `SELECT name, applied_at FROM d1_migrations` (UTC text). A live write within 5 minutes before `applied_at` is its snapshot; within 5 minutes after, the migration.
 - **A settings row.** `settings_changes` (milliseconds); the same minute matches.
 - **A PR report, a PR or issue comment, or an `ops change` issue** naming the resource and a time inside the window.
+- **The record of an incident** that names the change ([incidents.md](incidents.md) s. 5).
 - **A decision record or validation record** in `docs/` that names the change.
 
 Writes to prelive data are counted only. Prelive settings need a record like live ones.
@@ -103,7 +104,7 @@ Writes to prelive data are counted only. Prelive settings need a record like liv
 | Case | Severity |
 |---|---|
 | Entry from an unknown actor; an L entry {{OWNER}} did not make | Critical |
-| A live deployment with no build of `main` | High |
+| A live deployment with no build of `main`, and no incident record that names it | High |
 | A T change to live data or a live setting with no record | Medium; R-RSK reviews RSK-14 in the same run |
 | A T change to a prelive setting with no record; a live change whose record lacks the before value or the read-back | Low |
 
@@ -133,7 +134,7 @@ Two scheduled GitHub workflows on `main` (`.github/workflows/watch.yml`, `.githu
 | D1 | Daily, 05:17 | `npm audit --package-lock-only`, with and without dev packages | Opens or updates one issue "Daily watch: npm advisories" | NF-OPS4 |
 | D2 | Nightly, 02:33 | `npm ci` and `npm run check` on `main` | Opens or updates one issue "Nightly check of main failed" | NF-OPS5 |
 
-- Both issues carry labels `finding`, `activity: run` and `unproven`. The coordinator starts counter-analysis and rating in the next free thread. A repeat failure comments on the open issue.
+- Both issues carry labels `finding`, `activity: run` and `unproven`. The coordinator starts counter-analysis and rating the same day, in the next free thread. A repeat failure comments on the open issue.
 - The weekly run reads the week's workflow runs: a day with no run is a finding.
 
 ## 4b. Every scheduled job says OK or FAIL
@@ -160,6 +161,7 @@ A job that stops cannot report that it stopped. So silence counts as a failure, 
 - **Source: GitHub, not a chat.** First, the pull requests merged since the last list whose line "Merge word" names a coordinator, or whose line "Prelive check" says "skipped". Second, the changes of the rules and the method files on `main`. In team mode this shows the decisions of every person's coordinator. Only {{OWNER}}'s coordinator writes the list.
 - **One line each:** what changed, in plain words; the link; whether the prelive check was skipped, and why; the pull request's "Choices to confirm". {{OWNER}} may turn back any of them.
 - A pull request merged since the last list without the line "Merge word" is named as such.
+- **The way back.** One line for each release since the last list, whoever decided its merge: the time, what changed, and "can go back: yes" or "no, ask first". It says yes only when the release holds no migration and changes no setting, no store and nothing that the app writes to one ([incidents.md](incidents.md), step 2). {{OWNER}} needs this line when Claude cannot be reached ([incidents.md](incidents.md) s. 8).
 
 ## 5. Part L: {{OWNER}}'s account checks (monthly)
 
@@ -171,8 +173,8 @@ Threads read and change Cloudflare settings through the connector. Part L keeps 
 | L2 | Cloudflare, Manage Account, Members | Only the expected members; two-factor status |
 | L3 | Cloudflare, API Tokens (user and account) | Only the build token and tokens {{OWNER}} knows; last-used dates plausible |
 | L4 | The month's run logs, line R15, class L | Every entry is {{OWNER}}'s |
-| L5 | Anthropic Console: billing and API keys | Automatic reload off; balance; only expected keys |
-| L6 | Cloudflare, billing and usage | Usage in line with R6 |
+| L5 | Anthropic Console: billing and API keys | Automatic reload off; balance; only expected keys. The amount spent in the last month, for `budget.md` |
+| L6 | Cloudflare, billing and usage | Usage in line with R6. The amount of the last bill, and whether a spending limit is on: both go in `budget.md` |
 | L7 | GitHub, Settings, Password and authentication | Two-factor sign-in on (RSK-4) |
 | L8 | Rotation, four times a year. An issue of its own, opened by the first run on or after 15 January, 15 April, 15 July and 15 October | One line per credential of `docs/operations/credential-inventory.md` with "Rotates: yes", its steps and its check. This one takes longer than 2 minutes |
 | L9 | claude.ai, the project's settings, connectors: each one and what it was granted. GitHub, Settings, Applications: installed and authorized apps, and the repositories each may reach | The same as the rows of `docs/architecture/ecosystem.md`, which the issue lists. The run thread writes each difference and the date into that file |
@@ -200,6 +202,7 @@ Severity uses the scale of `docs/verification/code-checks.md`. The clock starts 
 | Low | Advisory on a dev-only package; a major version behind (V2); storage growth to watch (R8) | Listed in the run log | Within 30 days |
 | Question | An unknown Worker, bucket or token (R9, L3); an unrecorded settings change (R7) | Coordinator asks {{OWNER}} | Their answer |
 
+- **Contained** means that the harm has stopped: the affected part is in its safe state, or a version without the fault is live. When somebody is being harmed now, [incidents.md](incidents.md) says who does what, and it starts at once.
 - Containment that deletes data still needs {{OWNER}}'s confirmation of that one change (rules s. 2).
 - A missed time is reported in the next run log, with the reason. The time is a target, not a gate.
 

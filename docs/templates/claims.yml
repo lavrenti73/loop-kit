@@ -3,7 +3,7 @@
 # Copy to .github/workflows/claims.yml when team mode is turned on (SETUP.md section 12). It is not installed before,
 # because each run is billed as a whole minute in a private repository. checks/claims.test.mjs fails when team mode is
 # on and the installed file is missing or differs from this one.
-# In team mode this is the one check that blocks a merge: main requires the check "Claims" (the exception to P6).
+# In team mode this is the one check that blocks a merge: main requires the check "Claims" (an exception to P6).
 # The job has no "if": GitHub counts a skipped required check as passed.
 # Workflow, tool and configuration come from main, so a branch cannot weaken its own check. It reads only.
 name: Claims

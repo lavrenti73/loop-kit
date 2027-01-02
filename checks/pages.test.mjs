@@ -27,6 +27,7 @@ test('NF-OPS36: every folder of scripts/ with a page has a row, and every row na
 
 /** The HTML that a page draws when it opens, on a stand-in for the browser that answers every call with itself. */
 function drawn(html) {
+  if (!html.includes('<script')) return html; // the card for an incident draws nothing: it also works on paper
   const out = [], parts = new Map();
   const any = (own = {}) => new Proxy(function () {}, {
     get: (_, key) => (key in own ? own[key] : key === Symbol.toPrimitive ? () => '' : key === Symbol.iterator ? [][Symbol.iterator].bind([]) : key === 'length' ? 0 : any()),
@@ -102,6 +103,8 @@ test('NF-OPS36: each page of this project says how it stands, and counts only wh
   assert.deepEqual(now('figures', { figures: { columns: [], rows: [] }, daily: { columns: [], rows: [] } }), ['No day is counted yet', 0]);
   const topics = [{ questions: [{ today: 'Yes', answer: 'Proven' }, { today: 'Not asked yet', answer: 'Not asked yet' }] }];
   assert.deepEqual(now('role-questions', { topics, gaps: [{ decision: '' }, { decision: 'No' }], wishes: [{ decision: '' }] }), ['1 of 2 questions answered, 1 not asked yet', 2, 'gap or conflict']);
+  const lines = [{ questions: ['Needed', 'Needed', 'Not needed', 'Open', 'Not asked yet'].map((answer) => ({ answer })) }];
+  assert.deepEqual(now('quality', { topics: lines }), ['2 of 5 qualities needed, 1 not asked yet', 1, 'open quality line']);
   assert.deepEqual(now('questions', { topics }), ['1 of 2 questions proven, 1 not asked yet', 0]);
 });
 

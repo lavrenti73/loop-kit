@@ -18,7 +18,7 @@ Contract: [packages/README.md](../README.md), section 2.
 | PK5 | One Access application for live, one for Previews; the service token is in the second only | `checkAccess` of `checks/prelive-bindings.mjs`; weekly R11 | Holds after the owner's steps of SETUP.md s. 5 |
 | PK6 | The app is bundled and started in workerd | `checks/startup.test.mjs` (NF-OPS19) | Workers AI and remote bindings start on Cloudflare only |
 | PK7 | R2 buckets in the EU jurisdiction; D1 created with a location hint | The guard, for buckets | A location hint is no guarantee, and nothing reads it back. D1 takes a jurisdiction only when it is created |
-| PK8 | D1 Time Travel, 30 days | None. Weekly R8 lists sizes and flags growth, not a loss | No restore time is stated and no restore has been tried. No copy outside Cloudflare; none of R2 (RSK-8) |
+| PK8 | D1 Time Travel, 30 days; steps in [recovery.md](recovery.md) | None. Weekly R8 lists sizes and flags growth, not a loss | The restore time, 4 hours from the owner's word, is an estimate; no restore has been tried (`npm run rehearsal`). No copy outside Cloudflare; none of R2 (RSK-8) |
 | PK9 | `migrations/`, applied to prelive first, recorded in `d1_migrations` | Weekly R3 and R10 | None known |
 | PK10 | Cloudflare's audit log | Weekly R15 | It keeps no SQL text |
 | PK11 | Scopes of the connector: SETUP.md s. 6; the owner's steps: SETUP.md s. 1, 4, 5 | Weekly R-PRV; monthly part L | Threads can write live data (RSK-14) |

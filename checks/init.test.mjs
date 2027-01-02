@@ -1,7 +1,7 @@
 // NF-OPS12: `npm run init` fills the template's placeholders from loop.config.json and lists the ones left.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, chmodSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, writeFileSync, readFileSync, readdirSync, mkdirSync, chmodSync, rmSync, symlinkSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { SEEN } from './figures.mjs';
@@ -48,7 +48,7 @@ test('NF-OPS12: a run over a tree changes text files, names the package, skips n
 test('NF-OPS12: a run leaves the files alone that hold placeholders on purpose, so the checks pass right after it', () => {
   const root = mkdtempSync(join(tmpdir(), 'init-')), text = 'const a = "{{APP}}";';
   for (const d of ['scripts', 'checks', 'packages/cloudflare/checks']) mkdirSync(join(root, d), { recursive: true });
-  const keep = ['scripts/init.mjs', 'checks/init.test.mjs', 'packages/cloudflare/checks/startup.test.mjs'];
+  const keep = ['scripts/init.mjs', 'checks/init.test.mjs', 'checks/packages.test.mjs', 'packages/cloudflare/checks/startup.test.mjs'];
   for (const f of [...keep, 'checks/other.mjs']) writeFileSync(join(root, f), text);
   assert.deepEqual(run(root, config).changed, ['checks/other.mjs']);
   for (const f of keep) assert.equal(readFileSync(join(root, f), 'utf8'), text, f);
@@ -78,4 +78,23 @@ test('NF-OPS12: the label step of SETUP.md creates the 34 labels with their whol
     assert.ok(!names.includes('activity:') && !names.includes('A1') && names.includes('run log'));
     for (const l of Object.values(SEEN)) assert.ok(names.includes(l), l);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('NF-OPS12: the checks pass in a project that npm run init has just filled, whatever the owner is called', () => {
+  const kit = fileURLToPath(new URL('../', import.meta.url)), root = mkdtempSync(join(tmpdir(), 'filled-'));
+  const node = (...args) => spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8', env: { ...process.env, NODE_TEST_CONTEXT: undefined } });
+  try {
+    cpSync(kit, root, { recursive: true, filter: (x) => !/(^|[/\\])(node_modules|\.git|\.wrangler|dist)$/.test(x) });
+    symlinkSync(join(kit, 'node_modules'), join(root, 'node_modules'), 'junction');
+    const filled = node('scripts/init.mjs', '--set', 'app.name=Field & Notes', '--set', 'app.slug=fieldnotes', '--set', "app.owner=Ana O'Neil");
+    assert.equal(filled.status, 0, filled.stderr);
+    // This file would start itself again. The other three play with Git in folders of their own, and take most of the time.
+    const left = new Set(['init', 'claims', 'reconcile', 'mutate'].map((x) => `${x}.test.mjs`));
+    const files = readdirSync(join(root, 'checks')).filter((x) => x.endsWith('.test.mjs') && !left.has(x)).map((x) => `checks/${x}`);
+    const ran = node('--disable-warning=ExperimentalWarning', '--test', '--test-reporter=tap', ...files);
+    assert.equal(ran.status, 0, ran.stdout.split('\n').filter((x) => /^\s*(not ok|error:)/.test(x)).join('\n'));
+    assert.ok(Number(ran.stdout.match(/^# pass (\d+)/m)?.[1]) > 200, 'the tests ran');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

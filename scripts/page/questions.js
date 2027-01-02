@@ -1,5 +1,5 @@
 // A page with a list for a person: the map, the filter, the list and the reader's remarks. The pages of the testing
-// questions, the role questions and the risks share it; each one's page.js says what differs. Texts of the project are
+// questions, the role questions, the qualities and the risks share it; each one's page.js says what differs. Texts of the project are
 // escaped.
 const $ = (s) => document.querySelector(s);
 const D = JSON.parse($('#data').textContent);
@@ -33,7 +33,8 @@ const many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
  * head()             fills the title and the lead; called again when `answerOf` changes
  * sub(q)             a second line under the question, if the page has one
  * word               what one item is called; "question" if not given
- * map({ALL, square}) the picture in the head, if it is not one line of squares per topic
+ * map({ALL, square}) the picture in the head, if it is not one line of squares per topic; a button
+ *                    with data-go opens that item
  */
 function questionPage(o) {
   const word = o.word ?? 'question';

@@ -14,8 +14,8 @@ const TEXT = new Set(['.md', '.mjs', '.js', '.json', '.jsonc', '.yml', '.yaml', 
 const SKIP = new Set(['node_modules', '.git', '.wrangler', 'fixtures']);
 /** Stored records keep their bytes (docs/records/README.md). */
 const RECORDS = new Set(['docs/records/pages', 'docs/records/documents']);
-/** Files that hold placeholders on purpose: this script, its own test and the test of the start-up check. Filling them would break the tests. */
-const KEEP = new Set(['scripts/init.mjs', 'checks/init.test.mjs', 'packages/cloudflare/checks/startup.test.mjs']);
+/** Files that hold placeholders on purpose: this script, its own test, and the tests of the start-up check and of the packages. Filling them would break the tests. */
+const KEEP = new Set(['scripts/init.mjs', 'checks/init.test.mjs', 'checks/packages.test.mjs', 'packages/cloudflare/checks/startup.test.mjs']);
 
 /** Placeholder name -> value, read from the configuration. An empty value means "not known yet". */
 export function values(c) {

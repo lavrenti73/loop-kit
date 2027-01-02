@@ -38,7 +38,7 @@ Roles the feature serves, and questions they ask that were missing: <new rows of
 
 ## Qualities
 
-Only for a feature, and not for a small one. Each line names a need, an NF row, or the reason why there is none.
+Only for a feature, and not for a small one. Each line names a need, an NF row, a line of `docs/requirements/quality-map.md` (`QM-4`), or the reason why there is none.
 
 | Characteristic | Need, NF row or reason |
 |---|---|

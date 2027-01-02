@@ -14,13 +14,19 @@ import * as roses from './roses.mjs';
 import * as questions from './questions.mjs';
 import * as roleQuestions from './role-questions.mjs';
 import * as reviews from './outside-reviews.mjs';
+import * as quality from './quality.mjs';
 import * as risks from './risks.mjs';
+import * as budget from './budget.mjs';
+import * as incident from './incident-card.mjs';
 import * as ecosystem from './ecosystem.mjs';
 import * as figures from './figures.mjs';
 import * as testing from '../checks/questions.mjs';
 import * as roles from '../checks/role-questions.mjs';
 import * as outside from '../checks/outside-reviews.mjs';
+import * as qualities from '../checks/quality-map.mjs';
 import * as register from '../checks/risks.mjs';
+import * as money from '../checks/budget.mjs';
+import * as card from '../checks/incident-card.mjs';
 import * as landscape from '../checks/ecosystem.mjs';
 import * as progress from '../checks/figures.mjs';
 import { CONFIG, ROOT } from '../checks/config.mjs';
@@ -54,6 +60,27 @@ export const PAGES = [
     now: ({ risks: all }) => [`${many(all.filter((r) => r.state !== 'Closed').length, 'open risk')}`, all.filter((r) => r.waits).length, 'risk'],
   },
   {
+    command: 'quality', file: 'quality.html', title: 'How good the app has to be', asks: 'Which qualities does the app need, which not, and what shows each?',
+    sources: [qualities.FILE], read: qualities.readMap, errors: qualities.formErrors, notes: qualities.notes, html: quality.page,
+    now(q) {
+      const all = testing.allQuestions(q), of = (answer) => all.filter((x) => x.answer === answer).length;
+      return [`${of('Needed')} of ${many(all.length, 'quality').replace(/ys$/, 'ies')} needed, ${of('Not asked yet')} not asked yet`, of('Open'), 'open quality line'];
+    },
+  },
+  {
+    command: 'budget', file: 'budget.html', title: 'What it costs', asks: 'What do we pay, what may it rise to, and what must I approve?',
+    sources: [money.FILE], read: money.readBudget, errors: money.formErrors, notes: money.notes, html: budget.page,
+    now(q) {
+      const { sum, unknown } = q.plans['Each month'], limit = q.limits.find((l) => l.on === 'Each month').cents;
+      const amount = (cents) => `${(cents / 100).toFixed(cents % 100 ? 2 : 0)} ${q.currency}`;
+      const part = (side) => {
+        const own = q.sides['Each month'][side];
+        return `${side} ${own.unknown && !own.sum ? 'not known' : `${own.unknown ? 'at least ' : ''}${amount(own.sum)}`}`;
+      };
+      return [`${unknown ? 'At least ' : ''}${amount(sum)} a month planned (${part('DEV')}, ${part('RUN')}), ${limit === null ? 'no limit set' : `limit ${amount(limit)}`}`, money.waiting(q).length, 'limit or cost'];
+    },
+  },
+  {
     command: 'role-questions', file: 'role-questions.html', title: 'What each person wants to know', asks: 'Can our data answer what a user, support, finance or an auditor asks?',
     sources: [roles.FILE], read: roles.readRoles, errors: roles.formErrors, notes: roles.notes, html: roleQuestions.page,
     now(q) {
@@ -63,7 +90,7 @@ export const PAGES = [
   },
   {
     command: 'questions', file: 'test-questions.html', title: 'What our checks prove', asks: 'What is tested, what is not, and how do we know?',
-    sources: [testing.FILES.questions, testing.FILES.strategy], read: testing.readQuestions, errors: testing.formErrors, notes: testing.notes, html: questions.page,
+    sources: [testing.FILES.questions, testing.FILES.strategy, testing.FILES.recipes], read: testing.readQuestions, errors: testing.formErrors, notes: testing.notes, html: questions.page,
     now(q) {
       const all = testing.allQuestions(q);
       return [`${all.filter((x) => x.answer === 'Proven').length} of ${many(all.length, 'question')} proven, ${notAsked(all, 'answer')} not asked yet`, 0];
@@ -73,6 +100,11 @@ export const PAGES = [
     command: 'outside-reviews', file: 'outside-reviews.html', title: 'Reviews by another maker\'s AI', asks: 'What could an AI of another company check for us, and when did it last do so?',
     sources: [outside.DIR], read: outside.readReviews, errors: outside.formErrors, notes: outside.notes, html: reviews.page,
     now: ({ types }) => [`${types.filter((t) => t.done.length).length} of ${many(types.length, 'kind')} of review done at least once`, 0],
+  },
+  {
+    command: 'incident-card', file: 'incident-card.html', title: 'When something goes wrong live', asks: 'What do I do, and what does Claude do without asking? Print this one.',
+    sources: [card.FILE, `packages/${CONFIG.packages?.platform}/recovery.md`], read: card.readCard, errors: card.formErrors, notes: card.notes, html: incident.page,
+    now: (q) => [`${many(q.steps.length, 'step')} that work without Claude, ${card.neverTried(q) ? 'not rehearsed yet' : `last rehearsed ${q.tried}`}`, 0],
   },
   {
     command: 'ecosystem', file: 'ecosystem.html', title: 'What we depend on', asks: 'Which tools and suppliers do we use, what can they reach, and what happens without them?',
