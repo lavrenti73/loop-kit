@@ -20,12 +20,12 @@ The body of a GitHub issue, labels `finding`, `severity: critical`, `activity: r
 | 1 {{OWNER}} told | | | |
 | 2 Go back | | <version before, version after; or "not a release"> | <the version that is live> |
 | 2 Releases since fit the data | | <each release read, and what it changed in the database> | |
-| 2 Block told to | | <each open thread> | |
+| 2 Releases blocked | | <commit of `release-block.json`; told to each open thread> | <the build was refused; the version is still live> |
 | 3 Look | | <what is damaged, since when, how many, still growing or not> | <the queries> |
 | 4 Repair | | <{{OWNER}}'s choice, with time and link; what was restored> | <count expected, count found, rows compared> |
 | 4 Repeated after the restore | | <erasures; jobs, mails and payments compared> | |
 | 4 Opened | | <{{OWNER}}'s word, with time and link> | |
-| 5 Correction live | | <pull request; the block ends> | <live equals `main`> |
+| 5 Correction live | | <pull request; it removed `release-block.json`; without a correction: the word of {{OWNER}} that ended the block> | <live equals `main`> |
 
 ## Personal data
 

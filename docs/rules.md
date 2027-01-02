@@ -4,7 +4,7 @@ The rules in full. The project instructions of the Claude project hold the short
 
 Terms:
 
-- **{{OWNER}}**: the one person who owns the app and decides at the gates (section 3).
+- **{{OWNER}}**: the person who owns the app and decides at the gates (section 3).
 - **Coordinator**: the Claude session of the project chat. Talks with {{OWNER}}, starts threads, routes work.
 - **Thread**: a Claude session the coordinator starts for one piece of work, of one type (section 5).
 - **Slice**: one pull request that deploys alone and leaves the app usable.
@@ -70,7 +70,7 @@ The repository is the authority. Project memory holds habits and style only. Fol
 - **Every credential is in the [inventory](operations/credential-inventory.md) before it is used**: name, purpose, holder, scope, never the value. Each one marked "Rotates: yes" rotates in the week from 15 January, 15 April, 15 July and 15 October. One that may have leaked rotates at once.
 - **Threads change the cloud settings**, not {{OWNER}}, through the platform's connector or command line: resources, builds, variables, schedules.
 - **Each such change is recorded and read back**: in the PR report inside a slice, otherwise in one issue labelled `ops change`, or in the record of the incident. The record holds what changed, the value before and after, why, and the read-back. A change that fails its read-back is undone and reported. The weekly run matches the audit log against these records (R15).
-- **{{OWNER}}'s steps** remain only where no tool reaches: billing and payment, sign-in and two-factor, account members, API tokens, secret values, the model provider's console. The thread gives each click and a way to check the result.
+- **{{OWNER}}'s steps** remain only where no tool reaches: billing and payment, sign-in and two-factor, account members, API tokens, secret values, the model provider's console. The thread gives each click and how to check the result.
 
 ## 3. Decisions and questions
 
@@ -332,7 +332,7 @@ The number is `limits.openMediumFaults` in `loop.config.json`. It starts at 10. 
 
 ## 11. Standing principles
 
-P1 a setting for every value {{OWNER}} may change without a deploy. P2 each run records its settings. P3 flexible where the owner may change their mind. P4 history kept: a new run adds a record. P5 an estimate before every paid action; every paid call recorded. P6 no check blocks a deploy; checks run when started or on a schedule. One exception, in team mode: the check "Claims" blocks a merge (section 19). P7 code computes what a rule can. P8 code checks every model output. P9 outside text enters a prompt only as marked data. P10 provenance shown to the reader. P11 a model per step with its price; prompts visible and read-only.
+P1 a setting for every value {{OWNER}} may change without a deploy. P2 each run records its settings. P3 flexible where the owner may change their mind. P4 history kept: a new run adds a record. P5 an estimate before every paid action; every paid call recorded. P6 no check blocks a deploy; checks run when started or on a schedule. Two exceptions: in team mode "Claims" blocks a merge (s. 19); in an incident a file stops releases (s. 14). P7 code computes what a rule can. P8 code checks every model output. P9 outside text enters a prompt only as marked data. P10 provenance shown to the reader. P11 a model per step with its price; prompts visible and read-only.
 
 P8 to P11 apply when the app calls a language model. Otherwise `docs/requirements/nfr.md` marks them "not applicable".
 
@@ -369,7 +369,7 @@ Process in full: [run-process.md](operations/run-process.md).
 - **Every scheduled job says OK or FAIL each time it runs**, the app's and the loop's. Silence is a failure, and something other than the job looks for it: run-process.md s. 4b.
 - **Daily watch and nightly test** only report: s. 4a.
 - **Overnight stall check**, an option (`options.overnightStallCheck`, off). [Method](operations/overnight-stall-check.md).
-- **Incident:** harm now, or before the normal fix is out. A thread alone may stop the app, and go back one version when the release touched no data and no setting. A restore, news to customers and reopening need {{OWNER}}'s word. Until the correction, nobody pushes to `main`: [incidents.md](operations/incidents.md).
+- **Incident:** harm now, or before the normal fix is out. A thread alone may stop the app, and go back one version when the release touched no data and no setting. A restore, news to customers and reopening need {{OWNER}}'s word. A file stops releases: [incidents.md](operations/incidents.md).
 
 ## 15. Norms and the NFR loop
 

@@ -33,7 +33,7 @@ The path runs from what we want, to what can go wrong, to what stops it, to whet
 | Does it work | Stress test (stress testing) | Where does it break, and does it break safely? | After each load test that passed | What an attack from thousands of machines does | Owner's word: the kit has the recipe, the project runs it | [test-recipes.md](test-recipes.md) s. 4 |
 | Does it work | Attack test (penetration testing, "pentest") | Can somebody break in? | Before the first live release with real users, then yearly, and after a new way to sign in | That no hole is left | Owner's word: the kit has the recipe, a person from outside runs it | [test-recipes.md](test-recipes.md) s. 5 |
 | Does it work | Forced fault (fault injection testing) | When a part breaks, does the app fail safely? | Before the first live release with real users, then yearly | A fault that nobody forced | Owner's word: the kit has the recipe, the project runs it | [test-recipes.md](test-recipes.md) s. 6 |
-| Does it work | Restore rehearsal (backup and restore testing) | Do we get the data back, and how fast? | Before the first live release with real users, then yearly | Whether the next restore goes as well | Not in the kit: the project adds it | [incidents.md](../operations/incidents.md) s. 4 |
+| Does it work | Restore rehearsal (backup and restore testing) | Do we get the data back, and how fast? | Before the first live release with real users, then yearly | Whether the next restore goes as well | Owner's word: `npm run rehearsal` leads through it on a copy, the project runs it | [incidents.md](../operations/incidents.md) s. 4 and 10 |
 | Does it work | Watching the live app | Does it still work today, and does a person hear of a fault? | Each day, each week | Faults that nobody defined as a fault | Rule: weekly run. Script: nightly check | [run-process.md](../operations/run-process.md) |
 | Who outside agrees | Review by another maker's model | What did all of us overlook? Seven types, one question each | On {{OWNER}}'s word; the monthly Method round names what is due | Whether reality agrees. It reads the same documents | Owner's word: {{OWNER}} starts it | [reviews/external/](../reviews/external/README.md) |
 | Who outside agrees | {{OWNER}}'s checks (user acceptance testing, UAT) | Does the live app do what was asked for? | After each feature | Whether other people understand it too | Rule: Build opens them, {{OWNER}} closes them | [rules.md](../rules.md) s. 10 |
@@ -80,7 +80,7 @@ Six methods in section 1 need a decision of the project. For four of them the ki
 | Restore rehearsal | How much data may be lost, how long a restore may take, the date of the first rehearsal | |
 | People from outside | Which person confirms the calculation, the law and the ease of use | |
 
-Starting values for a restore, and the steps that a rehearsal tries: [incidents.md](../operations/incidents.md) s. 4.
+Starting values for a restore, and the rehearsal that tries them with a clock: [incidents.md](../operations/incidents.md) s. 4 and 10.
 
 Load, stress and attack tests and forced faults run on a copy, never on live. A run that costs money needs {{OWNER}}'s word first ([rules.md](../rules.md) s. 3).
 

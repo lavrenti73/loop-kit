@@ -97,7 +97,7 @@ The workflow "Claims" runs on every pull request in team mode. Its file is `docs
 
 A pull request that touches neither writes `Claims: none, <reason of three words or more>`.
 
-In team mode, `main` requires this check. It is the one exception to P6, and it exists because nothing else can refuse a holder that returns. It blocks a merge. It never blocks a deploy of what is already on `main`.
+In team mode, `main` requires this check. It is one of two exceptions to P6; the other is the release block after an incident ([incidents.md](operations/incidents.md), step 2). It exists because nothing else can refuse a holder that returns. It blocks a merge. It never blocks a deploy of what is already on `main`.
 
 ## 7. Turning team mode on
 

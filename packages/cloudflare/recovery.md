@@ -4,7 +4,7 @@ The platform's part of [incidents.md](../../docs/operations/incidents.md), which
 
 Last tried: never
 
-Everything here was read in Cloudflare's documentation and API description on 2026-12-30. No step has been carried out by the kit, neither by hand nor through the threads' connector. The first rehearsal on prelive corrects this file and the line above.
+Everything here was read in Cloudflare's documentation and API description on 2026-12-30. No step has been carried out by the kit, neither by hand nor through the threads' connector. The first rehearsal (section 7) corrects this file and the line above.
 
 A path below starts at `/accounts/{account_id}`. A thread calls it through the Cloudflare connector; Wrangler does the same where a person is signed in. Live is the Worker `{{worker}}` with the database `{{liveDatabase}}`. Read the name before each write: prelive has names of its own.
 
@@ -25,7 +25,7 @@ Both go into the record of the incident.
 4. **Alarms and Workflows,** if the app has any. An alarm of a Durable Object and a running Workflow go on when the address is closed. An alarm stops only through the app's own switch. A Workflow is paused for each instance: `npx wrangler workflows instances pause <name> <id>`. A schedule in the Workflow's own configuration starts new ones until a deploy removes it. An app that uses either names its switch in the specification (incidents.md s. 7).
 5. **Queues,** if the app has any: `npx wrangler queues pause-delivery <queue>`. Messages wait and are not lost while their retention time runs.
 
-The next deploy from `main` sets the address and the schedules as `wrangler.jsonc` says. So a push undoes points 2 and 3: the app is open again and its jobs run. After either point nobody pushes to `main` (incidents.md, step 2, point 5). A correction that must go live while the app stays closed holds, in its own commit, `"workers_dev": false`, `"preview_urls": false`, no route, and `"triggers": { "crons": [] }` (incidents.md, step 5).
+The next deploy from `main` sets the address and the schedules as `wrangler.jsonc` says. So a push undoes points 2 and 3: the app is open again and its jobs run. After either point the release block goes to `main` at once (incidents.md, step 2, point 5). A correction that must go live while the app stays closed holds, in its own commit, `"workers_dev": false`, `"preview_urls": false`, no route, and `"triggers": { "crons": [] }` (incidents.md, step 5).
 
 Never change the Access policy to close the app. Who may sign in is {{OWNER}}'s decision (rules s. 3).
 
@@ -44,7 +44,7 @@ Never change the Access policy to close the app. Who may sign in is {{OWNER}}'s 
 | Refused when a connected bucket, namespace or queue no longer exists | The same |
 | A secret changed in between: the call is refused unless it says `force=true` | Do not force. The old code would run with the new secret. Ask {{OWNER}} |
 
-A rollback is a deployment without a build. The next push to `main` deploys again and brings the fault back (incidents.md, step 2).
+A rollback is a deployment without a build. The next push to `main` would deploy again and bring the fault back. So `docs/operations/release-block.json` goes to `main` at once (incidents.md, step 2). The deploy command runs `prelive-guard.mjs --production`, which refuses while that file is there. Read in Workers Builds that the build of this push failed with "releases are blocked".
 
 ## 4. Restore the database
 
@@ -58,7 +58,7 @@ D1 Time Travel sets the whole database back to any minute of the last 30 days (7
 4. The answer names the bookmark from before the restore. Restoring to it undoes the step. Write it down.
 5. Count and compare. If a migration ran after that moment, it is gone too: compare `d1_migrations` with `migrations/` (R3).
 
-**Only what is missing** is Claude's combination of these steps. Cloudflare does not describe it, and nobody has tried it. Rehearse it on prelive before it touches live.
+**Only what is missing** is Claude's combination of these steps. Cloudflare does not describe it, and nobody has tried it. Rehearse it (section 7) before it touches live.
 
 1. Close the app, stop its jobs, and write down the present bookmark, "now".
 2. Restore to the moment before the harm. The answer names the bookmark from before this restore. It counts, not the one of point 1. Read the missing rows, with every column.
@@ -92,6 +92,20 @@ These steps go on {{OWNER}}'s page (incidents.md s. 8). They need no Claude, onl
 
 - The weekly run finds a deployment without a build, and live code that is not `main` (R2, R15). The record of the incident explains both.
 - The merge of the correction deploys `main` and opens what section 2 closed, so it has {{OWNER}}'s word to open (incidents.md, step 5). Then read back the address, the schedules and the queues, and put back what step 2 of this file closed.
+
+## 7. The rehearsal
+
+When, and with whose word: incidents.md s. 10. `npm run rehearsal` prints one call at a time, for the connector's tool `execute`. It reaches no network itself.
+
+1. `npm run rehearsal -- --start`. The Worker and the database are both named `{{worker}}-rehearsal`. The command writes to nothing else.
+2. Run the call that it prints, and save the answer in a file.
+3. `npm run rehearsal -- --answer <file>`. A right answer stops the clock of the step and shows the next one. A wrong one names what differs, and the step stays open.
+4. Go on to the last of the 15 steps, which deletes both. Then `npm run rehearsal -- --report` for the issue `ops change`.
+5. Passed: write the report's last line in place of "Last tried" above, and correct what did not hold.
+
+- **It cannot go on:** `npm run rehearsal -- --stop "<reason>"`, then its last step. A rehearsal that was given up has not passed.
+- **The state** is in `dist/rehearsal/`, which Git ignores. If it is lost, delete the Worker and the database of that name by hand, after a look at both names.
+- **Not covered:** a refused rollback (section 3), a deleted database, files in R2, Durable Objects, and the clicks of section 5.
 
 ## Sources
 
