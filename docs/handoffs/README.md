@@ -12,6 +12,25 @@ One file per thread that ended: what a successor thread needs instead of the tra
 - **Next.** In a checkpoint it names the next step, and which pull requests of the feature slice are merged and which are left.
 - **Pointers** name files, commits, issues and tests; they copy no text. "Options rejected" exists so that a successor does not argue them again.
 
+## When a thread ends
+
+| Type | The thread ends |
+|---|---|
+| Build | After the deploy check and docs update of its last pull request (rules s. 7) |
+| Review | After its last pull request, or at the stop after three rounds (rules s. 8) |
+| Ideation, Architecture, Design, Method | When the decision record, specification or rule change is on `main` |
+| Design, with a screen check | When the check is clear on the commit to be merged |
+
+No handoff on `main` means the thread is not done: the coordinator asks it to write one.
+
+## The budget
+
+The limits stand in rules s. 20.
+
+- **How a thread knows.** Where the session shows its context use, the thread reads it after each long step. Where it does not, the coordinator asks for a checkpoint after one working day of the thread, or after its second review round.
+- **{{OWNER}}** may keep a thread open past its feature slice, or past the budget, in one sentence. The thread notes it under "Decisions and why" in its handoff.
+- **The coordinator's state.** The queue is in project memory, everything else in GitHub (rules s. 1).
+
 ## Special cases
 
 - **A thread that ended without one.** A thread can stop, crash or lose its session before its last step. The successor writes the missing handoff from the branch, the pull request, the commits and the issues, and says so under "Open items".

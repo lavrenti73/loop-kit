@@ -40,7 +40,7 @@ The holder is `<person>/<thread>`, for example `marta/build-f003`. Two threads o
 |---|---|---|
 | Before the specification text or the first code commit | `npm run claim -- take F003-R12 F003-R13 migrations --holder marta/build-f003 --uses C2.Worker` | Takes the whole set, or nothing. Prints the `Claims:` line |
 | Draft pull request opened | `npm run claim -- bind --holder marta/build-f003 --pr 12` | Ties the claims to one pull request. Put the `Claims:` line in its body |
-| Before a migration or a cloud setting is applied | `npm run claim -- external migrations --holder marta/build-f003 --what "0004_orders.sql on prelive"` | Refuses a holder that lost the claim. Otherwise marks the change |
+| Before a migration or a cloud setting is applied | `npm run claim -- external migrations --holder marta/build-f003 --what "0004_orders.sql on prelive"` | Refuses a holder that lost the claim: then do not make the change. Otherwise marks it |
 | Work waits for a review or {{OWNER}}'s word | `npm run claim -- wait --holder marta/build-f003` | Requirements stay claimed. Exclusive resources are freed, unless marked by `external` |
 | Work goes on | `npm run claim -- resume --holder marta/build-f003` | Takes the freed resources back with a new number, or changes nothing. Update the `Claims:` line |
 | Work that left no commit, such as a refutation | `npm run claim -- renew --holder marta/build-f003 --evidence "<link>"` | Renews the lease. A commit on the branch renews it without a command |
