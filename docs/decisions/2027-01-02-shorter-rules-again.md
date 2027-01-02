@@ -1,10 +1,11 @@
 # The rules file loses its repeats, and keeps every rule
 
-Thread: Method, "Review all of The Loop". Status: preparation approved on 2027-01-02, 17:06 CET, by the kit's owner. The merge is a separate question.
+Thread: Method, "Review all of The Loop". Status: preparation approved on 2027-01-02, 17:06 CET, by the kit's owner. Merged on 2027-01-02, 17:12 CET, on the owner's word.
 
 ## The kit owner's words
 
 - 2027-01-02, 17:06 CET, on the card "Shorten the rules file of The Loop as its own step?": "Yes, after the document map".
+- 2027-01-02, 17:12 CET, on the merge card for [PR 67](https://github.com/lavrenti73/loop-kit/pull/67): "Merge it". The card named the choice below.
 
 ## Facts given before the question
 
@@ -37,6 +38,6 @@ Old text: `git show c12fb61:docs/rules.md`. Section numbers, headings and the nu
 
 RSK-10, whose trigger is 50 KB, is further away. No row changes.
 
-## Choices beyond the decision, to confirm
+## Choices beyond the decision, confirmed with the merge
 
 - In team mode, `docs/team-work.md` binds like the rules file. The old text called it "the method in full"; now it says so plainly, because some rules stand only there.
