@@ -31,7 +31,7 @@ The scheduled task "{{APP}} stall check" wakes the coordinator twice in the nigh
 
 - It gives no approval, answers no question and changes no scope. A thread at a gate stays at its gate.
 - It starts no new thread and takes no work from the queue. The limits on threads and on open faults hold at night too.
-- It is not work evidence for a claim (rules s. 19).
+- It is not work evidence for a claim ([team-work.md](../team-work.md) s. 5).
 
 ## 5. Team mode
 

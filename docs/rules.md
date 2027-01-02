@@ -408,7 +408,7 @@ Register with form and redraw triggers: [architecture/diagrams.md](architecture/
 
 Applies when `team.enabled` is true in `loop.config.json`. Then each thread and coordinator first reads [team-work.md](team-work.md), the method in full with every command. Its rules bind like the ones here, and "s. n" below means its sections. Guide for each person: [team-guide.md](team-guide.md).
 
-- **One holder.** A requirement, and a resource whose changes Git cannot merge (`team.exclusive`), has one holder at a time. A thread takes its whole set before the specification text or the first code commit (s. 3 and 4).
+- **One holder.** A requirement, and a resource whose changes Git cannot merge (`team.exclusive`), has one holder at a time: `<person>/<thread>` (s. 3). A thread takes its whole set before the specification text or the first code commit, and runs `verify` before the merge (s. 4).
 - **A lost claim stops the work.** The thread then merges nothing and changes nothing outside Git. A claim can be taken over after a set time without work (s. 5). The check "Claims" fails a pull request whose claim was taken over, or that changes a requirement row or an exclusive resource without a claim (s. 6).
 - **{{OWNER}}'s word** counts in team mode when {{OWNER}} writes it on GitHub, from their own login.
 - **Nothing lives in a chat.** A decision, design or finding that others need is in the repository or an issue, never only in project memory or project files.

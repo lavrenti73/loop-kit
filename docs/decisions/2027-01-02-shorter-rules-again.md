@@ -13,7 +13,7 @@ Thread: Method, "Review all of The Loop". Status: preparation approved on 2027-0
 
 ## Decisions
 
-1. **Repeats leave, rules stay.** The file holds 47,312 bytes now. Less went than estimated, because some sentences that looked like repeats say what every thread must obey.
+1. **Repeats leave, rules stay.** The file holds 47,370 bytes now. Less went than estimated, because some sentences that looked like repeats say what every thread must obey.
 
 ## Where each text is now
 
@@ -23,8 +23,8 @@ Old text: `git show c12fb61:docs/rules.md`. Section numbers, headings and the nu
 |---|---|
 | s. 8, Prelive: fields of the migration record; the guard at the live deploy; the broker is deployed from `main` | `packages/cloudflare/prelive.md` s. 7, 3 and 13 (already) |
 | s. 8, limit on open faults: when features restart | `docs/operations/progress/README.md`, "The limit on open faults" (moved) |
-| s. 19: form of a holder's name; components are never locked | `docs/team-work.md` s. 3 (already) |
-| s. 19: all or nothing, and how to widen a set; the line `Claims:`; one set for each pull request; `external`, `wait`, `resume`, `verify` | `docs/team-work.md` s. 4 (already; "then do not make the change" moved) |
+| s. 19: components are never locked | `docs/team-work.md` s. 3 (already) |
+| s. 19: all or nothing, and how to widen a set; the line `Claims:`; one set for each pull request; `external`, `wait`, `resume` | `docs/team-work.md` s. 4 (already; "then do not make the change" moved) |
 | s. 19: the hours without work; what renews a claim; `--settled`; a claim held for more than four leases; the owner may move a claim | `docs/team-work.md` s. 5 (already) |
 | s. 19: each person has their own Claude project | `docs/team-guide.md` s. 2 (already) |
 | s. 19: a thread reads the changed part again; the instructions version | `docs/team-work.md` s. 9 (already) |
