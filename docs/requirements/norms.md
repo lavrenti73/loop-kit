@@ -27,20 +27,26 @@ Rules: [../rules.md](../rules.md), section 15.
 
 Candidate rows for an app run from the EU on Cloudflare with a Claude integration. NL1 confirms each: "Applies" and "Level" stay "To set" until {{OWNER}} answers the NL1 card. Add sector law (health, finance, children) if the app touches it.
 
-| ID | Norm, version | Kind | Applies | Level or scope | Why (Claude's reading, to confirm) | Re-assess when | NF area | Last review | Next review |
-|---|---|---|---|---|---|---|---|---|---|
-| NORM-GDPR | Regulation (EU) 2016/679 (GDPR) | Law | To set | Candidate: Art. 5, 25, 28, 30, 32, 15 to 20, 33 | Applies to any processing of personal data in the EU. The household exemption, Art. 2(2)(c), is read narrowly (C-101/01 Lindqvist, C-212/13 Ryneš) | Second user; new processor; new personal data kind | NF-PRIV | | |
-| NORM-EPRIV | Directive 2002/58/EC, Art. 5(3) (storage on the device) | Law | To set | Candidate: only storage strictly needed for the service | Strictly necessary storage needs no consent | Any analytics, third-party script or tracking | NF-PRIV | | |
-| NORM-ASVS | OWASP ASVS 5.0.0 (May 2025) | Standard | To set | Candidate: Level 1 now; Level 2 before a second user | Gives the list to test the threat model against | Second user; new route family; new sign-in method | NF-SEC | | |
-| NORM-LLM | OWASP Top 10 for LLM Applications 2025 | Standard | To set | Candidate: all ten items | Used by A5 and A14 | New prompt, tool or model output shown to others | NF-SAFE, NF-SEC | | |
-| NORM-WCAG | WCAG 2.2, W3C Recommendation | Standard | To set | Candidate: Level AA | The common target for web accessibility | Public pages; a second user | NF-A11Y | | |
-| NORM-AIACT | Regulation (EU) 2024/1689 (AI Act), as amended | Law | To set | Candidate: Art. 50 transparency for AI-made content that leaves the app | Art. 50 applies from 2 Aug 2026; check the current timeline | Outputs shared publicly; a second user; any Annex III use | NF-AI | | |
-| NORM-LIC | Licences and terms: package licences (SPDX), fonts, data sources, model provider terms | Terms and law | To set | Candidate: an allowed licence list for packages; provider terms read once a year | No licence scan comes with the loop | New package; new content source; new provider | NF-LIC | | |
-| NORM-CRA | Regulation (EU) 2024/2847 (Cyber Resilience Act) | Law | To set | | Applies to products placed on the market | Offered to others, free or paid | | | |
-| NORM-EAA | Directive (EU) 2019/882 (European Accessibility Act), EN 301 549 | Law | To set | | Applies to services offered to consumers | Offered to others | | | |
-| NORM-NIS2 | Directive (EU) 2022/2555 (NIS2) | Law | To set | | Applies to essential and important entities | Run by an organisation in scope | | | |
+| ID | Norm, version | Kind | Applies | Level or scope | Why (Claude's reading, to confirm) | Re-assess when | NF area | Last review | Next review | Qualities |
+|---|---|---|---|---|---|---|---|---|---|---|
+| NORM-GDPR | Regulation (EU) 2016/679 (GDPR) | Law | To set | Candidate: Art. 5, 25, 28, 30, 32, 15 to 20, 33 | Applies to any processing of personal data in the EU. The household exemption, Art. 2(2)(c), is read narrowly (C-101/01 Lindqvist, C-212/13 Ryneš) | Second user; new processor; new personal data kind | NF-PRIV | | | QM-18, QM-19, QM-20, QM-21, QM-22, QM-42 |
+| NORM-EPRIV | Directive 2002/58/EC, Art. 5(3) (storage on the device) | Law | To set | Candidate: only storage strictly needed for the service | Strictly necessary storage needs no consent | Any analytics, third-party script or tracking | NF-PRIV | | | QM-42 |
+| NORM-ASVS | OWASP ASVS 5.0.0 (May 2025) | Standard | To set | Candidate: Level 1 now; Level 2 before a second user | Gives the list to test the threat model against | Second user; new route family; new sign-in method | NF-SEC | | | QM-21, QM-22, QM-25, QM-26 |
+| NORM-LLM | OWASP Top 10 for LLM Applications 2025 | Standard | To set | Candidate: all ten items | Used by A5 and A14 | New prompt, tool or model output shown to others | NF-SAFE, NF-SEC | | | QM-21, QM-26, QM-41, QM-44 |
+| NORM-WCAG | WCAG 2.2, W3C Recommendation | Standard | To set | Candidate: Level AA | The common target for web accessibility | Public pages; a second user | NF-A11Y | | | QM-11, QM-12, QM-14, QM-15 |
+| NORM-AIACT | Regulation (EU) 2024/1689 (AI Act), as amended | Law | To set | Candidate: Art. 50 transparency for AI-made content that leaves the app | Art. 50 applies from 2 Aug 2026; check the current timeline | Outputs shared publicly; a second user; any Annex III use | NF-AI | | | QM-44 |
+| NORM-LIC | Licences and terms: package licences (SPDX), fonts, data sources, model provider terms | Terms and law | To set | Candidate: an allowed licence list for packages; provider terms read once a year | No licence scan comes with the loop | New package; new content source; new provider | NF-LIC | | | QM-43 |
+| NORM-CRA | Regulation (EU) 2024/2847 (Cyber Resilience Act) | Law | To set | | Applies to products placed on the market | Offered to others, free or paid | | | | QM-18, QM-21, QM-22, QM-25, QM-26 |
+| NORM-EAA | Directive (EU) 2019/882 (European Accessibility Act), EN 301 549 | Law | To set | | Applies to services offered to consumers | Offered to others | | | | QM-11, QM-12, QM-14, QM-15 |
+| NORM-NIS2 | Directive (EU) 2022/2555 (NIS2) | Law | To set | | Applies to essential and important entities | Run by an organisation in scope | | | | QM-18, QM-20, QM-21, QM-22, QM-25, QM-26 |
 
 A row with "No" stays in the register, so the next review sees why it was left out.
+
+**How to fill a row.** "Applies" says `Yes`, `No` or `To set`; a day, or words after a comma or a colon, may follow. "Why" gives the reason for both answers. "Next review" is a date, `2027-04-01`. "Qualities" names the lines of the [map of qualities](quality-map.md) that the norm asks for, each ID written out, or says `None`. The entries above are Claude's reading too, and they fit the candidate level. ASVS asks for logs from Level 2 on, so at that level add QM-24.
+
+**Laws and norms are requirements, not a quality.** {{OWNER}} chooses how good the app has to be. A norm that applies must be met, whatever was chosen. So a line of the map cannot say "Not needed" while a norm that applies names it. The check then fails (NF-OPS41). The norm rules out "Not needed", not a low level: "Needed" with a small measure is a true answer.
+
+**The page for a person** is "Which laws and norms apply", `npm run norms`. It shows each norm with its reason, its clauses, its gaps and its dates. The page of the qualities names the norms that apply at its top, and the two link to each other. The check stops a row that the page would miss or show wrongly (NF-OPS46, `checks/norms.mjs`). It cannot tell whether a reading of the law is right, or whether a clause map is complete.
 
 ## 4. Register: process norms (how the app is made)
 
@@ -83,7 +89,7 @@ Per feature: the Ideation record lists the norm rows a feature touches (new pers
 
 ## 6. Weekly run step R-NRM
 
-Part R of [../operations/run-process.md](../operations/run-process.md). It reads section 3: each row whose "Next review" has passed, and each row whose trigger fired since the last run (from the week's merged PRs and the R9 inventory). One line per row in the run log: "NORM-x: unchanged" or what changed. A change of "Applies" or "Level" goes to {{OWNER}} as a question. It also counts `Gap` lines past their deadline in `docs/requirements/norms/`; each is a finding.
+Part R of [../operations/run-process.md](../operations/run-process.md). It reads section 3, with `npm run norms -- --notes` for the dates and the gaps: each row whose "Next review" has passed, and each row whose trigger fired since the last run (from the week's merged PRs and the R9 inventory). One line per row in the run log: "NORM-x: unchanged" or what changed. A change of "Applies" or "Level" goes to {{OWNER}} as a question. It also counts `Gap` lines past their deadline in `docs/requirements/norms/`; each is a finding.
 
 ## 7. First pass
 

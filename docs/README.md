@@ -19,6 +19,7 @@ The files under `docs/` are written for Claude's threads. {{OWNER}}, and anyone 
 |---|---|---|
 | Day by day | `npm run figures` | [daily.csv](operations/progress/daily.csv), [figures.csv](operations/progress/figures.csv) |
 | What can go wrong | `npm run risks` | [risk-register.md](risk/risk-register.md), [risk-management.md](risk/risk-management.md) |
+| Which laws and norms apply | `npm run norms` | [norms.md](requirements/norms.md), section 3, and the clause maps in `requirements/norms/` |
 | How good the app has to be | `npm run quality` | [quality-map.md](requirements/quality-map.md), and the rows it names |
 | What it costs | `npm run budget` | [budget.md](operations/budget.md) |
 | What each person wants to know | `npm run role-questions` | [role-questions.md](requirements/role-questions.md) |

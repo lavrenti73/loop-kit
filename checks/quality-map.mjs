@@ -51,6 +51,14 @@ function coversOf(root, model, config) {
 /** The IDs that a cell names as cover: requirements of features, NF rows, rules of the standards. */
 export const coverIds = (text) => [...new Set([...idsIn(text).filter((x) => RE.req.test(x) || RE.nf.test(x)), ...(text.match(/\b(?:STD-[A-Z]+|APP-)\d+\b/g) ?? [])])];
 
+/** Why a named row covers nothing, as the end of a sentence; '' if it can. */
+export function coverFault(covers, id) {
+  const c = covers.get(id);
+  if (!c) return ', which no document defines';
+  if (!filled(c.measure) || OPEN_MARK.test(c.measure)) return ', which has no measure, so nothing could show it broken';
+  return /^(open|not applicable)\b/i.test(c.state ?? '') ? `, whose state is "${c.state}", so it covers nothing yet` : '';
+}
+
 /** What a cover cell says besides its IDs. A sentence could deny the cover, so only separators may stand there. */
 const besides = (text) => coverIds(text).reduce((s, id) => s.replace(new RegExp(`\\b${id}\\b`, 'g'), ''), text).replace(/\band\b|[\s,;.`]/g, '');
 
@@ -69,6 +77,7 @@ export function readMap(root, owner = '', config = CONFIG) {
     x.state = x.answer !== 'Needed' ? x.answer : !own.every((id) => tested.has(id)) ? 'Needed, no test' : own.length < x.covers.length ? 'Needed, by a rule' : 'Needed, tested';
   }
   const stages = standing(gates).map((x) => gates.features.get(x.feature)?.stage ?? 0);
+  const sources = loadSources(gates.model);
   return {
     answered: text.match(/^Last answered:\s*(.+)$/m)?.[1].trim() ?? '',
     topics,
@@ -76,7 +85,8 @@ export function readMap(root, owner = '', config = CONFIG) {
     covers,
     tested,
     stage: Math.max(0, ...stages),
-    norms: loadSources(gates.model).norms,
+    norms: sources.norms,
+    sources,
     harms: readQuestions(root).harms,
     owner: gates.owner,
     risks: gates.risks,
@@ -100,11 +110,7 @@ function answerErrors(q, x) {
   if (answer === 'Needed') {
     if (!x.covers.length) out.push('is needed and names no requirement, NF row or rule that covers it; without one it is "Open"');
     else if (besides(x.why)) out.push(`says more than IDs in the cell of its cover: "${x.why}"`);
-    for (const id of x.covers) {
-      if (!q.covers.has(id)) out.push(`names ${id}, which no document defines`);
-      else if (!filled(q.covers.get(id).measure) || OPEN_MARK.test(q.covers.get(id).measure)) out.push(`names ${id}, which has no measure, so nothing could show it broken`);
-      else if (/^(open|not applicable)\b/i.test(q.covers.get(id).state ?? '')) out.push(`names ${id}, whose state is "${q.covers.get(id).state}", so it covers nothing yet`);
-    }
+    for (const id of x.covers) if (coverFault(q.covers, id)) out.push(`names ${id}${coverFault(q.covers, id)}`);
   }
   if (answer === 'Not needed') {
     if (!/\p{L}{2,}\W+\p{L}{2,}/u.test(why)) out.push('is not needed, and gives no reason');
@@ -118,18 +124,16 @@ function answerErrors(q, x) {
   return out;
 }
 
+/** The norms that the owner said "Yes" to, and that ask for a quality (norms.md s. 3, column "Qualities"). */
+export const askedBy = (q, id) => [...q.norms.values()].filter((n) => n.applies === 'yes' && n.qualities.includes(id));
+
 /** Answers that another document contradicts: [the lines, a condition, what it says]. All the lines say "Not needed". */
 function contradictions(q) {
   const lines = new Map(allQuestions(q).map((x) => [x.id, x]));
-  const applies = (...ids) => ids.find((id) => q.norms.get(id)?.applies === 'yes');
   const danger = [...q.harms].find(([id, h]) => /^MN-S/.test(id) && !h.dropped)?.[0];
-  const law = applies('NORM-GDPR'), access = applies('NORM-WCAG', 'NORM-EAA');
   const cases = [
     [LINES.filter(([t]) => t === 'Safety').map(([, n]) => idOf(n)), danger, 'is a harm to a person'],
-    [[idOf('Inclusivity')], access, 'applies'],
-    [[idOf('User assistance')], access, 'applies'],
-    [[idOf('Confidentiality')], law, 'applies'],
-    [[idOf('Privacy')], law, 'applies'],
+    ...[...lines.keys()].map((id) => [[id], askedBy(q, id)[0]?.id, 'applies and asks for it']),
   ];
   return cases.filter(([ids, by]) => by && ids.every((id) => lines.get(id)?.answer === 'Not needed'))
     .map(([ids, by, what]) => ({ line: lines.get(ids[0]).line, text: `${ids.length > 1 ? `${ids[0]} to ${ids.at(-1)} all say` : `${ids[0]} says`} "Not needed", but ${by} ${what}` }));

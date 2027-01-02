@@ -23,6 +23,7 @@ import * as risks from '../checks/risks.mjs';
 import * as budget from '../checks/budget.mjs';
 import * as phases from '../checks/phase-gates.mjs';
 import * as quality from '../checks/quality-map.mjs';
+import * as norms from '../checks/norms.mjs';
 import * as walk from '../checks/failure-walk.mjs';
 import * as ecosystem from '../checks/ecosystem.mjs';
 import * as figures from '../checks/figures.mjs';
@@ -47,7 +48,7 @@ for (const [g, { failures }] of Object.entries(gates)) {
 }
 for (const x of ratchet(m, lg, { specs: FROZEN_SPECS, unlabelled: FROZEN_UNLABELLED, notTraced: FROZEN_NOT_TRACED })) { failed++; console.error(`RATCHET FAIL ${x.file}:${x.line} ${x.msg}`); }
 for (const e of [...phases.formErrors(phases.readGates(ROOT)), ...walk.formErrors(walk.readWalk(ROOT))]) { failed++; console.error(`FORM ${e}`); }
-for (const e of [...m.errors, ...testing.formErrors(testing.readQuestions(ROOT)), ...roles.formErrors(roles.readRoles(ROOT)), ...card.formErrors(card.readCard(ROOT)), ...outside.formErrors(outside.readReviews(ROOT)), ...risks.formErrors(risks.readRisks(ROOT)), ...budget.formErrors(budget.readBudget(ROOT)), ...ecosystem.formErrors(ecosystem.readEcosystem(ROOT)), ...quality.formErrors(quality.readMap(ROOT)), ...figures.formErrors(figures.readFigures(ROOT))]) { failed++; console.error(`FORM ${e}`); }
+for (const e of [...m.errors, ...testing.formErrors(testing.readQuestions(ROOT)), ...roles.formErrors(roles.readRoles(ROOT)), ...card.formErrors(card.readCard(ROOT)), ...outside.formErrors(outside.readReviews(ROOT)), ...risks.formErrors(risks.readRisks(ROOT)), ...budget.formErrors(budget.readBudget(ROOT)), ...ecosystem.formErrors(ecosystem.readEcosystem(ROOT)), ...quality.formErrors(quality.readMap(ROOT)), ...norms.formErrors(norms.readNorms(ROOT)), ...figures.formErrors(figures.readFigures(ROOT))]) { failed++; console.error(`FORM ${e}`); }
 
 if (args.has('--issues')) {
   const remote = execFileSync('git', ['remote', 'get-url', 'origin'], { cwd: ROOT, encoding: 'utf8' });

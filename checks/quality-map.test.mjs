@@ -23,7 +23,7 @@ const PROJECT = {
   [NFR]: `| ID | Was | Requirement | Measure | Allocated to | Verified by |\n|---|---|---|---|---|---|\n${nfrs.map(([id, text, measure, by]) => `| ${id} | P1 | ${text} | ${measure} | C1.App | ${by} |\n`).join('')}`,
   [THREATS]: `## Threats\n\n| # | Boundary | Threat | Control in place | Verified by | State |\n|---|---|---|---|---|---|\n${threats.map(([id, text, measure, by]) => `| ${id.slice(6)} | B1 | ${text} | ${measure} | ${by} | Holds |\n`).join('')}`,
   [REGISTER]: '| F | Title | Priority | Maturity |\n|---|---|---|---|\n| F001 | Old | High | M4 |\n| F002 | Lending | High | M2 |\n',
-  [NORMS]: '| ID | Name | Applies |\n|---|---|---|\n| NORM-GDPR | Data | Yes, 2026-01-01 |\n| NORM-WCAG | Access | Yes, 2026-01-01 |\n| NORM-EAA | Shops | No: sells nothing |\n',
+  [NORMS]: '| ID | Norm, version | Kind | Applies | Qualities |\n|---|---|---|---|---|\n| NORM-GDPR | Data | Law | Yes, 2026-01-01 | QM-21, QM-42 |\n| NORM-WCAG | Access | Standard | Yes, 2026-01-01 | QM-14, QM-15 |\n| NORM-EAA | Shops | Law | No: sells nothing | QM-14, QM-15 |\n| NORM-NIS2 | Networks | Law | To set | QM-6, QM-20 |\n',
   [HARMS]: '| ID | Must never happen | Proof today | Broken on purpose | What it does not show | Links |\n|---|---|---|---|---|---|\n| MN-S1 | A broken ladder is lent | `shed.test.mjs` | Noticed, B-01 | | |\n',
   [RISKS]: '| ID | Risk: cause, event, effect | AP | Accepted by | State |\n|---|---|---|---|---|\n| RSK-21 | Nobody timed a first loan | L | Review thread | Accepted |\n\n## Uncertainties that passed a gate\n\n| Risk | Passed | What we do not know | The observation that settles it | Settle before | Answer |\n|---|---|---|---|---|---|\n',
   [RECORD]: '# Lending\n\n## Qualities\n\n| Characteristic | Need, NF row or reason |\n|---|---|\n| Performance efficiency | QM-4 |\n',
@@ -203,11 +203,11 @@ test('NF-OPS41: an answer that a norm or a harm contradicts fails', () => {
   passes(...safety, [HARMS, '`shed.test.mjs`', 'Dropped 2026-01-01, no ladders']);
   passes(...safety, [HARMS, 'MN-S1', 'MN-M1']);
   fails([no('QM-14')], /QM-14 says "Not needed", but NORM-WCAG applies/);
-  fails([no('QM-14'), [NORMS, 'Access | Yes', 'Access | No'], [NORMS, 'No: sells nothing', 'Yes, 2026-01-01']], /but NORM-EAA applies/);
+  fails([no('QM-14'), [NORMS, 'Access | Standard | Yes', 'Access | Standard | No'], [NORMS, 'No: sells nothing', 'Yes, 2026-01-01']], /but NORM-EAA applies/);
   fails([no('QM-15')], /QM-15 says "Not needed", but NORM-WCAG applies/);
   fails([no('QM-21')], /QM-21 says "Not needed", but NORM-GDPR applies/);
   fails([no('QM-42')], /QM-42 says "Not needed", but NORM-GDPR applies/);
-  passes(no('QM-14'), no('QM-15'), no('QM-21'), no('QM-42'), [NORMS, 'Data | Yes', 'Data | No'], [NORMS, 'Access | Yes', 'Access | No']);
+  passes(no('QM-14'), no('QM-15'), no('QM-21'), no('QM-42'), [NORMS, 'Data | Law | Yes', 'Data | Law | No'], [NORMS, 'Access | Standard | Yes', 'Access | Standard | No']);
 });
 
 test('NF-OPS41: a decision record names only lines that exist', () => {
@@ -258,7 +258,7 @@ test('NF-OPS41: the page is one file, asks no other address, and no text of the 
 /** Runs the page's code on a stand-in for the browser's document. */
 function open(q, facts = FACTS) {
   const parts = new Map(), on = {};
-  const element = () => ({ textContent: '', innerHTML: '', value: '', dataset: {}, setAttribute() {}, scrollIntoView() {}, select() {} });
+  const element = () => ({ textContent: '', innerHTML: '', value: '', dataset: {}, setAttribute() {}, scrollIntoView() {}, select() {}, insertAdjacentHTML() {} });
   const find = (s) => parts.get(s) ?? parts.set(s, element()).get(s), html = page(facts, q);
   find('#data').textContent = html.match(/id="data">([\s\S]*?)<\/script>/)[1];
   const document = { querySelector: find, querySelectorAll: () => [], addEventListener: (name, f) => (on[name] = f) };
@@ -293,7 +293,28 @@ test('NF-OPS41: every text of the project is escaped on the page', () => {
   const evil = `"'<evil>`, keep = ['answer', 'state', 'line', 'cells', 'rule'];
   const plant = (x) => (typeof x === 'string' ? x + evil : Array.isArray(x) ? x.map(plant) : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, keep.includes(k) || v === undefined ? v : plant(v)])));
   const q = project(), covers = new Map([...q.covers].map(([id, c]) => [id + evil, { ...plant(c) }]));
-  const html = open({ answered: q.answered + evil, topics: plant(q.topics), covers, tested: new Set() }, { ...FACTS, commit: evil, commitDate: evil }).all();
+  const norms = new Map([...q.norms].map(([id, n]) => [id, { ...n, id: id + evil, title: n.title + evil, kind: n.kind + evil }]));
+  const html = open({ answered: q.answered + evil, topics: plant(q.topics), covers, tested: new Set(), norms }, { ...FACTS, commit: evil, commitDate: evil }).all();
   assert.ok(html.split('&#60;evil').length > 200, 'the planted text is on the page');
   assert.doesNotMatch(html, /<evil|'&#60;evil|"(?:'|&#39;)&#60;evil/, 'no bracket and no quote mark of a text is left as it is');
+});
+
+test('NF-OPS46: the page of the qualities names the laws and norms first, and says that they are requirements', () => {
+  const { find } = open(project()), must = find('#must').innerHTML, chart = find('#map').innerHTML;
+  assert.match(must, /These are requirements, not a quality\./);
+  assert.match(must, /<li><b>GDPR<\/b> Data<small>Law\. Asks for: Confidentiality, Privacy<\/small><\/li>/);
+  assert.doesNotMatch(must, /<li><b>(EAA|NIS2)/, 'one that does not apply, or is not decided, is not in the list');
+  assert.match(must, /<b>Not decided yet \(1\):<\/b> NIS2\./);
+  assert.match(chart, /data-go="QM-21">Confidentiality<small>[^<]+<\/small><small>Required by GDPR<\/small>/);
+  assert.match(chart, /data-go="QM-14">Inclusivity<small>[^<]+<\/small><small>Required by WCAG<\/small>/);
+  assert.match(chart, /data-go="QM-6">Capacity<small>[^<]+<\/small><\/button>/, 'nothing is required by a norm that nobody decided');
+  assert.match(open(readMap(ROOT)).find('#must').innerHTML, /None is marked as applying so far[\s\S]*Not decided yet \(10\)/);
+});
+
+test('NF-OPS46: beside the other page each norm is a link to its line; alone, the page has no dead link', () => {
+  const beside = open(project(), { ...FACTS, home: 'index.html' }), list = beside.find('#list').innerHTML;
+  assert.match(beside.find('#must').innerHTML, /<a href="norms\.html#NORM-GDPR">GDPR<\/a>[\s\S]*<a href="norms\.html">/);
+  assert.match(list, /<dt>Required by<\/dt><dd><a href="norms\.html#NORM-WCAG">WCAG<\/a>/);
+  assert.match(list, /<dt>Required too, if it applies<\/dt><dd><a href="norms\.html#NORM-NIS2">NIS2<\/a>/);
+  assert.doesNotMatch(open(project()).all(), /norms\.html/);
 });

@@ -27,6 +27,7 @@
     "figures": "node --disable-warning=ExperimentalWarning scripts/figures.mjs",
     "count-figures": "node --disable-warning=ExperimentalWarning scripts/count-figures.mjs",
     "quality": "node --disable-warning=ExperimentalWarning scripts/quality.mjs",
+    "norms": "node --disable-warning=ExperimentalWarning scripts/norms.mjs",
     "failure-walk": "node --disable-warning=ExperimentalWarning scripts/failure-walk.mjs",
     "ecosystem": "node --disable-warning=ExperimentalWarning scripts/ecosystem.mjs",
     "mutate": "node scripts/mutate.mjs",

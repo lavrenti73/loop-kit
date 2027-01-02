@@ -15,6 +15,7 @@ import * as questions from './questions.mjs';
 import * as roleQuestions from './role-questions.mjs';
 import * as reviews from './outside-reviews.mjs';
 import * as quality from './quality.mjs';
+import * as norms from './norms.mjs';
 import * as risks from './risks.mjs';
 import * as budget from './budget.mjs';
 import * as incident from './incident-card.mjs';
@@ -24,6 +25,7 @@ import * as testing from '../checks/questions.mjs';
 import * as roles from '../checks/role-questions.mjs';
 import * as outside from '../checks/outside-reviews.mjs';
 import * as qualities from '../checks/quality-map.mjs';
+import * as laws from '../checks/norms.mjs';
 import * as register from '../checks/risks.mjs';
 import * as money from '../checks/budget.mjs';
 import * as card from '../checks/incident-card.mjs';
@@ -58,6 +60,14 @@ export const PAGES = [
     command: 'risks', file: 'risks.html', title: 'What can go wrong', asks: 'Which risks do we carry, and which ones must I decide?',
     sources: [register.FILE, register.METHOD], read: register.readRisks, errors: register.formErrors, notes: register.notes, html: risks.page,
     now: ({ risks: all }) => [`${many(all.filter((r) => r.state !== 'Closed').length, 'open risk')}`, all.filter((r) => r.waits).length, 'risk'],
+  },
+  {
+    command: 'norms', file: 'norms.html', title: 'Which laws and norms apply', asks: 'What must the app meet, what is missing, and when do we look again?',
+    sources: [laws.FILE, laws.MAPS], read: laws.readNorms, errors: laws.formErrors, notes: laws.notes, html: norms.page,
+    now({ norms: all }) {
+      const of = (applies) => all.filter((n) => n.applies === applies).length, gaps = all.filter((n) => n.applies === 'yes').flatMap((n) => n.clauses).filter((c) => c.state === 'Gap').length;
+      return [`${of('yes')} of ${all.length} apply, ${many(gaps, 'gap')} in their clauses`, of('open'), 'law or norm'];
+    },
   },
   {
     command: 'quality', file: 'quality.html', title: 'How good the app has to be', asks: 'Which qualities does the app need, which not, and what shows each?',

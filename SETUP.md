@@ -164,7 +164,7 @@ The loop ships with defaults. Each is a card for the owner in the first week; un
 
 | Choice | Default | Where |
 |---|---|---|
-| Norms that apply and their levels (NL1) | Candidates in the register, all "To set" | `docs/requirements/norms.md` s. 3 |
+| Norms that apply and their levels (NL1) | Candidates in the register, all "To set" | The page "Which laws and norms apply" of step 9; `docs/requirements/norms.md` s. 3 |
 | Seed risks: confirm or close each, accept H and M | RSK-1 to RSK-21, `Proposed` | The page "What can go wrong" of step 9; `docs/risk/risk-register.md` |
 | What must never happen: up to ten harms, in the owner's words | Empty list | `docs/verification/must-never-happen.md` s. 1 |
 | Testing questions that do not fit the app | All 59 are open, "Not asked yet" | The page of step 9; `docs/verification/test-questions.md` s. 2 |
