@@ -258,7 +258,7 @@ export function release({ claims, holder, settled = '', now }) {
 export function parseClaimsLine(body) {
   const text = String(body || '').replace(/\r\n?/g, '\n').replace(/<!--[\s\S]*?-->/g, '');
   const found = [...text.matchAll(/^\s*(?:[-*]\s+)?(?:\*\*)?Claims:(?:\*\*)?[ \t]*(.*)$/gim)].map((m) => m[1].trim());
-  if (found.length !== 1) return { entries: [], none: null, errors: [found.length ? 'the body has more than one "Claims:" line' : 'the body has no "Claims:" line (rules s. 19); each claim command prints it'] };
+  if (found.length !== 1) return { entries: [], none: null, errors: [found.length ? 'the body has more than one "Claims:" line' : 'the body has no "Claims:" line (docs/team-work.md s. 4); each claim command prints it'] };
   const none = found[0].match(/^none\b[\s,;:.]*(.*)$/i);
   if (none) return { entries: [], none: none[1], errors: none[1].split(/\s+/).filter((w) => /\p{L}{2,}/u.test(w)).length >= 3 ? [] : ['"Claims: none" needs a reason of at least three words'] };
   const entries = [], errors = [];

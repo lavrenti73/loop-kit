@@ -62,7 +62,7 @@ export function claimFindings(claims, { now, tips = new Map(), cfg }) {
     const text = {
       near: { title: `Claim ending soon: ${holder} (${tags})`, what: `No work for ${h(l.silent)} of ${h(l.limit)} working hours. After ${h(l.left)} more without a commit or evidence, another person may take it over.`, proposal: 'Push the work in progress: a commit on the branch renews the claim. Otherwise run `renew`, `handover` or `release`.' },
       expired: { title: `Claim expired: ${holder} (${tags})`, what: `No work for ${h(l.silent)} working hours; the lease is ${h(l.limit)}. The holder keeps it until someone takes it with \`take --reclaim\`.`, proposal: 'Renew it with a commit or `renew`, hand it over, or release it. Nobody removes a claim that nobody wants.' },
-      long: { title: `Claim held for long: ${holder} (${tags})`, what: `Held since ${list[0].c.since}, more than ${cfg.longHoldLeases} leases. Work goes on, but the slice may be too large.`, proposal: 'The owner splits the slice, or gives it to someone else (rules s. 19).' },
+      long: { title: `Claim held for long: ${holder} (${tags})`, what: `Held since ${list[0].c.since}, more than ${cfg.longHoldLeases} leases. Work goes on, but the slice may be too large.`, proposal: 'The owner splits the slice, or gives it to someone else (docs/team-work.md s. 5).' },
     }[state];
     return {
       key: `claim:${holder}:${state}`, kind: 'claim', title: text.title, people: [who], serious: state === 'long' ? 'owner-decision' : null,
@@ -278,7 +278,7 @@ export function changesText({ from, to, files, rows, versions }) {
     ['Specifications and requirements: tell each thread that claims or uses these IDs', (f) => /^docs\/(specs\/|requirements\/nfr\.md)/.test(f)],
     ['Decisions', (f) => f.startsWith('docs/decisions/')],
     ['Register', (f) => f === 'docs/requirements/feature-register.md'],
-    ['Handoffs: give each to the successor of its thread, in the brief; a snapshot, not an authority (rules s. 20)', (f) => f.startsWith('docs/handoffs/')],
+    ['Handoffs: give each to the successor of its thread, in the brief; a snapshot, not an authority (docs/handoffs/README.md)', (f) => f.startsWith('docs/handoffs/')],
     ['Code and other files', () => true],
   ];
   const left = new Set(files), out = [`Changes on main from ${from.slice(0, 12)} to ${to.slice(0, 12)}:`];
